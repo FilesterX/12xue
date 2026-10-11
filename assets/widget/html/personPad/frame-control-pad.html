@@ -2565,25 +2565,21 @@
         _qiniuUpload(path, key, function (uErr, uKey) {
             if (uErr) { api.hideProgress(); showMsg('profileMsg', 'err', uErr); return; }
             var pubUrl = QINIU_URL + uKey;
-            // 决定性测试：/User/avatar 传无效值是否仍返回 ok（判定是否空壳路由）
-            apiObj.Put(UrlRouter.PutPortrait, {
-                values: { uid: uid, avatar: 'NOSUCHFILE_' + ts, encryption: ts }
-            }, function (pg, peg) {
-                var garbage = (pg && pg.ret) + '/' + ((pg && pg.msg) || (peg && peg.msg) || '');
-                apiObj.Put(UrlRouter.PutPortrait, {
-                    values: { uid: uid, avatar: uKey, encryption: ts }
-                }, function (p, pe) {
-                    var real = (p && p.ret) + '/' + ((p && p.msg) || (pe && pe.msg) || '');
+            // 家长端遗留的直传法：POST /User/face + files.uhead（图片直传服务器，不经七牛）
+            apiObj.Post(UrlRouter.UpdatePortrait, {
+                values: { uid: uid },
+                files: { uhead: path }
+            }, function (r, e) {
+                var rFace = (r && r.ret) + '/' + ((r && r.msg) || (e && e.msg) || '');
+                apiObj.Get(UrlRouter.GetPortrait, { values: { uid: uid, size: 'b' } }, function (g) {
+                    var face = (g && (g.face || g.avatar)) || '空';
+                    var ok = String(face).indexOf('online_') < 0;
+                    api.hideProgress();
                     var av = document.getElementById('myAvatarPreview');
                     if (av) av.src = path;
-                    $api.setStorage('head_url', pubUrl);
-                    api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: path } });
-                    apiObj.Get(UrlRouter.UserInfo, { values: {} }, function (m) {
-                        var muid = (m && (m.uid || (m.data && m.data.uid))) || '?';
-                        api.hideProgress();
-                        showMsg('profileMsg', 'ok',
-                            '无效值=' + garbage + ' 真值=' + real + ' | me.uid=' + muid + ' 本地uid=' + uid);
-                    });
+                    if (ok) { $api.setStorage('head_url', face); api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: face } }); }
+                    showMsg('profileMsg', ok ? 'ok' : 'err',
+                        'POST.face=' + rFace + ' 头像=' + String(face).replace(/^https?:\/\/[^/]+/, ''));
                 });
             });
         });

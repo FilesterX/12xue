@@ -732,6 +732,14 @@
         container.style.display = 'block';
     }
 
+    // 拉取/恢复完成后自动把用户列表显示出来（仅当筛选框为空时，避免覆盖用户的手动筛选）
+    function autoRenderLibrary() {
+        var kw = $api.trim(document.getElementById('searchName').value) || '';
+        if (allUsers.length > 0 && !kw) {
+            renderUserList(allUsers, '用户库：');
+        }
+    }
+
     function appendUserList(users, label) {
         var container = document.getElementById('userList');
         if (!users || users.length === 0) return;
@@ -799,6 +807,7 @@
                     setTimeout(function () { _doFetchPage(); }, 800);
                 } else if (allUsers.length > 0) {
                     document.getElementById('cacheStatus').textContent = '用户库：已从本地恢复 ' + allUsers.length + ' 人（已拉完）';
+                    autoRenderLibrary();
                 }
             }
         } catch(e) { allUsers = []; }
@@ -860,14 +869,17 @@
                 statusEl.textContent = '用户库：' + allUsers.length + ' 人（已保存）| ' + maxPages + ' 页拉完';
                 api.hideProgress();
                 libraryLoading = false;
+                autoRenderLibrary();
             } else {
                 saveCachedUsers(true);
                 api.hideProgress();
                 libraryLoading = false;
                 if (allUsers.length > 0) {
                     statusEl.textContent = '用户库：' + allUsers.length + ' 人（已保存）| 全部拉完';
+                    autoRenderLibrary();
                 } else {
                     statusEl.textContent = '用户库：无数据';
+                    showMsg('followMsg', 'err', '未拉取到用户：接口可能受限或未登录，请稍后重试');
                 }
             }
         });

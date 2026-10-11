@@ -2504,26 +2504,48 @@
         });
     }
 
-    // 更换头像：qiniuStorage 上传 → PUT /User/avatar
-    var _avatarPending = null;
+    // 头像/背景通用：qiniuStorage 上传（模块已在 module.json 注册）
+    var _qiniuPending = null;
     var _qiniuBound = false;
 
     function _bindQiniuOnce() {
         if (_qiniuBound) return;
         var qs = api.require('qiniuStorage');
         qs.addEventListener(function (r) {
-            if (!_avatarPending) return;
+            if (!_qiniuPending) return;
             var code = api.systemType == 'ios' ? (r.info && r.info.statusCode) : r.statusCode;
             if (r.eventType == 'complete') {
-                var cb = _avatarPending; _avatarPending = null;
+                var cb = _qiniuPending; _qiniuPending = null;
                 if (code == 200) cb(null, r.key);
                 else cb('上传失败 statusCode=' + code);
             } else if (r.eventType == 'error') {
-                var cb2 = _avatarPending; _avatarPending = null;
+                var cb2 = _qiniuPending; _qiniuPending = null;
                 cb2('上传出错: ' + JSON.stringify(r));
             }
         });
         _qiniuBound = true;
+    }
+
+    // 通用上传：path → 七牛 key，成功后回调 cb(null, key)
+    function _qiniuUpload(path, key, cb) {
+        apiObj.SetAuthToken($api.getStorage('token'));
+        apiObj.Get(UrlRouter.GetQiNiuToken, {
+            values: { uid: $api.getStorage('uid'), bucket: 'vodresource', key: key }
+        }, function (ret, err) {
+            if (!ret || ret.ret != 0 || !ret.data || !ret.data.token) {
+                cb('获取上传凭证失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+                return;
+            }
+            var qs;
+            try { qs = api.require('qiniuStorage'); }
+            catch (e) { cb('缺少 qiniuStorage 模块'); return; }
+            qs.configUploader({
+                params: {}, checkCrc: false, mimeType: '', zone: ($api.getStorage('qiniuZone') || 'z0')
+            });
+            _bindQiniuOnce();
+            _qiniuPending = cb;
+            qs.start({ token: ret.data.token, path: path, key: key });
+        });
     }
 
     function changeAvatar() {
@@ -2538,44 +2560,30 @@
 
     function uploadAvatar(path, uid) {
         api.showProgress({ title: '上传头像中...', modal: false });
-        apiObj.SetAuthToken($api.getStorage('token'));
         var ts = new Date().getTime();
         var key = 'avatar/' + uid + '/big/' + ts + '.jpg';
-        apiObj.Get(UrlRouter.GetQiNiuToken, {
-            values: { uid: uid, bucket: 'vodresource', key: key }
-        }, function (ret, err) {
-            if (!ret || ret.ret != 0 || !ret.data || !ret.data.token) {
+        _qiniuUpload(path, key, function (uErr, uKey) {
+            if (uErr) { api.hideProgress(); showMsg('profileMsg', 'err', uErr); return; }
+            apiObj.Put(UrlRouter.PutPortrait, {
+                values: { uid: uid, avatar: uKey, encryption: ts }
+            }, function (p, pe) {
                 api.hideProgress();
-                showMsg('profileMsg', 'err', '获取上传凭证失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
-                return;
-            }
-            var qs;
-            try { qs = api.require('qiniuStorage'); }
-            catch (e) { api.hideProgress(); showMsg('profileMsg', 'err', '缺少 qiniuStorage 模块'); return; }
-            qs.configUploader({
-                params: {}, checkCrc: false, mimeType: '', zone: ($api.getStorage('qiniuZone') || 'z0')
+                if (p && p.ret == 0) {
+                    var url = QINIU_URL + uKey;
+                    var av = document.getElementById('myAvatarPreview');
+                    if (av) av.src = url;
+                    // 持久化全局头像，供主页/个人页读取（否则被默认头像覆盖）
+                    $api.setStorage('head_url', url);
+                    api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: url } });
+                    showMsg('profileMsg', 'ok', '头像已更新！');
+                } else {
+                    showMsg('profileMsg', 'err', '头像保存失败: ' + ((p && p.msg) || (pe && pe.msg) || '未知错误'));
+                }
             });
-            _bindQiniuOnce();
-            _avatarPending = function (uErr, uKey) {
-                if (uErr) { api.hideProgress(); showMsg('profileMsg', 'err', uErr); return; }
-                apiObj.Put(UrlRouter.PutPortrait, {
-                    values: { uid: uid, avatar: uKey, encryption: ts }
-                }, function (p, pe) {
-                    api.hideProgress();
-                    if (p && p.ret == 0) {
-                        document.getElementById('myAvatarPreview').src = path;
-                        api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: path } });
-                        showMsg('profileMsg', 'ok', '头像已更新！');
-                    } else {
-                        showMsg('profileMsg', 'err', '头像保存失败: ' + ((p && p.msg) || (pe && pe.msg) || '未知错误'));
-                    }
-                });
-            };
-            qs.start({ token: ret.data.token, path: path, key: key });
         });
     }
 
-    // 更换背景图：qiniuUpfile 上传 → PUT /Space/background
+    // 更换背景图：qiniuStorage 上传 → PUT /Space/background
     function changeBackground() {
         var uid = $api.getStorage('uid');
         if (!uid) { showMsg('profileMsg', 'err', '请先登录'); return; }
@@ -2587,29 +2595,23 @@
     }
 
     function uploadBackground(path) {
+        var uid = $api.getStorage('uid');
         api.showProgress({ title: '上传背景图中...', modal: false });
-        apiObj.SetAuthToken($api.getStorage('token'));
-        var obj;
-        try { obj = api.require('qiniuUpfile'); }
-        catch (e) { api.hideProgress(); showMsg('profileMsg', 'err', '缺少 qiniuUpfile 模块'); return; }
-        obj.upfile({ file: path }, function (ret) {
-            if (!ret || !ret.status) {
+        var ts = new Date().getTime();
+        var key = 'space/background/' + uid + '/' + ts + '.jpg';
+        _qiniuUpload(path, key, function (uErr, uKey) {
+            if (uErr) { api.hideProgress(); showMsg('profileMsg', 'err', uErr); return; }
+            var url = QINIU_URL + uKey;
+            apiObj.Put(UrlRouter.GetSpacebackgroung, { values: { url: url } }, function (p, pe) {
                 api.hideProgress();
-                showMsg('profileMsg', 'err', '背景上传失败: ' + ((ret && ret.msg) || '模块未返回状态'));
-                return;
-            }
-            if (ret.oper == 'complete') {
-                var url = QINIU_URL + ret.info.key;
-                apiObj.Put(UrlRouter.GetSpacebackgroung, { values: { url: url } }, function (p, pe) {
-                    api.hideProgress();
-                    if (p && p.ret == 0) {
-                        document.getElementById('myBgPreview').src = url;
-                        showMsg('profileMsg', 'ok', '背景图已更新！');
-                    } else {
-                        showMsg('profileMsg', 'err', '背景保存失败: ' + ((p && p.msg) || (pe && pe.msg) || '未知错误'));
-                    }
-                });
-            }
+                if (p && p.ret == 0) {
+                    var bg = document.getElementById('myBgPreview');
+                    if (bg) bg.src = url;
+                    showMsg('profileMsg', 'ok', '背景图已更新！');
+                } else {
+                    showMsg('profileMsg', 'err', '背景保存失败: ' + ((p && p.msg) || (pe && pe.msg) || '未知错误'));
+                }
+            });
         });
     }
 

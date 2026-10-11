@@ -298,6 +298,8 @@
         document.getElementById('schoolLine').innerHTML = buildSchoolHtml(data);
         document.getElementById('followNum').textContent = data.follownum || 0;
         document.getElementById('fansNum').textContent = data.fansnum || 0;
+        // 空间信息里的计数常与服务端实际不符，改用列表接口的总数校正
+        loadRealCounts();
 
         document.getElementById('sigText').innerHTML = data.gxqm
             ? escapeHtml(data.gxqm)
@@ -310,6 +312,41 @@
             document.getElementById('followBtn').style.display = 'flex';
             updateFollowBtn();
         }
+    }
+
+    // 用关注/粉丝列表接口返回的总数校正计数，与列表内容保持一致
+    function loadRealCounts() {
+        var myUid = $api.getStorage('uid');
+        apiObj.SetAuthToken($api.getStorage('token'));
+        fetchCount(UrlRouter.GetFollowUsers, 'followNum', myUid);
+        fetchCount(UrlRouter.GetFollowmelists, 'fansNum', myUid);
+    }
+
+    function fetchCount(url, elId, myUid) {
+        apiObj.Get(url, {
+            values: { p: 1, uid: myUid, otheruid: otheruid, num: 200 }
+        }, function (r) {
+            var t = pickTotal(r);
+            // 接口未返回总数时，单页结果直接用列表长度
+            if (t == null && r && r.ret === 0 && r.list &&
+                (r.totalpage == null || r.totalpage == 1)) {
+                t = r.list.length;
+            }
+            if (t != null) document.getElementById(elId).textContent = t;
+        });
+    }
+
+    // 从分页响应中取总数（兼容不同字段名）
+    function pickTotal(r) {
+        if (!r || r.ret !== 0) return null;
+        var cands = [r.total, r.totalcount, r.total_count, r.count, r.num];
+        for (var i = 0; i < cands.length; i++) {
+            if (cands[i] != null && cands[i] !== '') {
+                var n = parseInt(cands[i], 10);
+                if (!isNaN(n)) return n;
+            }
+        }
+        return null;
     }
 
     function buildSchoolHtml(d) {

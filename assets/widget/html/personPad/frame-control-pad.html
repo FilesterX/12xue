@@ -2565,32 +2565,35 @@
         _qiniuUpload(path, key, function (uErr, uKey) {
             if (uErr) { api.hideProgress(); showMsg('profileMsg', 'err', uErr); return; }
             var pubUrl = QINIU_URL + uKey;
-            var rA = '', rF = '';
-            // 依次尝试两个接口，最后拉取服务端头像，一条消息显示全部
-            apiObj.Put(UrlRouter.PutPortrait, {
-                values: { uid: uid, avatar: uKey, encryption: ts }
-            }, function (p, pe) {
-                rA = (p && p.ret) + '/' + ((p && p.msg) || (pe && pe.msg) || '');
-                apiObj.Put(UrlRouter.UpdatePortrait, {
-                    values: { uid: uid, face: pubUrl }
-                }, function (p2, pe2) {
-                    rF = (p2 && p2.ret) + '/' + ((p2 && p2.msg) || (pe2 && pe2.msg) || '');
+            var log = [];
+            // 多接口探针：依次尝试各种可能写法，最后拉服务端头像，一条消息显示全部
+            var steps = [
+                ['put', UrlRouter.PutPortrait, { uid: uid, avatar: uKey, encryption: ts }, 'P.avKey'],
+                ['put', UrlRouter.PutPortrait, { uid: uid, avatar: pubUrl, encryption: ts }, 'P.avUrl'],
+                ['put', UrlRouter.UpdatePortrait, { uid: uid, face: pubUrl }, 'P.face'],
+                ['post', UrlRouter.PutPortrait, { uid: uid, avatar: uKey, encryption: ts }, 'O.avKey'],
+                ['put', UrlRouter.ChangeUserData, { uid: uid, face: encodeURIComponent(pubUrl) }, 'P.data']
+            ];
+            (function next(i) {
+                if (i >= steps.length) {
+                    api.hideProgress();
+                    var av = document.getElementById('myAvatarPreview');
+                    if (av) av.src = path;              // 预览用本地图（即时可见，同生产）
+                    $api.setStorage('head_url', pubUrl); // 持久化全局头像（公网URL）
+                    api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: path } });
                     apiObj.Get(UrlRouter.GetPortrait, { values: { uid: uid, size: 'b' } }, function (g) {
-                        apiObj.Get(UrlRouter.GetDynamicspaceinfo, { values: { otheruid: uid } }, function (s) {
-                            api.hideProgress();
-                            var av = document.getElementById('myAvatarPreview');
-                            if (av) av.src = path;              // 预览用本地图（即时可见，同生产）
-                            $api.setStorage('head_url', pubUrl); // 持久化全局头像（公网URL）
-                            api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: path } });
-                            var sv = (g && (g.face || g.avatar)) || '空';
-                            var sv2 = (s && s.face) || '空';
-                            var stuck = String(sv).indexOf('online_') < 0 || String(sv2).indexOf('online_') < 0;
-                            showMsg('profileMsg', stuck ? 'ok' : 'err',
-                                'a[' + rA + '] f[' + rF + '] 头像=' + sv + ' 主页=' + sv2);
-                        });
+                        var sv = (g && (g.face || g.avatar)) || '空';
+                        showMsg('profileMsg', String(sv).indexOf('online_') < 0 ? 'ok' : 'err',
+                            '头像=' + sv + ' ‖ ' + log.join(' ‖ '));
                     });
+                    return;
+                }
+                var s = steps[i], fn = s[0] === 'post' ? apiObj.Post : apiObj.Put;
+                fn.call(apiObj, s[1], { values: s[2] }, function (r, e) {
+                    log.push(s[3] + ':' + ((r && r.ret) + '/' + ((r && r.msg) || (e && e.msg) || '')));
+                    next(i + 1);
                 });
-            });
+            })(0);
         });
     }
 

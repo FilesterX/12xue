@@ -314,39 +314,35 @@
         }
     }
 
-    // 用关注/粉丝列表接口返回的总数校正计数，与列表内容保持一致
+    // 用关注/粉丝列表接口分页统计真实条数
+    // 列表接口没有 total 字段（只返回 list + totalpage），必须翻完所有页累加才能得到准确值
     function loadRealCounts() {
         var myUid = $api.getStorage('uid');
         apiObj.SetAuthToken($api.getStorage('token'));
-        fetchCount(UrlRouter.GetFollowUsers, 'followNum', myUid);
-        fetchCount(UrlRouter.GetFollowmelists, 'fansNum', myUid);
+        countList(UrlRouter.GetFollowUsers, 'followNum', myUid);
+        countList(UrlRouter.GetFollowmelists, 'fansNum', myUid);
     }
 
-    function fetchCount(url, elId, myUid) {
-        apiObj.Get(url, {
-            values: { p: 1, uid: myUid, otheruid: otheruid, num: 200 }
-        }, function (r) {
-            var t = pickTotal(r);
-            // 接口未返回总数时，单页结果直接用列表长度
-            if (t == null && r && r.ret === 0 && r.list &&
-                (r.totalpage == null || r.totalpage == 1)) {
-                t = r.list.length;
-            }
-            if (t != null) document.getElementById(elId).textContent = t;
-        });
-    }
-
-    // 从分页响应中取总数（兼容不同字段名）
-    function pickTotal(r) {
-        if (!r || r.ret !== 0) return null;
-        var cands = [r.total, r.totalcount, r.total_count, r.count, r.num];
-        for (var i = 0; i < cands.length; i++) {
-            if (cands[i] != null && cands[i] !== '') {
-                var n = parseInt(cands[i], 10);
-                if (!isNaN(n)) return n;
-            }
-        }
-        return null;
+    function countList(url, elId, myUid) {
+        var per = 100, acc = 0;
+        (function step(p) {
+            apiObj.Get(url, {
+                values: { p: p, uid: myUid, otheruid: otheruid, num: per }
+            }, function (r) {
+                if (!r || r.ret !== 0) return;
+                var list = r.list || (r.data && r.data.list) || [];
+                acc += list.length;
+                var tp = parseInt(r.totalpage, 10);
+                var last = (list.length === 0) ||
+                           (!isNaN(tp) && p >= tp) ||
+                           (isNaN(tp) && list.length < per);
+                if (last || p >= 60) {
+                    document.getElementById(elId).textContent = acc;
+                } else {
+                    step(p + 1);
+                }
+            });
+        })(1);
     }
 
     function buildSchoolHtml(d) {

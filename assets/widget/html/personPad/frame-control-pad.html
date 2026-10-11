@@ -1671,7 +1671,7 @@
             pgEl.textContent = '按学校名「' + xxmc + '」搜索...';
             apiObj.SetAuthToken($api.getStorage('token'));
             apiObj.Get(UrlRouter.GetSearchUsers, {
-                values: { schoolid: $api.getStorage('schoolid') || '', identitytype: 3, p: 1, num: 200 }
+                values: searchUsersValues({ schoolid: $api.getStorage('schoolid') || '', identitytype: 3, p: 1, num: 200 })
             }, function (r) {
                 var list = (r && r.ret === 0)
                     ? ((r.data && r.data.list) || (Array.isArray(r.data) ? r.data : []))
@@ -1848,6 +1848,23 @@
         fetchPage(1);
     }
 
+    // /Search/users 必须传全部筛选字段（即使为空），否则服务端会忽略 realname，直接返回固定全量列表
+    function searchUsersValues(opts) {
+        opts = opts || {};
+        var g = function (k, d) { return opts[k] != null ? opts[k] : d; };
+        return {
+            realname: g('realname', ''),
+            identitytype: g('identitytype', ''),
+            province: g('province', ''),
+            city: g('city', ''),
+            district: g('district', ''),
+            schoolid: g('schoolid', ''),
+            sex: g('sex', ''),
+            p: g('p', 1),
+            num: g('num', 20)
+        };
+    }
+
     // 回退方案：用 GetSearchUsers + schoolid（当 DynamicSearcher 不可用时）
     function searchSchoolUsersFallback(schoolid, uid, pgEl) {
         var allUsers = {};
@@ -1863,7 +1880,7 @@
             pgEl.textContent = '回退搜索 第' + page + '页 已找: ' + totalFound;
             apiObj.SetAuthToken($api.getStorage('token'));
             apiObj.Get(UrlRouter.GetSearchUsers, {
-                values: { schoolid: schoolid, p: page, num: numPerPage }
+                values: searchUsersValues({ schoolid: schoolid, p: page, num: numPerPage })
             }, function(r) {
                 if (r && r.ret === 0 && r.data) {
                     var list = r.data.list || r.data || [];
@@ -2060,7 +2077,7 @@
                 setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
                 return;
             }
-            apiObj.Get(UrlRouter.GetSearchUsers, { values: { realname: className, p: 1, num: 100 } }, function(r2) {
+            apiObj.Get(UrlRouter.GetSearchUsers, { values: searchUsersValues({ realname: className, p: 1, num: 100 }) }, function(r2) {
                 if (!r2 || r2.ret !== 0 || !r2.data) {
                     pgEl.textContent = '搜索未返回用户';
                     batchFollowRunning = false;
@@ -2247,7 +2264,7 @@
                 }
                 var kw = keywords[kwIdx];
                 updateUI();
-                apiObj.Get(UrlRouter.GetSearchUsers, { values: { realname: kw, p: 1, num: 50 } }, function(r) {
+                apiObj.Get(UrlRouter.GetSearchUsers, { values: searchUsersValues({ realname: kw, p: 1, num: 50 }) }, function(r) {
                     kwIdx++;
                     if (r && r.ret === 0 && r.data) {
                         var list = r.data.list || r.data || [];
@@ -2402,9 +2419,8 @@
         if (!name && !schoolid) { showMsg('crossMsg', 'err', '请至少输入姓名或学校ID（或改用"跨校扫描"）'); return; }
         crossKw = name;
         crossPage = page || 1;
-        var values = { realname: name, p: crossPage, num: 20 };
-        if (idtype) values.identitytype = idtype;   // 空 = 全部身份
-        if (schoolid) values.schoolid = schoolid;   // 不传 = 跨校全校系统搜索
+        // 必须传全部筛选字段（即使为空），否则服务端会忽略 realname，返回固定全量列表
+        var values = searchUsersValues({ realname: name, identitytype: idtype, schoolid: schoolid, p: crossPage, num: 20 });
         api.showProgress({ title: '搜索中...', modal: false });
         apiObj.SetAuthToken($api.getStorage('token'));
         apiObj.Get(UrlRouter.GetSearchUsers, { values: values }, function (ret, err) {

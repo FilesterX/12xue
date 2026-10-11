@@ -2565,35 +2565,33 @@
         _qiniuUpload(path, key, function (uErr, uKey) {
             if (uErr) { api.hideProgress(); showMsg('profileMsg', 'err', uErr); return; }
             var pubUrl = QINIU_URL + uKey;
-            var log = [];
-            // 多接口探针：依次尝试各种可能写法，最后拉服务端头像，一条消息显示全部
-            var steps = [
-                ['put', UrlRouter.PutPortrait, { uid: uid, avatar: uKey, encryption: ts }, 'P.avKey'],
-                ['put', UrlRouter.PutPortrait, { uid: uid, avatar: pubUrl, encryption: ts }, 'P.avUrl'],
-                ['put', UrlRouter.UpdatePortrait, { uid: uid, face: pubUrl }, 'P.face'],
-                ['post', UrlRouter.PutPortrait, { uid: uid, avatar: uKey, encryption: ts }, 'O.avKey'],
-                ['put', UrlRouter.ChangeUserData, { uid: uid, face: encodeURIComponent(pubUrl) }, 'P.data']
-            ];
-            (function next(i) {
-                if (i >= steps.length) {
-                    api.hideProgress();
-                    var av = document.getElementById('myAvatarPreview');
-                    if (av) av.src = path;              // 预览用本地图（即时可见，同生产）
-                    $api.setStorage('head_url', pubUrl); // 持久化全局头像（公网URL）
-                    api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: path } });
-                    apiObj.Get(UrlRouter.GetPortrait, { values: { uid: uid, size: 'b' } }, function (g) {
-                        var sv = (g && (g.face || g.avatar)) || '空';
-                        showMsg('profileMsg', String(sv).indexOf('online_') < 0 ? 'ok' : 'err',
-                            '头像=' + sv + ' ‖ ' + log.join(' ‖ '));
+            function S(u) { return String(u || '空').replace(/^https?:\/\/[^/]+/, ''); }
+            // 聚焦探针：PUT 一次 →(3s)→ 对比三个读取源，看写入是否生效
+            apiObj.Put(UrlRouter.PutPortrait, {
+                values: { uid: uid, avatar: uKey, encryption: ts }
+            }, function (p, pe) {
+                var rPut = (p && p.ret) + '/' + ((p && p.msg) || (pe && pe.msg) || '');
+                setTimeout(function () {
+                    var out = [];
+                    apiObj.Get(UrlRouter.UserInfo, { values: {} }, function (m) {
+                        out.push('me=' + S(m && (m.face || (m.data && m.data.face))));
+                        apiObj.Get(UrlRouter.GetPortrait, { values: { uid: uid, size: 'b' } }, function (g) {
+                            out.push('av=' + S(g && (g.face || g.avatar)));
+                            apiObj.Get(UrlRouter.GetDynamicspaceinfo, { values: { otheruid: uid } }, function (s) {
+                                out.push('sp=' + S(s && s.face));
+                                api.hideProgress();
+                                var av = document.getElementById('myAvatarPreview');
+                                if (av) av.src = path;              // 预览用本地图（即时可见，同生产）
+                                $api.setStorage('head_url', pubUrl); // 持久化全局头像（公网URL）
+                                api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: path } });
+                                var all = out.join(' ');
+                                showMsg('profileMsg', all.indexOf('online_') < 0 ? 'ok' : 'err',
+                                    'put=' + rPut + ' | ' + all);   // me=/av=/sp= 哪个变七牛路径即成功
+                            });
+                        });
                     });
-                    return;
-                }
-                var s = steps[i], fn = s[0] === 'post' ? apiObj.Post : apiObj.Put;
-                fn.call(apiObj, s[1], { values: s[2] }, function (r, e) {
-                    log.push(s[3] + ':' + ((r && r.ret) + '/' + ((r && r.msg) || (e && e.msg) || '')));
-                    next(i + 1);
-                });
-            })(0);
+                }, 3000);
+            });
         });
     }
 

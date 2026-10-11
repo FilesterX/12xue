@@ -2451,20 +2451,56 @@
     }
 
     // 拍照 / 相册 选择图片，返回本地路径
+    // 说明：安卓相机需先申请权限；安卓相册官方用的是 UIMediaScanner（getPicture 相册在安卓上不稳）
     function pickImage(cb) {
         api.actionSheet({ buttons: ['拍照', '从相册中选择'] }, function (ret) {
-            if (!ret || (ret.buttonIndex != 1 && ret.buttonIndex != 2)) return;
-            api.getPicture({
-                sourceType: ret.buttonIndex == 1 ? 'camera' : 'album',
-                encodingType: 'jpg',
-                mediaValue: 'pic',
-                destinationType: 'url',
-                allowEdit: true,
-                quality: 80
-            }, function (r) {
-                if (r && r.data && String(r.data).length > 5) cb(r.data);
-                else showMsg('profileMsg', 'err', '未获取到图片');
-            });
+            if (!ret) return;
+            if (ret.buttonIndex == 1) {
+                // 拍照
+                if (typeof checkPermission === 'function' && !checkPermission(['camera', 'storage'])) return;
+                api.getPicture({
+                    sourceType: 'camera',
+                    encodingType: 'jpg',
+                    mediaValue: 'pic',
+                    destinationType: 'url',
+                    allowEdit: true,
+                    quality: 80
+                }, function (r) {
+                    if (r && r.data && String(r.data).length > 5) { cb(r.data); }
+                    else { showMsg('profileMsg', 'err', '未获取到图片（相机被取消或失败）'); }
+                });
+            } else if (ret.buttonIndex == 2) {
+                // 相册
+                if (api.systemType == 'android') {
+                    if (typeof checkPermission === 'function' && !checkPermission(['storage'])) return;
+                    var ms = api.require('UIMediaScanner');
+                    ms.open({
+                        type: 'picture',
+                        column: 4,
+                        classify: true,
+                        max: 1,
+                        sort: { key: 'time', order: 'desc' },
+                        texts: { stateText: '已选*项', cancelText: '取消', finishText: '完成' },
+                        styles: { nav: { bg: '#56DBDB', stateColor: '#fff', cancelColor: '#fff', finishColor: '#fff' } }
+                    }, function (r) {
+                        if (r && r.eventType == 'confirm' && r.list && r.list.length > 0 && r.list[0].path) {
+                            cb(r.list[0].path);
+                        }
+                    });
+                } else {
+                    api.getPicture({
+                        sourceType: 'album',
+                        encodingType: 'jpg',
+                        mediaValue: 'pic',
+                        destinationType: 'url',
+                        allowEdit: true,
+                        quality: 80
+                    }, function (r) {
+                        if (r && r.data && String(r.data).length > 5) { cb(r.data); }
+                        else { showMsg('profileMsg', 'err', '未获取到图片（相册）'); }
+                    });
+                }
+            }
         });
     }
 
@@ -2478,10 +2514,13 @@
         qs.addEventListener(function (r) {
             if (!_avatarPending) return;
             var code = api.systemType == 'ios' ? (r.info && r.info.statusCode) : r.statusCode;
-            if (r.eventType == 'complete' && code == 200) {
-                var cb = _avatarPending; _avatarPending = null; cb(null, r.key);
+            if (r.eventType == 'complete') {
+                var cb = _avatarPending; _avatarPending = null;
+                if (code == 200) cb(null, r.key);
+                else cb('上传失败 statusCode=' + code);
             } else if (r.eventType == 'error') {
-                var cb2 = _avatarPending; _avatarPending = null; cb2('上传失败(code=' + code + ')');
+                var cb2 = _avatarPending; _avatarPending = null;
+                cb2('上传出错: ' + JSON.stringify(r));
             }
         });
         _qiniuBound = true;
@@ -2491,7 +2530,10 @@
         var uid = $api.getStorage('uid');
         if (!uid) { showMsg('profileMsg', 'err', '请先登录'); return; }
         if (!ensureApi()) { showMsg('profileMsg', 'err', 'SDK 未初始化'); return; }
-        pickImage(function (path) { uploadAvatar(path, uid); });
+        pickImage(function (path) {
+            api.toast({ msg: '已选图，开始上传头像', duration: 1500, location: 'bottom' });
+            uploadAvatar(path, uid);
+        });
     }
 
     function uploadAvatar(path, uid) {
@@ -2507,9 +2549,11 @@
                 showMsg('profileMsg', 'err', '获取上传凭证失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
                 return;
             }
-            var qs = api.require('qiniuStorage');
+            var qs;
+            try { qs = api.require('qiniuStorage'); }
+            catch (e) { api.hideProgress(); showMsg('profileMsg', 'err', '缺少 qiniuStorage 模块'); return; }
             qs.configUploader({
-                params: {}, checkCrc: false, mimeType: '', zone: $api.getStorage('qiniuZone')
+                params: {}, checkCrc: false, mimeType: '', zone: ($api.getStorage('qiniuZone') || 'z0')
             });
             _bindQiniuOnce();
             _avatarPending = function (uErr, uKey) {
@@ -2536,15 +2580,24 @@
         var uid = $api.getStorage('uid');
         if (!uid) { showMsg('profileMsg', 'err', '请先登录'); return; }
         if (!ensureApi()) { showMsg('profileMsg', 'err', 'SDK 未初始化'); return; }
-        pickImage(function (path) { uploadBackground(path); });
+        pickImage(function (path) {
+            api.toast({ msg: '已选图，开始上传背景图', duration: 1500, location: 'bottom' });
+            uploadBackground(path);
+        });
     }
 
     function uploadBackground(path) {
         api.showProgress({ title: '上传背景图中...', modal: false });
         apiObj.SetAuthToken($api.getStorage('token'));
-        var obj = api.require('qiniuUpfile');
+        var obj;
+        try { obj = api.require('qiniuUpfile'); }
+        catch (e) { api.hideProgress(); showMsg('profileMsg', 'err', '缺少 qiniuUpfile 模块'); return; }
         obj.upfile({ file: path }, function (ret) {
-            if (!ret || !ret.status) { api.hideProgress(); showMsg('profileMsg', 'err', '上传失败'); return; }
+            if (!ret || !ret.status) {
+                api.hideProgress();
+                showMsg('profileMsg', 'err', '背景上传失败: ' + ((ret && ret.msg) || '模块未返回状态'));
+                return;
+            }
             if (ret.oper == 'complete') {
                 var url = QINIU_URL + ret.info.key;
                 apiObj.Put(UrlRouter.GetSpacebackgroung, { values: { url: url } }, function (p, pe) {

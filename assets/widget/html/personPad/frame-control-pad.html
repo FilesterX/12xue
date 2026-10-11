@@ -642,6 +642,62 @@
         <div class="msg" id="quickMsg"></div>
     </div>
 </div>
+
+<!-- API 调试日志 -->
+<div class="dbg-fab" tapmode onclick="toggleDbg()">
+    <i class="fa-solid fa-bug"></i><span id="dbgCount">0</span>
+</div>
+<div class="dbg-panel" id="dbgPanel">
+    <div class="dbg-hd">
+        <span><i class="fa-solid fa-terminal"></i> API 请求日志</span>
+        <span class="dbg-acts">
+            <i class="fa-regular fa-copy" tapmode onclick="copyDbg()"></i>
+            <i class="fa-solid fa-trash-can" tapmode onclick="clearDbg()"></i>
+            <i class="fa-solid fa-xmark" tapmode onclick="toggleDbg()"></i>
+        </span>
+    </div>
+    <pre class="dbg-out" id="dbgOut">（暂无请求记录）</pre>
+</div>
+<style>
+    .dbg-fab {
+        position: fixed; left: 14px; bottom: 84px; z-index: 9998;
+        width: 46px; height: 46px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(20, 30, 50, .72);
+        backdrop-filter: blur(16px) saturate(180%);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        border: 1px solid rgba(86, 219, 219, .45);
+        box-shadow: 0 6px 22px rgba(0, 0, 0, .4);
+        color: #56dbdb; font-size: 17px;
+    }
+    .dbg-fab span {
+        position: absolute; top: -4px; right: -4px;
+        min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+        background: #ff5470; color: #fff; font-size: 10px; line-height: 16px; text-align: center;
+    }
+    .dbg-panel {
+        position: fixed; left: 14px; right: 14px; bottom: 140px; z-index: 9999;
+        display: none; max-height: 52vh;
+        background: rgba(15, 25, 45, .94);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, .16);
+        border-radius: 16px; box-shadow: 0 12px 40px rgba(0, 0, 0, .5);
+        overflow: hidden;
+    }
+    .dbg-hd {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 10px 14px; color: #7ee7e7; font-size: 13px; font-weight: 700;
+        border-bottom: 1px solid rgba(255, 255, 255, .12);
+    }
+    .dbg-acts i { color: #9fb0c8; font-size: 15px; padding: 2px 6px; }
+    .dbg-out {
+        margin: 0; padding: 10px 14px; max-height: 44vh; overflow: auto;
+        color: #cfe3f5; font-size: 11px; line-height: 1.5;
+        white-space: pre-wrap; word-break: break-all;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+    }
+</style>
 </body>
 <script type="text/javascript" src="../../script/api.js"></script>
 <script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
@@ -653,8 +709,60 @@
     var batchFollowRunning = false;
     var batchFollowStop = false;
 
+    // ========== API 请求日志（用于定位"点了没反应"的功能） ==========
+    var dbgLog = [];
+    function dbgWrap() {
+        ['Get', 'Post', 'Put', 'Delete'].forEach(function (m) {
+            if (typeof apiObj[m] !== 'function') return;
+            var orig = apiObj[m].bind(apiObj);
+            apiObj[m] = function (url, opts, cb) {
+                var t0 = Date.now();
+                return orig(url, opts, function (ret, err) {
+                    try {
+                        var res = ret
+                            ? ('ret=' + ret.ret + (ret.msg ? ' msg=' + ret.msg : '') +
+                               (ret.total != null ? ' total=' + ret.total : '') +
+                               (ret.totalpage != null ? ' page=' + ret.totalpage : '') +
+                               (ret.list ? ' list=' + ret.list.length : ''))
+                            : ('ERR ' + ((err && err.msg) || ''));
+                        dbgLog.push(m + ' ' + url + '\n  参数: ' +
+                            (opts && opts.values ? JSON.stringify(opts.values) : '-') +
+                            '\n  结果: ' + res + '  (' + (Date.now() - t0) + 'ms)');
+                        if (dbgLog.length > 60) dbgLog.shift();
+                        var c = document.getElementById('dbgCount');
+                        if (c) c.textContent = dbgLog.length;
+                    } catch (e) {}
+                    if (typeof cb === 'function') cb(ret, err);
+                });
+            };
+        });
+    }
+    function toggleDbg() {
+        var p = document.getElementById('dbgPanel');
+        if (!p) return;
+        var show = (p.style.display !== 'block');
+        p.style.display = show ? 'block' : 'none';
+        if (show) document.getElementById('dbgOut').textContent =
+            dbgLog.length ? dbgLog.join('\n\n') : '（暂无请求记录）';
+    }
+    function copyDbg() {
+        var txt = dbgLog.length ? dbgLog.join('\n\n') : '(空)';
+        try {
+            api.setClipboard({ text: txt });
+            api.toast({ msg: '已复制 ' + dbgLog.length + ' 条日志', duration: 1500, location: 'bottom' });
+        } catch (e) {
+            api.toast({ msg: '复制失败', duration: 1500, location: 'bottom' });
+        }
+    }
+    function clearDbg() {
+        dbgLog = [];
+        document.getElementById('dbgOut').textContent = '已清空';
+        document.getElementById('dbgCount').textContent = '0';
+    }
+
     apiready = function () {
         api.parseTapmode();
+        dbgWrap();
         apiObj.SetAuthToken($api.getStorage('token'));
         refreshAccount();
         refreshCredits();
@@ -1563,7 +1671,7 @@
             pgEl.textContent = '按学校名「' + xxmc + '」搜索...';
             apiObj.SetAuthToken($api.getStorage('token'));
             apiObj.Get(UrlRouter.GetSearchUsers, {
-                values: { realname: xxmc, identitytype: 3, p: 1, num: 200 }
+                values: { schoolid: $api.getStorage('schoolid') || '', identitytype: 3, p: 1, num: 200 }
             }, function (r) {
                 var list = (r && r.ret === 0)
                     ? ((r.data && r.data.list) || (Array.isArray(r.data) ? r.data : []))
@@ -1952,7 +2060,7 @@
                 setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
                 return;
             }
-            apiObj.Get(UrlRouter.GetSearchUsers, { values: { key: className, page: 1, num: 100 } }, function(r2) {
+            apiObj.Get(UrlRouter.GetSearchUsers, { values: { realname: className, p: 1, num: 100 } }, function(r2) {
                 if (!r2 || r2.ret !== 0 || !r2.data) {
                     pgEl.textContent = '搜索未返回用户';
                     batchFollowRunning = false;
@@ -2139,7 +2247,7 @@
                 }
                 var kw = keywords[kwIdx];
                 updateUI();
-                apiObj.Get(UrlRouter.GetSearchUsers, { values: { key: kw, page: 1, num: 50 } }, function(r) {
+                apiObj.Get(UrlRouter.GetSearchUsers, { values: { realname: kw, p: 1, num: 50 } }, function(r) {
                     kwIdx++;
                     if (r && r.ret === 0 && r.data) {
                         var list = r.data.list || r.data || [];

@@ -1,62 +1,89 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport"
+          content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"/>
     <title>Ta的关注</title>
-    <link rel="stylesheet" type="text/css" href="../../../css/api.2.0.css"/>
-    <link rel="stylesheet" type="text/css" href="../../../css/aui.2.0.css"/>
-
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-
-
-
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { width: 100%; height: 100%; overflow: hidden; }
+        body {
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0f1e 0%, #10182f 25%, #1a1040 50%, #0d1b2a 75%, #0a0f1e 100%);
+            background-size: 400% 400%;
+            animation: flowBg 18s ease infinite;
+        }
+        @keyframes flowBg {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 50% 0%; }
+            50% { background-position: 100% 50%; }
+            75% { background-position: 50% 100%; }
+            100% { background-position: 0% 50%; }
+        }
+        header.navbar {
+            position: relative;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            background: rgba(15, 25, 45, 0.72);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+        }
+        .nav-back {
+            width: 34px; height: 34px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: #e8eef7; font-size: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            transition: transform .16s ease;
+        }
+        .nav-back:active { transform: scale(.88); }
+        .nav-title {
+            flex: 1; text-align: center;
+            font-size: 16px; font-weight: 700; color: #fff;
+            letter-spacing: .5px;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, .5);
+            margin-right: 34px;
+        }
     </style>
-
 </head>
 <body>
-<header class="aui-bar aui-bar-nav">
-    <a class="aui-toolbar-title aui-pull-left titlea" tapmode onclick="api.closeWin();">
-        <span class="aui-iconfont aui-icon-left" tapmode onclick='api.closeWin();'></span><b style="font-weight: normal" class="title">Ta的粉丝</b>
-    </a>
+<header class="navbar">
+    <div class="nav-back" tapmode onclick="api.closeWin();">
+        <i class="fa-solid fa-chevron-left"></i>
+    </div>
+    <b class="nav-title title">Ta的粉丝</b>
 </header>
 </body>
 
 <script type="text/javascript" src="../../../script/api.js"></script>
 <script type="text/javascript" src="../../../script/12XueApi_Router.js"></script>
 <script type="text/javascript">
-
     apiready = function () {
         var fans = api.pageParam.fans;
-
-        if(fans == 'no'){
-            $api.text($api.dom('.title'),"Ta的关注");
+        if (fans == 'no') {
+            $api.text($api.dom('.title'), "Ta的关注");
         }
-
 
         var header = document.querySelector('header');
 
-//        $api.fixStatusBar(header);
-        api.setStatusBarStyle({
-            style: 'light'
-        });
+        api.setStatusBarStyle({ style: 'light' });
 
         var headerH = $api.offset(header).h;
 
         api.openFrame({
             name: 'attention_frm',
             url: 'attention_frm.html',
-            rect: {
-                x: 0,
-                y: headerH,
-                w: 'auto',
-                h: 'auto'
-            },
-            pageParam: {fans: api.pageParam.fans,otheruid:api.pageParam.otheruid},
+            rect: { x: 0, y: headerH, w: 'auto', h: 'auto' },
+            pageParam: { fans: api.pageParam.fans, otheruid: api.pageParam.otheruid },
             bounces: false
         });
-
     }
-
 </script>
 
 </html>

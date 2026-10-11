@@ -1,204 +1,124 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport"
+          content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"/>
+    <title>关注列表</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" type="text/css" href="../../../css/api.2.0.css"/>
-    <link rel="stylesheet" type="text/css" href="../../../css/aui.2.0.css"/>
     <link rel="stylesheet" type="text/css" href="../../../css/aui-pull-refresh.css"/>
     <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { width: 100%; height: 100%; }
         body {
-            background: #f2f2f2
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0f1e 0%, #10182f 25%, #1a1040 50%, #0d1b2a 75%, #0a0f1e 100%);
+            background-size: 400% 400%;
+            animation: flowBg 18s ease infinite;
+            color: #e8eef7;
+            overflow-x: hidden;
         }
-
-        .aui-content {
-            width: 80%;
-            margin: 0 auto
+        @keyframes flowBg {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 50% 0%; }
+            50% { background-position: 100% 50%; }
+            75% { background-position: 50% 100%; }
+            100% { background-position: 0% 50%; }
         }
-
-        .aui-card-list-user-avatar {
-            width: 3rem;
-            height: 3rem;
-            position: relative;
+        /* 下拉刷新容器 */
+        .aui-refresh-content { min-height: 100%; padding: 14px 0 40px; }
+        .pull-refresh-text { color: #8b9bb4; }
+        /* 列表 */
+        .aui-list { list-style: none; }
+        .aui-list:before, .aui-list:after { display: none; }
+        .aui-list li { margin: 0; }
+        /* 用户卡片 —— 液态玻璃 */
+        .user-card {
+            display: flex;
+            align-items: center;
+            margin: 0 14px 14px;
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(20, 30, 50, 0.55);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
+            transition: transform .16s ease, border-color .2s ease;
         }
-        .sex {
-            color: dodgerblue;
-            top: 55px;
-            position: absolute;
-            right: 10px;
-            text-align: right;
-            font-size: 1.1rem;width: 0.75rem;
-            height: 0.75rem;
-            background-color: white;
-            line-height: 0.8rem;
-            border-radius: 60%;
+        .user-card:active { transform: scale(.985); border-color: rgba(86, 219, 219, .45); }
+        /* 头像 */
+        .uc-avatar { position: relative; width: 56px; height: 56px; flex: 0 0 56px; margin-right: 13px; }
+        .uc-avatar img {
+            width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
+            border: 2px solid rgba(86, 219, 219, .5);
+            box-shadow: 0 0 0 4px rgba(86, 219, 219, .08);
+            background: rgba(255, 255, 255, .06);
         }
-
-        .unsex {
-            color: #e91e63;
-            top: 55px;
-            position: absolute;
-            right: 10px;
-            text-align: right;
-            font-size: 1.1rem;width: 0.75rem;
-            height: 0.75rem;
-            background-color: white;
-            line-height: 0.8rem;
-            border-radius: 60%;
+        .uc-sex {
+            position: absolute; right: -3px; bottom: -3px;
+            width: 21px; height: 21px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 10px;
+            background: rgba(15, 25, 45, .95);
+            border: 2px solid rgba(255, 255, 255, .28);
         }
-        .followAvatar {
-            width: 4rem;
-            height: 4rem;
+        .uc-sex.male { color: #42a5f5; }
+        .uc-sex.female { color: #ec407a; }
+        /* 主体信息 */
+        .uc-main { flex: 1; min-width: 0; }
+        .uc-top { display: flex; align-items: center; }
+        .uc-name {
+            font-size: 15.5px; font-weight: 700; color: #fff;
+            max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
-
-        .aui-label {
-            padding: 0.1rem 0.25rem;
-            vertical-align: middle;
-            margin-bottom: 0.2rem;
+        .uc-rank {
+            margin-left: 6px; font-size: 10px; padding: 1px 7px; border-radius: 999px; font-weight: 600;
+            background: linear-gradient(135deg, rgba(86, 219, 219, .25), rgba(120, 140, 255, .25));
+            border: 1px solid rgba(86, 219, 219, .45); color: #7ee7e7;
         }
-
-        .aui-card-list {
-            margin-bottom: 0;
-            min-height: 5rem;
+        .uc-ident { margin-left: 6px; font-size: 11px; color: #8b9bb4; }
+        .uc-row { margin-top: 5px; font-size: 12px; color: #9fb0c8; line-height: 1.3; word-break: break-all; }
+        .uc-row i.lead { color: #56dbdb; font-size: 11px; margin-right: 5px; }
+        .uc-row .uc-uname { color: #dbe6f5; }
+        .uc-uid-val { color: #7ee7e7; font-family: ui-monospace, Menlo, Consolas, monospace; }
+        .uc-icons { margin-left: 2px; }
+        .uc-copy { color: #7b8ba3; padding: 2px 6px; font-size: 13px; }
+        .uc-copy:active { color: #56dbdb; }
+        /* 关注按钮 */
+        .uc-btn {
+            flex: 0 0 auto; align-self: center; margin-left: 10px;
+            padding: 7px 13px; border-radius: 999px;
+            font-size: 12.5px; font-weight: 700; white-space: nowrap;
+            display: flex; align-items: center;
+            color: #04222a; background: linear-gradient(135deg, #56dbdb, #3ec9c9);
+            box-shadow: 0 6px 18px rgba(86, 219, 219, .32);
+            transition: transform .14s ease;
         }
-
-        .aui-card-list-user-avatar img {
-            height: 90%;
-            max-height: 90%;
-            width: 90%;
-            max-width: 90%;
+        .uc-btn:active { transform: scale(.94); }
+        .uc-btn i { margin-right: 5px; font-size: 11px; }
+        .uc-btn.following {
+            color: #e8eef7; background: rgba(255, 255, 255, .10);
+            border: 1px solid rgba(255, 255, 255, .28); box-shadow: none;
         }
-
-        .btn-follow {
-            font-size: 14px;
-            line-height: 1;
-            text-decoration: none;
-            position: absolute;
-            top: 30px;
-            display: inline-block;
-            -webkit-transform: translateY(-50%);
-            transform: translateY(-50%);
-            right: 10px;
-            -webkit-font-smoothing: antialiased;
-            color: #fff;
-            padding-top: 5px;
-            padding-bottom: 5px;
-        }
-
-        .aui-grid [class*=aui-col-] {
-            padding: 0.2rem 0;
-        }
-
-        .aui-grid .aui-grid-label {
-            margin-top: 0;
-        }
-
-        .aui-grid .aui-iconfont {
-            font-size: 0.7rem;
-        }
-
-        .aui-card-list-content-padded .content-text img, .aui-card-list-content-padded .forward-content-text img {
-            width: inherit;
-            display: inline-block;
-        }
-
-        .aui-label-info {
-            background-color: #6b8fec;
-        }
-
-        .aui-card-list-content {
-            padding: 0.1rem 0;
-        }
-
-        /*名字过长会与右侧关注重合 8-15 朱震*/
-        .aui-text-primaryDiv {
-            padding-right: 90px;
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-        }
-
-        .username {
-            max-width: 6rem;
-            float: left;
-            display: block;
-        }
-
-        .aui-list:before {
-            height: 0px;
-        }
-
-        .aui-list:after {
-            height: 0px;
-        }
-
-        .aui-list li {
-            margin: 10px 0px;
-        }
-        .aui-text-primary{
-            max-width: 44%;
-            height: 1.2rem;
-            overflow: hidden;
-            display: inline-block;
-            vertical-align: bottom;  white-space:nowrap;  text-overflow:ellipsis;
-        }
-        .aui-label-info{ margin: 0 10px; margin-bottom: 3px;}
+        /* 空数据 */
+        .no-data { display: none; height: 100%; }
+        .no-data .nd-inner { padding-top: 18vh; text-align: center; }
+        .no-data img { width: 30%; opacity: .55; }
+        .no-data .nd-tip { margin-top: 2vh; color: #7b8ba3; font-size: 14px; }
     </style>
 </head>
 <body>
 <section class="aui-refresh-content">
-    <div class="aui-content">
-        <ul class="aui-list">
-
-            <!--<li class="aui-card-list aui-border-b">-->
-                <!--<div class="aui-card-list-header aui-card-list-user">-->
-                    <!--<div class="aui-card-list-user-avatar followAvatar">-->
-                        <!--<img src="test.png" class="aui-img-round"/>-->
-                    <!--</div>-->
-                    <!--<div class="aui-font-size-16">-->
-                        <!--<div class="aui-text-primary">我是乔帮主我是乔帮主我是乔帮主我是乔帮主我是乔帮主我是乔帮主 </div>-->
-                        <!--<span class="aui-label aui-label-info">V3 </span>-->
-                        <!--<span class="identitytype">（学生）</span>-->
-                    <!--</div>-->
-                    <!--<div class="aui-card-list-content aui-text-default aui-invisible" style="display: block;opacity:0;">-->
-                        <!--<span>初中 数学</span></div>-->
-                    <!--<div class="aui-card-list-content aui-text-default" style="display: block;font-size:12px;">烟台第五中学-->
-                    <!--</div><div class="aui-btn aui-btn-warning aui-btn-infome" onclick="concern(this)">-->
-                         <!--<span class="aui-iconfont aui-icon-add"></span>关注</div>-->
-                <!--</div>-->
-            <!--</li>-->
-
-            <!--<li class="aui-card-list aui-border-b">-->
-                <!--<div class="aui-card-list-header aui-card-list-user">-->
-                    <!--<div class="aui-card-list-user-avatar followAvatar">-->
-                        <!--<img src="test.png" class="aui-img-round"/>-->
-                    <!--</div>-->
-                    <!--<div class="aui-card-list-user-name aui-font-size-16">-->
-                        <!--<div class="aui-text-primary">我是乔帮主我是乔帮主我是乔帮主我是乔帮主我是乔帮主我是乔帮主 <span-->
-                                <!--class="aui-label aui-label-info">V3</span><span-->
-                                <!--class="identitytype">（老师）</span></div>-->
-                    <!--</div>-->
-                    <!--<div class="aui-card-list-content aui-text-default" style="display: flex"><span>初中 数学</span></div>-->
-                    <!--<div class="aui-card-list-content aui-text-default" style="display: flex;font-size:12px;">烟台第五中学-->
-                    <!--</div>-->
-
-                    <!--<div class="aui-btn btn-follow aui-btn-warning"><span class="aui-iconfont aui-icon-add"></span>关注-->
-                    <!--</div>-->
-                <!--</div>-->
-            <!--</li>-->
-
-        </ul>
-    </div>
-    <div style="width: 100%;height: 1px"></div>
+    <ul class="aui-list"></ul>
 </section>
-<div class="no-data" style="display: none;height: 100%;">
-    <div style="height: 35%;"></div>
-    <div style="margin: 0 auto 0px auto;text-align: center">
-        <img src="../../../image/stuHomePad/noContent.png" style="width:30%">
+<div class="no-data">
+    <div class="nd-inner">
+        <img src="../../../image/stuHomePad/noContent.png">
+        <div class="nd-tip">暂无数据</div>
     </div>
 </div>
 </body>
-
 
 <script type="text/javascript" src="../../../script/api.js"></script>
 <script type="text/javascript" src="../../../script/12XueApi_SDK.js"></script>
@@ -206,18 +126,16 @@
 <script type="text/javascript" src="attention.js"></script>
 <script type="text/javascript" src="../../../script/aui-pull-refresh.js"></script>
 <script type="text/javascript">
-
     var page = 1;
     var otheruid;
     var fans;
     var totalPage;
     apiready = function () {
-
         otheruid = api.pageParam.otheruid;
         fans = api.pageParam.fans;
         getfanslist();
 
-        //下拉刷新
+        // 下拉刷新
         var pullRefresh = new auiPullToRefresh({
             container: document.querySelector('.aui-refresh-content'),
             triggerDistance: 100
@@ -226,34 +144,23 @@
                 setTimeout(function () {
                     page = 1;
                     getfanslist();
-                    pullRefresh.cancelLoading(); //刷新成功后调用此方法隐藏
+                    pullRefresh.cancelLoading();
                 }, 500)
             }
         });
-        //下拉到底部的监听
+        // 触底加载
         api.addEventListener({
             name: 'scrolltobottom',
-            extra: {
-                threshold: 0            //设置距离底部多少距离时触发，默认值为0，数字类型
-            }
+            extra: { threshold: 0 }
         }, function (ret, err) {
             page++;
-            if(page>totalPage){
-                api.toast({
-                    msg: '已加载全部',
-                    duration: 2000,
-                    location: 'bottom'
-                });
+            if (page > totalPage) {
+                api.toast({ msg: '已加载全部', duration: 2000, location: 'bottom' });
                 return;
             }
             getfanslist();
         });
-
-
     };
-
-
 </script>
-
 
 </html>

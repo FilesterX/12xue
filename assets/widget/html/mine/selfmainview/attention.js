@@ -1,5 +1,6 @@
 /**
  * Created by bingo on 16/6/14.
+ * 关注 / 粉丝 列表 —— 液态玻璃个人主页风格
  */
 var apiObj = new GridOpenApi(UrlDomain, source, version);
 apiObj.SetAuthToken($api.getStorage("token"));
@@ -14,11 +15,8 @@ function getfanslist() {
 
     var params = {};
     params['p'] = page;
-//    params["num"] = 10;
-
     params['uid'] = $api.getStorage("uid");
     params['otheruid'] = otheruid;
-
 
     var fans = api.pageParam.fans;
     var Url = '';
@@ -33,7 +31,7 @@ function getfanslist() {
         values: params
     }, function (ret, err) {
 
-        if (ret.ret == 0) {
+        if (ret && ret.ret == 0) {
             api.hideProgress();
             api.refreshHeaderLoadDone();
             totalPage = ret.totalpage;
@@ -44,11 +42,7 @@ function getfanslist() {
                     showNoData();
                 } else {
                     page--;
-                    api.toast({
-                        msg: '已加载全部',
-                        duration: 2000,
-                        location: 'bottom'
-                    });
+                    api.toast({ msg: '已加载全部', duration: 2000, location: 'bottom' });
                 }
             } else {
                 if (page == 1) {
@@ -61,33 +55,22 @@ function getfanslist() {
                     if (data[i].xxmc && data[i].face && data[i].realname) {
                         html = html + dealData(i);
                     } else {
-                        html = html  + '<li class="aui-card-list aui-border-b">' +
-                            '<div class="aui-card-list-header aui-card-list-user">' +
-                            '<div class="aui-card-list-user-avatar followAvatar">' + '<img src="http://k12.12xue.com/Common/images/face/middle/online_teacher_1.jpg" class="aui-img-round"/>' +
-                            '</div>' +
-                            '<div class="aui-font-size-16">' +
-                            '<div class="aui-text-primary" >' + '帐号异常' + '</div>' + '<span class="aui-label aui-label-info">' + '</span>' + '<span class="identitytype">' + '</span>' +
-                            '</div>' +
-                            '<div class="aui-card-list-content aui-text-default aui-invisible" style="display: block;opacity:0;">' + '<span>'  + '</span>' + '</div>' +
-                            '<div class="aui-card-list-content aui-text-default" style="display: block; ">'  + '</div>' +
-                            '<div class="aui-btn btn-follow aui-btn-warning aui-btn-outlined" otherUid= ' + data[i].uid + '  onclick="concern(this)">' + '取消关注' + '</div>' +
-                            '</div>' +
-                            '</li>';
+                        html = html + abnormalItem(i);
                     }
                 }
                 $api.html($api.dom('.aui-list'), html);
-                $api.css($api.dom(".nodata"), 'display:none');
+                $api.css($api.dom(".no-data"), 'display:none');
                 $api.css($api.dom("ul"), "display:block");
+                if (api.parseTapmode) { api.parseTapmode(); }
             }
         } else {
             api.hideProgress();
-            //无数据
             if (page == 1) {
                 showNoData();
             } else {
                 page--;
                 api.toast({
-                    msg: ret.msg,
+                    msg: (ret && ret.msg) || (err && err.msg) || '加载失败',
                     duration: 2000,
                     location: 'bottom'
                 });
@@ -95,218 +78,181 @@ function getfanslist() {
         }
     })
 }
+
+// 身份文案
+function identityText(identitytype) {
+    if (identitytype == '2') return '老师';
+    if (identitytype == '4') return '家长';
+    return '学生';
+}
+
+// 防御式取用户名（不同接口字段名可能不同）
+function pickUsername(item) {
+    return item.username || item.account || item.user_name || item.useraccount || item.nickname || '';
+}
+
+// 性别角标
+function sexBadge(item) {
+    if (item.sex == 1) return '<div class="uc-sex male"><i class="fa-solid fa-mars"></i></div>';
+    if (item.sex == 2) return '<div class="uc-sex female"><i class="fa-solid fa-venus"></i></div>';
+    return '';
+}
+
+// 关注 / 取消关注 按钮
+function followBtnHtml(item) {
+    var uid = item.uid;
+    if (!uid || uid == $api.getStorage("uid")) return '';
+    var following = (item.follow === true || item.follow === 1 || item.follow === '1' || item.follow === 'true');
+    var cls = following ? 'uc-btn following' : 'uc-btn';
+    var icon = following ? 'fa-solid fa-user-check' : 'fa-solid fa-user-plus';
+    var label = following ? '取消关注' : '关注';
+    return '<div class="' + cls + '" follow="' + (following ? 'true' : 'false') + '" otherUid="' + uid +
+        '" tapmode onclick="concern(this,event)"><i class="' + icon + '"></i><span>' + label + '</span></div>';
+}
+
 function dealData(i) {
-    var html;
     var item = data[i];
-    var str = '';
-    if (item.identitytype == '2') {
-        str = '(老师)';
-    } else if (item.identitytype == '4') {
-        str = '(家长)';
-    } else {
-        str = '(学生)';
-    }
+    var str = identityText(item.identitytype);
 
+    // 学校
     var xxmc = '';
-
-    if(item.identitytype == '4'){
-        if(item.child&&item.child.length >0){
-            xxmc = item.child[0].xxmc;
-        }else {
-            xxmc = "暂无学校信息";
-        }
-    }else {
-        if (item.xxmc == "") {
-            xxmc = "暂无学校信息";
-        } else {
-            xxmc = item.xxmc;
-        }
+    if (item.identitytype == '4') {
+        xxmc = (item.child && item.child.length > 0)
+            ? (item.child[0].xxmc || '暂无学校信息')
+            : '暂无学校信息';
+    } else {
+        xxmc = item.xxmc || '暂无学校信息';
     }
 
-
-
-    var btnhtml = '';
-
-
-    // if (ret.follow == true) {
-    //
-    //     btnhtml = '<div class="aui-btn  aui-btn-outlined" onclick="concern(this)">' + '取消关注' + '</div>';
-    // } else {
-    //
-    //     btnhtml = '<div class="aui-btn aui-btn-warning aui-btn-infome" onclick="concern(this)">'
-    //         +'<span class="aui-iconfont aui-icon-add">'+'</span>'+'关注'+'</div>';
-    //
-    // }
-
-    // alert(JSON.stringify(item));
-
-    var array = item.allclass;
+    // 班级
+    var array = item.allclass || [];
     var sstr = '';
-    for (var i = 0; i < array.length; i++) {
-        if(array[i].length>10)
-        {
-            array[i]=array[i].substring(0,10)+'...';
-        }
-        sstr += array[i];
-        if(array.length==0||i==array.length-1)
-            sstr+=' ';
-        else
-        {
-            sstr += '、';
-        }
+    for (var k = 0; k < array.length; k++) {
+        var one = array[k];
+        if (one && one.length > 10) one = one.substring(0, 10) + '...';
+        sstr += one;
+        sstr += (k == array.length - 1) ? '' : '、';
+    }
+    var schoolLine = xxmc + (sstr ? '  ·  ' + sstr : '');
 
+    // 用户名（可为空则不显示该行）
+    var uname = pickUsername(item);
+    var unameRow = '';
+    if (uname && uname != item.realname) {
+        unameRow = '<div class="uc-row"><i class="fa-solid fa-at lead"></i><span class="uc-uname">' +
+            escapeHtml(uname) + '</span></div>';
     }
 
+    // UID 行（始终显示）
+    var uidRow = '<div class="uc-row"><i class="fa-solid fa-hashtag lead"></i>UID：<span class="uc-uid-val">' +
+        escapeHtml(item.uid) + '</span>' +
+        '<i class="fa-regular fa-copy uc-copy" tapmode onclick="copyUid(event,\'' + escAttr(item.uid) + '\')"></i>' +
+        '</div>';
 
-    if (item.uid == $api.getStorage("uid")) {
-
-    } else {
-        if (item.follow == true) {
-            btnhtml = '<div class="aui-btn btn-follow aui-btn-warning aui-btn-outlined" follow=' + item.follow + ' otherUid= ' + item.uid + ' onclick="concern(this)">' + '取消关注' + '</div>';
-        } else {
-            btnhtml = '<div class="aui-btn btn-follow aui-btn-warning " follow=' + item.follow + ' otherUid= ' + item.uid + ' onclick="concern(this)">' + '<span class="aui-iconfont aui-icon-add">' + '</span>' + '关注' + '</div>';
-        }
-    }
-
-    if (item.xxmc == "") {
-        if (item.sex == 1) {
-            var sexhtml = '<div class= "aui-iconfont aui-icon-mail sex"></div>';
-        } else if (item.sex ==2) {
-            var sexhtml = '<div class= "aui-iconfont aui-icon-femail unsex"></div>';
-        } else {
-            var sexhtml ="";
-        }
-        html = '<li class="aui-card-list aui-border-b">' +
-            '<div class="aui-card-list-header aui-card-list-user">' +
-            '<div class="aui-card-list-user-avatar followAvatar">' +
-           sexhtml+ '<img src="' + item.face + '" class="aui-img-round"/>' +
+    return '<li>' +
+        '<div class="user-card" tapmode onclick="openProfile(event,\'' + escAttr(item.uid) + '\')">' +
+            '<div class="uc-avatar">' + sexBadge(item) +
+                '<img src="' + escapeAttrUrl(item.face) + '">' +
             '</div>' +
-            '<div class="aui-font-size-16">' +
-            '<div class="aui-text-primary" >' + item.realname + '</div>' + '<span class="aui-label aui-label-info">' + item.rank + '</span>' + '<span class="identitytype">' + str + '</span>' +
+            '<div class="uc-main">' +
+                '<div class="uc-top">' +
+                    '<span class="uc-name">' + escapeHtml(item.realname) + '</span>' +
+                    (item.rank ? '<span class="uc-rank">' + escapeHtml(item.rank) + '</span>' : '') +
+                    '<span class="uc-ident">（' + str + '）</span>' +
+                '</div>' +
+                unameRow +
+                uidRow +
+                '<div class="uc-row"><i class="fa-solid fa-school lead"></i>' + escapeHtml(schoolLine) + '</div>' +
             '</div>' +
-            '<div class="aui-card-list-content aui-text-default " style="display: block; ">' + '<span style="white-space: nowrap;text-overflow: ellipsis;overflow: hidden;word-break: break-all ">' + xxmc + '</span>' + '</div>' +
-            '<div class="aui-card-list-content aui-text-default aui-invisible" style="display: block;opacity:0;">' + xxmc + '</div>' +
-            btnhtml +
-            '</div>' +
-            '</li>';
-
-
-    } else {
-
-        if (sstr == "") {
-            if (item.sex == 1) {
-                var sexhtml = '<div class= "aui-iconfont aui-icon-mail sex"></div>';
-            } else if (item.sex == 2) {
-                var sexhtml = '<div class= "aui-iconfont aui-icon-femail unsex"></div>';
-            } else {
-                var sexhtml ="";
-            }
-            html = '<li class="aui-card-list aui-border-b">' +
-                '<div class="aui-card-list-header aui-card-list-user">' +
-                '<div class="aui-card-list-user-avatar followAvatar">' +
-                sexhtml+'<img src="' + item.face + '" class="aui-img-round"/>' +
-                '</div>' +
-                '<div class="aui-font-size-16">' +
-                '<div class="aui-text-primary" >' + item.realname + '</div>' + '<span class="aui-label aui-label-info">' + item.rank + '</span>' + '<span class="identitytype">' + str + '</span>' +
-                '</div>' +
-                '<div class="aui-card-list-content aui-text-default "style="display: flex; ">' + '<span style="white-space: nowrap;text-overflow: ellipsis;overflow: hidden;word-break: break-all ">' + xxmc + '</span>' + '</div>' +
-                '<div class="aui-card-list-content aui-text-default aui-invisible"  style="display: flex;">' + xxmc + '</div>' +
-                btnhtml +
-                '</div>' +
-                '</li>';
-        } else {
-            if (item.sex == 1) {
-                var sexhtml = '<div class= "aui-iconfont aui-icon-mail sex"></div>';
-            } else if (item.sex == 2) {
-                var sexhtml = '<div class= "aui-iconfont aui-icon-femail unsex"></div>';
-            } else {
-                var sexhtml ="";
-            }
-            html = '<li class="aui-card-list aui-border-b">' +
-                '<div class="aui-card-list-header aui-card-list-user">' +
-                '<div class="aui-card-list-user-avatar followAvatar">' +
-                sexhtml+'<img src="' + item.face + '" class="aui-img-round"/>' +
-                '</div>' +
-                '<div class="aui-font-size-16">' +
-                '<div class="aui-text-primary" >' + item.realname + '</div>' + '<span class="aui-label aui-label-info">' + item.rank + '</span>' + '<span class="identitytype">' + str + '</span>' +
-                '</div>' +
-                '<div class="aui-card-list-content aui-text-default" style="display: flex">' + '<span style="white-space: nowrap;text-overflow: ellipsis;overflow: hidden;word-break: break-all ">' + xxmc + '</span>' + '</div>' +
-                '<div class="aui-card-list-content aui-text-default" style="display: block; display: -webkit-box;-webkit-box-orient: vertical;-webkit-line-clamp: 3;overflow: hidden;">' + sstr + '</div>' +
-                btnhtml +
-                '</div>' +
-                '</li>';
-        }
-
-
-    }
-
-
-    return html;
-
+            followBtnHtml(item) +
+        '</div>' +
+        '</li>';
 }
 
-function concern(concern) {
-
-
-    var uid = $api.attr(concern, 'otherUid');
-    // alert(uid);
-    var follow = $api.attr(concern, 'follow');
-    if ($api.text(concern) != '取消关注') {
-
-        apiObj.SetAuthToken($api.getStorage("token"));
-        apiObj.Put(UrlRouter.FollowUser, {
-            values: {
-                type: 1,
-                followuid: uid
-            }
-        }, function (ret, err) {
-            if (ret) {
-                if (ret.ret == 0) {
-                    $api.text(concern, "取消关注");
-                    $api.addCls(concern, 'aui-btn-outlined');
-                    api.sendEvent({
-                        name: 'reloadNum'
-                    });
-
-                } else {
-                    // //alert(ret.msg);
-                }
-            } else {
-                //
-            }
-        });
-
-
-    } else {
-
-        apiObj.SetAuthToken($api.getStorage("token"));
-        apiObj.Put(UrlRouter.FollowUser, {
-            values: {
-                type: 0,
-                followuid: uid
-            }
-        }, function (ret, err) {
-            if (ret) {
-                if (ret.ret == 0) {
-                    $api.removeCls(concern, 'aui-btn-outlined');
-                    $api.html(concern, '<span class="aui-iconfont aui-icon-add"></span>关注');
-                    api.sendEvent({
-                        name: 'reloadNum'
-                    });
-                } else {
-                    // //alert(ret.msg);
-                }
-            } else {
-                //
-            }
-        });
-
-
-    }
-
-
+// 帐号异常项
+function abnormalItem(i) {
+    var item = data[i];
+    var uid = item.uid || '';
+    return '<li>' +
+        '<div class="user-card">' +
+            '<div class="uc-avatar">' +
+                '<img src="http://k12.12xue.com/Common/images/face/middle/online_teacher_1.jpg">' +
+            '</div>' +
+            '<div class="uc-main">' +
+                '<div class="uc-top"><span class="uc-name">帐号异常</span></div>' +
+                (uid ? ('<div class="uc-row"><i class="fa-solid fa-hashtag lead"></i>UID：<span class="uc-uid-val">' +
+                    escapeHtml(uid) + '</span>' +
+                    '<i class="fa-regular fa-copy uc-copy" tapmode onclick="copyUid(event,\'' + escAttr(uid) + '\')"></i></div>') : '') +
+            '</div>' +
+            (uid && uid != $api.getStorage("uid")
+                ? '<div class="uc-btn following" follow="true" otherUid="' + uid +
+                  '" tapmode onclick="concern(this,event)"><i class="fa-solid fa-user-check"></i><span>取消关注</span></div>'
+                : '') +
+        '</div>' +
+        '</li>';
 }
 
+// 打开个人主页（复用个人主页 UI）
+function openProfile(e, uid) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    if (e && e.preventDefault) e.preventDefault();
+    if (!uid) return;
+    api.openWin({
+        name: 'profile_page_' + uid,
+        url: '../../personPad/frame-profile-page.html',
+        pageParam: { otheruid: uid }
+    });
+}
+
+// 复制 UID
+function copyUid(e, uid) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    if (e && e.preventDefault) e.preventDefault();
+    if (!uid) return;
+    try {
+        api.setClipboard({ text: String(uid) });
+        api.toast({ msg: '已复制 UID: ' + uid, duration: 1500, location: 'bottom' });
+    } catch (err) {
+        api.toast({ msg: 'UID: ' + uid, duration: 2000, location: 'bottom' });
+    }
+}
+
+// 关注 / 取消关注
+function concern(el, e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    if (e && e.preventDefault) e.preventDefault();
+    var uid = $api.attr(el, 'otherUid');
+    if (!uid) return;
+    var attr = el.getAttribute('follow');
+    var following = (attr === 'true' || attr === '1');
+    var typeVal = following ? 0 : 1;
+    el.style.pointerEvents = 'none';
+
+    apiObj.SetAuthToken($api.getStorage("token"));
+    apiObj.Put(UrlRouter.FollowUser, {
+        values: { type: typeVal, followuid: uid }
+    }, function (ret, err) {
+        el.style.pointerEvents = 'auto';
+        if (ret && ret.ret == 0) {
+            if (following) {
+                el.setAttribute('follow', 'false');
+                $api.removeCls(el, 'following');
+                el.innerHTML = '<i class="fa-solid fa-user-plus"></i><span>关注</span>';
+            } else {
+                el.setAttribute('follow', 'true');
+                $api.addCls(el, 'following');
+                el.innerHTML = '<i class="fa-solid fa-user-check"></i><span>取消关注</span>';
+            }
+            api.sendEvent({ name: 'reloadNum' });
+        } else {
+            api.toast({
+                msg: (ret && ret.msg) || (err && err.msg) || '操作失败',
+                duration: 2000,
+                location: 'bottom'
+            });
+        }
+    });
+}
 
 function signClick(sign) {
     var uid = $api.attr(sign, 'uid');
@@ -353,8 +299,21 @@ function signPar(signature, i) {
     return html;
 }
 
-
 function showNoData() {
     $api.css($api.dom(".no-data"), 'display:block;');
+}
 
+// ========== 转义工具 ==========
+function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+// 用于塞进 onclick="..." 单引号内的字符串
+function escAttr(s) {
+    return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+// URL 仅转义引号，保持原有编码
+function escapeAttrUrl(u) {
+    return String(u == null ? '' : u).replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }

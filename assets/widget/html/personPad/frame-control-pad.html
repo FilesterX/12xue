@@ -173,6 +173,17 @@
             background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.08); display: block;
         }
         .media-preview.wide { width: 32vw; height: 14vw; }
+        /* 跨校列表：头像 + 名字（用户名）两行布局 */
+        .user-item .uav {
+            width: 7.5vw; height: 7.5vw; border-radius: 50%; object-fit: cover;
+            margin-right: 2vw; flex-shrink: 0; background: rgba(0,0,0,0.06);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        .user-item .uinfo { flex: 1; min-width: 0; }
+        .user-item .uline1 {
+            display: flex; justify-content: space-between; align-items: center; width: 100%;
+        }
+        .user-item .uname .un { color: #9aa7b8; font-size: 1.2vw; font-style: normal; }
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-thumb { border-radius: 10px; background: #56DBDB; }
     </style>
@@ -349,10 +360,17 @@
         <span>跨校找同学（全国搜索）</span>
     </div>
     <div class="sec-bd">
-        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">按姓名搜索全平台用户：学校ID 留空即跨校全国搜索，填了就只看该校。</p>
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">找别的学校的同学：数据源选「跨校扫描」可拉到外校学生（含用户名）。</p>
         <div class="row">
-            <label>姓名</label>
-            <input type="text" id="csName" placeholder="输入真实姓名（支持部分匹配）">
+            <label>数据源</label>
+            <div class="identity-seg" id="csSource">
+                <span class="seg on" data-src="search" tapmode onclick="pickSource(this)">姓名搜索</span>
+                <span class="seg" data-src="scan" tapmode onclick="pickSource(this)">跨校扫描</span>
+            </div>
+        </div>
+        <div class="row">
+            <label>姓名/关键词</label>
+            <input type="text" id="csName" placeholder="支持部分匹配；跨校扫描可留空拉全部">
         </div>
         <div class="row">
             <label>身份</label>
@@ -365,7 +383,7 @@
         </div>
         <div class="row">
             <label>学校ID</label>
-            <input type="text" id="csSchool" placeholder="留空 = 跨校全国搜索">
+            <input type="text" id="csSchool" placeholder="留空 = 跨校全国搜索（仅姓名搜索用）">
         </div>
         <div class="btn-row">
             <span class="btn btn-teal btn-sm" tapmode onclick="searchCrossSchool(1)">
@@ -2225,6 +2243,7 @@
     // ========== 跨校找同学（全国搜索） ==========
     var crossPage = 1;
     var crossKw = '';
+    var crossAccum = [];   // 跨校扫描累积结果
     var IDENTITY_CN = { '2': '老师', '3': '学生', '4': '家长' };
 
     function pickIdentity(el) {
@@ -2238,6 +2257,18 @@
         return on ? (on.getAttribute('data-code') || '') : '';
     }
 
+    function pickSource(el) {
+        var segs = document.querySelectorAll('#csSource .seg');
+        for (var i = 0; i < segs.length; i++) segs[i].classList.remove('on');
+        el.classList.add('on');
+        crossPage = 1; crossAccum = [];
+    }
+
+    function currentSource() {
+        var on = document.querySelector('#csSource .seg.on');
+        return on ? (on.getAttribute('data-src') || 'search') : 'search';
+    }
+
     // 一键填入本校 schoolid（本地已有则用本地，否则提示）
     function fillMySchoolid() {
         var sid = $api.getStorage('schoolid') || '';
@@ -2248,13 +2279,19 @@
         });
     }
 
-    // 核心：调用官方 GetSearchUsers，realname=姓名、schoolid 可选（留空即跨校）
+    // 核心入口：按数据源分发
     function searchCrossSchool(page) {
+        if (currentSource() === 'scan') { scanCrossSchool(page); return; }
+        doNameSearch(page);
+    }
+
+    // 数据源一：官方 GetSearchUsers，realname=姓名、schoolid 可选（留空即跨校）
+    function doNameSearch(page) {
         if (!ensureApi()) { showMsg('crossMsg', 'err', 'SDK 未初始化'); return; }
         var name = ($api.trim(document.getElementById('csName').value) || '');
         var schoolid = ($api.trim(document.getElementById('csSchool').value) || '');
         var idtype = currentIdentityCode();
-        if (!name && !schoolid) { showMsg('crossMsg', 'err', '请至少输入姓名或学校ID'); return; }
+        if (!name && !schoolid) { showMsg('crossMsg', 'err', '请至少输入姓名或学校ID（或改用"跨校扫描"）'); return; }
         crossKw = name;
         crossPage = page || 1;
         var values = { realname: name, p: crossPage, num: 20 };
@@ -2272,7 +2309,7 @@
                     showMsg('crossMsg', 'ok', '第 ' + crossPage + ' 页，找到 ' + list.length + ' 人' + (schoolid ? '（限学校 ' + schoolid + '）' : '（跨校结果）'));
                 } else {
                     document.getElementById('crossList').style.display = 'none';
-                    showMsg('crossMsg', 'err', '未找到匹配用户，换个关键词或确认学校ID');
+                    showMsg('crossMsg', 'err', '未找到（该接口常只返回老师）。改用"跨校扫描"可拉到学生/外校用户');
                 }
             } else {
                 showMsg('crossMsg', 'err', '搜索失败: ' + ((ret && ret.msg) || (err && err.msg) || '接口受限'));
@@ -2280,7 +2317,50 @@
         });
     }
 
+    // 数据源二：GetDynamicSearcher(searchtype=school) —— 可返回外校用户（含学生）
+    function scanCrossSchool(page) {
+        if (!ensureApi()) { showMsg('crossMsg', 'err', 'SDK 未初始化'); return; }
+        var key = ($api.trim(document.getElementById('csName').value) || '');
+        crossKw = key;
+        crossPage = page || 1;
+        if (crossPage <= 1) crossAccum = [];
+        api.showProgress({ title: '跨校扫描中...', modal: false });
+        apiObj.SetAuthToken($api.getStorage('token'));
+        apiObj.Get(UrlRouter.GetDynamicSearcher, {
+            values: { key: key, p: crossPage, searchtype: 'school', num: 50 }
+        }, function (ret, err) {
+            api.hideProgress();
+            var list = (ret && (ret.list || (Array.isArray(ret.data) ? ret.data : null))) || [];
+            if (ret && ret.ret == 0 && list.length > 0) {
+                crossAccum = crossAccum.concat(list);
+                renderCrossList(crossAccum);
+                document.getElementById('crossList').style.display = 'block';
+                showMsg('crossMsg', 'ok', '第 ' + crossPage + ' 页 +' + list.length + '，累计 ' + crossAccum.length + ' 人');
+            } else if (crossAccum.length > 0) {
+                showMsg('crossMsg', 'ok', '已到末页，共 ' + crossAccum.length + ' 人');
+            } else {
+                document.getElementById('crossList').style.display = 'none';
+                showMsg('crossMsg', 'err', '未扫描到用户: ' + ((ret && ret.msg) || (err && err.msg) || '接口受限'));
+            }
+        });
+    }
+
     function searchCrossNextPage() { searchCrossSchool(crossPage + 1); }
+
+    // 从任意可能的字段取用户名（登录账号）
+    function _pickUsername(u) {
+        var un = u.username || u.account || u.user_name || u.useraccount || '';
+        if (un) return un;
+        // 回退：从已缓存的本地用户库里按 uid 反查用户名
+        if (u.uid && allUsers && allUsers.length) {
+            for (var i = 0; i < allUsers.length; i++) {
+                if (String(allUsers[i].uid) === String(u.uid)) {
+                    return allUsers[i].username || allUsers[i].account || '';
+                }
+            }
+        }
+        return '';
+    }
 
     function renderCrossList(list) {
         var container = document.getElementById('crossList');
@@ -2288,19 +2368,37 @@
         for (var i = 0; i < list.length; i++) {
             var u = list[i];
             var uid = u.uid || '';
-            var nm = u.realname || u.nickname || u.username || '未知';
+            var nm = u.realname || u.nickname || '未知';
+            var un = _pickUsername(u);
             var tag = IDENTITY_CN[u.identitytype] || '';
+            // 主行：名字（用户名）
+            var nameHtml = hl(nm, crossKw);
+            if (un) nameHtml += ' <em class="un">（' + hl(un, crossKw) + '）</em>';
+            // 副行：身份 · 学校 · 学段/科目 · 关注/粉丝
             var sub = '';
             if (tag) sub += '<span class="tag">' + tag + '</span>';
-            if (u.xxmc) sub += escapeHtml(u.xxmc);
-            if (u.xdmc) sub += (u.xxmc ? ' · ' : '') + escapeHtml(u.xdmc);
+            var bits = [];
+            if (u.xxmc) bits.push(escapeHtml(u.xxmc));
+            if (u.xdmc) bits.push(escapeHtml(u.xdmc));
+            if (u.kmmc) bits.push(escapeHtml(u.kmmc));
+            var st = u.statistics || {};
+            if (st.follownum != null || st.fansnum != null) {
+                bits.push('关注 ' + (st.follownum || 0) + ' · 粉丝 ' + (st.fansnum || 0));
+            }
+            sub += bits.join(' · ');
+            var face = u.face || '';
             html += '<div class="user-item">';
-            html += '<span class="uname">' + hl(nm, crossKw) + '</span>';
-            html += '<span class="uid">' + hl(uid, crossKw) +
+            html += '<img class="uav" src="' + escapeHtml(face) + '" onerror="this.style.visibility=\'hidden\'">';
+            html += '<div class="uinfo">';
+            html += '  <div class="uline1">';
+            html += '    <span class="uname">' + nameHtml + '</span>';
+            html += '    <span class="uid">' + hl(uid, crossKw) +
                     '<i class="fa-regular fa-copy copybtn" tapmode onclick="copyText(event,\'' + escAttr(uid) + '\')"></i>' +
                     '<i class="fa-solid fa-user-plus followbtn" tapmode onclick="followByUid(event,\'' + escAttr(uid) + '\',\'' + escAttr(nm) + '\')"></i>' +
                     '<i class="fa-regular fa-id-card cardbtn" tapmode onclick="viewUserProfile(event,\'' + escAttr(uid) + '\')"></i></span>';
-            if (sub) html += '<span class="usub">' + sub + '</span>';
+            html += '  </div>';
+            if (sub) html += '  <div class="usub">' + sub + '</div>';
+            html += '</div>';
             html += '</div>';
         }
         container.innerHTML = html;
@@ -2462,7 +2560,7 @@
         });
     }
 
-    // 保存个性签名：尝试 PUT /User/data 写入 gxqm 字段（与 jtzz 同通道）
+    // 保存个性签名：PUT /User/info 写入 signature 字段（已验证支持的基础字段）
     function saveSignature() {
         var uid = $api.getStorage('uid');
         if (!uid) { showMsg('profileMsg', 'err', '请先登录'); return; }
@@ -2471,14 +2569,23 @@
         if (!text) { showMsg('profileMsg', 'err', '签名不能为空'); return; }
         apiObj.SetAuthToken($api.getStorage('token'));
         api.showProgress({ title: '保存签名...', modal: false });
-        apiObj.Put(UrlRouter.ChangeUserData, {
-            values: { uid: uid, gxqm: encodeURIComponent(text) }
+        apiObj.Put(UrlRouter.ChangeUserInfo, {
+            values: { uid: uid, signature: encodeURIComponent(text) }
         }, function (ret, err) {
             api.hideProgress();
             if (ret && ret.ret == 0) {
                 showMsg('profileMsg', 'ok', '签名已保存！刷新个人主页可见');
             } else {
-                showMsg('profileMsg', 'err', '保存失败（服务器可能未开放个性签名字段）: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+                // 回退：尝试扩展数据通道写入 gxqm
+                apiObj.Put(UrlRouter.ChangeUserData, {
+                    values: { uid: uid, gxqm: encodeURIComponent(text) }
+                }, function (r2, e2) {
+                    if (r2 && r2.ret == 0) {
+                        showMsg('profileMsg', 'ok', '签名已保存（扩展字段）');
+                    } else {
+                        showMsg('profileMsg', 'err', '保存失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+                    }
+                });
             }
         });
     }

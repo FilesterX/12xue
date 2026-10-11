@@ -2564,28 +2564,35 @@
         var key = 'avatar/' + uid + '/big/' + ts + '.jpg';
         _qiniuUpload(path, key, function (uErr, uKey) {
             if (uErr) { api.hideProgress(); showMsg('profileMsg', 'err', uErr); return; }
+            var pubUrl = QINIU_URL + uKey;
+            function done(tag) {
+                api.hideProgress();
+                var av = document.getElementById('myAvatarPreview');
+                if (av) av.src = path;              // 预览用本地图（即时可见，同生产）
+                $api.setStorage('head_url', pubUrl); // 持久化全局头像（公网URL）
+                api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: path } });
+                showMsg('profileMsg', 'ok', '头像已更新！[' + tag + ']');
+                // 诊断：1.5s 后拉服务端头像核实
+                setTimeout(function () {
+                    apiObj.Get(UrlRouter.GetPortrait, { values: { uid: uid, size: 'b' } }, function (g) {
+                        showMsg('profileMsg', 'ok', '服务端头像=' + ((g && (g.face || g.avatar)) || JSON.stringify(g || {}).slice(0, 120)));
+                    });
+                }, 1500);
+            }
+            // 首选 /User/avatar（移动端头像处理）
             apiObj.Put(UrlRouter.PutPortrait, {
                 values: { uid: uid, avatar: uKey, encryption: ts }
             }, function (p, pe) {
-                api.hideProgress();
-                var dbg = 'ret=' + (p && p.ret) + ' msg=' + ((p && p.msg) || (pe && pe.msg) || '');
-                if (p && p.ret == 0) {
-                    var url = QINIU_URL + uKey;
-                    var av = document.getElementById('myAvatarPreview');
-                    if (av) av.src = path;              // 预览用本地图（即时可见，同生产）
-                    // 持久化全局头像，供主页/个人页读取（否则被默认头像覆盖）
-                    $api.setStorage('head_url', url);
-                    api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: path } });
-                    showMsg('profileMsg', 'ok', '头像已更新！[' + dbg + ']');
-                    // 诊断：1.5s 后拉服务端头像核实
-                    setTimeout(function () {
-                        apiObj.Get(UrlRouter.GetPortrait, { values: { uid: uid, size: 'b' } }, function (g) {
-                            showMsg('profileMsg', 'ok', '服务端头像=' + ((g && (g.face || g.avatar)) || JSON.stringify(g || {}).slice(0, 120)));
-                        });
-                    }, 1500);
-                } else {
-                    showMsg('profileMsg', 'err', '头像保存失败: ' + dbg);
-                }
+                if (p && p.ret == 0) { done('avatar ret=0'); return; }
+                var d1 = 'avatar ret=' + (p && p.ret) + ' msg=' + ((p && p.msg) || (pe && pe.msg) || '');
+                // 回退 /User/face（直接写完整URL）
+                apiObj.Put(UrlRouter.UpdatePortrait, {
+                    values: { uid: uid, face: pubUrl }
+                }, function (p2, pe2) {
+                    if (p2 && p2.ret == 0) { done('face ret=0 | ' + d1); return; }
+                    api.hideProgress();
+                    showMsg('profileMsg', 'err', '头像保存失败: ' + d1 + ' || face ret=' + (p2 && p2.ret) + ' msg=' + ((p2 && p2.msg) || (pe2 && pe2.msg) || ''));
+                });
             });
         });
     }

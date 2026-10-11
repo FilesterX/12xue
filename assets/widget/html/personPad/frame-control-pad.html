@@ -2568,16 +2568,23 @@
                 values: { uid: uid, avatar: uKey, encryption: ts }
             }, function (p, pe) {
                 api.hideProgress();
+                var dbg = 'ret=' + (p && p.ret) + ' msg=' + ((p && p.msg) || (pe && pe.msg) || '');
                 if (p && p.ret == 0) {
                     var url = QINIU_URL + uKey;
                     var av = document.getElementById('myAvatarPreview');
-                    if (av) av.src = url;
+                    if (av) av.src = path;              // 预览用本地图（即时可见，同生产）
                     // 持久化全局头像，供主页/个人页读取（否则被默认头像覆盖）
                     $api.setStorage('head_url', url);
-                    api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: url } });
-                    showMsg('profileMsg', 'ok', '头像已更新！');
+                    api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: path } });
+                    showMsg('profileMsg', 'ok', '头像已更新！[' + dbg + ']');
+                    // 诊断：1.5s 后拉服务端头像核实
+                    setTimeout(function () {
+                        apiObj.Get(UrlRouter.GetPortrait, { values: { uid: uid, size: 'b' } }, function (g) {
+                            showMsg('profileMsg', 'ok', '服务端头像=' + ((g && (g.face || g.avatar)) || JSON.stringify(g || {}).slice(0, 120)));
+                        });
+                    }, 1500);
                 } else {
-                    showMsg('profileMsg', 'err', '头像保存失败: ' + ((p && p.msg) || (pe && pe.msg) || '未知错误'));
+                    showMsg('profileMsg', 'err', '头像保存失败: ' + dbg);
                 }
             });
         });

@@ -1,5 +1,6 @@
 .class public Lcom/apicloud/third/gif/GifTextView;
 .super Landroid/widget/TextView;
+.source "SourceFile"
 
 
 # instance fields
@@ -10,6 +11,7 @@
 .method public constructor <init>(Landroid/content/Context;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
     return-void
@@ -18,10 +20,12 @@
 .method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;)V
     .locals 0
 
+    .line 2
     invoke-direct {p0, p1, p2}, Landroid/widget/TextView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V
 
     const/4 p1, 0x0
 
+    .line 3
     invoke-direct {p0, p2, p1, p1}, Lcom/apicloud/third/gif/GifTextView;->init(Landroid/util/AttributeSet;II)V
 
     return-void
@@ -30,10 +34,12 @@
 .method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V
     .locals 0
 
+    .line 4
     invoke-direct {p0, p1, p2, p3}, Landroid/widget/TextView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V
 
     const/4 p1, 0x0
 
+    .line 5
     invoke-direct {p0, p2, p3, p1}, Lcom/apicloud/third/gif/GifTextView;->init(Landroid/util/AttributeSet;II)V
 
     return-void
@@ -42,8 +48,10 @@
 .method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;II)V
     .locals 0
 
+    .line 6
     invoke-direct {p0, p1, p2, p3, p4}, Landroid/widget/TextView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;II)V
 
+    .line 7
     invoke-direct {p0, p2, p3, p4}, Lcom/apicloud/third/gif/GifTextView;->init(Landroid/util/AttributeSet;II)V
 
     return-void
@@ -52,6 +60,7 @@
 .method private applyGifViewAttributes()V
     .locals 6
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifTextView;->viewAttributes:Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;
 
     iget v0, v0, Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;->mLoopCount:I
@@ -60,8 +69,9 @@
 
     return-void
 
+    .line 4
     :cond_0
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->getCompoundDrawables()[Landroid/graphics/drawable/Drawable;
+    invoke-virtual {p0}, Landroid/widget/TextView;->getCompoundDrawables()[Landroid/graphics/drawable/Drawable;
 
     move-result-object v0
 
@@ -72,45 +82,11 @@
     move v3, v2
 
     :goto_0
-    if-lt v3, v1, :cond_2
+    if-ge v3, v1, :cond_1
 
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->getCompoundDrawablesRelative()[Landroid/graphics/drawable/Drawable;
-
-    move-result-object v4
-
-    array-length v5, v4
-
-    :goto_1
-    if-lt v2, v5, :cond_1
-
-    iget-object v0, p0, Lcom/apicloud/third/gif/GifTextView;->viewAttributes:Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;
-
-    iget v0, v0, Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;->mLoopCount:I
-
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->getBackground()Landroid/graphics/drawable/Drawable;
-
-    move-result-object v1
-
-    invoke-static {v0, v1}, Lcom/apicloud/third/gif/GifViewUtils;->applyLoopCount(ILandroid/graphics/drawable/Drawable;)V
-
-    return-void
-
-    :cond_1
-    aget-object v0, v4, v2
-
-    iget-object v1, p0, Lcom/apicloud/third/gif/GifTextView;->viewAttributes:Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;
-
-    iget v1, v1, Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;->mLoopCount:I
-
-    invoke-static {v1, v0}, Lcom/apicloud/third/gif/GifViewUtils;->applyLoopCount(ILandroid/graphics/drawable/Drawable;)V
-
-    add-int/lit8 v2, v2, 0x1
-
-    goto :goto_1
-
-    :cond_2
     aget-object v4, v0, v3
 
+    .line 5
     iget-object v5, p0, Lcom/apicloud/third/gif/GifTextView;->viewAttributes:Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;
 
     iget v5, v5, Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;->mLoopCount:I
@@ -120,6 +96,44 @@
     add-int/lit8 v3, v3, 0x1
 
     goto :goto_0
+
+    .line 7
+    :cond_1
+    invoke-virtual {p0}, Landroid/widget/TextView;->getCompoundDrawablesRelative()[Landroid/graphics/drawable/Drawable;
+
+    move-result-object v0
+
+    array-length v1, v0
+
+    :goto_1
+    if-ge v2, v1, :cond_2
+
+    aget-object v3, v0, v2
+
+    .line 8
+    iget-object v4, p0, Lcom/apicloud/third/gif/GifTextView;->viewAttributes:Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;
+
+    iget v4, v4, Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;->mLoopCount:I
+
+    invoke-static {v4, v3}, Lcom/apicloud/third/gif/GifViewUtils;->applyLoopCount(ILandroid/graphics/drawable/Drawable;)V
+
+    add-int/lit8 v2, v2, 0x1
+
+    goto :goto_1
+
+    .line 10
+    :cond_2
+    iget-object v0, p0, Lcom/apicloud/third/gif/GifTextView;->viewAttributes:Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;
+
+    iget v0, v0, Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;->mLoopCount:I
+
+    invoke-virtual {p0}, Landroid/view/View;->getBackground()Landroid/graphics/drawable/Drawable;
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Lcom/apicloud/third/gif/GifViewUtils;->applyLoopCount(ILandroid/graphics/drawable/Drawable;)V
+
+    return-void
 .end method
 
 .method private getGifOrDefaultDrawable(I)Landroid/graphics/drawable/Drawable;
@@ -131,16 +145,19 @@
 
     return-object p1
 
+    .line 1
     :cond_0
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->getResources()Landroid/content/res/Resources;
+    invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
 
+    .line 2
     invoke-virtual {v0, p1}, Landroid/content/res/Resources;->getResourceTypeName(I)Ljava/lang/String;
 
     move-result-object v1
 
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->isInEditMode()Z
+    .line 3
+    invoke-virtual {p0}, Landroid/widget/TextView;->isInEditMode()Z
 
     move-result v2
 
@@ -154,6 +171,7 @@
 
     if-eqz v1, :cond_1
 
+    .line 5
     :try_start_0
     new-instance v1, Lcom/apicloud/third/gif/GifDrawable;
 
@@ -164,6 +182,7 @@
 
     return-object v1
 
+    .line 10
     :catch_0
     :cond_1
     sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
@@ -172,7 +191,8 @@
 
     if-lt v1, v2, :cond_2
 
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->getContext()Landroid/content/Context;
+    .line 11
+    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object v1
 
@@ -186,6 +206,7 @@
 
     return-object p1
 
+    .line 13
     :cond_2
     invoke-virtual {v0, p1}, Landroid/content/res/Resources;->getDrawable(I)Landroid/graphics/drawable/Drawable;
 
@@ -205,6 +226,7 @@
 
     const-string v2, "drawableLeft"
 
+    .line 1
     invoke-interface {p1, v1, v2, v0}, Landroid/util/AttributeSet;->getAttributeResourceValue(Ljava/lang/String;Ljava/lang/String;I)I
 
     move-result v2
@@ -215,6 +237,7 @@
 
     const-string v3, "drawableTop"
 
+    .line 2
     invoke-interface {p1, v1, v3, v0}, Landroid/util/AttributeSet;->getAttributeResourceValue(Ljava/lang/String;Ljava/lang/String;I)I
 
     move-result v3
@@ -225,6 +248,7 @@
 
     const-string v4, "drawableRight"
 
+    .line 3
     invoke-interface {p1, v1, v4, v0}, Landroid/util/AttributeSet;->getAttributeResourceValue(Ljava/lang/String;Ljava/lang/String;I)I
 
     move-result v4
@@ -235,6 +259,7 @@
 
     const-string v5, "drawableBottom"
 
+    .line 4
     invoke-interface {p1, v1, v5, v0}, Landroid/util/AttributeSet;->getAttributeResourceValue(Ljava/lang/String;Ljava/lang/String;I)I
 
     move-result v5
@@ -245,6 +270,7 @@
 
     const-string v6, "drawableStart"
 
+    .line 5
     invoke-interface {p1, v1, v6, v0}, Landroid/util/AttributeSet;->getAttributeResourceValue(Ljava/lang/String;Ljava/lang/String;I)I
 
     move-result v6
@@ -255,6 +281,7 @@
 
     const-string v7, "drawableEnd"
 
+    .line 6
     invoke-interface {p1, v1, v7, v0}, Landroid/util/AttributeSet;->getAttributeResourceValue(Ljava/lang/String;Ljava/lang/String;I)I
 
     move-result v7
@@ -263,7 +290,8 @@
 
     move-result-object v7
 
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->getLayoutDirection()I
+    .line 8
+    invoke-virtual {p0}, Landroid/widget/TextView;->getLayoutDirection()I
 
     move-result v8
 
@@ -299,12 +327,14 @@
     :cond_3
     move-object v2, v4
 
+    .line 23
     :cond_4
     :goto_2
-    invoke-virtual {p0, v2, v3, v7, v5}, Lcom/apicloud/third/gif/GifTextView;->setCompoundDrawablesRelativeWithIntrinsicBounds(Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;)V
+    invoke-virtual {p0, v2, v3, v7, v5}, Landroid/widget/TextView;->setCompoundDrawablesRelativeWithIntrinsicBounds(Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;)V
 
     const-string v2, "background"
 
+    .line 24
     invoke-interface {p1, v1, v2, v0}, Landroid/util/AttributeSet;->getAttributeResourceValue(Ljava/lang/String;Ljava/lang/String;I)I
 
     move-result v0
@@ -313,16 +343,19 @@
 
     move-result-object v0
 
-    invoke-virtual {p0, v0}, Lcom/apicloud/third/gif/GifTextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
+    invoke-virtual {p0, v0}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
+    .line 25
     new-instance v0, Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;
 
     invoke-direct {v0, p0, p1, p2, p3}, Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;-><init>(Landroid/view/View;Landroid/util/AttributeSet;II)V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/GifTextView;->viewAttributes:Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;
 
+    .line 26
     invoke-direct {p0}, Lcom/apicloud/third/gif/GifTextView;->applyGifViewAttributes()V
 
+    .line 28
     :cond_5
     new-instance p1, Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;
 
@@ -336,13 +369,15 @@
 .method private setCompoundDrawablesVisible(Z)V
     .locals 1
 
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->getCompoundDrawables()[Landroid/graphics/drawable/Drawable;
+    .line 1
+    invoke-virtual {p0}, Landroid/widget/TextView;->getCompoundDrawables()[Landroid/graphics/drawable/Drawable;
 
     move-result-object v0
 
     invoke-static {v0, p1}, Lcom/apicloud/third/gif/GifTextView;->setDrawablesVisible([Landroid/graphics/drawable/Drawable;Z)V
 
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->getCompoundDrawablesRelative()[Landroid/graphics/drawable/Drawable;
+    .line 2
+    invoke-virtual {p0}, Landroid/widget/TextView;->getCompoundDrawablesRelative()[Landroid/graphics/drawable/Drawable;
 
     move-result-object v0
 
@@ -354,6 +389,7 @@
 .method private static setDrawablesVisible([Landroid/graphics/drawable/Drawable;Z)V
     .locals 4
 
+    .line 1
     array-length v0, p0
 
     const/4 v1, 0x0
@@ -361,21 +397,22 @@
     move v2, v1
 
     :goto_0
-    if-lt v2, v0, :cond_0
+    if-ge v2, v0, :cond_1
 
-    return-void
-
-    :cond_0
     aget-object v3, p0, v2
 
-    if-eqz v3, :cond_1
+    if-eqz v3, :cond_0
 
+    .line 3
     invoke-virtual {v3, p1, v1}, Landroid/graphics/drawable/Drawable;->setVisible(ZZ)Z
 
-    :cond_1
+    :cond_0
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_0
+
+    :cond_1
+    return-void
 .end method
 
 
@@ -383,10 +420,12 @@
 .method protected onAttachedToWindow()V
     .locals 1
 
+    .line 1
     invoke-super {p0}, Landroid/widget/TextView;->onAttachedToWindow()V
 
     const/4 v0, 0x1
 
+    .line 2
     invoke-direct {p0, v0}, Lcom/apicloud/third/gif/GifTextView;->setCompoundDrawablesVisible(Z)V
 
     return-void
@@ -395,10 +434,12 @@
 .method protected onDetachedFromWindow()V
     .locals 1
 
+    .line 1
     invoke-super {p0}, Landroid/widget/TextView;->onDetachedFromWindow()V
 
     const/4 v0, 0x0
 
+    .line 2
     invoke-direct {p0, v0}, Lcom/apicloud/third/gif/GifTextView;->setCompoundDrawablesVisible(Z)V
 
     return-void
@@ -407,68 +448,81 @@
 .method public onRestoreInstanceState(Landroid/os/Parcelable;)V
     .locals 4
 
+    .line 1
     instance-of v0, p1, Lcom/apicloud/third/gif/GifViewSavedState;
 
     if-nez v0, :cond_0
 
+    .line 2
     invoke-super {p0, p1}, Landroid/widget/TextView;->onRestoreInstanceState(Landroid/os/Parcelable;)V
 
     return-void
 
+    .line 5
     :cond_0
     check-cast p1, Lcom/apicloud/third/gif/GifViewSavedState;
 
-    invoke-virtual {p1}, Lcom/apicloud/third/gif/GifViewSavedState;->getSuperState()Landroid/os/Parcelable;
+    .line 6
+    invoke-virtual {p1}, Landroid/view/AbsSavedState;->getSuperState()Landroid/os/Parcelable;
 
     move-result-object v0
 
     invoke-super {p0, v0}, Landroid/widget/TextView;->onRestoreInstanceState(Landroid/os/Parcelable;)V
 
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->getCompoundDrawables()[Landroid/graphics/drawable/Drawable;
+    .line 8
+    invoke-virtual {p0}, Landroid/widget/TextView;->getCompoundDrawables()[Landroid/graphics/drawable/Drawable;
 
     move-result-object v0
 
     const/4 v1, 0x0
 
+    .line 9
     aget-object v2, v0, v1
 
     invoke-virtual {p1, v2, v1}, Lcom/apicloud/third/gif/GifViewSavedState;->restoreState(Landroid/graphics/drawable/Drawable;I)V
 
     const/4 v2, 0x1
 
+    .line 10
     aget-object v3, v0, v2
 
     invoke-virtual {p1, v3, v2}, Lcom/apicloud/third/gif/GifViewSavedState;->restoreState(Landroid/graphics/drawable/Drawable;I)V
 
     const/4 v2, 0x2
 
+    .line 11
     aget-object v3, v0, v2
 
     invoke-virtual {p1, v3, v2}, Lcom/apicloud/third/gif/GifViewSavedState;->restoreState(Landroid/graphics/drawable/Drawable;I)V
 
     const/4 v3, 0x3
 
+    .line 12
     aget-object v0, v0, v3
 
     invoke-virtual {p1, v0, v3}, Lcom/apicloud/third/gif/GifViewSavedState;->restoreState(Landroid/graphics/drawable/Drawable;I)V
 
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->getCompoundDrawablesRelative()[Landroid/graphics/drawable/Drawable;
+    .line 13
+    invoke-virtual {p0}, Landroid/widget/TextView;->getCompoundDrawablesRelative()[Landroid/graphics/drawable/Drawable;
 
     move-result-object v0
 
+    .line 14
     aget-object v1, v0, v1
 
     const/4 v3, 0x4
 
     invoke-virtual {p1, v1, v3}, Lcom/apicloud/third/gif/GifViewSavedState;->restoreState(Landroid/graphics/drawable/Drawable;I)V
 
+    .line 15
     aget-object v0, v0, v2
 
     const/4 v1, 0x5
 
     invoke-virtual {p1, v0, v1}, Lcom/apicloud/third/gif/GifViewSavedState;->restoreState(Landroid/graphics/drawable/Drawable;I)V
 
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->getBackground()Landroid/graphics/drawable/Drawable;
+    .line 16
+    invoke-virtual {p0}, Landroid/view/View;->getBackground()Landroid/graphics/drawable/Drawable;
 
     move-result-object v0
 
@@ -486,48 +540,56 @@
 
     new-array v0, v0, [Landroid/graphics/drawable/Drawable;
 
+    .line 2
     iget-object v1, p0, Lcom/apicloud/third/gif/GifTextView;->viewAttributes:Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;
 
     iget-boolean v1, v1, Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;->freezesAnimation:Z
 
     if-eqz v1, :cond_0
 
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->getCompoundDrawables()[Landroid/graphics/drawable/Drawable;
+    .line 3
+    invoke-virtual {p0}, Landroid/widget/TextView;->getCompoundDrawables()[Landroid/graphics/drawable/Drawable;
 
     move-result-object v1
 
+    .line 4
     array-length v2, v1
 
     const/4 v3, 0x0
 
     invoke-static {v1, v3, v0, v3, v2}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
 
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->getCompoundDrawablesRelative()[Landroid/graphics/drawable/Drawable;
+    .line 6
+    invoke-virtual {p0}, Landroid/widget/TextView;->getCompoundDrawablesRelative()[Landroid/graphics/drawable/Drawable;
 
     move-result-object v1
 
-    const/4 v2, 0x4
+    .line 7
+    aget-object v2, v1, v3
 
-    aget-object v3, v1, v3
+    const/4 v3, 0x4
 
-    aput-object v3, v0, v2
+    aput-object v2, v0, v3
+
+    const/4 v2, 0x2
+
+    .line 8
+    aget-object v1, v1, v2
 
     const/4 v2, 0x5
 
-    const/4 v3, 0x2
+    aput-object v1, v0, v2
 
-    aget-object v1, v1, v3
+    .line 9
+    invoke-virtual {p0}, Landroid/view/View;->getBackground()Landroid/graphics/drawable/Drawable;
+
+    move-result-object v1
+
+    const/4 v2, 0x6
 
     aput-object v1, v0, v2
 
-    const/4 v1, 0x6
-
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifTextView;->getBackground()Landroid/graphics/drawable/Drawable;
-
-    move-result-object v2
-
-    aput-object v2, v0, v1
-
+    .line 11
     :cond_0
     new-instance v1, Lcom/apicloud/third/gif/GifViewSavedState;
 
@@ -543,11 +605,12 @@
 .method public setBackgroundResource(I)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/apicloud/third/gif/GifTextView;->getGifOrDefaultDrawable(I)Landroid/graphics/drawable/Drawable;
 
     move-result-object p1
 
-    invoke-virtual {p0, p1}, Lcom/apicloud/third/gif/GifTextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
+    invoke-virtual {p0, p1}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
     return-void
 .end method
@@ -555,6 +618,7 @@
 .method public setCompoundDrawablesRelativeWithIntrinsicBounds(IIII)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/apicloud/third/gif/GifTextView;->getGifOrDefaultDrawable(I)Landroid/graphics/drawable/Drawable;
 
     move-result-object p1
@@ -571,7 +635,7 @@
 
     move-result-object p4
 
-    invoke-virtual {p0, p1, p2, p3, p4}, Lcom/apicloud/third/gif/GifTextView;->setCompoundDrawablesRelativeWithIntrinsicBounds(Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;)V
+    invoke-virtual {p0, p1, p2, p3, p4}, Landroid/widget/TextView;->setCompoundDrawablesRelativeWithIntrinsicBounds(Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;)V
 
     return-void
 .end method
@@ -579,6 +643,7 @@
 .method public setCompoundDrawablesWithIntrinsicBounds(IIII)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/apicloud/third/gif/GifTextView;->getGifOrDefaultDrawable(I)Landroid/graphics/drawable/Drawable;
 
     move-result-object p1
@@ -595,7 +660,7 @@
 
     move-result-object p4
 
-    invoke-virtual {p0, p1, p2, p3, p4}, Lcom/apicloud/third/gif/GifTextView;->setCompoundDrawablesWithIntrinsicBounds(Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;)V
+    invoke-virtual {p0, p1, p2, p3, p4}, Landroid/widget/TextView;->setCompoundDrawablesWithIntrinsicBounds(Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;)V
 
     return-void
 .end method
@@ -603,6 +668,7 @@
 .method public setFreezesAnimation(Z)V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifTextView;->viewAttributes:Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;
 
     iput-boolean p1, v0, Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;->freezesAnimation:Z

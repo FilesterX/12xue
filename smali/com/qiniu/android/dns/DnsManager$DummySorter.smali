@@ -3,7 +3,7 @@
 .source "DnsManager.java"
 
 # interfaces
-.implements Lcom/qiniu/android/dns/IpSorter;
+.implements Lcom/qiniu/android/dns/RecordSorter;
 
 
 # annotations
@@ -25,10 +25,10 @@
 .method private constructor <init>()V
     .locals 1
 
-    .line 276
+    .line 336
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 277
+    .line 337
     new-instance v0, Ljava/util/concurrent/atomic/AtomicInteger;
 
     invoke-direct {v0}, Ljava/util/concurrent/atomic/AtomicInteger;-><init>()V
@@ -41,7 +41,7 @@
 .method synthetic constructor <init>(Lcom/qiniu/android/dns/DnsManager$1;)V
     .locals 0
 
-    .line 276
+    .line 336
     invoke-direct {p0}, Lcom/qiniu/android/dns/DnsManager$DummySorter;-><init>()V
 
     return-void
@@ -49,7 +49,7 @@
 
 
 # virtual methods
-.method public sort([Ljava/lang/String;)[Ljava/lang/String;
+.method public sort([Lcom/qiniu/android/dns/Record;)[Lcom/qiniu/android/dns/Record;
     .locals 0
 
     return-object p1

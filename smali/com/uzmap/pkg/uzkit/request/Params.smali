@@ -1,5 +1,6 @@
 .class interface abstract Lcom/uzmap/pkg/uzkit/request/Params;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # virtual methods
@@ -18,7 +19,7 @@
     .end annotation
 .end method
 
-.method public abstract getHttpEntity()Lcom/deepe/c/j/e/a/a;
+.method public abstract getHttpEntity()Lcom/deepe/stable/y3/a;
 .end method
 
 .method public abstract serialize()Ljava/util/Map;

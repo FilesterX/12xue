@@ -1,5 +1,6 @@
 .class Lcom/eclipsesource/v8/utils/ConcurrentV8$1;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Lcom/eclipsesource/v8/utils/V8Runnable;
@@ -24,6 +25,7 @@
 .method constructor <init>(Lcom/eclipsesource/v8/utils/ConcurrentV8;)V
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/eclipsesource/v8/utils/ConcurrentV8$1;->this$0:Lcom/eclipsesource/v8/utils/ConcurrentV8;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,12 +40,14 @@
 
     if-eqz p1, :cond_0
 
-    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8;->isReleased()Z
+    .line 1
+    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Value;->isReleased()Z
 
     move-result v0
 
     if-nez v0, :cond_0
 
+    .line 2
     invoke-virtual {p1}, Lcom/eclipsesource/v8/V8;->close()V
 
     :cond_0

@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/apicloud/third/gif/GifTextureView$PlaceholderDrawListener;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations

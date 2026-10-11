@@ -208,6 +208,14 @@
             <li v-for="(homeworkList,index) in homeworkLists" @click="openHomeworkDetail(index,homeworkList)">
                 <div class="item">
                     <img class="lianxice" v-if="homeworkList.sys_type==3" src="../../../image/newhomework/lianxice.png">
+                   
+                    <img class="lianxice" v-if="homeworkList.sys_type==-1" src="../../../image/newhomework/datika.png">
+                   
+                    <img class="lianxice" v-if="homeworkList.sys_type==-2" src="../../../image/newhomework/moxie.png">
+
+                    <img class="lianxice" v-if="homeworkList.sys_type==-3" src="../../../image/newhomework/lianxijuan.png">
+
+                    <img class="lianxice" v-if="homeworkList.sys_type==-4" src="../../../image/newhomework/zuowen.png">
                     <h2>
                         <span :class="{hide:homeworkList.piyue!=1}">批</span><b style="font-weight: normal" v-html="homeworkList.title"></b>
                     </h2>
@@ -226,8 +234,8 @@
                     <p v-if="homeworkList.nyd == 2">难易度：<img class="xing" src="../../../image/stuHomePad/2xing.png"> </p>
                     <p v-if="homeworkList.nyd == 3">难易度：<img class="xing" src="../../../image/stuHomePad/3xing.png"> </p>
                     <p v-text="'发送时间：'+fsgettime(homeworkList.fssj)" style="color:#999999"></p>
-                    <div class="accuracy" :style="homeworkList.complete!=2 ?'background:#4bc7c7':homeworkList.complete==2 && homeworkList.accuracy >=60?'background:#95d273':homeworkList.complete==2 && homeworkList.jcxts == 0?'background:#4bc7c7':'background:#ff778c'"  v-text="showkszy(homeworkList)"></div>
-                    <span class="submit":class="homeworkList.complete==0?'weikaishi':homeworkList.complete==1?'weitijiao':'yiwancheng'"
+                    <div class="accuracy" :style="(homeworkList.sys_type == -1 || homeworkList.sys_type == -2 || homeworkList.sys_type == -3 || homeworkList.sys_type == -4) ? 'background:#4bc7c7' : (homeworkList.complete != 2 ? 'background:#4bc7c7' : homeworkList.complete == 2 && homeworkList.accuracy >= 60 ? 'background:#95d273' : homeworkList.complete == 2 && homeworkList.jcxts == 0 ? 'background:#4bc7c7' : 'background:#ff778c')"  v-text="showkszy(homeworkList)"></div>
+                    <span v-if="homeworkList.sys_type!=-1 && homeworkList.sys_type!=-2 && homeworkList.sys_type!=-3 && homeworkList.sys_type!=-4" class="submit":class="homeworkList.complete==0?'weikaishi':homeworkList.complete==1?'weitijiao':'yiwancheng'"
                           v-text="homeworkList.complete==0 ?' 未开始':homeworkList.complete==1?' 未提交':'已完成'"></span>
                 </div>
             </li>
@@ -413,6 +421,9 @@
                     return y + '-' + m + '-' + d+' '+h+':'+minute;
                 },
                 showkszy: function (item) {
+                    if (item.sys_type == -1 || item.sys_type == -2 || item.sys_type == -3 || item.sys_type == -4) {
+                        return '查看';
+                    }
                     if (item.sfdjzsj==1 && item.complete != 2) {
                         return '补交作业';
                     } else if (item.sfdjzsj==0 && item.complete != 2) {
@@ -425,6 +436,74 @@
                     }
                 },
                 openHomeworkDetail: function (index, pageData) {
+                    if(pageData.sys_type==-1||pageData.sys_type==-2||pageData.sys_type==-3||pageData.sys_type==-4){
+                        console.log(JSON.stringify(pageData));
+                        var isComposition = pageData.sys_type == -4;
+                        var sourceId = pageData.id;
+                        var classId = pageData.bjid;
+                        var requestUid = $api.getStorage('uid');
+
+                        if (isComposition) {
+                            api.openWin({
+                                name: 'student_composition_report_' + sourceId,
+                                url: 'scan/win_composition_report.html',
+                                pageParam: {
+                                    resource_id: sourceId,
+                                    source_id: sourceId,
+                                    classid: classId,
+                                    uid: requestUid,
+                                    title: pageData.title
+                                },
+                                slidBackEnabled: false
+                            });
+                            return;
+                        }
+
+                        api.showProgress({
+                            title: '加载中...',
+                            modal: false
+                        });
+
+                        apiObj.Get(UrlRouter.GetCorrectAiList, {
+                            values: {
+                                resource_id: sourceId,
+                                classid: classId,
+                              
+                                uid: requestUid
+                            }
+                        }, function (ret, err) {
+                            api.hideProgress();
+                            if (ret && Number(ret.ret) === 0 ) {
+                                api.openWin({
+                                    name: 'scan',
+                                    url: 'scan/frame_scan.html',
+                                    pageParam: {
+                                        resourceId: pageData.id,
+                                        classId: pageData.bjid,
+                                        title: pageData.title,
+                                        scanData: ret,
+                                        sysType: pageData.sys_type
+                                    },
+                                    slidBackEnabled: false
+                                });
+                            } else {
+                                api.openFrame  ({
+                                    name: 'scan-modal',
+                                    url: 'scan/noneScan.html',
+                                    pageParam: {
+                                        title: pageData.title
+                                    },
+                                    
+                                    bounces: false,
+                                    slidBackEnabled: false
+                                });
+                            }
+                        });
+
+                        return
+                    }
+
+
                     //4 5
                     if((pageData.sys_type == 4||pageData.sys_type == 5||pageData.sys_type == 6)&&(pageData.sxcid != null)){
                         //打开收费界面

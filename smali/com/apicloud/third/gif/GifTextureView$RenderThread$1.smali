@@ -1,5 +1,6 @@
 .class Lcom/apicloud/third/gif/GifTextureView$RenderThread$1;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Ljava/lang/Runnable;
@@ -17,16 +18,22 @@
 
 
 # instance fields
-.field final synthetic this$1:Lcom/apicloud/third/gif/GifTextureView$RenderThread;
+.field final synthetic this$0:Lcom/apicloud/third/gif/GifTextureView$RenderThread;
 
-.field private final synthetic val$gifTextureView:Lcom/apicloud/third/gif/GifTextureView;
+.field final synthetic val$gifTextureView:Lcom/apicloud/third/gif/GifTextureView;
 
 
 # direct methods
 .method constructor <init>(Lcom/apicloud/third/gif/GifTextureView$RenderThread;Lcom/apicloud/third/gif/GifTextureView;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
-    iput-object p1, p0, Lcom/apicloud/third/gif/GifTextureView$RenderThread$1;->this$1:Lcom/apicloud/third/gif/GifTextureView$RenderThread;
+    .line 1
+    iput-object p1, p0, Lcom/apicloud/third/gif/GifTextureView$RenderThread$1;->this$0:Lcom/apicloud/third/gif/GifTextureView$RenderThread;
 
     iput-object p2, p0, Lcom/apicloud/third/gif/GifTextureView$RenderThread$1;->val$gifTextureView:Lcom/apicloud/third/gif/GifTextureView;
 
@@ -40,15 +47,16 @@
 .method public run()V
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifTextureView$RenderThread$1;->val$gifTextureView:Lcom/apicloud/third/gif/GifTextureView;
 
-    iget-object v1, p0, Lcom/apicloud/third/gif/GifTextureView$RenderThread$1;->this$1:Lcom/apicloud/third/gif/GifTextureView$RenderThread;
+    iget-object v1, p0, Lcom/apicloud/third/gif/GifTextureView$RenderThread$1;->this$0:Lcom/apicloud/third/gif/GifTextureView$RenderThread;
 
-    invoke-static {v1}, Lcom/apicloud/third/gif/GifTextureView$RenderThread;->access$0(Lcom/apicloud/third/gif/GifTextureView$RenderThread;)Lcom/apicloud/third/gif/GifInfoHandle;
+    invoke-static {v1}, Lcom/apicloud/third/gif/GifTextureView$RenderThread;->access$300(Lcom/apicloud/third/gif/GifTextureView$RenderThread;)Lcom/apicloud/third/gif/GifInfoHandle;
 
     move-result-object v1
 
-    invoke-static {v0, v1}, Lcom/apicloud/third/gif/GifTextureView;->access$3(Lcom/apicloud/third/gif/GifTextureView;Lcom/apicloud/third/gif/GifInfoHandle;)V
+    invoke-static {v0, v1}, Lcom/apicloud/third/gif/GifTextureView;->access$400(Lcom/apicloud/third/gif/GifTextureView;Lcom/apicloud/third/gif/GifInfoHandle;)V
 
     return-void
 .end method

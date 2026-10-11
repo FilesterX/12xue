@@ -3,7 +3,7 @@
 .source "Pipeline.java"
 
 # interfaces
-.implements Lcom/qiniu/android/http/CompletionHandler;
+.implements Lcom/qiniu/android/bigdata/client/CompletionHandler;
 
 
 # annotations
@@ -27,7 +27,7 @@
 .method constructor <init>(Lcom/qiniu/android/bigdata/pipeline/Pipeline;Lcom/qiniu/android/bigdata/pipeline/Pipeline$PumpCompleteHandler;)V
     .locals 0
 
-    .line 76
+    .line 77
     iput-object p1, p0, Lcom/qiniu/android/bigdata/pipeline/Pipeline$1;->this$0:Lcom/qiniu/android/bigdata/pipeline/Pipeline;
 
     iput-object p2, p0, Lcom/qiniu/android/bigdata/pipeline/Pipeline$1;->val$handler:Lcom/qiniu/android/bigdata/pipeline/Pipeline$PumpCompleteHandler;
@@ -42,7 +42,7 @@
 .method public complete(Lcom/qiniu/android/http/ResponseInfo;Lorg/json/JSONObject;)V
     .locals 0
 
-    .line 79
+    .line 80
     iget-object p2, p0, Lcom/qiniu/android/bigdata/pipeline/Pipeline$1;->val$handler:Lcom/qiniu/android/bigdata/pipeline/Pipeline$PumpCompleteHandler;
 
     invoke-interface {p2, p1}, Lcom/qiniu/android/bigdata/pipeline/Pipeline$PumpCompleteHandler;->complete(Lcom/qiniu/android/http/ResponseInfo;)V

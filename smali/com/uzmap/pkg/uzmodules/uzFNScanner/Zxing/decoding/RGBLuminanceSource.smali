@@ -66,23 +66,15 @@
     move v2, p1
 
     :goto_0
-    if-lt v2, v1, :cond_0
+    if-ge v2, v1, :cond_2
 
-    return-void
-
-    :cond_0
     mul-int v3, v2, v0
 
     move v4, p1
 
     :goto_1
-    if-lt v4, v0, :cond_1
+    if-ge v4, v0, :cond_1
 
-    add-int/lit8 v2, v2, 0x1
-
-    goto :goto_0
-
-    :cond_1
     add-int v5, v3, v4
 
     .line 54
@@ -98,9 +90,9 @@
 
     and-int/lit16 v6, v6, 0xff
 
-    if-ne v7, v8, :cond_2
+    if-ne v7, v8, :cond_0
 
-    if-ne v8, v6, :cond_2
+    if-ne v8, v6, :cond_0
 
     .line 60
     iget-object v6, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/RGBLuminanceSource;->luminances:[B
@@ -112,7 +104,7 @@
     goto :goto_2
 
     .line 63
-    :cond_2
+    :cond_0
     iget-object v9, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/RGBLuminanceSource;->luminances:[B
 
     add-int/2addr v7, v8
@@ -131,6 +123,14 @@
     add-int/lit8 v4, v4, 0x1
 
     goto :goto_1
+
+    :cond_1
+    add-int/lit8 v2, v2, 0x1
+
+    goto :goto_0
+
+    :cond_2
+    return-void
 .end method
 
 .method public constructor <init>(Ljava/lang/String;)V
@@ -174,9 +174,11 @@
 
     new-instance v1, Ljava/lang/StringBuilder;
 
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v2, "Couldn\'t open "
 
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -244,12 +246,13 @@
     :cond_2
     new-instance p2, Ljava/lang/IllegalArgumentException;
 
-    .line 73
     new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
     const-string v1, "Requested row is outside the image: "
 
-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
@@ -257,7 +260,6 @@
 
     move-result-object p1
 
-    .line 72
     invoke-direct {p2, p1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
 
     throw p2

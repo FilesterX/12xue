@@ -5,4 +5,9 @@
 
 # virtual methods
 .method public abstract gen(Ljava/lang/String;Ljava/io/File;)Ljava/lang/String;
+    .annotation runtime Ljava/lang/Deprecated;
+    .end annotation
+.end method
+
+.method public abstract gen(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 .end method

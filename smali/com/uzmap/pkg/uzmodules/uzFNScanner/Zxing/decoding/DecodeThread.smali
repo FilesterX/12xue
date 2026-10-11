@@ -42,7 +42,7 @@
         }
     .end annotation
 
-    .line 45
+    .line 48
     invoke-direct {p0}, Ljava/lang/Thread;-><init>()V
 
     .line 50

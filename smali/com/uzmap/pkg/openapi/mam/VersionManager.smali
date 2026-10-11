@@ -1,11 +1,13 @@
 .class public final Lcom/uzmap/pkg/openapi/mam/VersionManager;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # direct methods
 .method public constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -14,11 +16,12 @@
 .method public static final checkSmartUpdate(Lcom/uzmap/pkg/openapi/mam/SmartUpdateCallback;Lcom/uzmap/pkg/openapi/mam/ServerRewriter;)V
     .locals 1
 
-    invoke-static {}, Lcom/deepe/b/e/a;->a()Lcom/deepe/b/e/a;
+    .line 1
+    invoke-static {}, Lcom/deepe/stable/z2/a;->b()Lcom/deepe/stable/z2/a;
 
     move-result-object v0
 
-    invoke-virtual {v0, p0, p1}, Lcom/deepe/b/e/a;->a(Lcom/uzmap/pkg/openapi/mam/SmartUpdateCallback;Lcom/deepe/b/e/b;)V
+    invoke-virtual {v0, p0, p1}, Lcom/deepe/stable/z2/a;->a(Lcom/uzmap/pkg/openapi/mam/SmartUpdateCallback;Lcom/deepe/stable/z2/b;)V
 
     return-void
 .end method
@@ -26,11 +29,12 @@
 .method public static final checkUpdate(Lcom/uzmap/pkg/openapi/mam/UpdateCallback;Lcom/uzmap/pkg/openapi/mam/ServerRewriter;)V
     .locals 1
 
-    invoke-static {}, Lcom/deepe/b/e/a;->a()Lcom/deepe/b/e/a;
+    .line 1
+    invoke-static {}, Lcom/deepe/stable/z2/a;->b()Lcom/deepe/stable/z2/a;
 
     move-result-object v0
 
-    invoke-virtual {v0, p0, p1}, Lcom/deepe/b/e/a;->a(Lcom/uzmap/pkg/openapi/mam/UpdateCallback;Lcom/deepe/b/e/b;)V
+    invoke-virtual {v0, p0, p1}, Lcom/deepe/stable/z2/a;->a(Lcom/uzmap/pkg/openapi/mam/UpdateCallback;Lcom/deepe/stable/z2/b;)V
 
     return-void
 .end method
@@ -38,11 +42,12 @@
 .method public static final resetSmartUpdate(Lcom/uzmap/pkg/openapi/mam/ResetListener;)V
     .locals 1
 
-    invoke-static {}, Lcom/deepe/b/e/a;->a()Lcom/deepe/b/e/a;
+    .line 1
+    invoke-static {}, Lcom/deepe/stable/z2/a;->b()Lcom/deepe/stable/z2/a;
 
     move-result-object v0
 
-    invoke-virtual {v0, p0}, Lcom/deepe/b/e/a;->a(Lcom/uzmap/pkg/openapi/mam/ResetListener;)V
+    invoke-virtual {v0, p0}, Lcom/deepe/stable/z2/a;->a(Lcom/uzmap/pkg/openapi/mam/ResetListener;)V
 
     return-void
 .end method
@@ -52,6 +57,7 @@
 
     const/4 v0, 0x0
 
+    .line 1
     invoke-static {p0, v0, v0}, Lcom/uzmap/pkg/openapi/mam/VersionManager;->startSmartUpdate(Lcom/uzmap/pkg/openapi/mam/SmartUpdateListener;Ljava/util/List;Lcom/uzmap/pkg/openapi/mam/ServerRewriter;)V
 
     return-void
@@ -71,11 +77,12 @@
         }
     .end annotation
 
-    invoke-static {}, Lcom/deepe/b/e/a;->a()Lcom/deepe/b/e/a;
+    .line 2
+    invoke-static {}, Lcom/deepe/stable/z2/a;->b()Lcom/deepe/stable/z2/a;
 
     move-result-object v0
 
-    invoke-virtual {v0, p0, p1, p2}, Lcom/deepe/b/e/a;->a(Lcom/uzmap/pkg/openapi/mam/SmartUpdateListener;Ljava/util/List;Lcom/deepe/b/e/b;)V
+    invoke-virtual {v0, p0, p1, p2}, Lcom/deepe/stable/z2/a;->a(Lcom/uzmap/pkg/openapi/mam/SmartUpdateListener;Ljava/util/List;Lcom/deepe/stable/z2/b;)V
 
     return-void
 .end method

@@ -246,12 +246,9 @@
 
     move-result v2
 
-    if-nez v2, :cond_1
-
-    return-object v0
+    if-eqz v2, :cond_1
 
     .line 123
-    :cond_1
     invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v2
@@ -273,14 +270,17 @@
     invoke-virtual {v0, v2, v3}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
     goto :goto_0
+
+    :cond_1
+    return-object v0
 .end method
 
 
 # virtual methods
-.method public bridge synthetic getEncrypt()Lcom/deepe/b/e/b$a;
+.method public bridge synthetic getEncrypt()Lcom/deepe/cloudmanager/openapi/MAMServer$Encrypt;
     .locals 1
 
-    .line 1
+    .line 12
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzmodules/uzmam/ServerConfig;->getEncrypt()Lcom/uzmap/pkg/openapi/mam/ServerRewriter$SEncrypt;
 
     move-result-object v0
@@ -297,10 +297,10 @@
     return-object v0
 .end method
 
-.method public bridge synthetic getIncNoReport()Lcom/deepe/b/e/b$b;
+.method public bridge synthetic getIncNoReport()Lcom/deepe/cloudmanager/openapi/MAMServer$IncNoReport;
     .locals 1
 
-    .line 1
+    .line 12
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzmodules/uzmam/ServerConfig;->getIncNoReport()Lcom/uzmap/pkg/openapi/mam/ServerRewriter$SIncNoReport;
 
     move-result-object v0
@@ -326,10 +326,10 @@
     return-object v0
 .end method
 
-.method public bridge synthetic getSmartUpdate()Lcom/deepe/b/e/b$c;
+.method public bridge synthetic getSmartUpdate()Lcom/deepe/cloudmanager/openapi/MAMServer$SmartUpdate;
     .locals 1
 
-    .line 1
+    .line 12
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzmodules/uzmam/ServerConfig;->getSmartUpdate()Lcom/uzmap/pkg/openapi/mam/ServerRewriter$SSmartUpdate;
 
     move-result-object v0
@@ -352,9 +352,11 @@
     .line 59
     new-instance v0, Ljava/lang/StringBuilder;
 
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v1, "SmartUpdate "
 
-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     iget-object v1, p0, Lcom/uzmap/pkg/uzmodules/uzmam/ServerConfig;->mSmartUpdate:Lcom/uzmap/pkg/openapi/mam/ServerRewriter$SSmartUpdate;
 

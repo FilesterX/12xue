@@ -1,5 +1,6 @@
 .class final Lcom/apicloud/third/gif/GifInfoHandle;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # instance fields
@@ -10,6 +11,7 @@
 .method static constructor <clinit>()V
     .locals 0
 
+    .line 1
     invoke-static {}, Lcom/apicloud/third/gif/LibraryLoader;->loadLibrary()V
 
     return-void
@@ -18,6 +20,7 @@
 .method constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -31,8 +34,10 @@
         }
     .end annotation
 
+    .line 16
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 18
     :try_start_0
     invoke-virtual {p1}, Landroid/content/res/AssetFileDescriptor;->getFileDescriptor()Ljava/io/FileDescriptor;
 
@@ -52,6 +57,7 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
+    .line 21
     :try_start_1
     invoke-virtual {p1}, Landroid/content/res/AssetFileDescriptor;->close()V
     :try_end_1
@@ -63,11 +69,13 @@
     :catchall_0
     move-exception v0
 
+    .line 22
     :try_start_2
     invoke-virtual {p1}, Landroid/content/res/AssetFileDescriptor;->close()V
     :try_end_2
     .catch Ljava/io/IOException; {:try_start_2 .. :try_end_2} :catch_1
 
+    .line 26
     :catch_1
     throw v0
 .end method
@@ -80,12 +88,14 @@
         }
     .end annotation
 
+    .line 2
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const-wide/16 v0, 0x0
 
     const/4 v2, 0x1
 
+    .line 3
     invoke-static {p1, v0, v1, v2}, Lcom/apicloud/third/gif/GifInfoHandle;->openFileDescriptor(Ljava/io/FileDescriptor;JZ)J
 
     move-result-wide v0
@@ -103,14 +113,17 @@
         }
     .end annotation
 
+    .line 10
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 11
     invoke-virtual {p1}, Ljava/io/InputStream;->markSupported()Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
+    .line 14
     invoke-static {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->openStream(Ljava/io/InputStream;)J
 
     move-result-wide v0
@@ -119,6 +132,7 @@
 
     return-void
 
+    .line 15
     :cond_0
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -137,8 +151,10 @@
         }
     .end annotation
 
+    .line 8
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 9
     invoke-static {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->openFile(Ljava/lang/String;)J
 
     move-result-wide v0
@@ -156,8 +172,10 @@
         }
     .end annotation
 
+    .line 6
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 7
     invoke-static {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->openDirectByteBuffer(Ljava/nio/ByteBuffer;)J
 
     move-result-wide v0
@@ -175,8 +193,10 @@
         }
     .end annotation
 
+    .line 4
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 5
     invoke-static {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->openByteArray([B)J
 
     move-result-wide v0
@@ -250,17 +270,20 @@
         }
     .end annotation
 
+    .line 1
     :try_start_0
     invoke-static {}, Lcom/apicloud/third/gif/GifInfoHandle;->createTempNativeFileDescriptor()I
 
     move-result v0
 
+    .line 2
     invoke-static {p0, v0}, Landroid/system/Os;->dup2(Ljava/io/FileDescriptor;I)Ljava/io/FileDescriptor;
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     if-eqz p1, :cond_0
 
+    .line 6
     invoke-static {p0}, Landroid/system/Os;->close(Ljava/io/FileDescriptor;)V
 
     :cond_0
@@ -271,8 +294,10 @@
 
     if-eqz p1, :cond_1
 
+    .line 7
     invoke-static {p0}, Landroid/system/Os;->close(Ljava/io/FileDescriptor;)V
 
+    .line 9
     :cond_1
     throw v0
 .end method
@@ -336,12 +361,14 @@
         }
     .end annotation
 
+    .line 1
     sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v1, 0x1b
 
     if-le v0, v1, :cond_0
 
+    .line 3
     :try_start_0
     invoke-static {p0, p3}, Lcom/apicloud/third/gif/GifInfoHandle;->getNativeFileDescriptor(Ljava/io/FileDescriptor;Z)I
 
@@ -354,13 +381,14 @@
     :catch_0
     move-exception p0
 
+    .line 5
     new-instance p1, Lcom/apicloud/third/gif/GifIOException;
 
     sget-object p2, Lcom/apicloud/third/gif/GifError;->OPEN_FAILED:Lcom/apicloud/third/gif/GifError;
 
     iget p2, p2, Lcom/apicloud/third/gif/GifError;->errorCode:I
 
-    invoke-virtual {p0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    invoke-virtual {p0}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
 
     move-result-object p0
 
@@ -368,11 +396,13 @@
 
     throw p1
 
+    .line 8
     :cond_0
     invoke-static {p0, p3}, Lcom/apicloud/third/gif/GifInfoHandle;->extractNativeFileDescriptor(Ljava/io/FileDescriptor;Z)I
 
     move-result p0
 
+    .line 10
     :goto_0
     invoke-static {p0, p1, p2}, Lcom/apicloud/third/gif/GifInfoHandle;->openNativeFileDescriptor(IJ)J
 
@@ -405,6 +435,7 @@
         }
     .end annotation
 
+    .line 1
     invoke-virtual {p1}, Landroid/net/Uri;->getScheme()Ljava/lang/String;
 
     move-result-object v0
@@ -417,6 +448,7 @@
 
     if-eqz v0, :cond_0
 
+    .line 2
     new-instance p0, Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {p1}, Landroid/net/Uri;->getPath()Ljava/lang/String;
@@ -430,26 +462,31 @@
     :cond_0
     const-string v0, "r"
 
+    .line 4
     invoke-virtual {p0, p1, v0}, Landroid/content/ContentResolver;->openAssetFileDescriptor(Landroid/net/Uri;Ljava/lang/String;)Landroid/content/res/AssetFileDescriptor;
 
     move-result-object p0
 
     if-eqz p0, :cond_1
 
+    .line 8
     new-instance p1, Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-direct {p1, p0}, Lcom/apicloud/third/gif/GifInfoHandle;-><init>(Landroid/content/res/AssetFileDescriptor;)V
 
     return-object p1
 
+    .line 9
     :cond_1
     new-instance p0, Ljava/io/IOException;
 
     new-instance v0, Ljava/lang/StringBuilder;
 
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v1, "Could not open AssetFileDescriptor for "
 
-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 
@@ -507,6 +544,7 @@
 .method private throwIfFrameIndexOutOfBounds(I)V
     .locals 3
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/gif/GifInfoHandle;->getNumberOfFrames(J)I
@@ -519,14 +557,17 @@
 
     return-void
 
+    .line 3
     :cond_0
     new-instance p1, Ljava/lang/IndexOutOfBoundsException;
 
     new-instance v1, Ljava/lang/StringBuilder;
 
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v2, "Frame index is not in range <0;"
 
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
@@ -548,6 +589,7 @@
 .method bindSurface(Landroid/view/Surface;[J)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
     invoke-static {v0, v1, p1, p2}, Lcom/apicloud/third/gif/GifInfoHandle;->bindSurface(JLandroid/view/Surface;[J)V
@@ -563,11 +605,13 @@
         }
     .end annotation
 
+    .line 1
     :try_start_0
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifInfoHandle;->recycle()V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
+    .line 3
     invoke-super {p0}, Ljava/lang/Object;->finalize()V
 
     return-void
@@ -575,8 +619,10 @@
     :catchall_0
     move-exception v0
 
+    .line 4
     invoke-super {p0}, Ljava/lang/Object;->finalize()V
 
+    .line 5
     throw v0
 .end method
 
@@ -585,6 +631,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -611,6 +658,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -637,6 +685,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -663,6 +712,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -689,6 +739,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -715,6 +766,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -741,9 +793,11 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     invoke-direct {p0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;->throwIfFrameIndexOutOfBounds(I)V
 
+    .line 2
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getFrameDuration(JI)I
@@ -769,6 +823,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -795,6 +850,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -821,6 +877,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -847,6 +904,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -873,6 +931,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -899,6 +958,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -925,6 +985,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -951,6 +1012,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -975,6 +1037,7 @@
 .method glTexImage2D(II)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
     invoke-static {v0, v1, p1, p2}, Lcom/apicloud/third/gif/GifInfoHandle;->glTexImage2D(JII)V
@@ -985,6 +1048,7 @@
 .method glTexSubImage2D(II)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
     invoke-static {v0, v1, p1, p2}, Lcom/apicloud/third/gif/GifInfoHandle;->glTexSubImage2D(JII)V
@@ -995,6 +1059,7 @@
 .method initTexImageDescriptor()V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/gif/GifInfoHandle;->initTexImageDescriptor(J)V
@@ -1007,6 +1072,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -1033,6 +1099,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -1059,6 +1126,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
     :try_end_0
@@ -1095,6 +1163,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -1119,6 +1188,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -1126,6 +1196,7 @@
 
     const-wide/16 v0, 0x0
 
+    .line 2
     iput-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
@@ -1147,6 +1218,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -1173,6 +1245,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -1199,6 +1272,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -1225,6 +1299,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -1251,6 +1326,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -1275,6 +1351,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -1297,8 +1374,10 @@
 .method seekToFrameGL(I)V
     .locals 2
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;->throwIfFrameIndexOutOfBounds(I)V
 
+    .line 2
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/gif/GifInfoHandle;->seekToFrameGL(JI)V
@@ -1311,6 +1390,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -1339,8 +1419,10 @@
 
     if-gt p1, v0, :cond_0
 
+    .line 1
     monitor-enter p0
 
+    .line 2
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
@@ -1348,6 +1430,7 @@
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/gif/GifInfoHandle;->setLoopCount(JC)V
 
+    .line 3
     monitor-exit p0
 
     return-void
@@ -1355,12 +1438,14 @@
     :catchall_0
     move-exception p1
 
+    .line 4
     monitor-exit p0
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     throw p1
 
+    .line 5
     :cond_0
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -1374,6 +1459,7 @@
 .method setOptions(CZ)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
     invoke-static {v0, v1, p1, p2}, Lcom/apicloud/third/gif/GifInfoHandle;->setOptions(JCZ)V
@@ -1390,6 +1476,7 @@
 
     if-lez v0, :cond_1
 
+    .line 1
     invoke-static {p1}, Ljava/lang/Float;->isNaN(F)Z
 
     move-result v0
@@ -1404,14 +1491,17 @@
 
     move p1, v0
 
+    .line 7
     :cond_0
     monitor-enter p0
 
+    .line 8
     :try_start_0
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/gif/GifInfoHandle;->setSpeedFactor(JF)V
 
+    .line 9
     monitor-exit p0
 
     return-void
@@ -1419,12 +1509,14 @@
     :catchall_0
     move-exception p1
 
+    .line 10
     monitor-exit p0
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     throw p1
 
+    .line 11
     :cond_1
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -1438,6 +1530,7 @@
 .method startDecoderThread()V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/gif/GifInfoHandle;->startDecoderThread(J)V
@@ -1448,6 +1541,7 @@
 .method stopDecoderThread()V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifInfoHandle;->gifInfoPtr:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/gif/GifInfoHandle;->stopDecoderThread(J)V

@@ -63,7 +63,7 @@
 
 
 # virtual methods
-.method authenticator()Lokhttp3/Authenticator;
+.method public authenticator()Lokhttp3/Authenticator;
     .locals 1
 
     .line 45
@@ -74,7 +74,7 @@
     return-object v0
 .end method
 
-.method proxy()Ljava/net/Proxy;
+.method public proxy()Ljava/net/Proxy;
     .locals 5
 
     .line 41

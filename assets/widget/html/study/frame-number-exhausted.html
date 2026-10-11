@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>次数已耗尽</title>
     <script type="text/javascript" src="../../script/api.js"></script>
     <script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
@@ -9,42 +10,75 @@
     <script src="../../script/vue.global.prod-3.5.18.js"></script>
     <style>
         html, body {
+            width: 100%;
+            height: 100%;
             margin: 0;
         }
 
         #main {
-            width: 100vw;
-            height: 100vh;
+            width: 100%;
+            height: 100%;
         }
 
-        #button-close {
+        .overlay {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .dialog {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            background: #fff;
+        }
+
+        .dialog-text {
+            color: #333333;
+        }
+
+        .dialog-actions {
+            display: grid;
+            grid-template-columns: repeat(2, auto);
+            gap: 0 4rem;
+            width: fit-content;
             margin-top: 4.25vh;
-            width: 11.979vw;
-            height: 5.4vh;
-            color: #4BC7C7;
-            font-size: 1.458vw;
-            border: 0.1vw solid #4BC7C7;
-            border-radius: 1.7vw;
-            background: none;
         }
 
-        #button-close:active {
-            color: white;
+        .dialog-button {
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            font-size: 1rem;
+        }
+
+        .dialog-button-primary {
+            border: none;
             background: #4BC7C7;
+            color: #fff;
+        }
+
+        .dialog-button-secondary {
+            border: 1px solid #4BC7C7;
+            background: #fff;
+            color: #4BC7C7;
         }
     </style>
 </head>
 <body>
 <div id="main">
-    <div v-show="isLoaded" style="background: rgba(0,0,0, 0.6);width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
-        <div style="display: flex;flex-direction: column;background: #FFFFFF;border-radius: 0.83vw;padding: 3.75vh 3.6vw;align-items: center;">
-            <div style="display: flex;color:#333333;font-size: 1.458vw;line-height: 1.8">您的使用次数已耗尽，若想获取更多使用次数，<br>请家长使用微信/浏览器扫码，查看使用说明～
+    <div v-show="isLoaded" class="overlay">
+        <div class="dialog">
+            <div class="dialog-text">您的 AI 功能点数已不足，可提醒家长通过「12xue生活」App 解锁更多点数。</div>
+            <img style="width: 7.8125vw;height: 7.8125vw;margin-top:2.83vh;" :src="QRCode" alt="12xue">
+            <div class="dialog-actions">
+                <button class="dialog-button dialog-button-primary" @click.stop="notifyParent">通知家长</button>
+                <button class="dialog-button dialog-button-secondary" id="button-close" @click.stop="close">关闭</button>
             </div>
-            <img v-if="QRCode !== ''" style="width: 7.8125vw;height: 7.8125vw;margin-top:2.83vh;"
-                 :src="QRCode" alt="12xue">
-            <button id="button-close" @click.stop="close">
-                知道了
-            </button>
         </div>
     </div>
 </div>
@@ -57,9 +91,74 @@
             const apiObj = ref(new GridOpenApi(UrlDomain, source, version));
             const QRCode = ref('');
             const isLoaded = ref(false)
+            const notifyParentStorageKey = 'notifyParentJpush.lastDate';
 
             function close() {
                 api.closeFrame();
+            }
+
+            function getTodayDateKey() {
+                var d = new Date();
+                var m = d.getMonth() + 1;
+                var day = d.getDate();
+                return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+            }
+
+            function hasBoundParent() {
+                return new Promise(resolve => {
+                    apiObj.value.Get(UrlRouter.GetStudentAllparents, {
+                        values: {
+                            cuid: $api.getStorage('uid')
+                        }
+                    }, function (ret) {
+                        if (!(ret && ret.ret === 0 && Array.isArray(ret.data))) {
+                            resolve(false);
+                            return;
+                        }
+                        var hasVerifiedParent = ret.data.some(function (item) {
+                            return Number(item && item.is_verify) === 1;
+                        });
+                        resolve(hasVerifiedParent);
+                    });
+                });
+            }
+
+            async function notifyParent() {
+                var canNotify = await hasBoundParent();
+                if (!canNotify) {
+                    api.toast({
+                        msg: '暂无绑定家长,请家长绑定后再通知',
+                        duration: 2000,
+                        location: 'bottom'
+                    });
+                    return;
+                }
+                if ($api.getStorage(notifyParentStorageKey) === getTodayDateKey()) {
+                    api.toast({
+                        msg: '今日已通知过家长',
+                        duration: 2000,
+                        location: 'bottom'
+                    });
+                    return;
+                }
+                apiObj.value.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostJpushRechargeempty, {
+                    body: $api.jsonToStr({})
+                }, function (ret, err) {
+                    if (ret) {
+                        $api.setStorage(notifyParentStorageKey, getTodayDateKey());
+                        api.toast({
+                            msg: '已通知家长',
+                            duration: 2000,
+                            location: 'bottom'
+                        });
+                        return;
+                    }
+                    api.toast({
+                        msg: (err && err.msg) ? err.msg : '通知失败，请稍后重试',
+                        duration: 2000,
+                        location: 'bottom'
+                    });
+                });
             }
 
             onBeforeMount(async () => {
@@ -69,7 +168,7 @@
                     }
                 })
                 apiObj.value.SetAuthToken($api.getStorage('token'));
-                try{
+                try {
                     await new Promise((resolve, reject) => {
                         apiObj.value.Get(UrlRouter.GetMaterialMaterialServer, {
                             values: {
@@ -84,13 +183,14 @@
                             }
                         });
                     });
-                }catch(error){
+                } catch (error) {
                     console.error(error)
                 }
                 isLoaded.value = true;
             })
             return {
                 close,
+                notifyParent,
                 isLoaded,
                 QRCode
             }

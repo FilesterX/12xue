@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/apicloud/third/gif/AnimationListener;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # virtual methods

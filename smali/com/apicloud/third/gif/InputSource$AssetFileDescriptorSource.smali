@@ -1,5 +1,6 @@
 .class public Lcom/apicloud/third/gif/InputSource$AssetFileDescriptorSource;
 .super Lcom/apicloud/third/gif/InputSource;
+.source "SourceFile"
 
 
 # annotations
@@ -23,8 +24,10 @@
 
     const/4 v0, 0x0
 
-    invoke-direct {p0, v0}, Lcom/apicloud/third/gif/InputSource;-><init>(Lcom/apicloud/third/gif/InputSource;)V
+    .line 1
+    invoke-direct {p0, v0}, Lcom/apicloud/third/gif/InputSource;-><init>(Lcom/apicloud/third/gif/InputSource$1;)V
 
+    .line 2
     iput-object p1, p0, Lcom/apicloud/third/gif/InputSource$AssetFileDescriptorSource;->mAssetFileDescriptor:Landroid/content/res/AssetFileDescriptor;
 
     return-void
@@ -40,6 +43,7 @@
         }
     .end annotation
 
+    .line 1
     new-instance v0, Lcom/apicloud/third/gif/GifInfoHandle;
 
     iget-object v1, p0, Lcom/apicloud/third/gif/InputSource$AssetFileDescriptorSource;->mAssetFileDescriptor:Landroid/content/res/AssetFileDescriptor;

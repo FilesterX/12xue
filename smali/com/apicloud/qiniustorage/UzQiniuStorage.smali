@@ -50,14 +50,14 @@
 
     const-string v0, "info"
 
-    .line 119
+    .line 118
     iget-object v1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mListener:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
 
     if-nez v1, :cond_0
 
     return-void
 
-    .line 122
+    .line 121
     :cond_0
     :try_start_0
     iget-object v1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
@@ -66,7 +66,7 @@
 
     invoke-virtual {v1, v2, p1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 123
+    .line 122
     iget-object v1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     const-string v2, "key"
@@ -75,7 +75,7 @@
 
     const-string p2, "complete"
 
-    .line 124
+    .line 123
     invoke-virtual {p1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p1
@@ -86,7 +86,7 @@
 
     if-eqz p1, :cond_2
 
-    .line 125
+    .line 124
     :try_start_1
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
@@ -96,12 +96,12 @@
 
     if-eqz p1, :cond_1
 
-    .line 126
+    .line 125
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     invoke-virtual {p1, p2}, Lorg/json/JSONObject;->remove(Ljava/lang/String;)Ljava/lang/Object;
 
-    .line 128
+    .line 127
     :cond_1
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
@@ -111,7 +111,7 @@
 
     invoke-virtual {p1, p2, p3}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
 
-    .line 129
+    .line 128
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     const-string p2, "reqId"
@@ -120,7 +120,7 @@
 
     invoke-virtual {p1, p2, p3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 130
+    .line 129
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     const-string p2, "xlog"
@@ -129,7 +129,7 @@
 
     invoke-virtual {p1, p2, p3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 131
+    .line 130
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     const-string p2, "xvia"
@@ -138,7 +138,7 @@
 
     invoke-virtual {p1, p2, p3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 132
+    .line 131
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     const-string p2, "host"
@@ -147,25 +147,7 @@
 
     invoke-virtual {p1, p2, p3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 133
-    iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
-
-    const-string p2, "ip"
-
-    iget-object p3, p5, Lcom/qiniu/android/http/ResponseInfo;->ip:Ljava/lang/String;
-
-    invoke-virtual {p1, p2, p3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
     .line 134
-    iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
-
-    const-string p2, "duration"
-
-    iget-wide p3, p5, Lcom/qiniu/android/http/ResponseInfo;->duration:J
-
-    invoke-virtual {p1, p2, p3, p4}, Lorg/json/JSONObject;->put(Ljava/lang/String;J)Lorg/json/JSONObject;
-
-    .line 135
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     const-string p2, "id"
@@ -174,7 +156,7 @@
 
     invoke-virtual {p1, p2, p3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 136
+    .line 135
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     const-string p2, "timeStamp"
@@ -183,7 +165,7 @@
 
     invoke-virtual {p1, p2, p3, p4}, Lorg/json/JSONObject;->put(Ljava/lang/String;J)Lorg/json/JSONObject;
 
-    .line 137
+    .line 136
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     const-string p2, "canceled"
@@ -194,7 +176,7 @@
 
     invoke-virtual {p1, p2, p3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Z)Lorg/json/JSONObject;
 
-    .line 138
+    .line 137
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     const-string p2, "ok"
@@ -205,7 +187,7 @@
 
     invoke-virtual {p1, p2, p3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Z)Lorg/json/JSONObject;
 
-    .line 139
+    .line 138
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     const-string p2, "broken"
@@ -216,7 +198,7 @@
 
     invoke-virtual {p1, p2, p3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Z)Lorg/json/JSONObject;
 
-    .line 140
+    .line 139
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     const-string p2, "notQiniu"
@@ -227,7 +209,7 @@
 
     invoke-virtual {p1, p2, p3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Z)Lorg/json/JSONObject;
 
-    .line 141
+    .line 140
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     const-string p2, "error"
@@ -236,7 +218,7 @@
 
     invoke-virtual {p1, p2, p3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 142
+    .line 141
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mErr:Lorg/json/JSONObject;
 
     const-string p2, "code"
@@ -245,7 +227,7 @@
 
     invoke-virtual {p1, p2, p3}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
 
-    .line 143
+    .line 142
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mErr:Lorg/json/JSONObject;
 
     const-string p2, "domain"
@@ -256,7 +238,7 @@
 
     goto :goto_0
 
-    .line 145
+    .line 144
     :cond_2
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
@@ -266,18 +248,18 @@
 
     if-eqz p1, :cond_3
 
-    .line 146
+    .line 145
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     invoke-virtual {p1, v0}, Lorg/json/JSONObject;->remove(Ljava/lang/String;)Ljava/lang/Object;
 
-    .line 148
+    .line 147
     :cond_3
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
     invoke-virtual {p1, p2, p3, p4}, Lorg/json/JSONObject;->put(Ljava/lang/String;D)Lorg/json/JSONObject;
 
-    .line 150
+    .line 149
     :goto_0
     iget-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mListener:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
 
@@ -294,7 +276,7 @@
     :catch_0
     move-exception p1
 
-    .line 152
+    .line 151
     invoke-virtual {p1}, Lorg/json/JSONException;->printStackTrace()V
 
     :goto_1
@@ -306,21 +288,21 @@
 .method public jsmethod_addEventListener(Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;)V
     .locals 1
 
-    .line 112
+    .line 111
     new-instance v0, Lorg/json/JSONObject;
 
     invoke-direct {v0}, Lorg/json/JSONObject;-><init>()V
 
     iput-object v0, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mResult:Lorg/json/JSONObject;
 
-    .line 113
+    .line 112
     new-instance v0, Lorg/json/JSONObject;
 
     invoke-direct {v0}, Lorg/json/JSONObject;-><init>()V
 
     iput-object v0, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mErr:Lorg/json/JSONObject;
 
-    .line 114
+    .line 113
     iput-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mListener:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
 
     return-void
@@ -331,7 +313,7 @@
 
     const/4 p1, 0x1
 
-    .line 108
+    .line 107
     iput-boolean p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mIsCancel:Z
 
     return-void
@@ -419,21 +401,21 @@
 
     const-string v1, "z0"
 
-    .line 63
+    .line 62
     invoke-virtual {p1, v0, v1}, Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 
     const-string v0, "z1"
 
-    .line 74
+    .line 73
     invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
 
     if-eqz v0, :cond_1
 
-    .line 75
+    .line 74
     sget-object p1, Lcom/qiniu/android/common/FixedZone;->zone1:Lcom/qiniu/android/common/Zone;
 
     goto :goto_1
@@ -441,14 +423,14 @@
     :cond_1
     const-string v0, "z2"
 
-    .line 76
+    .line 75
     invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
 
     if-eqz v0, :cond_2
 
-    .line 77
+    .line 76
     sget-object p1, Lcom/qiniu/android/common/FixedZone;->zone2:Lcom/qiniu/android/common/Zone;
 
     goto :goto_1
@@ -456,14 +438,14 @@
     :cond_2
     const-string v0, "na0"
 
-    .line 78
+    .line 77
     invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
 
     if-eqz v0, :cond_3
 
-    .line 79
+    .line 78
     sget-object p1, Lcom/qiniu/android/common/FixedZone;->zoneNa0:Lcom/qiniu/android/common/Zone;
 
     goto :goto_1
@@ -471,23 +453,23 @@
     :cond_3
     const-string v0, "as0"
 
-    .line 80
+    .line 79
     invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p1
 
     if-eqz p1, :cond_4
 
-    .line 81
+    .line 80
     sget-object p1, Lcom/qiniu/android/common/FixedZone;->zoneAs0:Lcom/qiniu/android/common/Zone;
 
     goto :goto_1
 
-    .line 83
+    .line 82
     :cond_4
     sget-object p1, Lcom/qiniu/android/common/FixedZone;->zone0:Lcom/qiniu/android/common/Zone;
 
-    .line 85
+    .line 84
     :goto_1
     new-instance v0, Lcom/qiniu/android/storage/Configuration$Builder;
 
@@ -501,7 +483,7 @@
 
     move-result-object p1
 
-    .line 86
+    .line 85
     new-instance v0, Lcom/qiniu/android/storage/UploadManager;
 
     invoke-direct {v0, p1}, Lcom/qiniu/android/storage/UploadManager;-><init>(Lcom/qiniu/android/storage/Configuration;)V
@@ -514,19 +496,23 @@
 .method public jsmethod_start(Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;)V
     .locals 7
 
-    .line 90
+    .line 89
     iget-object v0, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mUploadManager:Lcom/qiniu/android/storage/UploadManager;
+
+    if-eqz v0, :cond_1
+
+    iget-object v0, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mUploadOptions:Lcom/qiniu/android/storage/UploadOptions;
 
     if-eqz v0, :cond_1
 
     const/4 v0, 0x0
 
-    .line 91
+    .line 90
     iput-boolean v0, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mIsCancel:Z
 
     const-string v0, "path"
 
-    .line 92
+    .line 91
     invoke-virtual {p1, v0}, Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;->optString(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
@@ -537,12 +523,12 @@
 
     const-string v0, "key"
 
-    .line 93
+    .line 92
     invoke-virtual {p1, v0}, Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;->optString(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
 
-    .line 94
+    .line 93
     invoke-static {v0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
 
     move-result v1
@@ -556,12 +542,12 @@
 
     const-string v0, "token"
 
-    .line 97
+    .line 96
     invoke-virtual {p1, v0}, Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;->optString(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
-    .line 98
+    .line 97
     iget-object v1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage;->mUploadManager:Lcom/qiniu/android/storage/UploadManager;
 
     new-instance v5, Lcom/apicloud/qiniustorage/UzQiniuStorage$3;

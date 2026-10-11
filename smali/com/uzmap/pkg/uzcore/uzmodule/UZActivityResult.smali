@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/uzmap/pkg/uzcore/uzmodule/UZActivityResult;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Lcom/uzmap/pkg/uzcore/uzmodule/ActivityResult;

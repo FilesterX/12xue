@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>思维导图 - 适配屏幕版</title>
+    <script src="../../script/vue.global.prod-3.5.18.js"></script>
+    <script src="../../script/aiAssistant/markdown/katex-0.16.9.min.js"></script>
+    <script src="../../script/markmap/dist/markmap.bundle.js"></script>
+    <script src="../../script/mindmapLinkHelper.js"></script>
+    <link rel="stylesheet" href="../../script/aiAssistant/markdown/katex-0.16.9.min.css">
+    <script src="../../script/aiAssistant/markdown/mhchem.min.js"></script>
+    <script src="../../script/aiAssistant/mindmapApi.js"></script>
+
+    <style>
+        :root {
+            --hrem: 100vh / 1000;
+            --primary-color: #57c3c2;
+            --border-color: #D5D5D5;
+        }
+
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #F2F2F2;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+            position: fixed;
+            top: 0;
+            left: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #app {
+            height: 100%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+
+        .header {
+            height: calc(80 * var(--hrem));
+            display: flex;
+            position: relative;
+            box-sizing: border-box;
+            background-color: white;
+            border-bottom: 1px solid #D5D5D5;
+        }
+
+        .header-left {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            width: 50vw
+        }
+
+        .subject-tabs {
+            display: flex;
+            align-items: center;
+            /* 垂直居中 */
+            padding: 10px 20px 10px 20px;
+            /* 增加顶部到20px，底部留10px（配合按钮的margin凑成20px） */
+            flex-wrap: wrap;
+            flex-shrink: 0;
+            background-color: #F2F2F2;
+            overflow: hidden;
+        }
+
+        .tab-btn {
+            margin-right: 10px;
+            padding: 6px 20px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            background: white;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .tab-btn:last-child {
+            margin-right: 0;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            padding: 15px 20px;
+            min-height: 0;
+            box-sizing: border-box;
+        }
+
+        .sidebar {
+            margin-right: 15px;
+            background-color: white;
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .sidebar:last-child {
+            margin-right: 0;
+        }
+
+        .search-box {
+            position: relative;
+            padding: 15px;
+            flex-shrink: 0;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 40px 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            outline: none;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .list-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 15px 15px 15px;
+        }
+
+        .list-container::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .list-container::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 10px;
+        }
+
+        .loading-more {
+            text-align: center;
+            padding: 15px;
+            color: #999;
+            font-size: 13px;
+        }
+
+        .loading-more .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e0e0e0;
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .no-more {
+            text-align: center;
+            padding: 15px;
+            color: #bbb;
+            font-size: 13px;
+        }
+
+        .list-item {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .list-item.active {
+            border: 2px solid var(--primary-color);
+            background-color: #f0fafa;
+        }
+
+        .list-item .title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            line-height: 1.4;
+            color: #333;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .list-item .path {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .list-item .date {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .red-dot {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 8px;
+            height: 8px;
+            background: #ff4d4f;
+            border-radius: 50%;
+        }
+
+        .list-item .arrow-icon {
+            position: absolute;
+            right: 10px;
+            bottom: 12px;
+            color: var(--primary-color);
+            width: 18px;
+            height: 18px;
+        }
+
+        .content-display {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        .breadcrumb {
+            font-size: 13px;
+            color: #888;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .breadcrumb span {
+            color: var(--primary-color);
+        }
+
+        .btn-source {
+            padding: 5px 15px;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            background: transparent;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+
+        .map-area {
+            flex: 1;
+            background-color: #fafafa;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .map-area svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .ai-generated-tip {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            z-index: 10;
+        }
+
+        .empty-mindmap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .empty-mindmap img {
+            max-width: min(60%, 400px);
+            max-height: min(60%, 300px);
+            object-fit: contain;
+        }
+
+        .help-btn {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            z-index: 9999;
+
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+        }
+
+        .help-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .help-modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 85%;
+            max-width: 500px;
+            overflow: hidden;
+        }
+
+        .help-modal-body {
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-around;
+        }
+
+        .help-divider {
+            width: 1px;
+            height: 150px;
+            background: #e0e0e0;
+        }
+
+        .help-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 18px;
+            flex: 1;
+        }
+
+        .help-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .help-item img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+        }
+
+        .help-item span {
+            font-size: 15px;
+            color: #666;
+            text-align: center;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 14px;
+        }
+
+        [v-cloak] {
+            display: none;
+        }
+
+        .katex {
+            font-size: 1.05em;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app" v-cloak>
+        <div class="header">
+            <div class="header-left">
+                <img src="../../image/newhomework/return.png" alt="" @click="closeWin"
+                    style="height: calc(33 * var(--hrem));margin-left: 2vw;">
+                <span style="font-size: 2.2vw;margin-left: 2vw;" @click="closeWin">思维导图</span>
+
+            </div>
+        </div>
+
+        <div class="subject-tabs">
+            <button v-for="sub in xknameList" :key="sub" @click="switchXkname(sub)"
+                :class="['tab-btn', { active: activeXkname === sub }]">
+                {{ sub }}
+            </button>
+        </div>
+
+        <div class="main-container">
+
+            <div class="sidebar">
+                <div class="search-box">
+                    <input type="text" v-model="keyword" placeholder="输入章节或标题搜索">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="#ccc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%);">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                </div>
+
+                <div class="list-container" @scroll="handleScroll">
+                    <div v-if="loading" class="list-item">
+                        <div class="title" style="color:#999">加载中...</div>
+                    </div>
+                    <div v-else-if="filteredList.length === 0" class="list-item">
+                        <div class="title" style="color:#999">暂无记录</div>
+                    </div>
+                    <template v-else>
+                        <div v-for="(item, index) in filteredList" :key="item.id" @click="selectItem(item)"
+                            :class="['list-item', { active: selectedId === item.id }]">
+                            <div class="title">{{ item.file_name || '未命名' }}</div>
+
+                            <div class="date">{{ formatDate(item.created_at) }}</div>
+                            <div class="red-dot" v-if="!isItemRead(item.id)"></div>
+                            <svg v-if="selectedId === item.id" class="arrow-icon" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="m9 12 2 2 4-4" />
+                            </svg>
+                        </div>
+                        <div v-if="loadingMore" class="loading-more">
+                            <span class="spinner"></span>加载中...
+                        </div>
+                        <div v-else-if="!hasMore && filteredList.length > 0" class="no-more">
+                            — 已加载全部 {{ filteredTotal }} 条 —
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <div class="content-display">
+                <div class="content-header">
+                    <div class="breadcrumb">
+                        {{ selectedItem ? ((selectedItem.xkname || '') + (selectedItem.dyname ? ' > ' +
+                        selectedItem.dyname : '') + (selectedItem.jiename ? ' > ' + selectedItem.jiename : '')) :
+                        (activeXkname === '全部' ? '全部学科' : activeXkname) }}
+                    </div>
+                    <button class="btn-source" @click="viewSource">查看源素材</button>
+                </div>
+
+                <div class="map-area">
+                    <span v-if="selectedItem" class="ai-generated-tip">内容由AI生成</span>
+                    <div v-if="!selectedItem" class="empty-mindmap">
+                        <img src="../../image/mindmap/C8FD14E6-EF8E-4179-8ED9-F6C5AC63BE52.png" alt="">
+                    </div>
+                    <svg id="mindmap"></svg>
+                    <div id="jsmind-container" style="width:100%;height:100%;"></div>
+                    <div class="help-btn" @click="showHelp = true">
+                        <img src="../../image/mindmap/help.png" width="30" alt="帮助">
+                    </div>
+                </div>
+
+                <!-- 帮助模态框 -->
+                <div class="help-modal" v-if="showHelp" @click="showHelp = false">
+                    <div class="help-modal-content" @click.stop>
+                        <div class="help-modal-body">
+                            <div class="help-item">
+                                <img src="../../image/mindmap/left.png" alt="">
+                                <span>手势可放大缩小思维导图</span>
+                            </div>
+                            <div class="help-divider"></div>
+                            <div class="help-item">
+                                <img src="../../image/mindmap/right.png" alt="">
+                                <span>手势可拖拽显示位置</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <script src="../../script/api.js"></script>
+    <script>
+        const { createApp, ref, computed, nextTick } = Vue;
+
+        const READ_STORAGE_KEY = 'mindmap_history_read_ids';
+        const HELP_SHOWN_KEY = 'mindmap_history_help_shown';
+        const PAGE_SIZE = 50;
+
+        let vm;
+
+        function isHelpShown() {
+            try {
+                return localStorage.getItem(HELP_SHOWN_KEY) === 'true';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function setHelpShown() {
+            try {
+                localStorage.setItem(HELP_SHOWN_KEY, 'true');
+            } catch (e) {
+                console.error('保存帮助弹窗状态失败:', e);
+            }
+        }
+
+        function getReadIds() {
+            try {
+                const ids = localStorage.getItem(READ_STORAGE_KEY);
+                return ids ? JSON.parse(ids) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function setReadId(id) {
+            try {
+                const ids = getReadIds();
+                if (!ids.includes(id)) {
+                    ids.push(id);
+                    localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(ids));
+                }
+            } catch (e) {
+                console.error('保存已读状态失败:', e);
+            }
+        }
+
+        async function fetchRecords() {
+            if (!vm) return;
+            vm.loading.value = true;
+            vm.hasMore.value = true;
+            vm.currentOffset.value = 0;
+
+            const uid = $api ? $api.getStorage('uid') : null;
+
+            try {
+                const json = await MindmapApi.getRecordsList(PAGE_SIZE, 0, uid);
+                console.log('获取到的历史记录原始数据:', JSON.stringify(json));
+                if (json.code === 0 && json.data) {
+                    vm.allRecords.value = json.data.records || [];
+                    vm.totalRecords.value = json.data.total || 0;
+
+                    const xknameSet = new Set();
+                    vm.allRecords.value.forEach(r => {
+                        console.log('记录详情:', JSON.stringify(r));
+                        if (r.xkname) xknameSet.add(r.xkname);
+                    });
+                    vm.xknameList.value = ['全部', ...Array.from(xknameSet).sort()];
+                    vm.hasMore.value = vm.allRecords.value.length < vm.totalRecords.value;
+                }
+            } catch (e) {
+                console.error('获取历史记录失败:', e);
+            } finally {
+                vm.loading.value = false;
+            }
+        }
+
+        async function loadMoreRecords() {
+            if (!vm || vm.loadingMore.value || !vm.hasMore.value) return;
+            vm.loadingMore.value = true;
+            const uid = $api ? $api.getStorage('uid') : null;
+            try {
+                const nextOffset = vm.currentOffset.value + PAGE_SIZE;
+                const json = await MindmapApi.getRecordsList(PAGE_SIZE, nextOffset, uid);
+                if (json.code === 0 && json.data) {
+                    vm.allRecords.value = [...vm.allRecords.value, ...(json.data.records || [])];
+                    vm.currentOffset.value = nextOffset;
+                    vm.hasMore.value = vm.allRecords.value.length < vm.totalRecords.value;
+                }
+            } catch (e) {
+                console.error('加载更多失败:', e);
+            } finally {
+                vm.loadingMore.value = false;
+            }
+        }
+
+        function handleScroll(e) {
+            const el = e.target;
+            const threshold = 80;
+            if (el.scrollHeight - el.scrollTop - el.clientHeight < threshold) {
+                loadMoreRecords();
+            }
+        }
+
+        function selectItem(item) {
+            if (!vm) return;
+            vm.selectedId.value = item.id;
+            vm.selectedItem.value = item;
+            setReadId(item.id);
+            vm.readIds.value = [...getReadIds()];
+            nextTick(() => {
+                renderMindmap(item.markdown || '');
+            });
+        }
+
+        // 将 Markdown 转为 jsmind 树形数据（支持 # 标题 和 - 列表 两种格式）
+        function markdownToJsmind(markdown) {
+            const lines = markdown.trim().split('\n');
+            const root = { id: 'root', topic: '思维导图', children: [] };
+            const stack = [{ node: root, level: -1 }]; // stack top level = -1 表示根
+
+            for (const line of lines) {
+                // 跳过空行
+                if (!line.trim()) continue;
+
+                // 优先匹配 # 标题（## 开头）
+                const hashMatch = line.match(/^(#+)\s+(.+)$/);
+                if (hashMatch) {
+                    const level = hashMatch[1].length; // # = 1, ## = 2, ...
+                    const text = hashMatch[2].replace(/\*\*/g, '').trim();
+                    const id = 'node_' + Math.random().toString(36).substr(2, 9);
+                    const newNode = { id, topic: text, children: [] };
+
+                    while (stack.length > 1 && stack[stack.length - 1].level >= level) {
+                        stack.pop();
+                    }
+                    stack[stack.length - 1].node.children.push(newNode);
+                    stack.push({ node: newNode, level });
+                    continue;
+                }
+
+                // 匹配 - 列表 + 缩进
+                const listMatch = line.match(/^(\s*)-\s+(.+)$/);
+                if (listMatch) {
+                    const indent = listMatch[1]; // 前导空格数
+                    const text = listMatch[2].replace(/\*\*/g, '').trim();
+                    // 缩进 2 空格 = level 1，4 空格 = level 2，以此类推
+                    const level = Math.floor(indent.length / 2) + 1;
+                    const id = 'node_' + Math.random().toString(36).substr(2, 9);
+                    const newNode = { id, topic: text, children: [] };
+
+                    while (stack.length > 1 && stack[stack.length - 1].level >= level) {
+                        stack.pop();
+                    }
+                    stack[stack.length - 1].node.children.push(newNode);
+                    stack.push({ node: newNode, level });
+                }
+            }
+
+            return { meta: { name: 'jsMind', author: 'ai', version: '0.1' }, format: 'node_tree', data: root };
+        }
+
+        function renderMindmap(markdownText) {
+            const svgEl = document.querySelector('#mindmap');
+            const jsmindEl = document.querySelector('#jsmind-container');
+            const mapArea = document.querySelector('.map-area');
+            if (!svgEl || !jsmindEl) return;
+
+            svgEl.innerHTML = '';
+            svgEl.style.display = '';
+            jsmindEl.innerHTML = '';
+            jsmindEl.style.display = 'none';
+
+            if (!markdownText) return;
+
+            if (typeof MindmapLinkHelper !== 'undefined') {
+                markdownText = MindmapLinkHelper.prepareMarkdown(markdownText);
+            }
+
+            // 确保 markmap 已加载
+            if (typeof markmap === 'undefined') {
+                console.log('markmap 未加载，等待加载...');
+                loadScript('../../script/markmap/dist/markmap.bundle.js', function (ok) {
+                    if (ok && typeof markmap !== 'undefined') {
+                        renderMindmapInner(markdownText, svgEl, jsmindEl, mapArea);
+                    } else {
+                        console.log('markmap 加载失败，降级 jsmind');
+                        jsmindEl.style.display = '';
+                        svgEl.style.display = 'none';
+                        renderWithJsmind(markdownText, jsmindEl, svgEl, mapArea);
+                    }
+                });
+                return;
+            }
+
+            renderMindmapInner(markdownText, svgEl, jsmindEl, mapArea);
+        }
+
+        function renderMindmapInner(markdownText, svgEl, jsmindEl, mapArea) {
+            try {
+                const transformer = new markmap.Transformer();
+                // 第一步：使用原始 Markdown 转换（此时 \ce 和 $ 都还是源码状态）
+                const { root } = transformer.transform(markdownText);
+
+                // 第二步：定义一个递归函数（Hydrate），遍历树节点，手动替换 content
+                // 这样生成的 HTML 标签不会被 transformer 转义
+                function hydrate(node) {
+                    if (node.content) {
+                        node.content = processLatex(node.content);
+                    }
+                    if (node.children) {
+                        node.children.forEach(hydrate);
+                    }
+                }
+
+                // 执行替换
+                hydrate(root);
+                if (typeof MindmapLinkHelper !== 'undefined') {
+                    MindmapLinkHelper.disableLinksInMarkmapTree(root);
+                }
+
+                // 第三步：创建渲染实例
+                markmap.Markmap.create(svgEl, {
+                    maxWidth: 500,
+                    nodeHeight: 24,
+                    paddingX: 8,
+                    paddingY: 4,
+                }, root);
+                if (typeof MindmapLinkHelper !== 'undefined') {
+                    MindmapLinkHelper.finalizeContainer(svgEl);
+                }
+
+                return;
+            } catch (e) {
+                console.log('markmap 渲染失败，降级 jsmind:', e.message);
+            }
+
+            // markmap 失败，切换到 jsmind
+            jsmindEl.style.display = '';
+            svgEl.style.display = 'none';
+            renderWithJsmind(markdownText, jsmindEl, svgEl, mapArea);
+        }
+
+        // 加载 jsmind（CDN ES6 模块）
+        function loadJsmindFromCDN(callback) {
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = 'https://cdn.jsdelivr.net/npm/jsmind@0.9.1/style/jsmind.css';
+            document.head.appendChild(link);
+
+            var script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/jsmind@0.9.1/es6/jsmind.js';
+            script.onload = callback;
+            script.onerror = function () { callback(); };
+            document.head.appendChild(script);
+        }
+
+        function renderWithJsmind(markdownText, jsmindEl, svgEl, mapArea) {
+            try {
+                if (typeof jsMind === 'undefined') {
+                    loadJsmindFromCDN(function () {
+                        renderJsmindInner(markdownText, jsmindEl, svgEl, mapArea);
+                    });
+                    return;
+                }
+                renderJsmindInner(markdownText, jsmindEl, svgEl, mapArea);
+            } catch (e) {
+                console.error('jsmind 渲染失败，显示原文:', e);
+                svgEl.style.display = 'none';
+                jsmindEl.style.display = 'none';
+                mapArea.innerHTML = '<div style="padding:20px;font-size:14px;line-height:1.8;color:#333;white-space:pre-wrap;">' + markdownText + '</div>';
+            }
+        }
+
+        function renderJsmindInner(markdownText, jsmindEl, svgEl, mapArea) {
+            if (typeof jsMind === 'undefined') {
+                svgEl.style.display = 'none';
+                jsmindEl.style.display = 'none';
+                mapArea.innerHTML = '<div style="padding:20px;font-size:14px;line-height:1.8;color:#333;white-space:pre-wrap;">' + markdownText + '</div>';
+                return;
+            }
+            try {
+                svgEl.style.display = 'none';
+                jsmindEl.style.display = '';
+
+                var oldCanvas = jsmindEl.querySelector('canvas');
+                if (oldCanvas) oldCanvas.remove();
+
+                const mind = markdownToJsmind(processLatexForJsmind(markdownText));
+
+                const options = {
+                    container: 'jsmind-container',
+                    theme: 'orange',
+                    editable: false,
+                    support_html: true,
+                    view: {
+                        engine: 'canvas',
+                        hmargin: 100,
+                        vmargin: 50,
+                        line_width: 2,
+                        line_color: '#57c3c2',
+                        line_style: 'curved',
+                        draggable: true,
+                        node_overflow: 'wrap'
+                    },
+                    layout: { hspace: 30, vspace: 20, pspace: 13 },
+                    min_node_width: 80,
+                };
+                const jm = new jsMind(options);
+                jm.show(mind);
+
+                // 修复 canvas 节点文字截断：重新绘制完整文本
+                fixJsmindCanvasText(jsmindEl, jm);
+
+                // ===== 双指缩放（兼容老设备）=====
+                let currentZoom = 1;
+                let lastDistance = 0;
+
+                jsmindEl.addEventListener('touchstart', function (e) {
+                    if (e.touches.length === 2) {
+                        lastDistance = Math.hypot(
+                            e.touches[0].clientX - e.touches[1].clientX,
+                            e.touches[0].clientY - e.touches[1].clientY
+                        );
+                    }
+                }, { passive: true });
+
+                jsmindEl.addEventListener('touchmove', function (e) {
+                    if (e.touches.length !== 2) return;
+
+                    const currentDistance = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+
+                    if (lastDistance > 0) {
+                        const scaleFactor = currentDistance / lastDistance;
+                        let newZoom = currentZoom * scaleFactor;
+
+                        newZoom = Math.max(0.01, Math.min(newZoom, 4));
+
+                        if (jm.view && typeof jm.view.set_zoom === 'function') {
+                            jm.view.set_zoom(newZoom);
+                        } else if (jm.view && typeof jm.view.setZoom === 'function') {
+                            jm.view.setZoom(newZoom);
+                        }
+
+                        currentZoom = newZoom;
+                    }
+
+                    lastDistance = currentDistance;
+                }, { passive: true });
+
+                jsmindEl.addEventListener('touchend', function () {
+                    lastDistance = 0;
+                });
+
+            } catch (e) {
+                console.error('jsmind 渲染异常，显示原文:', e);
+                jsmindEl.style.display = 'none';
+                svgEl.style.display = 'none';
+                mapArea.innerHTML = '<div style="padding:20px;font-size:14px;line-height:1.8;color:#333;white-space:pre-wrap;">' + markdownText + '</div>';
+            }
+        }
+        // 捕获 markmap 加载时的 SyntaxError（老平板 JS 引擎不支持新语法）
+        var _markmapLoadFailed = false;
+        window.addEventListener('error', function (e) {
+            if (e.target && (e.target.tagName === 'SCRIPT' || e.target.tagName === 'link')) {
+                var src = e.target.src || e.target.href || '';
+                if (src.indexOf('markmap') !== -1) {
+                    _markmapLoadFailed = true;
+                }
+            }
+        }, true);
+        function loadMarkmap(callback) {
+            // ===== 修复：和上面判断一致 =====
+            if (_markmapLoadFailed) {
+                callback(false);
+                return;
+            }
+            try {
+                if (typeof markmap === 'undefined' || !markmap.Transformer || !markmap.Markmap) {
+                    callback(false);
+                    return;
+                }
+            } catch (e) {
+                callback(false);
+                return;
+            }
+            // ===== 已经可用，不需要动态加载 =====
+            callback(true);
+        }
+
+        function loadScript(src, callback, checkFn) {
+            const existing = document.querySelector('script[src="' + src + '"]');
+            if (existing) {
+                // 如果提供了 checkFn，用它检测已存在的脚本是否可用
+                if (checkFn) {
+                    try { checkFn(existing); callback(true); } catch (e) { callback(false); }
+                } else {
+                    callback();
+                }
+                return;
+            }
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = function () { callback(true); };
+            script.onerror = function () { callback(false); };
+            document.head.appendChild(script);
+        }
+
+        function processLatex(markdownText) {
+            if (!markdownText) return "";
+
+            // 1. 处理化学式 \ce{...}
+            // 即使没写 $ 符号，只要有 \ce{ } 也要强制交给 katex 渲染
+            markdownText = markdownText.replace(/\\ce\{([^}]+)\}/g, (match) => {
+                try {
+                    return katex.renderToString(match, {
+                        displayMode: false,
+                        throwOnError: false,
+                        strict: false
+                    });
+                } catch (e) {
+                    return match;
+                }
+            });
+
+            // 2. 处理行内公式 $...$
+            markdownText = markdownText.replace(/\$\s*([^$]+?)\s*\$/g, (match, formula) => {
+                try {
+                    return katex.renderToString(formula.trim(), {
+                        displayMode: false,
+                        throwOnError: false,
+                        strict: false
+                    });
+                } catch (e) {
+                    return match;
+                }
+            });
+
+            // 3. 处理块级公式 $$...$$
+            markdownText = markdownText.replace(/\$\$\s*([^$]+?)\s*\$\$/g, (match, formula) => {
+                try {
+                    return '<div class="katex-display">' + katex.renderToString(formula.trim(), {
+                        displayMode: true,
+                        throwOnError: false,
+                        strict: false
+                    }) + '</div>';
+                } catch (e) {
+                    return match;
+                }
+            });
+
+            return markdownText;
+        }
+
+        // 修复 jsmind canvas 节点文字被截断的问题
+        // 在 jm.show() 之后调用，遍历所有节点 canvas 并重绘完整文本
+        function fixJsmindCanvasText(jsmindEl, jm) {
+            try {
+                // 延迟执行，确保 canvas 已渲染完成
+                setTimeout(function () {
+                    // 获取 jsmind 内部存储的节点数据
+                    var mindData = jm.mind;
+                    if (!mindData || !mindData.nodes) return;
+
+                    var canvas = jsmindEl.querySelector('canvas');
+                    if (!canvas) return;
+
+                    var ctx = canvas.getContext('2d');
+                    var nodes = mindData.nodes;
+                    var fontSize = 14;
+                    var fontFamily = '"PingFang SC", "Microsoft YaHei", sans-serif';
+                    var padding = 16;
+
+                    // 遍历所有节点
+                    for (var nodeId in nodes) {
+                        var node = nodes[nodeId];
+                        var topic = node.topic;
+                        if (!topic) continue;
+
+                        // jsmind 内部节点坐标字段
+                        var x = node._mindx;
+                        var y = node._mindy;
+                        if (x == null || y == null) continue;
+
+                        // 计算文字实际宽高
+                        ctx.font = fontSize + 'px ' + fontFamily;
+                        var textW = ctx.measureText(topic).width;
+                        var textH = fontSize;
+
+                        // 节点尺寸 = 文字 + padding
+                        var nodeW = textW + padding * 2;
+                        var nodeH = textH + padding * 2;
+
+                        // 重绘背景（透明覆盖）
+                        var radius = nodeH / 2;
+                        ctx.beginPath();
+                        ctx.moveTo(x - nodeW / 2 + radius, y - nodeH / 2);
+                        ctx.lineTo(x + nodeW / 2 - radius, y - nodeH / 2);
+                        ctx.arc(x + nodeW / 2 - radius, y - nodeH / 2 + radius, radius, -Math.PI / 2, 0);
+                        ctx.lineTo(x + nodeW / 2, y + nodeH / 2 - radius);
+                        ctx.arc(x + nodeW / 2 - radius, y + nodeH / 2 - radius, radius, 0, Math.PI / 2);
+                        ctx.lineTo(x - nodeW / 2 + radius, y + nodeH / 2);
+                        ctx.arc(x - nodeW / 2 + radius, y + nodeH / 2 - radius, radius, Math.PI / 2, Math.PI);
+                        ctx.lineTo(x - nodeW / 2, y - nodeH / 2 + radius);
+                        ctx.arc(x - nodeW / 2 + radius, y - nodeH / 2 + radius, radius, Math.PI, -Math.PI / 2);
+                        ctx.closePath();
+
+                        // 背景色：root 用主题色，子节点用浅色
+                        var isRoot = (nodeId === 'root' || node.parentid === null || node.parentid === undefined || node.parentid === 'root' || node.parentid === '');
+                        if (isRoot) {
+                            ctx.fillStyle = '#57c3c2';
+                        } else {
+                            ctx.fillStyle = '#e8f7f7';
+                        }
+                        ctx.fill();
+
+                        // 重绘边框
+                        ctx.strokeStyle = '#57c3c2';
+                        ctx.lineWidth = isRoot ? 0 : 1.5;
+                        ctx.stroke();
+
+                        // 重绘文字（完整，无截断）
+                        ctx.fillStyle = isRoot ? '#ffffff' : '#333333';
+                        ctx.font = (isRoot ? 'bold ' : '') + fontSize + 'px ' + fontFamily;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(topic, x, y);
+                    }
+                }, 50);
+            } catch (e) {
+                console.log('fixJsmindCanvasText error:', e);
+            }
+        }
+
+        // 将 LaTeX 公式转为纯文本友好格式（用于 jsmind canvas 渲染）
+        function processLatexForJsmind(markdownText) {
+            if (!markdownText) return "";
+
+            // 针对化学式 \ce{C2H4} 的简易降级处理：直接去掉 \ce{ } 只留内容
+            // 这样在 Canvas 上看到的是 "C2H4" 而不是 HTML 代码
+            markdownText = markdownText.replace(/\\ce\{([^}]+)\}/g, '$1');
+
+            // 处理行内公式 $...$ 为简易符号
+            markdownText = markdownText.replace(/\$\s*([^$]+?)\s*\$/g, function (match, formula) {
+                formula = formula.trim();
+                // 常用希腊字母简化 (保留你原有的 greekMap 逻辑...)
+                var greekMap = { 'alpha': 'α', 'beta': 'β', 'gamma': 'γ' /* ... */ };
+                // ... 进行简易替换 ...
+                return formula;
+            });
+
+            return markdownText;
+        }
+
+        function formatDate(isoStr) {
+            if (!isoStr) return '';
+            const d = new Date(isoStr);
+            const pad = n => n.toString().padStart(2, '0');
+            return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function switchXkname(sub) {
+            if (!vm) return;
+            vm.activeXkname.value = sub;
+        }
+
+        function closeWin() {
+            api.closeWin();
+        }
+
+        function viewSource() {
+            if (!vm || !vm.selectedItem.value) {
+                api.toast({ msg: '请先选择一个思维导图', duration: 2000, location: 'bottom' });
+                return;
+            }
+
+            let fileUrl = vm.selectedItem.value.file_url;
+            if (!fileUrl) {
+                api.toast({ msg: '源素材地址不存在', duration: 2000, location: 'bottom' });
+                return;
+            }
+
+            // 1. 处理可能存在的多图情况 (如果是 JSON 数组字符串则解析)
+            let imageList = [];
+            try {
+                let parsed = JSON.parse(fileUrl);
+                if (Array.isArray(parsed)) {
+                    imageList = parsed;
+                } else {
+                    imageList = [fileUrl];
+                }
+            } catch (e) {
+                // 不是 JSON，可能是逗号分隔的字符串
+                imageList = fileUrl.split(',');
+            }
+
+            // 2. 增强型图片判定函数
+            function isImageUrl(url) {
+                if (!url) return false;
+                // 移除 URL 参数后再判断后缀
+                let cleanUrl = url.split('?')[0].toLowerCase();
+                let isCommonImg = /\.(jpg|jpeg|png|gif|bmp|webp)$/.test(cleanUrl);
+                // 兼容你代码中自定义的七牛 Key 特征
+                let isAiUpload = url.includes('aiAssistantImg');
+                return isCommonImg || isAiUpload;
+            }
+
+            // 取第一条来判断类型
+            let firstUrl = imageList[0].trim();
+
+            if (isImageUrl(firstUrl)) {
+                // --- 图片类型：使用照片浏览器 ---
+                var photoBrowser = api.require('photoBrowser');
+                photoBrowser.open({
+                    images: imageList.map(item => item.trim()), // 确保没有多余空格
+                    activeIndex: 0,
+                    placeholderImg: 'widget://../image/loading_more.gif',
+                    bgColor: '#000'
+                }, function (ret, err) {
+                    if (ret && ret.eventType == 'click') {
+                        photoBrowser.close();
+                    }
+                });
+            } else {
+                // --- 文档类型：进入下载并调用 PDF 预览 ---
+                api.showProgress({ style: 'default', animationType: 'fade', title: '提示', text: '正在下载素材', modal: true });
+
+                // 提取后缀，默认为 pdf
+                let extMatch = firstUrl.split('?')[0].match(/\.([^.]+)$/);
+                let ext = extMatch ? extMatch[1].toLowerCase() : 'pdf';
+
+                var fileName = (vm.selectedItem.value.file_name || '素材').replace(/[#\s]/g, '') + '.' + ext;
+
+                api.download({
+                    url: firstUrl,
+                    savePath: 'fs://pdfDownload/' + fileName,
+                    report: false,
+                    cache: true,
+                    allowResume: true
+                }, function (ret, err) {
+                    api.hideProgress();
+                    if (ret.state == 1) {
+                        api.openWin({
+                            name: 'win_pdf_view',
+                            url: '../win_pdf_view.html',
+                            pageParam: {
+                                path: ret.savePath
+                            }
+                        });
+                    } else {
+                        api.toast({ msg: '文档下载失败或格式不支持', duration: 2000, location: 'bottom' });
+                    }
+                });
+            }
+        }
+
+        apiready = function () {
+            if (typeof MindmapLinkHelper !== 'undefined') {
+                MindmapLinkHelper.bindBlocker();
+            }
+
+            const app = createApp({
+                setup() {
+                    const xknameList = ref(['全部']);
+                    const activeXkname = ref('全部');
+                    const allRecords = ref([]);
+                    const keyword = ref('');
+                    const selectedId = ref(null);
+                    const selectedItem = ref(null);
+                    const loading = ref(false);
+                    const readIds = ref(getReadIds());
+                    const showHelp = ref(!isHelpShown());
+                    const loadingMore = ref(false);
+                    const hasMore = ref(false);
+                    const currentOffset = ref(0);
+                    const totalRecords = ref(0);
+
+                    vm = { xknameList, activeXkname, allRecords, keyword, selectedId, selectedItem, loading, readIds, showHelp, loadingMore, hasMore, currentOffset, totalRecords };
+
+                    if (!isHelpShown()) {
+                        setHelpShown();
+                    }
+
+                    const filteredList = computed(() => {
+                        let list = allRecords.value;
+                        if (activeXkname.value !== '全部') {
+                            list = list.filter(r => r.xkname === activeXkname.value);
+                        }
+                        if (keyword.value.trim()) {
+                            const kw = keyword.value.toLowerCase();
+                            list = list.filter(r =>
+                                (r.file_name && r.file_name.toLowerCase().includes(kw)) ||
+                                (r.xkname && r.xkname.toLowerCase().includes(kw)) ||
+                                (r.dyname && r.dyname.toLowerCase().includes(kw)) ||
+                                (r.jiename && r.jiename.toLowerCase().includes(kw))
+                            );
+                        }
+                        return list;
+                    });
+
+                    const filteredTotal = computed(() => filteredList.value.length);
+
+                    function isItemRead(id) {
+                        return readIds.value.includes(id);
+                    }
+
+                    return {
+                        xknameList, activeXkname, allRecords, keyword,
+                        filteredList, filteredTotal, selectedId, selectedItem, loading,
+                        readIds, isItemRead, showHelp, loadingMore, hasMore,
+                        totalRecords,
+                        formatDate, switchXkname, selectItem, viewSource, closeWin, handleScroll
+                    };
+                }
+            });
+
+            app.mount('#app');
+
+            fetchRecords();
+
+            // 监听思维导图生成完成事件，刷新历史列表
+            api.addEventListener({
+                name: 'mindmap_history_refresh'
+            }, function (ret, err) {
+                fetchRecords();
+            });
+        };
+
+
+    </script>
+
+</body>
+
+</html>

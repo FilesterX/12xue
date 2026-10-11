@@ -37,13 +37,14 @@
     .line 39
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 35
+    .line 34
     new-instance v0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/InactivityTimer$DaemonThreadFactory;
 
     const/4 v1, 0x0
 
-    invoke-direct {v0, v1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/InactivityTimer$DaemonThreadFactory;-><init>(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/InactivityTimer$DaemonThreadFactory;)V
+    invoke-direct {v0, v1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/InactivityTimer$DaemonThreadFactory;-><init>(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/InactivityTimer$1;)V
 
+    .line 35
     invoke-static {v0}, Ljava/util/concurrent/Executors;->newSingleThreadScheduledExecutor(Ljava/util/concurrent/ThreadFactory;)Ljava/util/concurrent/ScheduledExecutorService;
 
     move-result-object v0

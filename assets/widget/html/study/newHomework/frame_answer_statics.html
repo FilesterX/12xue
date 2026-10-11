@@ -1070,6 +1070,7 @@
 <script type="text/javascript" src="../../../script/vue.js"></script>
 <script type="text/javascript" src="../../../script/wx-audio.js"></script>
 <script type="text/javascript" src="../../../script/common.js"></script>
+<script type="text/javascript" src="../../../script/payfeeQuotaHelper.js"></script>
 <script type="text/javascript" src="../../../script/fastclick.js"></script>
 
 <!-- <script src="https://cdn.staticfile.org/vConsole/3.15.1/vconsole.min.js"></script>
@@ -1136,9 +1137,7 @@
             if (ret && ret.value) {
                 api.sendEvent({
                     name: 'update_ai_count_to_check_frame',
-                    extra: {
-                        count: ret.value.count
-                    }
+                    extra: ret.value.quota ? { quota: ret.value.quota } : { count: ret.value.count }
                 });
             }
         })
@@ -1460,8 +1459,18 @@
                         return; // ✅ 这里才能真正终止
                     }
 
-                    var countResult = (ret && ret.data && ret.data.count) || 0;
-                    if (countResult <= 0) {
+                    /** 顶部已按本地 aiCheck 显示「AI次数不足」时，接口可能仍带回 present_remain，勿再弹赠送确认框 */
+                    var prevQuota = payfeeQuotaHelper.merge($api.getStorage('aiCheck') || {});
+                    if (payfeeQuotaHelper.isSchoolPackageCountZero(prevQuota)) {
+                        api.openFrame({
+                            name: 'frame-number-exhausted',
+                            url: '../frame-number-exhausted.html',
+                        });
+                        return;
+                    }
+
+                    var quota = payfeeQuotaHelper.merge(ret.data);
+                    if (payfeeQuotaHelper.exhausted(quota) || payfeeQuotaHelper.availableUnits(quota) <= 0) {
                         api.openFrame({
                             name: 'frame-number-exhausted',
                             url: '../frame-number-exhausted.html',
@@ -1482,12 +1491,12 @@
                     items = items.filter(it => !this.isInSendArr(it.xtid, it.ytlx, it.sys_id));
                     count = items.length;
 
-                    // 打开确认页
+                    // 打开确认页（带上本次拉到的额度快照，避免与本地 aiCheck 不一致）
                     api.openFrame({
                         name: 'frame_answer_check',
                         url: 'frame_answer_check.html',
                         rect: { x: 0, y: 0, w: 'auto', h: 'auto' },
-                        pageParam: { selectedCount: count, selectedItems: items },
+                        pageParam: { selectedCount: count, selectedItems: items, quotaSnapshot: ret.data },
                         bounces: false,
                         bgColor: 'rgba(0,0,0,0)',
                         vScrollBarEnabled: false,

@@ -1,5 +1,6 @@
 .class public Lcom/uzmap/pkg/uzapp/UPExtraBridge$DownloadReceiver;
 .super Landroid/content/BroadcastReceiver;
+.source "SourceFile"
 
 
 # annotations
@@ -21,8 +22,10 @@
 .method public constructor <init>(Lcom/uzmap/pkg/uzapp/UPExtraBridge$a;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Landroid/content/BroadcastReceiver;-><init>()V
 
+    .line 2
     iput-object p1, p0, Lcom/uzmap/pkg/uzapp/UPExtraBridge$DownloadReceiver;->a:Lcom/uzmap/pkg/uzapp/UPExtraBridge$a;
 
     return-void
@@ -33,45 +36,51 @@
 .method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
     .locals 6
 
+    .line 1
     invoke-virtual {p2}, Landroid/content/Intent;->getAction()Ljava/lang/String;
 
     move-result-object p2
 
+    .line 2
     iget-object v0, p0, Lcom/uzmap/pkg/uzapp/UPExtraBridge$DownloadReceiver;->a:Lcom/uzmap/pkg/uzapp/UPExtraBridge$a;
 
     iget-boolean v0, v0, Lcom/uzmap/pkg/uzapp/UPExtraBridge$a;->c:Z
 
     if-nez v0, :cond_0
 
-    return-void
+    goto/16 :goto_1
 
     :cond_0
     const-string v0, "android.intent.action.DOWNLOAD_COMPLETE"
 
+    .line 5
     invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p2
 
     if-eqz p2, :cond_4
 
+    .line 6
     new-instance p2, Landroid/app/DownloadManager$Query;
 
     invoke-direct {p2}, Landroid/app/DownloadManager$Query;-><init>()V
 
-    const/4 v0, 0x1
+    .line 7
+    iget-object v0, p0, Lcom/uzmap/pkg/uzapp/UPExtraBridge$DownloadReceiver;->a:Lcom/uzmap/pkg/uzapp/UPExtraBridge$a;
 
-    new-array v0, v0, [J
+    iget-wide v0, v0, Lcom/uzmap/pkg/uzapp/UPExtraBridge$a;->a:J
 
-    iget-object v1, p0, Lcom/uzmap/pkg/uzapp/UPExtraBridge$DownloadReceiver;->a:Lcom/uzmap/pkg/uzapp/UPExtraBridge$a;
+    const/4 v2, 0x1
 
-    iget-wide v1, v1, Lcom/uzmap/pkg/uzapp/UPExtraBridge$a;->a:J
+    new-array v2, v2, [J
 
     const/4 v3, 0x0
 
-    aput-wide v1, v0, v3
+    aput-wide v0, v2, v3
 
-    invoke-virtual {p2, v0}, Landroid/app/DownloadManager$Query;->setFilterById([J)Landroid/app/DownloadManager$Query;
+    invoke-virtual {p2, v2}, Landroid/app/DownloadManager$Query;->setFilterById([J)Landroid/app/DownloadManager$Query;
 
+    .line 8
     iget-object v0, p0, Lcom/uzmap/pkg/uzapp/UPExtraBridge$DownloadReceiver;->a:Lcom/uzmap/pkg/uzapp/UPExtraBridge$a;
 
     iget-object v0, v0, Lcom/uzmap/pkg/uzapp/UPExtraBridge$a;->b:Landroid/app/DownloadManager;
@@ -80,6 +89,7 @@
 
     move-result-object p2
 
+    .line 11
     invoke-interface {p2}, Landroid/database/Cursor;->moveToFirst()Z
 
     move-result v0
@@ -90,6 +100,7 @@
 
     const-string v0, "local_uri"
 
+    .line 12
     invoke-interface {p2, v0}, Landroid/database/Cursor;->getColumnIndex(Ljava/lang/String;)I
 
     move-result v0
@@ -100,6 +111,7 @@
 
     const-string v0, "media_type"
 
+    .line 13
     invoke-interface {p2, v0}, Landroid/database/Cursor;->getColumnIndex(Ljava/lang/String;)I
 
     move-result v0
@@ -110,6 +122,7 @@
 
     const-string v2, "status"
 
+    .line 14
     invoke-interface {p2, v2}, Landroid/database/Cursor;->getColumnIndex(Ljava/lang/String;)I
 
     move-result v2
@@ -124,7 +137,8 @@
 
     const-string p1, "\u9644\u4ef6\u4e0b\u8f7d\u5931\u8d25..."
 
-    invoke-static {p1}, Lcom/uzmap/pkg/uzcore/external/g;->a(Ljava/lang/String;)V
+    .line 16
+    invoke-static {p1}, Lcom/deepe/stable/x4/f;->b(Ljava/lang/String;)V
 
     return-void
 
@@ -142,6 +156,7 @@
     :try_start_0
     const-string p2, "UTF-8"
 
+    .line 24
     invoke-static {v1, p2}, Ljava/net/URLDecoder;->decode(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
@@ -153,8 +168,10 @@
     :catch_0
     move-exception p2
 
-    invoke-virtual {p2}, Ljava/io/UnsupportedEncodingException;->printStackTrace()V
+    .line 26
+    invoke-virtual {p2}, Ljava/lang/Throwable;->printStackTrace()V
 
+    .line 28
     :goto_0
     new-instance p2, Landroid/content/Intent;
 
@@ -164,8 +181,10 @@
 
     const/high16 v2, 0x10000000
 
+    .line 29
     invoke-virtual {p2, v2}, Landroid/content/Intent;->setFlags(I)Landroid/content/Intent;
 
+    .line 30
     new-instance v2, Ljava/io/File;
 
     const-string v4, "file://"
@@ -178,8 +197,10 @@
 
     invoke-direct {v2, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
 
+    .line 31
     invoke-static {p1, p2, v0, v2, v3}, Lcom/uzmap/pkg/uzapp/DataProvider;->a(Landroid/content/Context;Landroid/content/Intent;Ljava/lang/String;Ljava/io/File;Z)V
 
+    .line 33
     :try_start_1
     invoke-virtual {p1}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
@@ -187,6 +208,7 @@
 
     invoke-virtual {v0, p2}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
 
+    .line 34
     invoke-virtual {p1, p0}, Landroid/content/Context;->unregisterReceiver(Landroid/content/BroadcastReceiver;)V
     :try_end_1
     .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_1
@@ -196,9 +218,8 @@
     :catch_1
     move-exception p1
 
-    invoke-virtual {p1}, Ljava/lang/Exception;->printStackTrace()V
-
-    nop
+    .line 36
+    invoke-virtual {p1}, Ljava/lang/Throwable;->printStackTrace()V
 
     :cond_4
     :goto_1

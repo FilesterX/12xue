@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>登录日志</title>
+    <title>账号登录日志</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <script type="text/javascript" src="../script/jquery-3.7.1.min.js"></script>
     <script type="text/javascript" src="../script/vue.global.prod-3.5.18.js"></script>
@@ -17,57 +17,213 @@
         body {
             margin: 0;
             height: 100%;
+            color: #333;
+            background: #f5f7f8;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+        }
+
+        [v-cloak] {
+            display: none;
         }
 
         #app {
             height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            position: relative;
+            flex: none;
+            height: calc(88 * var(--hrem));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #20bdbd;
+            color: #fff;
+            font-size: calc(32 * var(--wrem));
+        }
+
+        .back {
+            position: absolute;
+            left: calc(32 * var(--wrem));
+            padding: calc(15 * var(--hrem)) calc(20 * var(--wrem));
+            font-size: calc(26 * var(--wrem));
+        }
+
+        .content {
+            flex: 1;
+            min-height: 0;
+            padding: calc(30 * var(--hrem)) calc(55 * var(--wrem));
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        .state {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: calc(27 * var(--wrem));
+        }
+
+        .retry {
+            margin-top: calc(25 * var(--hrem));
+            padding: calc(14 * var(--hrem)) calc(30 * var(--wrem));
+            border: 0;
+            border-radius: 5px;
+            color: #fff;
+            background: #20bdbd;
+            font-size: calc(24 * var(--wrem));
+        }
+
+        .log-item {
+            margin-bottom: calc(22 * var(--hrem));
+            padding: calc(25 * var(--hrem)) calc(35 * var(--wrem));
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            font-size: calc(25 * var(--wrem));
+            line-height: 1.8;
+        }
+
+        .row {
+            display: flex;
+        }
+
+        .label {
+            flex: none;
+            width: calc(105 * var(--wrem));
+            color: #888;
+        }
+
+        .value {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .login-event {
+            color: #20a36a;
+        }
+
+        .logout-event {
+            color: #e47c2c;
         }
     </style>
 </head>
 <body>
-<div id="app">
-    <div style="display: flex; flex-direction: column; align-items: center; height: 100%;padding: calc(30 * var(--hrem));box-sizing: border-box;">
-        <div style="font-size: calc(30 * var(--wrem))">登录日志</div>
-        <div style="display: grid; grid-template-columns: auto;row-gap: calc(20*var(--hrem)); margin-top: calc(40 * var(--hrem)); font-size: calc(25 * var(--wrem));overflow-y: auto;">
-            <div v-if="data.length !== 0" v-for="item in data" style="display: flex; flex-direction: row;">
-                <span style="margin-right: calc(10 * var(--wrem))">{{ item.username }}</span>登录于<span
-                    style="margin-left: calc(10 * var(--wrem))">{{ item['login_time'] }}</span>
+<div id="app" v-cloak>
+    <div class="header">
+        <span class="back" tapmode @click="closePage">返回</span>
+        <span>账号登录日志</span>
+    </div>
+    <div class="content">
+        <div v-if="status === 'loading'" class="state">正在加载日志…</div>
+        <div v-else-if="status === 'error'" class="state">
+            <span>日志读取失败，请重试</span>
+            <button class="retry" tapmode @click="loadLogs">重试</button>
+        </div>
+        <div v-else-if="data.length === 0" class="state">暂无登录或退出日志</div>
+        <div v-else>
+            <div class="log-item" v-for="item in data" :key="item.id">
+                <div class="row">
+                    <span class="label">账号</span>
+                    <span class="value">{{ item.account }}</span>
+                </div>
+                <div class="row">
+                    <span class="label">事件</span>
+                    <span class="value" :class="eventClass(item.event_type)">{{ eventText(item.event_type) }}</span>
+                </div>
+                <div class="row">
+                    <span class="label">时间</span>
+                    <span class="value">{{ formatTime(item.event_time) }}</span>
+                </div>
             </div>
-            <div v-else>无登录信息</div>
         </div>
     </div>
 </div>
+<script type="text/javascript" src="../script/api.js"></script>
+<script type="text/javascript" src="../script/login-log-store.js"></script>
 <script>
-    const {createApp, onBeforeMount, ref} = Vue
+    const {createApp, onBeforeMount, ref} = Vue;
+
     createApp({
         setup() {
-            const db = ref(null);
             const data = ref([]);
+            const status = ref('loading');
+
+            function loadLogs() {
+                status.value = 'loading';
+                var result = LoginLogStore.list();
+                if (result.ok) {
+                    data.value = result.data;
+                    status.value = 'ready';
+                } else {
+                    console.log('读取登录日志失败：' + result.error);
+                    status.value = 'error';
+                }
+            }
+
+            function pad(value) {
+                return value < 10 ? '0' + value : String(value);
+            }
+
+            function formatTime(timestamp) {
+                var date = new Date(Number(timestamp));
+                if (isNaN(date.getTime())) {
+                    return '时间无效';
+                }
+                return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) + ' ' +
+                    pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds());
+            }
+
+            function eventText(eventType) {
+                if (eventType === LoginLogStore.EVENT.LOGIN_SUCCESS) {
+                    return '登录成功';
+                }
+                if (eventType === LoginLogStore.EVENT.LOGOUT) {
+                    return '退出登录';
+                }
+                return eventType || '未知事件';
+            }
+
+            function eventClass(eventType) {
+                return eventType === LoginLogStore.EVENT.LOGIN_SUCCESS ? 'login-event' :
+                    eventType === LoginLogStore.EVENT.LOGOUT ? 'logout-event' : '';
+            }
+
+            function closePage() {
+                api.sendEvent({ name: 'loginLogWindowClosed' });
+                api.closeWin();
+            }
+
             onBeforeMount(() => {
                 $('html').css({
-                    "--wrem": (window.innerWidth / 1920) + "px",
-                    "--hrem": (window.innerHeight / 1200) + "px",
-                    width: window.visualViewport.width + "px",
-                    height: window.visualViewport.height + "px",
-                })
+                    '--wrem': (window.innerWidth / 1920) + 'px',
+                    '--hrem': (window.innerHeight / 1200) + 'px',
+                    width: window.innerWidth + 'px',
+                    height: window.innerHeight + 'px'
+                });
 
-                apiready = () => {
-                    db.value = api.require('db')
-                    const res = db.value.selectSqlSync({
-                        name: 'loginLog',
-                        sql: 'SELECT id, uid, username, login_time FROM log ORDER BY login_time DESC;'
-                    })
-                    // console.log(JSON.stringify(res))
-                    if (res.status) {
-                        data.value = res.data
-                    }
-                }
-            })
+                apiready = function () {
+                    api.addEventListener({ name: 'keyback' }, closePage);
+                    loadLogs();
+                };
+            });
+
             return {
                 data,
-            }
+                status,
+                loadLogs,
+                formatTime,
+                eventText,
+                eventClass,
+                closePage
+            };
         }
-    }).mount('#app')
+    }).mount('#app');
 </script>
 </body>
 </html>

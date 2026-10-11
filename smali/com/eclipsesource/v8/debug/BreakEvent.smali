@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/debug/BreakEvent;
 .super Lcom/eclipsesource/v8/debug/EventData;
+.source "SourceFile"
 
 
 # static fields
@@ -14,6 +15,7 @@
 .method constructor <init>(Lcom/eclipsesource/v8/V8Object;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/debug/EventData;-><init>(Lcom/eclipsesource/v8/V8Object;)V
 
     return-void
@@ -24,7 +26,8 @@
 .method public getSourceColumn()I
     .locals 3
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/debug/BreakEvent;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/debug/EventData;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v1, "sourceColumn"
 
@@ -40,7 +43,8 @@
 .method public getSourceLine()I
     .locals 3
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/debug/BreakEvent;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/debug/EventData;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v1, "sourceLine"
 
@@ -56,7 +60,8 @@
 .method public getSourceLineText()Ljava/lang/String;
     .locals 3
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/debug/BreakEvent;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/debug/EventData;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v1, "sourceLineText"
 

@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/PlatformDetector$OS;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations
@@ -17,6 +18,7 @@
 .method public constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -25,6 +27,7 @@
 .method public static getLibFileExtension()Ljava/lang/String;
     .locals 3
 
+    .line 1
     invoke-static {}, Lcom/eclipsesource/v8/PlatformDetector$OS;->isWindows()Z
 
     move-result v0
@@ -35,6 +38,7 @@
 
     return-object v0
 
+    .line 5
     :cond_0
     invoke-static {}, Lcom/eclipsesource/v8/PlatformDetector$OS;->isMac()Z
 
@@ -46,6 +50,7 @@
 
     return-object v0
 
+    .line 9
     :cond_1
     invoke-static {}, Lcom/eclipsesource/v8/PlatformDetector$OS;->isLinux()Z
 
@@ -53,12 +58,14 @@
 
     if-nez v0, :cond_3
 
+    .line 10
     invoke-static {}, Lcom/eclipsesource/v8/PlatformDetector$OS;->isAndroid()Z
 
     move-result v0
 
     if-nez v0, :cond_3
 
+    .line 11
     invoke-static {}, Lcom/eclipsesource/v8/PlatformDetector$OS;->isNativeClient()Z
 
     move-result v0
@@ -67,14 +74,17 @@
 
     goto :goto_0
 
+    .line 15
     :cond_2
     new-instance v0, Ljava/lang/UnsatisfiedLinkError;
 
     new-instance v1, Ljava/lang/StringBuilder;
 
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v2, "Unsupported platform library-extension for: "
 
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-static {}, Lcom/eclipsesource/v8/PlatformDetector$OS;->getName()Ljava/lang/String;
 
@@ -102,26 +112,31 @@
 
     const-string v0, "os.name"
 
+    .line 1
     invoke-static {v0}, Ljava/lang/System;->getProperty(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
 
-    invoke-static {v0}, Lcom/eclipsesource/v8/PlatformDetector;->access$1(Ljava/lang/String;)Ljava/lang/String;
+    .line 2
+    invoke-static {v0}, Lcom/eclipsesource/v8/PlatformDetector;->access$100(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
 
     const-string v2, "java.specification.vendor"
 
+    .line 4
     invoke-static {v2}, Ljava/lang/System;->getProperty(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v2
 
-    invoke-static {v2}, Lcom/eclipsesource/v8/PlatformDetector;->access$2(Ljava/lang/String;)Ljava/lang/String;
+    .line 5
+    invoke-static {v2}, Lcom/eclipsesource/v8/PlatformDetector;->access$200(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v3
 
     const-string v4, "android"
 
+    .line 8
     invoke-virtual {v3, v4}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result v3
@@ -139,6 +154,7 @@
     :cond_0
     const-string v3, "unknown"
 
+    .line 12
     invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
@@ -147,14 +163,17 @@
 
     return-object v1
 
+    .line 13
     :cond_1
     new-instance v1, Ljava/lang/UnsatisfiedLinkError;
 
     new-instance v3, Ljava/lang/StringBuilder;
 
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v4, "Unsupported platform/vendor: "
 
-    invoke-direct {v3, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -188,6 +207,7 @@
 .method public static isLinux()Z
     .locals 2
 
+    .line 1
     invoke-static {}, Lcom/eclipsesource/v8/PlatformDetector$OS;->getName()Ljava/lang/String;
 
     move-result-object v0
@@ -204,6 +224,7 @@
 .method public static isMac()Z
     .locals 2
 
+    .line 1
     invoke-static {}, Lcom/eclipsesource/v8/PlatformDetector$OS;->getName()Ljava/lang/String;
 
     move-result-object v0
@@ -220,6 +241,7 @@
 .method public static isNativeClient()Z
     .locals 2
 
+    .line 1
     invoke-static {}, Lcom/eclipsesource/v8/PlatformDetector$OS;->getName()Ljava/lang/String;
 
     move-result-object v0
@@ -236,6 +258,7 @@
 .method public static isWindows()Z
     .locals 2
 
+    .line 1
     invoke-static {}, Lcom/eclipsesource/v8/PlatformDetector$OS;->getName()Ljava/lang/String;
 
     move-result-object v0

@@ -1,11 +1,13 @@
 .class public Lcom/apicloud/third/yoga/YogaNodeJNIFinalizer;
 .super Lcom/apicloud/third/yoga/YogaNodeJNIBase;
+.source "SourceFile"
 
 
 # direct methods
 .method public constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;-><init>()V
 
     return-void
@@ -14,6 +16,7 @@
 .method public constructor <init>(Lcom/apicloud/third/yoga/YogaConfig;)V
     .locals 0
 
+    .line 2
     invoke-direct {p0, p1}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;-><init>(Lcom/apicloud/third/yoga/YogaConfig;)V
 
     return-void
@@ -29,11 +32,13 @@
         }
     .end annotation
 
+    .line 1
     :try_start_0
     invoke-virtual {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIFinalizer;->freeNatives()V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
+    .line 3
     invoke-super {p0}, Ljava/lang/Object;->finalize()V
 
     return-void
@@ -41,27 +46,30 @@
     :catchall_0
     move-exception v0
 
+    .line 4
     invoke-super {p0}, Ljava/lang/Object;->finalize()V
 
+    .line 5
     throw v0
 .end method
 
 .method public freeNatives()V
-    .locals 4
+    .locals 5
 
-    iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIFinalizer;->mNativePointer:J
+    .line 1
+    iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     const-wide/16 v2, 0x0
 
-    cmp-long v0, v0, v2
+    cmp-long v4, v0, v2
 
-    if-eqz v0, :cond_0
+    if-eqz v4, :cond_0
 
-    iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIFinalizer;->mNativePointer:J
+    .line 3
+    iput-wide v2, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
-    iput-wide v2, p0, Lcom/apicloud/third/yoga/YogaNodeJNIFinalizer;->mNativePointer:J
-
-    invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeFreeJNI(J)V
+    .line 4
+    invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeFinalizeJNI(J)V
 
     :cond_0
     return-void

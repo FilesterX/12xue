@@ -55,6 +55,7 @@
             background-repeat: no-repeat;
             background-position: top;
             background-attachment: local;
+            padding-bottom: 3vh;
         }
 
         #combo-details {
@@ -100,23 +101,124 @@
             margin: 0 1vw;
         }
 
-        #special-traffic-package {
-            margin: 2vh 1.77vw 0 1.77vw;
-            padding: 2vh 2vw;
-            background-color: white;
-            border-radius: 1vw;
-            box-shadow: 3px 0 16px 0 rgba(0, 0, 0, 0.06);
+        #combo-container > .card-vip {
             display: flex;
             flex-direction: column;
+            margin: 16px 1.77vw 0 1.77vw;
         }
 
-        #special-traffic-package-counts {
+        #combo-container > .card-vip > button {
+            border: none;
+            width: fit-content;
+            margin: 16px auto 0;
+            border-radius: 2vw;
+            padding: 0.3vw 1vw;
+            font-size: 1.3vw;
+        }
+
+        .notify-parent {
+            display: block;
+            width: 10vw;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .english-vip-left,.diagnosis-vip-left {
+            flex: 1;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+        }
+
+        .english-vip-left-time, .diagnosis-vip-left-time {
+            margin-left: 1vw;
+            font-size: 1.1vw;
+            color: #314CA1;
+        }
+
+        .english-vip-right {
             display: grid;
-            grid-template-columns: auto auto;
-            gap: 1vh 5vw;
-            margin-top: 1vh;
+            grid-template-rows: 1fr auto 1fr;
+            justify-items: end;
         }
 
+        .english-vip-count, .diagnosis-vip-right-count {
+            font-size: 1.3vw;
+            color: #314CA1;
+        }
+
+        .english-vip-count > span, .diagnosis-vip-right-count > span {
+            font-weight: bold;
+            color: #1E73D8;
+        }
+
+        .english-vip-right-time, .diagnosis-vip-right-time {
+            font-size: 1.1vw;
+            color: #314CA1;
+        }
+
+        .diagnosis-vip-right-time {
+            grid-column: 1 / span 2;
+            justify-self: end;
+        }
+
+        .diagnosis-vip-right {
+            display: grid;
+            column-gap: 10px;
+            grid-template-rows: repeat(3, 1fr);
+            grid-template-columns: repeat(2, auto);
+        }
+
+        .vip-card {
+            position: relative;
+            width: 100%;
+        }
+
+        .vip-card + .vip-card {
+            margin-top: 16px;
+        }
+
+        .vip-card-background {
+            display: block;
+            width: 100%;
+            border-radius: 0.75rem;
+        }
+
+        .vip-card-content {
+            position: absolute;
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            padding: 0 1rem;
+        }
+
+        .vip-title {
+            font-size: 1.6vw;
+            font-weight: bold;
+            color: #2C51C2;
+        }
+
+        .vip-subtitle {
+            font-size: 1.3vw;
+            color: #314CA1;
+        }
+
+        .vip-subtitle > span {
+            font-weight: bold;
+            color: #1E73D8;
+        }
+
+        .vip-flex-grow {
+            flex: 1;
+        }
+
+        .img-no-max {
+            max-width: none;
+        }
     </style>
 </head>
 <body>
@@ -131,24 +233,18 @@
                          :src="`../../image/onlineMember/${comboData['level']}/gaussian-blur.png`" alt="高斯模糊">
                     <div style="display: flex; flex-direction: row; position: relative">
                         <div style="display: flex; flex-direction: row; align-items: center;">
-                            <div style="display: inline-block;font-size: 2vw; font-weight: bold;"
-                                 :style="comboMenuTextColorStyle">
+                            <div style="display: inline-block;font-size: 2vw; font-weight: bold;" :style="comboMenuTextColorStyle">
                                 {{ comboData['taocan'][0]["menu"] }}
                             </div>
                             <div v-if="comboData['level'] !== 'nomal'" style="font-size: 1.2vw;margin: 0 1.5vw"
                                  :style="{'color': comboTitleTextColor}">
                                 {{ endTime }}
                             </div>
-                            <button v-if="isUpgradeButtonShow" @click.stop="openUpgrade"
-                                    style="display: flex;align-items: center;justify-content: center;padding: 0;border: none;border-radius: 2.5vw; color: white; font-size: 1.1vw; width: 6.4vw; height: 4.167vh;"
-                                    :style="upgradeButtonStyle">
-                                去升级
-                            </button>
                         </div>
                         <div style="position: absolute; right: 0; top:50%;transform: translateY(-50%)">
-                            <img style="width: 7.4vw;height: 7.4vw;border-radius: 50%;display: block"
+                            <img style="width: 7.4vw;height: 7.4vw;border-radius: 50%;display: block" class="img-no-max"
                                  :src="`${avatar}`" alt="头像">
-                            <img v-if="comboData['level'] !== 'nomal'"
+                            <img v-if="comboData['level'] !== 'nomal'" class="img-no-max"
                                  style="position: absolute;width: 10vw;height: 10vw;left: 50%;top: 50%;transform: translate(-50%,-55%);"
                                  :style="avatarStyle"
                                  :src="`../../image/onlineMember/${comboData['level']}/avatar-frame.png`"
@@ -162,7 +258,7 @@
                         本月套餐（已用/总）次数
                     </div>
                     <div id="combo-details-counts">
-                        <div v-for="item in comboData['taocan'][0].info">
+                        <div v-for="(item,index) in comboData['taocan'][0].info" :key="index">
                             <img :src="`../../image/onlineMember/${comboData['level']}/${item.code}.png`"
                                  :alt="`${item.title}`">
                             <div style="font-size: 1.1vw" :style="{'color': comboTitleTextColor}">{{ item.title }}</div>
@@ -181,7 +277,7 @@
                     </div>
                     <div v-if="extraComboData.length > 0"
                          style="display: grid;grid-template-columns: auto; margin-top: 2.5vh; row-gap: 2vh">
-                        <div v-for="combo in extraComboData" style="display: flex; flex-direction: column;">
+                        <div v-for="(combo,index) in extraComboData" :key="index" style="display: flex; flex-direction: column;">
                             <div style="display: flex; flex-direction: row;">
                                 <div style="font-size: 1.1vw; font-weight: bold; margin-right: 1.5vw;"
                                      :style="{'color': comboCountTextColor}">
@@ -221,51 +317,62 @@
                         </div>
                     </div>
                 </div>
-                <div v-if="packetData.length > 0" id="special-traffic-package">
-                    <div style="font-weight: bold;font-size: 1.1vw;" :style="{'color': comboCountTextColor}">
-                        专项流量包剩余次数
-                    </div>
-                    <div id="special-traffic-package-counts">
-                        <div v-for="item in packetData" style="display: flex; flex-direction: row; align-items: center;">
-                            <img style="width: 1.77vw;height: 1.77vw;margin-right: 1vw;" :src="`../../image/onlineMember/${comboData['level']}/${item.type}.png`"
-                                 :alt="`${item.title}`"/>
-                            <div style="display: flex; flex-direction: column;">
-                                <div style="display: flex; flex-direction: row; font-size: 1.14vw"
-                                     :style="{'color': comboCountTextColor}">
-                                    <div style="width: 7vw;margin-right: 1vw">{{ item.title }}</div>
-                                    <div v-if="item.use !== undefined" style="font-size: 1.1vw;display: flex; flex-direction: row; align-items: center;">
-                                        <span style="font-weight: bold;" :style="{'color': comboCountUseTextColor}">
-                                        {{ item.use }}
-                                        </span>
-                                        /{{ item.num }}
-                                    </div>
-                                    <div v-else style="font-size: 1.1vw; font-weight: bold;"
-                                         :style="{'color': comboCountUseTextColor}">
-                                        {{ item.num }}
-                                    </div>
-                                </div>
-                                <div style="font-size: 1vw" :style="{'color':packageEndTimeColor}">
-                                    {{ item['end_time'] }}到期
-                                </div>
+
+                <div class="card-vip">
+                    <div class="vip-card" v-if="comboData['english']['vip_expire']">
+                        <img src="../../image/onlineMember/english.png" class="vip-card-background" alt="background">
+                        <div class="vip-card-content">
+                            <div class="english-vip-left">
+                                <div class="vip-title">英语提升VIP</div>
+                                <div class="english-vip-left-time">有效期至&nbsp;{{ new Date(comboData['english']['vip_expire'] * 1000).toLocaleDateString() }}</div>
+                            </div>
+                            <div class="english-vip-right">
+                                <div></div>
+                                <div class="english-vip-count">剩余<span>&nbsp;{{comboData['english']['remaining']}}&nbsp;</span>次</div>
+                                <div v-show="comboData['english']['vip_expire_next']" class="english-vip-right-time">至&nbsp;{{ new Date(comboData['english']['vip_expire_next'] * 1000).toLocaleDateString() }}</div>
                             </div>
                         </div>
                     </div>
+                    <div class="vip-card" v-if="comboData['diagnosis']['vip_expire']">
+                        <img src="../../image/onlineMember/diagnosis.png" class="vip-card-background" alt="background">
+                        <div class="vip-card-content">
+                            <div class="diagnosis-vip-left">
+                                <div class="vip-title">诊断提升VIP</div>
+                                <div class="diagnosis-vip-left-time">有效期至&nbsp;{{ new Date(comboData['diagnosis']['vip_expire'] * 1000).toLocaleDateString() }}</div>
+                            </div>
+                            <div class="diagnosis-vip-right">
+                                <div class="diagnosis-vip-right-count">{{comboData['type_name_map']['test_report']}}</div>
+                                <div class="diagnosis-vip-right-count">剩余<span>&nbsp;{{comboData['diagnosis']['entitlement_remaining_by_type']['test_report']}}&nbsp;</span>次</div>
+                                <div class="diagnosis-vip-right-count">{{comboData['type_name_map']['ai_subjective_review']}}</div>
+                                <div class="diagnosis-vip-right-count">剩余<span>&nbsp;{{comboData['diagnosis']['entitlement_remaining_by_type']['ai_subjective_review']}}&nbsp;</span>次</div>
+                                <div v-show="comboData['diagnosis']['vip_expire_next']" class="diagnosis-vip-right-time">至&nbsp;{{ new Date(comboData['diagnosis']['vip_expire_next'] * 1000).toLocaleDateString() }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="vip-card">
+                        <img src="../../image/onlineMember/points.png" class="vip-card-background" alt="background">
+                        <div class="vip-card-content">
+                            <div class="vip-title vip-flex-grow">AI功能点数</div>
+                            <img v-if="Number(comboData['point']['available']) <= 20" class="notify-parent"
+                                 :src="`../../image/onlineMember/${comboData['level']}/notify.png`" alt="通知家长"
+                                 @click.stop="notifyParent">
+                            <div class="vip-subtitle">剩余&nbsp;<span>{{ comboData['point']['available'] }}</span>&nbsp;点</div>
+                        </div>
+                    </div>
+                    <button @click.stop="getUsageRecords" :style="rulesButtonStyle">使用记录</button>
                 </div>
-                <button @click.stop="openRules"
-                        style="display: flex;align-items: center;justify-content: center;padding: 0.3vw 1vw; border: none; border-radius: 2vw; font-size: 1.3vw;margin: 1.83vh auto;"
-                        :style="rulesButtonStyle">
-                    规则说明
-                </button>
             </div>
         </div>
     </template>
 </div>
 </body>
 <script>
-    const {createApp, ref, computed} = Vue
+    const {createApp, ref, computed, onMounted} = Vue
     createApp({
         setup() {
-            const comboData = ref({});
+            const apiObj = new GridOpenApi(UrlDomain, source, version);
+            const notifyParentStorageKey = 'notifyParentJpush.lastDate';
+            const comboData = ref({'taocan': [{'nemu': ''}], 'point': {'available': 0}, 'english': {}, 'diagnosis': {}});
             const extraComboData = computed(() => {
                 if (comboData.value['taocan'].length > 1) {
                     return comboData.value['taocan'].slice(1).map(item => {
@@ -281,48 +388,12 @@
                     return [];
                 }
             });
-            const avatar = ref($api.getStorage('head_url'));
+            const avatar = ref($api.getStorage('head_url')); //头像地址
             const isLoaded = ref(false);
             const isOnlineVersion = computed(() => {
                 const level = comboData.value['level'];
                 return ['nomal', 'professional', 'plus', 'max'].includes(level);
             });
-            const apiObj = ref(new GridOpenApi(UrlDomain, source, version));
-            const isUpgradeButtonShow = ref(false);
-
-            //去激活按钮样式
-            const upgradeButtonStyle = computed(() => {
-                switch (comboData.value['level']) {
-                    case 'nomal':
-                        return {
-                            background: "linear-gradient(to right,#ED6A34,#F3B258)"
-                        }
-                    case 'professional':
-                        return {
-                            background: "linear-gradient(to right,#A33300,#CE7851)"
-                        }
-                    case 'plus':
-                        return {
-                            background: "linear-gradient(to right,#1245E7,#5179ED)"
-                        }
-                    case 'max':
-                        return {
-                            background: "linear-gradient(to right,#F18F0F,#FFA710)"
-                        }
-                    case 'offprofessional':
-                        return {
-                            background: "linear-gradient(to right,#A33300,#CE7851)"
-                        }
-                    case 'offplus':
-                        return {
-                            background: "linear-gradient(to right,#1245E7,#5179ED)"
-                        }
-                    case 'offmax':
-                        return {
-                            background: "linear-gradient(to right,#F18F0F,#FFA710)"
-                        }
-                }
-            })
 
             //到期时间
             const endTime = computed(() => {
@@ -360,8 +431,7 @@
                             background: 'linear-gradient(to right,#515160 0%,#70717B 100%)',
                             'background-clip': 'text',
                             '-webkit-background-clip': 'text',
-                            color: 'transparent',
-                            'margin-right': '4.15vw'
+                            color: 'transparent'
                         }
                     case 'professional':
                         return {color: '#8A2B00'}
@@ -480,19 +550,8 @@
                 }
             })
 
-            const packetData = computed(() => {
-                const data = []
-                comboData.value['packet'].forEach((item) => {
-                    const time = new Date(parseInt(item['end_time']) * 1000)
-                    data.push({
-                        ...item,
-                        "end_time": `${time.getFullYear()}-${time.getMonth() + 1}-${time.getDate()}`,
-                    })
-                })
-                return data
-            })
-
-            const packageEndTimeColor = computed(() => {
+            //VIP到期时间
+            const vipEndTimeColor = computed(() => {
                 switch (comboData.value['level']) {
                     case 'nomal':
                         return '#A6A6A6'
@@ -511,20 +570,102 @@
                 }
             })
 
+            onMounted(async () => {
+                await new Promise(resolve => {
+                    apiready = () => {
+                        resolve()
+                    }
+                })
+
+                apiObj.SetAuthToken($api.getStorage('token'));
+
+                await loadData();
+                isLoaded.value = true;
+
+                api.addEventListener({
+                    name: 'keyback'
+                }, () => {
+                    close();
+                });
+            })
+
             function close() {
                 api.closeFrame();
             }
 
+            function getTodayDateKey() {
+                var d = new Date();
+                var m = d.getMonth() + 1;
+                var day = d.getDate();
+                return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+            }
+
+            function hasBoundParent() {
+                return new Promise(resolve => {
+                    apiObj.Get(UrlRouter.GetStudentAllparents, {
+                        values: {
+                            cuid: $api.getStorage('uid')
+                        }
+                    }, function (ret) {
+                        if (!(ret && ret.ret === 0 && Array.isArray(ret.data))) {
+                            resolve(false);
+                            return;
+                        }
+                        var hasVerifiedParent = ret.data.some(function (item) {
+                            return Number(item && item.is_verify) === 1;
+                        });
+                        resolve(hasVerifiedParent);
+                    });
+                });
+            }
+
+            async function notifyParent() {
+                var canNotify = await hasBoundParent();
+                if (!canNotify) {
+                    api.toast({
+                        msg: '暂无绑定家长,请家长绑定后再通知',
+                        duration: 2000,
+                        location: 'bottom'
+                    });
+                    return;
+                }
+                if ($api.getStorage(notifyParentStorageKey) === getTodayDateKey()) {
+                    api.toast({
+                        msg: '今日已通知过家长',
+                        duration: 2000,
+                        location: 'bottom'
+                    });
+                    return;
+                }
+                apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostJpushRechargelow, {
+                    body: $api.jsonToStr({})
+                }, function (ret, err) {
+                    if (ret) {
+                        $api.setStorage(notifyParentStorageKey, getTodayDateKey());
+                        api.toast({
+                            msg: '已通知家长',
+                            duration: 2000,
+                            location: 'bottom'
+                        });
+                        return;
+                    }
+                    api.toast({
+                        msg: (err && err.msg) ? err.msg : '通知失败，请稍后重试',
+                        duration: 2000,
+                        location: 'bottom'
+                    });
+                });
+            }
+
             async function loadData() {
-                // const ret = JSON.parse($api.getStorage('comboData'));
                 const ret = await new Promise((resolve, reject) => {
-                    apiObj.value.Get(UrlRouter.GetPayfeeUserInfo, {
+                    apiObj.Get(UrlRouter.GetPayfeeUserInfo, {
                         values: {
                             uid: $api.getStorage("uid"),
                             schoolid: $api.getStorage("schoolid"),
                         }
                     }, function (ret, err) {
-                        if (ret) {
+                        if (ret) { 
                             resolve(ret)
                         } else {
                             reject(err)
@@ -538,7 +679,7 @@
                 }
                 comboData.value = ret.data;
                 const res = await new Promise((resolve, reject) => {
-                    apiObj.value.Get(UrlRouter.GetSchoolConfig, {
+                    apiObj.Get(UrlRouter.GetSchoolConfig, {
                         values: {
                             schoolid: $api.getStorage("schoolid"),
                             type: 'ai_pay_tip'
@@ -554,45 +695,15 @@
                 // console.log(JSON.stringify(res))
                 if ((res.data.length > 0 && (String(res.data[0].value) === "0" || String(res.data[0].value) === "")) || res.data.length === 0) {
                     $api.setStorage('upgradeQRCode', '0');
-                    isUpgradeButtonShow.value = true;
                 } else {
                     $api.setStorage('upgradeQRCode', '1');
                 }
             }
 
-            apiready = async () => {
-                apiObj.value.SetAuthToken($api.getStorage('token'));
-                await loadData();
-                isLoaded.value = true;
-
-                api.addEventListener({
-                    name: 'upgrade-updateComboData'
-                }, function (event) {
-                    const ret = JSON.parse($api.getStorage('comboData'));
-                    if (ret.ret !== 0) {
-                        close();
-                    }
-                    comboData.value = ret.data;
-                });
-
-                api.addEventListener({
-                    name: 'keyback'
-                }, () => {
-                    close();
-                });
-            }
-
-            function openUpgrade() {
+            async function getUsageRecords() {
                 api.openWin({
-                    name: 'win-upgrade',
-                    url: './win-upgrade.html',
-                })
-            }
-
-            function openRules() {
-                api.openWin({
-                    name: 'win-rules',
-                    url: './win-rules.html',
+                    name: 'win-usage-records',
+                    url: './win-usage-records.html',
                 })
             }
 
@@ -602,20 +713,17 @@
                 avatar,
                 isLoaded,
                 isOnlineVersion,
-                isUpgradeButtonShow,
-                upgradeButtonStyle,
                 endTime,
                 comboMenuTextColorStyle,
                 comboCountTextColor,
                 comboTitleTextColor,
                 comboCountUseTextColor,
                 rulesButtonStyle,
-                packetData,
-                packageEndTimeColor,
                 avatarStyle,
+                vipEndTimeColor,
                 close,
-                openUpgrade,
-                openRules,
+                getUsageRecords,
+                notifyParent,
             }
         }
     }).mount('#member-container')

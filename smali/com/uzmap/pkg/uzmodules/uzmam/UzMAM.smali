@@ -126,21 +126,18 @@
     const/4 v2, 0x0
 
     :goto_0
-    if-lt v2, v0, :cond_1
-
-    return-object v1
+    if-ge v2, v0, :cond_2
 
     .line 232
-    :cond_1
     invoke-virtual {p1, v2}, Lorg/json/JSONArray;->optJSONObject(I)Lorg/json/JSONObject;
 
     move-result-object v3
 
-    if-nez v3, :cond_2
+    if-nez v3, :cond_1
 
     goto :goto_1
 
-    :cond_2
+    :cond_1
     const-string v4, "incNo"
 
     .line 236
@@ -203,6 +200,9 @@
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_0
+
+    :cond_2
+    return-object v1
 
     :cond_3
     :goto_2
@@ -385,10 +385,8 @@
 
     invoke-direct {v2, p0, v1, p1}, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM$1;-><init>(Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM;Lorg/json/JSONObject;Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;)V
 
-    .line 109
     iget-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM;->mServerConfig:Lcom/uzmap/pkg/uzmodules/uzmam/ServerConfig;
 
-    .line 87
     invoke-static {v2, v0, p1}, Lcom/uzmap/pkg/openapi/mam/VersionManager;->startSmartUpdate(Lcom/uzmap/pkg/openapi/mam/SmartUpdateListener;Ljava/util/List;Lcom/uzmap/pkg/openapi/mam/ServerRewriter;)V
 
     return-void

@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/apicloud/third/yoga/YogaNode$Inputs;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations
@@ -14,5 +15,5 @@
 
 
 # virtual methods
-.method public abstract freeze()V
+.method public abstract freeze(Lcom/apicloud/third/yoga/YogaNode;Lcom/apicloud/third/yoga/YogaNode;)V
 .end method

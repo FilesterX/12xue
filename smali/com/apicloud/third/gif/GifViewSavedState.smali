@@ -1,5 +1,6 @@
 .class Lcom/apicloud/third/gif/GifViewSavedState;
 .super Landroid/view/View$BaseSavedState;
+.source "SourceFile"
 
 
 # static fields
@@ -22,6 +23,7 @@
 .method static constructor <clinit>()V
     .locals 1
 
+    .line 1
     new-instance v0, Lcom/apicloud/third/gif/GifViewSavedState$1;
 
     invoke-direct {v0}, Lcom/apicloud/third/gif/GifViewSavedState$1;-><init>()V
@@ -34,8 +36,10 @@
 .method private constructor <init>(Landroid/os/Parcel;)V
     .locals 3
 
+    .line 10
     invoke-direct {p0, p1}, Landroid/view/View$BaseSavedState;-><init>(Landroid/os/Parcel;)V
 
+    .line 11
     invoke-virtual {p1}, Landroid/os/Parcel;->readInt()I
 
     move-result v0
@@ -46,16 +50,15 @@
 
     const/4 v0, 0x0
 
+    .line 12
     :goto_0
     iget-object v1, p0, Lcom/apicloud/third/gif/GifViewSavedState;->mStates:[[J
 
     array-length v2, v1
 
-    if-lt v0, v2, :cond_0
+    if-ge v0, v2, :cond_0
 
-    return-void
-
-    :cond_0
+    .line 13
     invoke-virtual {p1}, Landroid/os/Parcel;->createLongArray()[J
 
     move-result-object v2
@@ -65,11 +68,15 @@
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_0
+
+    :cond_0
+    return-void
 .end method
 
-.method synthetic constructor <init>(Landroid/os/Parcel;Lcom/apicloud/third/gif/GifViewSavedState;)V
+.method synthetic constructor <init>(Landroid/os/Parcel;Lcom/apicloud/third/gif/GifViewSavedState$1;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/apicloud/third/gif/GifViewSavedState;-><init>(Landroid/os/Parcel;)V
 
     return-void
@@ -78,12 +85,14 @@
 .method constructor <init>(Landroid/os/Parcelable;[J)V
     .locals 1
 
+    .line 14
     invoke-direct {p0, p1}, Landroid/view/View$BaseSavedState;-><init>(Landroid/os/Parcelable;)V
 
     const/4 p1, 0x1
 
     new-array p1, p1, [[J
 
+    .line 15
     iput-object p1, p0, Lcom/apicloud/third/gif/GifViewSavedState;->mStates:[[J
 
     const/4 v0, 0x0
@@ -96,8 +105,10 @@
 .method varargs constructor <init>(Landroid/os/Parcelable;[Landroid/graphics/drawable/Drawable;)V
     .locals 2
 
+    .line 2
     invoke-direct {p0, p1}, Landroid/view/View$BaseSavedState;-><init>(Landroid/os/Parcelable;)V
 
+    .line 3
     array-length p1, p2
 
     new-array p1, p1, [[J
@@ -106,20 +117,21 @@
 
     const/4 p1, 0x0
 
+    .line 4
     :goto_0
     array-length v0, p2
 
-    if-lt p1, v0, :cond_0
+    if-ge p1, v0, :cond_1
 
-    return-void
-
-    :cond_0
+    .line 5
     aget-object v0, p2, p1
 
+    .line 6
     instance-of v1, v0, Lcom/apicloud/third/gif/GifDrawable;
 
-    if-eqz v1, :cond_1
+    if-eqz v1, :cond_0
 
+    .line 7
     iget-object v1, p0, Lcom/apicloud/third/gif/GifViewSavedState;->mStates:[[J
 
     check-cast v0, Lcom/apicloud/third/gif/GifDrawable;
@@ -134,7 +146,8 @@
 
     goto :goto_1
 
-    :cond_1
+    .line 9
+    :cond_0
     iget-object v0, p0, Lcom/apicloud/third/gif/GifViewSavedState;->mStates:[[J
 
     const/4 v1, 0x0
@@ -145,6 +158,9 @@
     add-int/lit8 p1, p1, 0x1
 
     goto :goto_0
+
+    :cond_1
+    return-void
 .end method
 
 
@@ -152,23 +168,22 @@
 .method restoreState(Landroid/graphics/drawable/Drawable;I)V
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifViewSavedState;->mStates:[[J
 
-    aget-object v0, v0, p2
+    aget-object p2, v0, p2
 
-    if-eqz v0, :cond_0
+    if-eqz p2, :cond_0
 
     instance-of v0, p1, Lcom/apicloud/third/gif/GifDrawable;
 
     if-eqz v0, :cond_0
 
+    .line 2
     check-cast p1, Lcom/apicloud/third/gif/GifDrawable;
 
+    .line 3
     iget-object v0, p1, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
-
-    iget-object v1, p0, Lcom/apicloud/third/gif/GifViewSavedState;->mStates:[[J
-
-    aget-object p2, v1, p2
 
     iget-object v1, p1, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
@@ -187,14 +202,17 @@
 .method public writeToParcel(Landroid/os/Parcel;I)V
     .locals 3
 
+    .line 1
     invoke-super {p0, p1, p2}, Landroid/view/View$BaseSavedState;->writeToParcel(Landroid/os/Parcel;I)V
 
+    .line 2
     iget-object p2, p0, Lcom/apicloud/third/gif/GifViewSavedState;->mStates:[[J
 
     array-length p2, p2
 
     invoke-virtual {p1, p2}, Landroid/os/Parcel;->writeInt(I)V
 
+    .line 3
     iget-object p2, p0, Lcom/apicloud/third/gif/GifViewSavedState;->mStates:[[J
 
     array-length v0, p2
@@ -202,16 +220,17 @@
     const/4 v1, 0x0
 
     :goto_0
-    if-lt v1, v0, :cond_0
+    if-ge v1, v0, :cond_0
 
-    return-void
-
-    :cond_0
     aget-object v2, p2, v1
 
+    .line 4
     invoke-virtual {p1, v2}, Landroid/os/Parcel;->writeLongArray([J)V
 
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_0
+
+    :cond_0
+    return-void
 .end method

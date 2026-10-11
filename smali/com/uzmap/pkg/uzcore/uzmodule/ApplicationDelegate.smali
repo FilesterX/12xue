@@ -1,11 +1,13 @@
 .class public abstract Lcom/uzmap/pkg/uzcore/uzmodule/ApplicationDelegate;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # direct methods
 .method public constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -78,6 +80,7 @@
 .method public onApplicationCreate(Landroid/content/Context;Lcom/uzmap/pkg/uzcore/uzmodule/AppInfo;)V
     .locals 0
 
+    .line 2
     invoke-virtual {p0, p1}, Lcom/uzmap/pkg/uzcore/uzmodule/ApplicationDelegate;->onApplicationCreate(Landroid/content/Context;)V
 
     return-void

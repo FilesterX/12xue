@@ -3,12 +3,12 @@
 .source "AutoZone.java"
 
 # interfaces
-.implements Lcom/qiniu/android/http/CompletionHandler;
+.implements Lcom/qiniu/android/utils/SingleFlight$ActionHandler;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/qiniu/android/common/AutoZone;->preQueryIndex(Lcom/qiniu/android/common/AutoZone$ZoneIndex;Lcom/qiniu/android/common/Zone$QueryHandler;)V
+    value = Lcom/qiniu/android/common/AutoZone;->preQuery(Lcom/qiniu/android/storage/UpToken;Lcom/qiniu/android/common/Zone$QueryHandler;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,21 +20,17 @@
 # instance fields
 .field final synthetic this$0:Lcom/qiniu/android/common/AutoZone;
 
-.field final synthetic val$complete:Lcom/qiniu/android/common/Zone$QueryHandler;
-
-.field final synthetic val$index:Lcom/qiniu/android/common/AutoZone$ZoneIndex;
+.field final synthetic val$token:Lcom/qiniu/android/storage/UpToken;
 
 
 # direct methods
-.method constructor <init>(Lcom/qiniu/android/common/AutoZone;Lcom/qiniu/android/common/AutoZone$ZoneIndex;Lcom/qiniu/android/common/Zone$QueryHandler;)V
+.method constructor <init>(Lcom/qiniu/android/common/AutoZone;Lcom/qiniu/android/storage/UpToken;)V
     .locals 0
 
-    .line 84
+    .line 104
     iput-object p1, p0, Lcom/qiniu/android/common/AutoZone$1;->this$0:Lcom/qiniu/android/common/AutoZone;
 
-    iput-object p2, p0, Lcom/qiniu/android/common/AutoZone$1;->val$index:Lcom/qiniu/android/common/AutoZone$ZoneIndex;
-
-    iput-object p3, p0, Lcom/qiniu/android/common/AutoZone$1;->val$complete:Lcom/qiniu/android/common/Zone$QueryHandler;
+    iput-object p2, p0, Lcom/qiniu/android/common/AutoZone$1;->val$token:Lcom/qiniu/android/storage/UpToken;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -43,66 +39,31 @@
 
 
 # virtual methods
-.method public complete(Lcom/qiniu/android/http/ResponseInfo;Lorg/json/JSONObject;)V
-    .locals 1
+.method public action(Lcom/qiniu/android/utils/SingleFlight$CompleteHandler;)V
+    .locals 2
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/lang/Exception;
+        }
+    .end annotation
 
-    .line 87
-    invoke-virtual {p1}, Lcom/qiniu/android/http/ResponseInfo;->isOK()Z
+    .line 108
+    iget-object v0, p0, Lcom/qiniu/android/common/AutoZone$1;->this$0:Lcom/qiniu/android/common/AutoZone;
 
-    move-result v0
+    iget-object v1, p0, Lcom/qiniu/android/common/AutoZone$1;->val$token:Lcom/qiniu/android/storage/UpToken;
 
-    if-eqz v0, :cond_0
+    invoke-static {v0, v1}, Lcom/qiniu/android/common/AutoZone;->access$300(Lcom/qiniu/android/common/AutoZone;Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/request/RequestTransaction;
 
-    if-eqz p2, :cond_0
+    move-result-object v0
 
-    .line 89
-    :try_start_0
-    invoke-static {p2}, Lcom/qiniu/android/common/ZoneInfo;->buildFromJson(Lorg/json/JSONObject;)Lcom/qiniu/android/common/ZoneInfo;
+    .line 109
+    new-instance v1, Lcom/qiniu/android/common/AutoZone$1$1;
 
-    move-result-object p1
+    invoke-direct {v1, p0, v0, p1}, Lcom/qiniu/android/common/AutoZone$1$1;-><init>(Lcom/qiniu/android/common/AutoZone$1;Lcom/qiniu/android/http/request/RequestTransaction;Lcom/qiniu/android/utils/SingleFlight$CompleteHandler;)V
 
-    .line 90
-    iget-object p2, p0, Lcom/qiniu/android/common/AutoZone$1;->this$0:Lcom/qiniu/android/common/AutoZone;
+    const/4 p1, 0x1
 
-    invoke-static {p2}, Lcom/qiniu/android/common/AutoZone;->access$000(Lcom/qiniu/android/common/AutoZone;)Ljava/util/Map;
-
-    move-result-object p2
-
-    iget-object v0, p0, Lcom/qiniu/android/common/AutoZone$1;->val$index:Lcom/qiniu/android/common/AutoZone$ZoneIndex;
-
-    invoke-interface {p2, v0, p1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-
-    .line 91
-    iget-object p1, p0, Lcom/qiniu/android/common/AutoZone$1;->val$complete:Lcom/qiniu/android/common/Zone$QueryHandler;
-
-    invoke-interface {p1}, Lcom/qiniu/android/common/Zone$QueryHandler;->onSuccess()V
-    :try_end_0
-    .catch Lorg/json/JSONException; {:try_start_0 .. :try_end_0} :catch_0
-
-    return-void
-
-    :catch_0
-    move-exception p1
-
-    .line 94
-    invoke-virtual {p1}, Lorg/json/JSONException;->printStackTrace()V
-
-    .line 95
-    iget-object p1, p0, Lcom/qiniu/android/common/AutoZone$1;->val$complete:Lcom/qiniu/android/common/Zone$QueryHandler;
-
-    const/4 p2, -0x1
-
-    invoke-interface {p1, p2}, Lcom/qiniu/android/common/Zone$QueryHandler;->onFailure(I)V
-
-    return-void
-
-    .line 99
-    :cond_0
-    iget-object p2, p0, Lcom/qiniu/android/common/AutoZone$1;->val$complete:Lcom/qiniu/android/common/Zone$QueryHandler;
-
-    iget p1, p1, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
-
-    invoke-interface {p2, p1}, Lcom/qiniu/android/common/Zone$QueryHandler;->onFailure(I)V
+    invoke-virtual {v0, p1, v1}, Lcom/qiniu/android/http/request/RequestTransaction;->queryUploadHosts(ZLcom/qiniu/android/http/request/RequestTransaction$RequestCompleteHandler;)V
 
     return-void
 .end method

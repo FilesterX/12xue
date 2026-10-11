@@ -66,3 +66,44 @@ function _toast(text, time, location) {
 function getCurrentTimestamp() {
     return Math.round(new Date() / 1000)
 }
+
+/**
+ * 点数不足时通知家长（仅 point/points 且额度不足时触发）
+ * @param apiObj GridOpenApi 实例
+ * @param quota 额度对象（aiAnalysis/aiPush）
+ */
+function notifyParentDiagnosisUnlock(apiObj, quota) {
+    try {
+        var notifyParentStorageKey = 'notifyParentJpush.lastDate';
+        var d = new Date();
+        var m = d.getMonth() + 1;
+        var day = d.getDate();
+        var todayDate = d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+        if ($api.getStorage(notifyParentStorageKey) === todayDate) {
+            return;
+        }
+        if (!apiObj || typeof apiObj.Header !== 'function' || typeof apiObj.Post !== 'function') {
+            return;
+        }
+        if (typeof payfeeQuotaHelper === 'undefined') {
+            return;
+        }
+        var q = payfeeQuotaHelper.merge(quota || {});
+        var cardType = String(q.card_type || '').toLowerCase();
+        if (cardType !== 'point' && cardType !== 'points') {
+            return;
+        }
+        if (payfeeQuotaHelper.hasPositive(q)) {
+            return;
+        }
+        apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostJpushDiagnosisunlock, {
+            body: $api.jsonToStr({})
+        }, function (ret) {
+            if (ret) {
+                $api.setStorage(notifyParentStorageKey, todayDate);
+            }
+        });
+    } catch (e) {
+        console.log('notifyParentDiagnosisUnlock error', e);
+    }
+}

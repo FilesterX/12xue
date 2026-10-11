@@ -25,7 +25,7 @@
 .method constructor <init>(Lcom/apicloud/qiniustorage/UzQiniuStorage;)V
     .locals 0
 
-    .line 98
+    .line 97
     iput-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage$3;->this$0:Lcom/apicloud/qiniustorage/UzQiniuStorage;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,18 +38,14 @@
 .method public complete(Ljava/lang/String;Lcom/qiniu/android/http/ResponseInfo;Lorg/json/JSONObject;)V
     .locals 6
 
-    .line 101
+    .line 100
     iget-object v0, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage$3;->this$0:Lcom/apicloud/qiniustorage/UzQiniuStorage;
-
-    const-string p1, "key"
-
-    invoke-virtual {p3, p1}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v2
 
     const-string v1, "complete"
 
     const-wide/16 v3, 0x0
+
+    move-object v2, p1
 
     move-object v5, p2
 

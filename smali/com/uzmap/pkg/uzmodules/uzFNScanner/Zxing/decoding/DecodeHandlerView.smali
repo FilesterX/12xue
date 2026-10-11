@@ -42,7 +42,7 @@
         }
     .end annotation
 
-    .line 45
+    .line 46
     invoke-direct {p0}, Landroid/os/Handler;-><init>()V
 
     .line 47
@@ -81,9 +81,41 @@
     :goto_0
     const/4 v5, 0x1
 
-    if-lt v4, p3, :cond_2
+    if-ge v4, p3, :cond_1
+
+    move v6, v3
+
+    :goto_1
+    if-ge v6, p2, :cond_0
+
+    mul-int v7, v6, p3
+
+    add-int/2addr v7, p3
+
+    sub-int/2addr v7, v4
+
+    sub-int/2addr v7, v5
+
+    mul-int v8, v4, p2
+
+    add-int/2addr v8, v6
+
+    .line 86
+    aget-byte v8, p1, v8
+
+    aput-byte v8, v2, v7
+
+    add-int/lit8 v6, v6, 0x1
+
+    goto :goto_1
+
+    :cond_0
+    add-int/lit8 v4, v4, 0x1
+
+    goto :goto_0
 
     .line 93
+    :cond_1
     invoke-static {}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;->get()Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;
 
     move-result-object p1
@@ -118,7 +150,7 @@
 
     invoke-virtual {v2}, Lcom/google/zxing/MultiFormatReader;->reset()V
 
-    goto :goto_1
+    goto :goto_2
 
     :catchall_0
     move-exception p1
@@ -138,13 +170,13 @@
 
     const/4 p2, 0x0
 
-    :goto_1
-    if-eqz p2, :cond_0
+    :goto_2
+    if-eqz p2, :cond_2
 
     .line 104
     sget-boolean v2, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;->autoZoomView:Z
 
-    if-eqz v2, :cond_0
+    if-eqz v2, :cond_2
 
     .line 105
     invoke-virtual {p2}, Lcom/google/zxing/Result;->getResultPoints()[Lcom/google/zxing/ResultPoint;
@@ -217,11 +249,11 @@
     .line 111
     div-int/lit8 p3, p3, 0x4
 
-    if-ge v2, p3, :cond_0
+    if-ge v2, p3, :cond_2
 
     const/16 p3, 0xa
 
-    if-le v2, p3, :cond_0
+    if-le v2, p3, :cond_2
 
     const-string p1, "fn_zoom"
 
@@ -246,8 +278,8 @@
 
     return-void
 
-    :cond_0
-    if-eqz p2, :cond_1
+    :cond_2
+    if-eqz p2, :cond_3
 
     const-string p3, "fn_decode_succeeded"
 
@@ -266,9 +298,11 @@
 
     new-instance v5, Ljava/lang/StringBuilder;
 
+    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v6, "Found barcode ("
 
-    invoke-direct {v5, v6}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     sub-long/2addr v2, v0
 
@@ -324,9 +358,9 @@
     .line 133
     invoke-virtual {p2}, Landroid/os/Message;->sendToTarget()V
 
-    goto :goto_2
+    goto :goto_3
 
-    :cond_1
+    :cond_3
     const-string p1, "fn_decode_failed"
 
     .line 136
@@ -348,40 +382,8 @@
     .line 140
     invoke-virtual {p1}, Landroid/os/Message;->sendToTarget()V
 
-    :goto_2
-    return-void
-
-    :cond_2
-    move v6, v3
-
     :goto_3
-    if-lt v6, p2, :cond_3
-
-    add-int/lit8 v4, v4, 0x1
-
-    goto/16 :goto_0
-
-    :cond_3
-    mul-int v7, v6, p3
-
-    add-int/2addr v7, p3
-
-    sub-int/2addr v7, v4
-
-    sub-int/2addr v7, v5
-
-    mul-int v8, v4, p2
-
-    add-int/2addr v8, v6
-
-    .line 86
-    aget-byte v8, p1, v8
-
-    aput-byte v8, v2, v7
-
-    add-int/lit8 v6, v6, 0x1
-
-    goto :goto_3
+    return-void
 .end method
 
 
@@ -410,6 +412,8 @@
 
     .line 59
     iget-object v0, p1, Landroid/os/Message;->obj:Ljava/lang/Object;
+
+    check-cast v0, [B
 
     check-cast v0, [B
 

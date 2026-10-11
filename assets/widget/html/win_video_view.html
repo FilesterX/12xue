@@ -13,6 +13,9 @@
         body {
 
         }
+        .video-rotate-btn {
+            color: #4bc7c7 !important;
+        }
     </style>
 </head>
 <body>
@@ -23,6 +26,7 @@
     <div class="aui-12xue-title" tapmode onclick="closeWin();">
         <span style="color:#333" class="title"></span>
     </div>
+    <a class="aui-pull-right aui-btn video-rotate-btn" tapmode onclick="toggleVideoOrientation();">旋转</a>
 </header>
 </body>
 <script type="text/javascript" src="../script/api.js"></script>
@@ -40,6 +44,7 @@
         });
         headerH = $api.offset(header).h;
         frameH = api.winHeight - headerH;
+        window.addEventListener('resize', resizeVideoFrame);
         if (api.pageParam.title != '') {
             $api.text($api.dom('.title'), api.pageParam.title);
         } else {
@@ -94,6 +99,25 @@
     function closeWin() {
         api.sendEvent({
             name: 'closeVideo'
+        });
+    }
+
+    function toggleVideoOrientation() {
+        api.sendEvent({
+            name: 'toggleVideoOrientation'
+        });
+    }
+
+    function resizeVideoFrame() {
+        frameH = api.winHeight - headerH;
+        api.setFrameAttr({
+            name: 'video_frame',
+            rect: {
+                x: 0,
+                y: headerH,
+                w: api.winWidth,
+                h: frameH
+            }
         });
     }
 

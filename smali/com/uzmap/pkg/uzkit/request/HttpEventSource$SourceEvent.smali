@@ -1,5 +1,6 @@
 .class Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations
@@ -14,7 +15,7 @@
 
 
 # static fields
-.field static e:Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;
+.field static f:Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;
 
 
 # instance fields
@@ -24,22 +25,23 @@
 
 .field c:Ljava/lang/String;
 
-.field final d:Z
+.field private d:Ljava/lang/StringBuffer;
 
-.field private f:Ljava/lang/StringBuffer;
+.field final e:Z
 
 
 # direct methods
 .method static constructor <clinit>()V
     .locals 2
 
+    .line 1
     new-instance v0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;
 
     const/4 v1, 0x1
 
     invoke-direct {v0, v1}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;-><init>(Z)V
 
-    sput-object v0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->e:Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;
+    sput-object v0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->f:Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;
 
     return-void
 .end method
@@ -49,6 +51,7 @@
 
     const/4 v0, 0x0
 
+    .line 1
     invoke-direct {p0, v0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;-><init>(Z)V
 
     return-void
@@ -57,17 +60,21 @@
 .method constructor <init>(Z)V
     .locals 1
 
+    .line 2
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const-string v0, "message"
 
+    .line 3
     iput-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->a:Ljava/lang/String;
 
     const/4 v0, -0x1
 
+    .line 4
     iput v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->b:I
 
-    iput-boolean p1, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->d:Z
+    .line 5
+    iput-boolean p1, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->e:Z
 
     return-void
 .end method
@@ -75,25 +82,29 @@
 .method private prepareBuffer()Ljava/lang/StringBuffer;
     .locals 2
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->f:Ljava/lang/StringBuffer;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->d:Ljava/lang/StringBuffer;
 
     if-eqz v0, :cond_0
 
     const/16 v1, 0xa
 
+    .line 2
     invoke-virtual {v0, v1}, Ljava/lang/StringBuffer;->append(C)Ljava/lang/StringBuffer;
 
     goto :goto_0
 
+    .line 4
     :cond_0
     new-instance v0, Ljava/lang/StringBuffer;
 
     invoke-direct {v0}, Ljava/lang/StringBuffer;-><init>()V
 
-    iput-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->f:Ljava/lang/StringBuffer;
+    iput-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->d:Ljava/lang/StringBuffer;
 
+    .line 6
     :goto_0
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->f:Ljava/lang/StringBuffer;
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->d:Ljava/lang/StringBuffer;
 
     return-object v0
 .end method
@@ -103,6 +114,7 @@
 .method final appendData(Ljava/lang/String;)V
     .locals 1
 
+    .line 1
     invoke-direct {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->prepareBuffer()Ljava/lang/StringBuffer;
 
     move-result-object v0
@@ -115,7 +127,8 @@
 .method final getData()Ljava/lang/String;
     .locals 1
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->f:Ljava/lang/StringBuffer;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->d:Ljava/lang/StringBuffer;
 
     if-eqz v0, :cond_0
 
@@ -123,19 +136,19 @@
 
     move-result-object v0
 
-    goto :goto_0
+    return-object v0
 
     :cond_0
     const-string v0, ""
 
-    :goto_0
     return-object v0
 .end method
 
 .method final takeEnd()Z
     .locals 1
 
-    iget-boolean v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->d:Z
+    .line 1
+    iget-boolean v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->e:Z
 
     return v0
 .end method
@@ -143,7 +156,8 @@
 .method final valid()Z
     .locals 2
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->f:Ljava/lang/StringBuffer;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->d:Ljava/lang/StringBuffer;
 
     if-eqz v0, :cond_0
 
@@ -162,14 +176,15 @@
 
     move-result v0
 
-    if-eqz v0, :cond_1
-
-    const/4 v0, 0x0
-
-    return v0
+    if-nez v0, :cond_2
 
     :cond_1
     const/4 v0, 0x1
+
+    return v0
+
+    :cond_2
+    const/4 v0, 0x0
 
     return v0
 .end method

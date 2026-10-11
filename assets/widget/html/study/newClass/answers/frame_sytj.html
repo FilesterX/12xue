@@ -201,6 +201,8 @@
 <script type="text/javascript" src="../../../../script/api.js"></script>
 <script type="text/javascript" src="../../../../script/12XueApi_SDK.js"></script>
 <script type="text/javascript" src="../../../../script/12XueApi_Router.js"></script>
+<script type="text/javascript" src="../../../../script/payfeeQuotaHelper.js"></script>
+<script type="text/javascript" src="../../../../script/errorNotebookPointConfirm.js"></script>
 <script type="text/javascript" src="../../../../script/jquery-1.11.3.min.js"></script>
 <script type="text/javascript" src="../../../../script/vue.js"></script>
 <script type="text/javascript" src="../../../../script/html2canvas.js"></script>
@@ -298,6 +300,7 @@
         api.addEventListener({
             name: 'answerEnd'
         }, function (ret, err) {
+            vm.cancelImageUploadProgress();
             vm.complete = 2;
             vm.isShowAnswer = true;
         });
@@ -318,6 +321,8 @@
                 is_show_textarea: [],//是否显示输入框（刚打开页面的时候）
                 isPlaying: false,//老师留言是否播放中
                 isShowAnswer: false,
+                isUploadingImage: false,
+                uploadProgressText: '请稍后',
                 type: '',//习题总分
                 scorelist: '',
                 xtinfo: api.pageParam.xtinfo,
@@ -809,29 +814,60 @@
                 },
                 choose: function (context) {//打开手动批阅题选择答题方式的页面
 
+                    if (vm.blockImageUploadAction('图片上传中，请等待上传完成后再继续操作')) {
+                        return;
+                    }
                     if (!checkPermission(['camera', 'storage', 'microphone'])) {
                         return;
                     }
 
                     var tkindex = $(context).attr('id');
                     var type = $(context).attr('type');
-                    var answerType = vm.anniuparam;
+                    var answerType = {
+                        "data": [
+                            {
+                                "viewType": 100,
+                                "x": api.winWidth / 2 - 150,
+                                "y": 0,
+                                "h": 0,
+                                "w": 300
+                            },
+                            {
+                                "viewType": 104,
+                                "x": api.winWidth / 2 - 150 + 75,
+                                "y": 0,
+                                "h": 38,
+                                "w": 150,
+                                "clickID": "img",
+                                "img": 'widget://image/newhomework/os_06.png',
+                                "img_down": 'widget://image/newhomework/20_06.png'
+                            },
+                            {
+                                "viewType": 104,
+                                "x": api.winWidth / 2 - 150 + 75,
+                                "y": 0,
+                                "h": 38,
+                                "w": 150,
+                                "clickID": "input",
+                                "img": 'widget://image/newhomework/os_03.png',
+                                "img_down": 'widget://image/newhomework/20_03.png'
+                            }
+                        ]
+                    };
                     if (vm.data.tx == 'syytj' || vm.data.tx == 'zhtj') {
                         answerType.data[0] = {
                             "viewType": 100,
                             "x": api.winWidth / 2 - 150,
                             "y": $api.getStorage('padHeight') / 2 - 148,
-                            "h": 296,
+                            "h": 236,
                             "w": 300
                         };
                         answerType.data[1].y = $api.getStorage('padHeight') / 2 - 148 + 40;
                         answerType.data[2].y = $api.getStorage('padHeight') / 2 - 148 + 100;
-                        answerType.data[3].y = $api.getStorage('padHeight') / 2 - 148 + 160;
-                        answerType.data[4] = {
+                        answerType.data[3] = {
                             "viewType": 104,
                             "x": api.winWidth / 2 - 150 + 75,
-                            "y": $api.getStorage('padHeight') / 2 - 148 + 220,
-                            // "y":$api.getStorage('padHeight') / 2 - 148 + 160,
+                            "y": $api.getStorage('padHeight') / 2 - 148 + 160,
                             "h": 38,
                             "w": 150,
                             "clickID": "shipin",
@@ -843,14 +879,11 @@
                             "viewType": 100,
                             "x": api.winWidth / 2 - 150,
                             "y": $api.getStorage('padHeight') / 2 - 118,
-                            "h": 236,
+                            "h": 186,
                             "w": 300
                         };
                         answerType.data[1].y = $api.getStorage('padHeight') / 2 - 118 + 40;
                         answerType.data[2].y = $api.getStorage('padHeight') / 2 - 118 + 100;
-                        answerType.data[3].y = $api.getStorage('padHeight') / 2 - 118 + 160;
-                        answerType.data[4] = {};
-                        answerType.data.splice(4, 1);//删除数据指定索引位置的url
                     }
                     if (type == '1') {//普通问答
                         // if (vm.data.tx == 'syytj' || vm.data.tx == 'zhtj') {
@@ -1238,6 +1271,30 @@
                     }
                     return imgName;
                 },
+                showUploadProgress: function (text) {
+                    api.showProgress({
+                        title: '上传中',
+                        text: text || '请稍后',
+                        modal: true
+                    });
+                },
+                blockImageUploadAction: function (msg) {
+                    if (!vm.isUploadingImage) {
+                        return false;
+                    }
+                    vm.showUploadProgress(vm.uploadProgressText);
+                    api.toast({
+                        msg: msg || '图片上传中，请稍后',
+                        duration: 2000,
+                        location: 'bottom'
+                    });
+                    return true;
+                },
+                cancelImageUploadProgress: function () {
+                    vm.isUploadingImage = false;
+                    vm.uploadProgressText = '请稍后';
+                    api.hideProgress();
+                },
                 videoZYPlay: function (context) {
                     var url = $api.attr(context, 'url');
                     var filetime = $api.attr(context, 'filetime');
@@ -1255,19 +1312,96 @@
                 },
                 qiniuUpfile: function (imgurlarr, xtindex, type, imgtype, index) {//上传图片
                     var imgurl = imgurlarr;
-                    api.showProgress({
-                        title: '正在上传图片',
-                        text: '请稍后',
-                        modal: true
-                    });
+                    if (vm.blockImageUploadAction('图片上传中，请等待上传完成后再继续操作')) {
+                        return;
+                    }
+                    vm.isUploadingImage = true;
+                    vm.uploadProgressText = '请稍后';
                     var fileKey = (new Date()).valueOf() + imgurl;
-                    apiObj.Get(UrlRouter.GetQiNiuToken, {
+                    var uploadEnded = false;
+                    var progressTimer = setTimeout(function () {
+                        if (!uploadEnded && vm.isUploadingImage) {
+                            vm.showUploadProgress(vm.uploadProgressText);
+                        }
+                    }, 300);
+                    var slowTimer = setTimeout(function () {
+                        if (!uploadEnded && vm.isUploadingImage) {
+                            api.toast({
+                                msg: '网络较慢，请耐心等待',
+                                duration: 2000,
+                                location: 'bottom'
+                            });
+                        }
+                    }, 15000);
+                    var uploadTimer = setTimeout(function () {
+                        if (vm.isUploadingImage) {
+                            askUploadRetry();
+                        }
+                    }, 45000);
+                    function finishUpload(msg, duration) {
+                        if (uploadEnded) {
+                            return false;
+                        }
+                        uploadEnded = true;
+                        clearTimeout(progressTimer);
+                        clearTimeout(slowTimer);
+                        clearTimeout(uploadTimer);
+                        vm.cancelImageUploadProgress();
+                        if (msg) {
+                            api.toast({
+                                msg: msg,
+                                duration: duration || 2000,
+                                location: 'bottom'
+                            });
+                        }
+                        return true;
+                    }
+                    function askUploadRetry() {
+                        if (!finishUpload()) {
+                            return;
+                        }
+                        api.confirm({
+                            title: '提示',
+                            msg: '图片上传超时，是否使用本次图片重新上传？选择取消后，本次图片不会保存，需要重新拍照。',
+                            buttons: ['重新上传', '取消']
+                        }, function (ret, err) {
+                            if (ret && ret.buttonIndex == 1) {
+                                vm.qiniuUpfile(imgurlarr, xtindex, type, imgtype, index);
+                            } else {
+                                api.toast({
+                                    msg: '请重新拍照上传',
+                                    duration: 2000,
+                                    location: 'bottom'
+                                });
+                            }
+                        });
+                    }
+                    function getUploadFailMsg(ret) {
+                        var msg = '上传失败！';
+                        var statusCode = api.systemType == 'ios' ? (ret.info && ret.info.statusCode) : ret.statusCode;
+                        var errorInfo = api.systemType == 'ios' ? (ret.info && ret.info.error) : ret.error;
+                        if (statusCode) {
+                            msg += statusCode;
+                        }
+                        if (errorInfo) {
+                            msg += (errorInfo.domain || '') + (errorInfo.code || '');
+                        }
+                        return msg;
+                    }
+                    setTimeout(function () {
+                        if (uploadEnded || !vm.isUploadingImage) {
+                            return;
+                        }
+                        apiObj.Get(UrlRouter.GetQiNiuToken, {
                         values: {
                             uid: $api.getStorage('uid'),
                             bucket: 'vodresource',
                             key: fileKey
                         }
                     }, function (ret, err) {
+                        if (uploadEnded || !vm.isUploadingImage) {
+                            return;
+                        }
                         if (ret) {
                             if (ret.ret == 0) {
                                 var qiniuStorage = api.require("qiniuStorage");
@@ -1285,9 +1419,14 @@
                                 qiniuStorage.addEventListener(function (ret) {
                                     // alert(JSON.stringify(ret));
                                     if (ret.eventType == 'complete') {
+                                        if (ret.key && ret.key != fileKey) {
+                                            return;
+                                        }
+                                        if (uploadEnded || !vm.isUploadingImage) {
+                                            return;
+                                        }
                                         if ((api.systemType == 'ios' ? ret.info.statusCode : ret.statusCode) == 200) {
                                             // 上传成功
-                                            api.hideProgress();
                                             vm.answer[xtindex].is_unable = 0;
                                             var answerlist = {
                                                 'serverpath': QINIU_DOMAIN,
@@ -1306,44 +1445,25 @@
                                                 }
                                                 //                                                        vm.answer[xtindex].da.push(answerlist);//把答案图片放在数组里
                                             }
+                                            finishUpload();
 
                                         } else {
-                                            api.hideProgress();
-                                            var msg = '上传失败！';
-                                            if (api.systemType == 'ios') {
-                                                msg = msg + ret.info.statusCode + ret.info.error.domain + ret.info.error.code;
-                                            } else {
-                                                msg = msg + ret.statusCode + ret.error.domain + ret.info.code;
-                                            }
-                                            api.toast({
-                                                msg: msg,
-                                                duration: 3000,
-                                                location: 'bottom'
-                                            });
+                                            finishUpload(getUploadFailMsg(ret), 3000);
                                             //                                                alert('图片上传失败,请重新上传!');
                                         }
                                     }
                                 });
                             } else {
-                                api.hideProgress();
-                                api.toast({
-                                    msg: ret.msg,
-                                    duration: 2000,
-                                    location: 'bottom'
-                                });
+                                finishUpload(ret.msg);
                             }
 
                         } else {
-                            api.hideProgress();
-                            api.toast({
-                                msg: '图片上传失败，请重新提交答案',
-                                duration: 2000,
-                                location: 'bottom'
-                            });
+                            finishUpload('图片上传失败，请重新提交答案');
                         }
 
-                    }
-                    );
+                        }
+                        );
+                    }, 100);
                 },
                 qiniuUpVideo: function (VideoUrl, xtindex) {
                     api.showProgress({
@@ -1451,6 +1571,9 @@
                 },
                 commitAnswer: function () {
 
+                    if (vm.blockImageUploadAction('图片上传中，请稍后提交')) {
+                        return;
+                    }
                     //判断是否有至少一个小题未作答
                     var isUnAnswerOne = 0;
                     for (var i = 0; i < vm.answer.length; i++) {
@@ -1642,110 +1765,142 @@
                     }
                 },
                 PostAIBtn: async function () {
-                    const aiAnalysis = $api.getStorage('aiAnalysis');
-                    if (aiAnalysis && aiAnalysis.disabled === true) {
+                    const aiAnalysis = payfeeQuotaHelper.merge($api.getStorage('aiAnalysis') || {});
+                    if (payfeeQuotaHelper.isDisabled(aiAnalysis)) {
                         alert(aiAnalysis.info || 'AI批阅功能暂不可用');
                         return;
                     }
-                    api.showProgress({
-                        title: '正在请求AI',
-                        text: '请稍后...',
-                        modal: true
-                    });
-                    try{
-                        const ret = await new Promise((resolve, reject) => {
-                            apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostPayfeeOperationLog, {
-                                body: $api.jsonToStr({
-                                    schoolid: $api.getStorage('schoolid'),
-                                    type: 'ai_analysis',
-                                    resource_id: vm.data.xtid,
-                                    count: aiAnalysis.count,
-                                    card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null,
-                                    ...(aiAnalysis.card_id !== undefined && {card_id: aiAnalysis.card_id}),
-                                })
-                            }, function (ret, err) {
-                                if (ret) {
-                                    resolve(ret);
-                                } else {
-                                    reject(err);
-                                }
-                            })
-                        });
-                        if ((aiAnalysis.count <= 0 && ret.ret === 0 && ret.data === 'nonumber')|| ret.ret !== 0) {
-                            api.hideProgress()
-                            if ($api.getStorage('upgradeQRCode') !== '0') {
-                                api.toast({
-                                    msg: '本月剩余AI解析次数已耗尽',
-                                    duration: 2000,
-                                    location: 'bottom'
-                                });
-                            } else {
-                                api.openFrame({
-                                    name: 'frame-number-exhausted',
-                                    url: '../../frame-number-exhausted.html',
-                                })
-                            }
-                            return
-                        }
-                        if(ret.ret === 0 && ret.data === ''){
-                            api.execScript({
-                                name: 'win-xsdt-dt-main-pad',
-                                script: 'postAddOperationLog()'
-                            });
-                        }
-                    }catch (e){
-                        console.error(e);
-                        api.hideProgress()
-                        alert('网络错误')
-                        return
-                    }
-                    const tgContent = document.querySelector('.tg_content');
-                    const wxtk_tgs = document.querySelectorAll('.wxtk_tg');
-                    const needPics = document.querySelectorAll('.needpic');
-                    const allElements = [tgContent, ...wxtk_tgs, ...needPics];
-                    const imageUrls = [];
-                    let processedCount = 0;
-                    // 处理每个元素的截图
-                    allElements.forEach((element, index) => {
-                        if (!element) return;
-                        html2canvas(element, {
-                            backgroundColor: '#ffffff',
-                            scale: 2,
-                            useCORS: true
-                        }).then(canvas => {
-                            const imgUrl = canvas.toDataURL('image/png');
-                            // const base64Data = imgUrl.replace(/^data:image\/\w+;base64,/, '');
-                            // var imageName = 'screenshot_'+ index + vm.data.xtid + '.png';
-                            imageUrls[index] = imgUrl;
-                            processedCount++;
-                            if (processedCount == allElements.length) {
-                                api.hideProgress();
-                                api.openFrame({
-                                    name: 'frame_liushi',
-                                    url: '../../newHomework/frame_liushi.html',
-                                    rect: {
-                                        x: 0,
-                                        y: 0,
-                                        w: 'auto',
-                                        h: api.winHeight
-                                    },
-                                    pageParam: {
-                                        xtid: vm.data.xtid,
-                                        imagePaths: imageUrls,
-                                        classroom: true
-                                    },
-                                    bounces: false
-                                });
-                            }
-                        }).catch(error => {
-                            api.hideProgress();
+                    if (payfeeQuotaHelper.exhausted(aiAnalysis)) {
+                        var _aiExMsg = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
+                        if ($api.getStorage('upgradeQRCode') !== '0') {
                             api.toast({
-                                msg: '截图失败：' + error,
+                                msg: _aiExMsg,
                                 duration: 2000,
                                 location: 'bottom'
                             });
+                        } else {
+                            api.openFrame({
+                                name: 'frame-number-exhausted',
+                                url: '../../frame-number-exhausted.html',
+                            })
+                        }
+                        return;
+                    }
+                    var runAiAnalysisDeduction = async function () {
+                        api.showProgress({
+                            title: '正在请求AI',
+                            text: '请稍后...',
+                            modal: true
                         });
-                    });
+                        try{
+                            const ret = await new Promise((resolve, reject) => {
+                                apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostPayfeeOperationLog, {
+                                    body: $api.jsonToStr({
+                                        schoolid: $api.getStorage('schoolid'),
+                                        type: 'ai_analysis',
+                                        resource_id: vm.data.xtid,
+                                        count: payfeeQuotaHelper.operationCount(aiAnalysis),
+                                        card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null,
+                                        ...(aiAnalysis.card_id !== undefined && {card_id: aiAnalysis.card_id}),
+                                    })
+                                }, function (ret, err) {
+                                    if (ret) {
+                                        resolve(ret);
+                                    } else {
+                                        reject(err);
+                                    }
+                                })
+                            });
+                            if ((ret.ret === 0 && ret.data === 'nonumber')|| ret.ret !== 0) {
+                                api.hideProgress()
+                                var _aiExMsgPost = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
+                                if ($api.getStorage('upgradeQRCode') !== '0') {
+                                    api.toast({
+                                        msg: _aiExMsgPost,
+                                        duration: 2000,
+                                        location: 'bottom'
+                                    });
+                                } else {
+                                    api.openFrame({
+                                        name: 'frame-number-exhausted',
+                                        url: '../../frame-number-exhausted.html',
+                                    })
+                                }
+                                return
+                            }
+                            if(ret.ret === 0 && ret.data === ''){
+                                api.execScript({
+                                    name: 'win-xsdt-dt-main-pad',
+                                    script: 'postAddOperationLog()'
+                                });
+                            }
+                        }catch (e){
+                            console.error(e);
+                            api.hideProgress()
+                            alert('网络错误')
+                            return
+                        }
+                        const tgContent = document.querySelector('.tg_content');
+                        const wxtk_tgs = document.querySelectorAll('.wxtk_tg');
+                        const needPics = document.querySelectorAll('.needpic');
+                        const allElements = [tgContent, ...wxtk_tgs, ...needPics];
+                        const imageUrls = [];
+                        let processedCount = 0;
+                        // 处理每个元素的截图
+                        allElements.forEach((element, index) => {
+                            if (!element) return;
+                            html2canvas(element, {
+                                backgroundColor: '#ffffff',
+                                scale: 2,
+                                useCORS: true
+                            }).then(canvas => {
+                                const imgUrl = canvas.toDataURL('image/png');
+                                // const base64Data = imgUrl.replace(/^data:image\/\w+;base64,/, '');
+                                // var imageName = 'screenshot_'+ index + vm.data.xtid + '.png';
+                                imageUrls[index] = imgUrl;
+                                processedCount++;
+                                if (processedCount == allElements.length) {
+                                    api.hideProgress();
+                                    api.openFrame({
+                                        name: 'frame_liushi',
+                                        url: '../../newHomework/frame_liushi.html',
+                                        rect: {
+                                            x: 0,
+                                            y: 0,
+                                            w: 'auto',
+                                            h: api.winHeight
+                                        },
+                                        pageParam: {
+                                            xtid: vm.data.xtid,
+                                            imagePaths: imageUrls,
+                                            classroom: true
+                                        },
+                                        bounces: false
+                                    });
+                                }
+                            }).catch(error => {
+                                api.hideProgress();
+                                api.toast({
+                                    msg: '截图失败：' + error,
+                                    duration: 2000,
+                                    location: 'bottom'
+                                });
+                            });
+                        });
+                    };
+                    if (typeof errorNotebookPointConfirm !== 'undefined' && errorNotebookPointConfirm.needsPointConfirm(aiAnalysis)) {
+                        errorNotebookPointConfirm.request({
+                            noPromptScope: 'newClass',
+                            action: 'ai_analysis',
+                            quota: aiAnalysis,
+                            frameUrl: '../../errorNewEx/frame_error_point_confirm.html',
+                            onConfirm: function () {
+                                return runAiAnalysisDeduction();
+                            }
+                        });
+                        return;
+                    }
+                    await runAiAnalysisDeduction();
                 }
             }
         });

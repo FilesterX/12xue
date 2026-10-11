@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="viewport"
+        content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0" />
+    <title>思维导图</title>
+    <link rel="stylesheet" type="text/css" href="../../../css/api.2.0.css" />
+    <link rel="stylesheet" type="text/css" href="../../../css/aui.2.0.css" />
+    <script src="../../../script/vue.global.prod-3.5.18.js"></script>
+    <script src="../../../script/markmap/dist/markmap.bundle.js"></script>
+    <script src="../../../script/mindmapLinkHelper.js"></script>
+    <script src="../../../script/aiAssistant/markdown/katex-0.16.9.min.js"></script>
+    <link rel="stylesheet" href="../../../script/aiAssistant/markdown/katex-0.16.9.min.css">
+    <script src="../../../script/aiAssistant/markdown/mhchem.min.js"></script>
+    <script src="../../../script/aiAssistant/mindmapApi.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            background-color: #f8fafc;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        .aui-bar-nav {
+            background-color: #ffffff;
+            color: #333;
+            height: 50px;
+            line-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            border-bottom: 1px solid #eee;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .title-container {
+            flex: 1;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 600;
+            color: #1a1a1a;
+            padding: 0 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .btn-wrap {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4BC7C7 0%, #35B5B5 100%);
+            color: #fff;
+            font-size: 13px;
+            padding: 0 12px;
+            height: 28px;
+            line-height: 28px;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(75, 199, 199, 0.3);
+        }
+
+        .btn.orange {
+            background: linear-gradient(135deg, #FF9500 0%, #E08600 100%);
+            box-shadow: 0 2px 8px rgba(255, 149, 0, 0.3);
+        }
+
+        .btn.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        #mindmap-wrap {
+            position: fixed;
+            top: 50px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #f8fafc;
+
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #mindmap {
+            width: 100%;
+            height: 100%;
+        }
+
+        #jsmind-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #jsmind-container canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .error-msg {
+            text-align: center;
+            margin-top: 100px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .ai-generated-tip {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            z-index: 10;
+        }
+
+        .katex {
+            font-size: 1.05em;
+        }
+
+        .simple-mindmap {
+            padding: 20px 15px;
+            background: #fff;
+            min-height: 100%;
+        }
+
+        .mm-node {
+            line-height: 1.6;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .mm-text {
+            flex: 1;
+            word-break: break-all;
+        }
+
+        .mm-dot {
+            margin-top: 8px;
+            flex-shrink: 0;
+        }
+    </style>
+
+
+</head>
+
+<body>
+    <div id="app">
+        <header class="aui-bar aui-bar-nav">
+            <a class="back-btn" tapmode @click="closeWin">
+                <span class="aui-iconfont aui-icon-left"></span>返回
+            </a>
+            <div class="title-container">{{ pageTitle }}</div>
+            <div class="btn-wrap">
+                <div class="btn orange" :class="{ loading: isLoading }" tapmode @click="regenerate">
+                    {{ isLoading ? '生成中...' : '重新生成' }}
+                </div>
+                <div class="btn" tapmode @click="openAiStudy">继续问</div>
+            </div>
+        </header>
+
+
+
+        <div id="mindmap-wrap">
+            <span class="ai-generated-tip">内容由AI生成</span>
+            <svg id="mindmap"></svg>
+            <div id="jsmind-container"></div>
+        </div>
+    </div>
+    <script src="../../../script/api.js"></script>
+    <script src="../../../script/12XueApi_SDK.js"></script>
+    <script src="../../../script/12XueApi_Router.js"></script>
+    <script type="text/javascript" src="../../../script/payfeeQuotaHelper.js"></script>
+    <script type="text/javascript" src="../../../script/errorNotebookPointConfirm.js"></script>
+
+    <script>
+        let apiObj = null;
+        let stuInfo = { uid: null, schoolid: null, token: null, card_type: null, card_id: null };
+        let aiMindmapQuota = null;
+
+        const { createApp, ref, onMounted } = Vue;
+
+        const app = createApp({
+            setup() {
+                const pageTitle = ref('思维导图');
+                const isLoading = ref(false);
+                let currentTaskId = null;
+                let pollTimer = null;
+
+                // 获取额度数据
+                const fetchQuota = (callback) => {
+                    apiObj.Get(UrlRouter.GetPayfeeCountByType, {
+                        values: { uid: stuInfo.uid, type: 'mind_map', schoolid: stuInfo.schoolid }
+                    }, (ret) => {
+                        if (ret && ret.ret === 0) {
+                            const merged = payfeeQuotaHelper.merge(ret.data);
+                            aiMindmapQuota = merged;
+                            stuInfo.card_type = merged.card_type;
+                            stuInfo.card_id = merged.card_id;
+                            if (callback) callback(merged);
+                        }
+                    });
+                };
+
+                // 简单哈希
+                const hashCode = (str) => {
+                    let hash = 0;
+                    for (let i = 0; i < str.length; i++) {
+                        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                        hash = hash & hash;
+                    }
+                    return Math.abs(hash).toString();
+                };
+
+                // 清除旧对话记录
+                const clearMindmapChat = () => {
+                    var title = api.pageParam && api.pageParam.title || '思维导图';
+                    var mindmapKey = 'mindmap_' + hashCode(title);
+                    var db = api.require('db');
+                    var ret = db.selectSqlSync({
+                        name: 'aiAssistantNew',
+                        sql: "SELECT chat_id FROM mindmap_chat_mapping WHERE mindmap_key = '" + mindmapKey.replace(/'/g, "''") + "'"
+                    });
+                    if (ret.status && ret.data && ret.data.length > 0) {
+                        var chatId = ret.data[0].chat_id;
+                        db.executeSqlSync({ name: 'aiAssistantNew', sql: 'DELETE FROM aiAssistantNew WHERE id = ' + chatId });
+                        db.executeSqlSync({ name: 'aiAssistantNew', sql: "DELETE FROM mindmap_chat_mapping WHERE mindmap_key = '" + mindmapKey.replace(/'/g, "''") + "'" });
+                    }
+                };
+
+                // 处理 LaTeX（兼容老设备）
+                var processLatex = function (text) {
+                    if (!text) return "";
+                    if (typeof katex !== 'undefined' && katex.renderToString) {
+                        // 1. 优先处理化学式 \ce{...}
+                        text = text.replace(/\\ce\{([^}]+)\}/g, function (match) {
+                            try {
+                                return katex.renderToString(match, {
+                                    displayMode: false,
+                                    throwOnError: false
+                                });
+                            } catch (e) { return match; }
+                        });
+
+                        // 2. 统一处理转义符号
+                        text = text.replace(/\\\(|\\\)|\\\[|\\\]/g, '$');
+
+                        // 3. 处理块级公式 $$ ... $$
+                        text = text.replace(/\$\$\s*([^$]+?)\s*\$\$/g, function (m, f) {
+                            try {
+                                return '<div class="katex-display">' + katex.renderToString(f.trim(), {
+                                    displayMode: true,
+                                    throwOnError: false
+                                }) + '</div>';
+                            } catch (e) { return m; }
+                        });
+
+                        // 4. 处理行内公式 $ ... $
+                        text = text.replace(/\$\s*([^$]+?)\s*\$/g, function (m, f) {
+                            try {
+                                return katex.renderToString(f.trim(), {
+                                    displayMode: false,
+                                    throwOnError: false
+                                });
+                            } catch (e) { return m; }
+                        });
+                    }
+                    return text;
+                };
+
+                // 渲染思维导图（优先用 markmap，失败降级 jsmind）
+                var renderMindmap = function (markdown) {
+                    var wrap = document.getElementById('mindmap-wrap');
+                    if (!markdown) {
+                        wrap.innerHTML = '<div class="error-msg">未获取到内容</div>';
+                        return;
+                    }
+
+                    if (typeof MindmapLinkHelper !== 'undefined') {
+                        markdown = MindmapLinkHelper.prepareMarkdown(markdown);
+                    }
+
+                    // 保存当前 markdown，供"继续问"功能使用
+                    currentMarkdown = markdown;
+
+                    // 确保 markmap 已加载
+                    if (typeof markmap === 'undefined') {
+                        console.log('markmap 未加载，等待加载...');
+                        loadScript('../../../script/markmap/dist/markmap.bundle.js', function (ok) {
+                            if (ok && typeof markmap !== 'undefined') {
+                                renderMindmapInner(markdown, wrap);
+                            } else {
+                                console.log('markmap 加载失败，降级 jsmind');
+                                renderWithJsmind(markdown, wrap);
+                            }
+                        });
+                        return;
+                    }
+
+                    renderMindmapInner(markdown, wrap);
+                };
+
+                function renderMindmapInner(markdown, wrap) {
+                    // 默认使用 markmap，失败才降级 jsmind
+                    try {
+                        var jsmindEl = document.getElementById('jsmind-container');
+                        if (jsmindEl) {
+                            jsmindEl.innerHTML = '';
+                            jsmindEl.style.display = 'none';
+                        }
+
+                        var transformer = new markmap.Transformer();
+                        // 第一步：直接用原始 Markdown 转换 (此时 HTML 不会被转义为字符串)
+                        var result = transformer.transform(markdown);
+
+                        // 第二步：递归函数，手动将节点内容的源码替换为 KaTeX HTML
+                        const hydrate = (node) => {
+                            if (node.content) {
+                                node.content = processLatex(node.content);
+                            }
+                            if (node.children) {
+                                node.children.forEach(hydrate);
+                            }
+                        };
+                        hydrate(result.root); // 执行转换
+                        if (typeof MindmapLinkHelper !== 'undefined') {
+                            MindmapLinkHelper.disableLinksInMarkmapTree(result.root);
+                        }
+
+                        var svg = document.querySelector('#mindmap');
+                        svg.style.display = 'block';
+                        svg.style.visibility = 'hidden';
+                        svg.innerHTML = '';
+                        svg.setAttribute('width', wrap.clientWidth);
+                        svg.setAttribute('height', wrap.clientHeight);
+
+                        // 第三步：使用已经包含 HTML 内容的 root 节点创建渲染
+                        var mm = markmap.Markmap.create(svg, {
+                            maxWidth: 500,
+                            nodeHeight: 24,
+                            duration: 500
+                        }, result.root);
+
+                        setTimeout(function () {
+                            mm.fit();
+                            svg.style.visibility = '';
+                            if (typeof MindmapLinkHelper !== 'undefined') {
+                                MindmapLinkHelper.finalizeContainer(svg);
+                            }
+                        }, 600);
+                        return;
+                    } catch (e) {
+                        console.log('markmap 渲染失败，降级 jsmind:', e.message);
+                    }
+
+                    // 失败降级
+                    renderWithJsmind(markdown, wrap);
+                }
+
+                // 加载 jsmind（CDN ES6 模块）
+                function loadJsmindFromCDN(callback) {
+                    var link = document.createElement('link');
+                    link.rel = 'stylesheet';
+                    link.href = 'https://cdn.jsdelivr.net/npm/jsmind@0.9.1/style/jsmind.css';
+                    document.head.appendChild(link);
+
+                    var script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/jsmind@0.9.1/es6/jsmind.js';
+                    script.onload = callback;
+                    script.onerror = function () { callback(); };
+                    document.head.appendChild(script);
+                }
+
+                function renderWithJsmind(markdownText, wrap) {
+                    var jsmindEl = document.getElementById('jsmind-container');
+                    var svg = document.getElementById('mindmap');
+                    if (!jsmindEl) return;
+
+                    try {
+                        if (typeof jsMind === 'undefined') {
+                            loadJsmindFromCDN(function () {
+                                renderJsmindInner(markdownText, wrap, jsmindEl, svg);
+                            });
+                            return;
+                        }
+                        renderJsmindInner(markdownText, wrap, jsmindEl, svg);
+                    } catch (e) {
+                        console.error('jsmind 渲染失败，显示原文:', e);
+                        svg.style.display = 'none';
+                        jsmindEl.style.display = 'none';
+                        wrap.innerHTML = '<div style="padding:20px;font-size:14px;line-height:1.8;color:#333;white-space:pre-wrap;">' + markdownText + '</div>';
+                    }
+                }
+
+                function renderJsmindInner(markdownText, wrap, jsmindEl, svg) {
+                    // 彻底清空旧的 jsmind 实例
+                    jsmindEl.innerHTML = '';
+
+                    if (typeof jsMind === 'undefined') {
+                        svg.style.display = 'none';
+                        jsmindEl.style.display = 'none';
+                        wrap.innerHTML = '<div style="padding:20px;font-size:14px;line-height:1.8;color:#333;white-space:pre-wrap;">' + markdownText + '</div>';
+                        return;
+                    }
+                    try {
+                        svg.style.display = 'none';
+                        jsmindEl.style.display = '';
+
+                        var oldCanvases = jsmindEl.querySelectorAll('canvas');
+                        oldCanvases.forEach(function (c) { c.remove(); });
+
+                        // 设置 canvas 尺寸（需要足够大才能显示所有连线）
+                        var canvasW = Math.max(wrap.clientWidth, 2000);
+                        var canvasH = Math.max(wrap.clientHeight, 1500);
+                        jsmindEl.style.width = canvasW + 'px';
+                        jsmindEl.style.height = canvasH + 'px';
+                        jsmindEl.style.minWidth = canvasW + 'px';
+                        jsmindEl.style.minHeight = canvasH + 'px';
+
+                        const mind = markdownToJsmind(processLatexForJsmind(markdownText));
+
+                        const options = {
+                            container: 'jsmind-container',
+                            theme: 'orange',
+                            editable: false,
+                            support_html: true,
+                            view: {
+                                engine: 'canvas',
+                                hmargin: 100,
+                                vmargin: 50,
+                                line_width: 2,
+                                line_color: '#57c3c2',
+                                line_style: 'curved',
+                                draggable: true,
+                                node_overflow: 'wrap'
+                            },
+                            layout: { hspace: 30, vspace: 20, pspace: 13 },
+                            min_node_width: 80,
+                        };
+                        const jm = new jsMind(options);
+                        jm.show(mind);
+
+                        // 等待 jsmind 内部 RAF 渲染完成
+                        requestAnimationFrame(function () {
+                            requestAnimationFrame(function () {
+                                console.log('[DEBUG] jsmind 渲染完成，当前 canvas:', jsmindEl.querySelectorAll('canvas').length);
+                            });
+                        });
+
+                        if (jsmindEl._zoomBound) {
+                            jsmindEl.removeEventListener('touchstart', jsmindEl._zoomTouchStartHandler);
+                            jsmindEl.removeEventListener('touchmove', jsmindEl._zoomTouchMoveHandler);
+                            jsmindEl.removeEventListener('touchend', jsmindEl._zoomTouchEndHandler);
+                        }
+
+                        let currentZoom = 1;
+                        let lastDistance = 0;
+
+                        jsmindEl._zoomTouchStartHandler = function (e) {
+                            if (e.touches.length === 2) {
+                                lastDistance = Math.hypot(
+                                    e.touches[0].clientX - e.touches[1].clientX,
+                                    e.touches[0].clientY - e.touches[1].clientY
+                                );
+                            }
+                        };
+
+                        jsmindEl._zoomTouchMoveHandler = function (e) {
+                            if (e.touches.length !== 2) return;
+
+                            const currentDistance = Math.hypot(
+                                e.touches[0].clientX - e.touches[1].clientX,
+                                e.touches[0].clientY - e.touches[1].clientY
+                            );
+
+                            if (lastDistance > 0) {
+                                const scaleFactor = currentDistance / lastDistance;
+                                let newZoom = currentZoom * scaleFactor;
+                                newZoom = Math.max(0.01, Math.min(newZoom, 4));
+
+                                if (jm.view && typeof jm.view.set_zoom === 'function') {
+                                    jm.view.set_zoom(newZoom);
+                                } else if (jm.view && typeof jm.view.setZoom === 'function') {
+                                    jm.view.setZoom(newZoom);
+                                }
+                                currentZoom = newZoom;
+                            }
+                            lastDistance = currentDistance;
+                        };
+
+                        jsmindEl._zoomTouchEndHandler = function () {
+                            lastDistance = 0;
+                        };
+
+                        jsmindEl.addEventListener('touchstart', jsmindEl._zoomTouchStartHandler, { passive: true });
+                        jsmindEl.addEventListener('touchmove', jsmindEl._zoomTouchMoveHandler, { passive: true });
+                        jsmindEl.addEventListener('touchend', jsmindEl._zoomTouchEndHandler);
+                        jsmindEl._zoomBound = true;
+
+
+                    } catch (e) {
+                        console.error('jsmind 渲染异常，显示原文:', e);
+                        jsmindEl.style.display = 'none';
+                        svg.style.display = 'none';
+                        wrap.innerHTML = '<div style="padding:20px;font-size:14px;line-height:1.8;color:#333;white-space:pre-wrap;">' + markdownText + '</div>';
+                    }
+                }
+
+                // 将 Markdown 转为 jsmind 树形数据
+                function markdownToJsmind(markdown) {
+                    const lines = markdown.trim().split('\n');
+                    const root = { id: 'root', topic: '思维导图', children: [] };
+                    const stack = [{ node: root, level: -1 }];
+
+                    for (const line of lines) {
+                        if (!line.trim()) continue;
+
+                        const hashMatch = line.match(/^(#+)\s+(.+)$/);
+                        if (hashMatch) {
+                            const level = hashMatch[1].length;
+                            const text = hashMatch[2].replace(/\*\*/g, '').trim();
+                            const id = 'node_' + Math.random().toString(36).substr(2, 9);
+                            const newNode = { id, topic: text, children: [] };
+
+                            while (stack.length > 1 && stack[stack.length - 1].level >= level) {
+                                stack.pop();
+                            }
+                            stack[stack.length - 1].node.children.push(newNode);
+                            stack.push({ node: newNode, level });
+                            continue;
+                        }
+
+                        const listMatch = line.match(/^(\s*)-\s+(.+)$/);
+                        if (listMatch) {
+                            const indent = listMatch[1];
+                            const text = listMatch[2].replace(/\*\*/g, '').trim();
+                            const level = Math.floor(indent.length / 2) + 1;
+                            const id = 'node_' + Math.random().toString(36).substr(2, 9);
+                            const newNode = { id, topic: text, children: [] };
+
+                            while (stack.length > 1 && stack[stack.length - 1].level >= level) {
+                                stack.pop();
+                            }
+                            stack[stack.length - 1].node.children.push(newNode);
+                            stack.push({ node: newNode, level });
+                        }
+                    }
+
+                    return { meta: { name: 'jsMind', author: 'ai', version: '0.1' }, format: 'node_tree', data: root };
+                }
+
+                function loadScript(src, callback) {
+                    const existing = document.querySelector('script[src="' + src + '"]');
+                    if (existing) {
+                        callback(true);
+                        return;
+                    }
+                    const script = document.createElement('script');
+                    script.src = src;
+                    script.onload = function () { callback(true); };
+                    script.onerror = function () { callback(false); };
+                    document.head.appendChild(script);
+                }
+
+                // 将 LaTeX 公式转为纯文本友好格式（用于 jsmind canvas 渲染）
+                function processLatexForJsmind(markdownText) {
+                    if (!markdownText) return "";
+                    markdownText = markdownText.replace(/\\ce\{([^}]+)\}/g, '$1');
+
+                    markdownText = markdownText.replace(/\$\s*([^$]+?)\s*\$/g, function (match, formula) {
+                        formula = formula.trim();
+                        var greekMap = {
+                            'alpha': 'α', 'beta': 'β', 'gamma': 'γ', 'delta': 'δ',
+                            'epsilon': 'ε', 'zeta': 'ζ', 'eta': 'η', 'theta': 'θ',
+                            'iota': 'ι', 'kappa': 'κ', 'lambda': 'λ', 'mu': 'μ',
+                            'nu': 'ν', 'xi': 'ξ', 'pi': 'π', 'rho': 'ρ',
+                            'sigma': 'σ', 'tau': 'τ', 'upsilon': 'υ', 'phi': 'φ',
+                            'chi': 'χ', 'psi': 'ψ', 'omega': 'ω',
+                            'infty': '∞', 'sum': 'Σ', 'prod': 'Π', 'int': '∫',
+                            'rightarrow': '→', 'leftarrow': '←', 'approx': '≈',
+                        };
+                        var result = formula;
+                        for (var key in greekMap) {
+                            result = result.replace(new RegExp('\\\\' + key + '\\b', 'g'), greekMap[key]);
+                        }
+                        result = result.replace(/\\([a-zA-Z]+)\{([^}]*)\}/g, '$2');
+                        result = result.replace(/\\\w+\b/g, '');
+                        result = result.replace(/[{}]/g, '');
+                        result = result.replace(/\s+/g, ' ').trim();
+                        return result ? result : match;
+                    });
+
+                    markdownText = markdownText.replace(/\$\$\s*([^$]+?)\s*\$\$/g, function (match, formula) {
+                        return '[公式] ' + formula.replace(/\\\w+\b/g, '').replace(/[{}]/g, '').trim();
+                    });
+                    return markdownText;
+                }
+
+                let lastMarkdown = '';
+                let currentMarkdown = '';
+
+                // 轮询监听任务状态
+                const listenMindmapPoll = (taskId, pageTitle) => {
+                    // 关闭之前的轮询
+                    if (pollTimer) {
+                        clearInterval(pollTimer);
+                        pollTimer = null;
+                    }
+                    currentTaskId = taskId;
+
+                    console.log('[Poll] 开始轮询 taskId:', taskId);
+
+                    const poll = async () => {
+                        try {
+                            const uid = $api.getStorage('uid') || '';
+                            const ret = await MindmapApi.getStatus(taskId, uid);
+
+                            if (ret.code === 0 && ret.data) {
+                                const data = ret.data;
+                                if (data.status === 'completed' && data.markdown) {
+                                    console.log('[Poll] 任务完成，准备更新页面');
+                                    clearInterval(pollTimer);
+                                    pollTimer = null;
+                                    isLoading.value = false;
+                                    currentTaskId = taskId;
+
+                                    var fileUrl = api.pageParam.fileUrl;
+                                    if (fileUrl) {
+                                        fetchHistoryRecord(fileUrl, function (historyData) {
+                                            if (historyData && historyData.markdown) {
+                                                renderMindmap(historyData.markdown);
+                                            } else {
+                                                renderMindmap(data.markdown);
+                                            }
+                                        });
+                                    } else {
+                                        renderMindmap(data.markdown);
+                                    }
+
+                                    clearMindmapChat();
+
+                                    // 通知父窗口：重新生成任务已完成，避免父页面继续显示“重新生成中”并恢复轮询
+                                    api.sendEvent({
+                                        name: 'mindmap_regenerate_completed',
+                                        extra: {
+                                            uid: (api.pageParam && api.pageParam.account) || $api.getStorage('uid') || '',
+                                            resourceId: (api.pageParam && api.pageParam.zyid) ? String(api.pageParam.zyid) : String((api.pageParam && api.pageParam.fileUrl) || ''),
+                                            taskId: taskId
+                                        }
+                                    });
+
+                                    // 通知历史列表页刷新
+                                    api.sendEvent({ name: 'mindmap_history_refresh' });
+                                } else if (data.status === 'failed' || data.status === 'error') {
+                                    console.log('[Poll] 任务失败');
+                                    clearInterval(pollTimer);
+                                    pollTimer = null;
+                                    isLoading.value = false;
+                                    api.toast({ msg: data.error_message || data.message || '生成失败', location: 'bottom' });
+                                } else {
+                                    console.log('[Poll] 任务进行中, elapsed:', data.elapsed);
+                                    if (data.markdown && data.markdown !== lastMarkdown) {
+                                        lastMarkdown = data.markdown;
+                                        renderMindmap(data.markdown);
+                                    }
+                                }
+                            } else {
+                                console.log('[Poll] 查询失败或任务不存在, code:', ret.code);
+                                if (ret.code === 403 || ret.code === 404 || ret.code === 429) {
+                                    clearInterval(pollTimer);
+                                    pollTimer = null;
+                                    isLoading.value = false;
+                                    var msgMap = { 403: '无权访问该任务', 404: '任务不存在', 429: '请求过于频繁，请稍后重试' };
+                                    api.toast({ msg: msgMap[ret.code] || ret.message || '任务不可用', location: 'bottom' });
+                                }
+                            }
+                        } catch (e) {
+                            console.log('[Poll] 轮询请求失败:', e);
+                        }
+                    };
+
+                    // 立即执行一次
+                    poll();
+                    // 每 2 秒轮询一次
+                    pollTimer = setInterval(poll, 2000);
+                };
+
+                // 检查额度
+                const checkQuota = () => {
+                    if (!aiMindmapQuota) return false;
+                    if (payfeeQuotaHelper.isDisabled(aiMindmapQuota)) {
+                        api.toast({ msg: 'AI功能暂不可用', location: 'bottom' });
+                        return false;
+                    }
+                    if (payfeeQuotaHelper.exhausted(aiMindmapQuota)) {
+                        const msg = payfeeQuotaHelper.exhaustedToastMsg(aiMindmapQuota);
+                        if ($api.getStorage('upgradeQRCode') === '1') {
+                            api.toast({ msg, duration: 2000, location: 'bottom', global: false });
+                        } else {
+                            api.openFrame({ name: 'frame-number-exhausted', url: '../frame-number-exhausted.html' });
+                        }
+                        return false;
+                    }
+                    return true;
+                };
+
+                const cleanupMindmapGeneration = () => {
+                    isLoading.value = false;
+                };
+
+                // 重新生成
+                const regenerate = () => {
+                    if (isLoading.value) return;
+                    if (!currentTaskId) {
+                        api.toast({ msg: '无任务ID', location: 'bottom' });
+                        return;
+                    }
+
+                    // 每次点击都先从后端获取最新额度
+                    apiObj.Get(UrlRouter.GetPayfeeCountByType, {
+                        values: {
+                            uid: stuInfo.uid,
+                            type: 'mind_map',
+                            schoolid: stuInfo.schoolid
+                        }
+                    }, (ret) => {
+                        if (ret && ret.ret === 0) {
+                            const merged = payfeeQuotaHelper.merge(ret.data);
+                            aiMindmapQuota = merged;
+                            stuInfo.card_type = merged.card_type;
+                            stuInfo.card_id = merged.card_id;
+                        }
+                        // 获取额度后执行检查
+                        doRegenerateCheck();
+                    });
+                };
+
+                // 检查额度并执行生成
+                const doRegenerateCheck = () => {
+                    // 检查是否被禁用
+                    if (payfeeQuotaHelper.isDisabled(aiMindmapQuota)) {
+                        api.toast({ msg: 'AI功能暂不可用', location: 'bottom' });
+                        return;
+                    }
+
+                    if (aiMindmapQuota && aiMindmapQuota.disabled_msg) {
+                        alert(aiMindmapQuota.disabled_msg);
+                        return;
+                    }
+
+                    // 检查点数/次数是否耗尽，如果耗尽则弹出次数耗尽页面
+                    var mergedQuota = payfeeQuotaHelper.merge(aiMindmapQuota);
+                    if (payfeeQuotaHelper.exhausted(mergedQuota)) {
+                        var exMsg = payfeeQuotaHelper.exhaustedToastMsg(mergedQuota);
+                        if ($api.getStorage('upgradeQRCode') === '1') {
+                            api.toast({
+                                msg: exMsg,
+                                duration: 2000,
+                                location: 'bottom',
+                                global: false
+                            });
+                        } else {
+                            api.openFrame({
+                                name: 'frame-number-exhausted',
+                                url: '../frame-number-exhausted.html',
+                            });
+                        }
+                        return;
+                    }
+
+                    errorNotebookPointConfirm.request({
+                        noPromptScope: 'newCourse',
+                        action: 'mindmap',
+                        quota: aiMindmapQuota,
+                        frameUrl: '../errorNewEx/frame_error_point_confirm.html',
+                        onConfirm: () => {
+                            // 只调用重新生成，扣点等轮询成功后再执行
+                            console.log('doRegenerate')
+                            doRegenerate();
+                        }
+                    });
+                };
+
+                // 执行重新生成
+                const doRegenerate = async () => {
+                    isLoading.value = true;
+
+                    try {
+                        var uid = $api.getStorage('uid') || '';
+                        var schoolid = $api.getStorage('schoolid') || '';
+                        var token = $api.getStorage('token') || '';
+                        var q = aiMindmapQuota ? payfeeQuotaHelper.merge(aiMindmapQuota) : null;
+                        var payload = {
+                            account: (api.pageParam && api.pageParam.account) || uid,
+                            subject: (api.pageParam && api.pageParam.subject) || '',
+                            xkname: (api.pageParam && api.pageParam.xkname) || '',
+                            dyname: (api.pageParam && api.pageParam.dyname) || '',
+                            jiename: (api.pageParam && api.pageParam.jiename) || '',
+                            schoolid: schoolid,
+                            card_type: q ? q.card_type : null,
+                            card_id: q ? q.card_id : '',
+                            count: q ? payfeeQuotaHelper.operationCount(q) : 1,
+                            data: (api.pageParam && api.pageParam.title) || '思维导图',
+                            token: token,
+                        };
+                        const ret = await MindmapApi.regenerate(currentTaskId, payload);
+                        console.log(JSON.stringify(ret))
+
+                        if (ret.code === 429) {
+                            cleanupMindmapGeneration();
+                            api.toast({ msg: ret.message || '当前有任务进行中，请稍后重试', location: 'bottom' });
+                            return;
+                        }
+
+                        if (ret.code === 202 && ret.data && ret.data.task_id) {
+                            var regenTitle = (api.pageParam && api.pageParam.title) || '思维导图';
+                            api.sendEvent({
+                                name: 'mindmap_regenerated',
+                                extra: {
+                                    taskId: ret.data.task_id,
+                                    uid: payload.account,
+                                    resourceId: (api.pageParam && api.pageParam.zyid) ? String(api.pageParam.zyid) : String((api.pageParam && api.pageParam.fileUrl) || '')
+                                }
+                            });
+                            listenMindmapPoll(ret.data.task_id, regenTitle);
+                        } else {
+                            isLoading.value = false;
+                            api.toast({ msg: ret.message || '重新生成失败', location: 'bottom' });
+                        }
+                    } catch (e) {
+                        console.log(JSON.stringify(e));
+                        
+                        isLoading.value = false;
+                        api.toast({ msg: '网络错误', location: 'bottom' });
+                    }
+                };
+
+                // SVG 转 canvas（比 html2canvas 更稳定）
+                const svgToCanvas = (svgElement, scale = 2) => {
+                    return new Promise((resolve, reject) => {
+                        try {
+                            // 1. 强制获取 SVG 内部内容的真实边界（不受当前平移/缩放影响）
+                            const bbox = svgElement.getBBox();
+
+                            // 2. 准备一个新的 SVG 字符串
+                            // 关键点：设置 viewBox 为 bbox 的 x, y, width, height
+                            // 这样生成的图片会从内容的最左上角开始，截取到最右下角
+                            const serializer = new XMLSerializer();
+                            let content = "";
+                            for (let child of svgElement.childNodes) {
+                                content += serializer.serializeToString(child);
+                            }
+
+                            // 加上一点边距(padding)，防止文字贴边
+                            const padding = 20;
+                            const viewBox = `${bbox.x - padding} ${bbox.y - padding} ${bbox.width + padding * 2} ${bbox.height + padding * 2}`;
+                            const width = bbox.width + padding * 2;
+                            const height = bbox.height + padding * 2;
+
+                            const svgString = `
+                <svg xmlns="http://www.w3.org/2000/svg" 
+                     viewBox="${viewBox}" 
+                     width="${width}" 
+                     height="${height}">
+                     <style>
+                        /* 确保导图中的文字颜色等样式能被导出 */
+                        text { font-family: sans-serif; }
+                     </style>
+                     ${content}
+                </svg>`;
+
+                            const svgBase64 = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgString)));
+                            const img = new Image();
+
+                            img.onload = () => {
+                                const canvas = document.createElement('canvas');
+                                canvas.width = width * scale;
+                                canvas.height = height * scale;
+
+                                const ctx = canvas.getContext('2d');
+                                ctx.fillStyle = '#ffffff'; // 背景设为白色
+                                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                                // 绘制到 canvas 上
+                                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                resolve(canvas);
+                            };
+
+                            img.onerror = (e) => reject(new Error("SVG Image Load Failed"));
+                            img.src = svgBase64;
+                        } catch (e) {
+                            reject(e);
+                        }
+                    });
+                };
+
+                // 打开 AI 伴学（传递 Markdown 内容而不是截图）
+                const openAiStudy = () => {
+                    if (!currentMarkdown) {
+                        api.toast({ msg: '暂无思维导图内容', location: 'bottom' });
+                        return;
+                    }
+
+                    // 检查是否被禁用
+                    apiObj.Get(UrlRouter.GetPayfeeCountByType, {
+                        values: {
+                            uid: stuInfo.uid,
+                            account: stuInfo.uid,
+                            type: 'ai_study',
+                            schoolid: stuInfo.schoolid,
+                        }
+                    }, function(ret, err) {
+                        if (ret && ret.ret === 0 && ret.data) {
+                            var dis = ret.data.disable === true || ret.data.disabled === true;
+                            if (dis) {
+                                api.toast({
+                                    msg: ret.data.info || '您已被禁用该功能',
+                                    duration: 2000,
+                                    location: 'bottom'
+                                });
+                                return;
+                            }
+                        }
+                        // 未禁用，正常打开页面
+                        api.openWin({
+                            name: 'win_aiAssistant_new',
+                            url: 'widget://html/aiAssistant/win_aiAssistant_new.html',
+                            pageParam: {
+                                mindmapMarkdown: currentMarkdown,
+                                mindmapTitle: (api.pageParam && api.pageParam.title) || '思维导图'
+                            },
+                            historyGestureEnabled: true
+                        });
+                    });
+                };
+                // 检查任务状态
+                const checkTaskStatus = (taskId) => {
+                    var title = api.pageParam.title || '思维导图';
+                    var uid = $api.getStorage('uid') || '';
+                    MindmapApi.getStatus(taskId, uid).then(function (ret) {
+                        if (ret.code === 0 && ret.data && ret.data.markdown) {
+                            renderMindmap(ret.data.markdown);
+                        } else if (ret.code === 202 || ret.code === 404) {
+                            if (ret.data && ret.data.markdown) {
+                                renderMindmap(ret.data.markdown);
+                            }
+                            isLoading.value = true;
+                            listenMindmapPoll(taskId, title);
+                        }
+                    }).catch(function () {
+                        listenMindmapPoll(taskId, title);
+                    });
+                };
+
+                // 从历史数据库获取当前账号的最新记录
+                const fetchHistoryRecord = (fileUrl, callback) => {
+                    console.log('[DEBUG] fetchHistoryRecord called, fileUrl:', fileUrl, 'uid:', stuInfo.uid);
+                    MindmapApi.getLatestRecord(fileUrl, stuInfo.uid || '').then(function (ret) {
+                        console.log('[DEBUG] fetchHistoryRecord response:', JSON.stringify(ret));
+                        if (ret && ret.code === 0 && ret.data && ret.data.markdown) {
+                            callback(ret.data);
+                        } else {
+                            callback(null);
+                        }
+                    }).catch(function (e) {
+                        console.log('[DEBUG] fetchHistoryRecord error:', e);
+                        callback(null);
+                    });
+                };
+
+                // 初始化
+                onMounted(() => {
+                    var param = api.pageParam || {};
+                    console.log('[DEBUG] pageParam:', JSON.stringify(param));
+
+                    // 先保留传入 taskId，供自动打开后的“重新生成”继续使用
+                    if (param.taskId) {
+                        currentTaskId = param.taskId;
+                    }
+
+                    // 先获取额度数据
+                    fetchQuota();
+
+                    if (param.title) {
+                        pageTitle.value = param.title;
+                        document.title = param.title;
+                    }
+
+                    // 直接根据 uid 和 fileUrl 获取历史记录
+                    var fileUrl = param.fileUrl || '';
+                    console.log(fileUrl);
+
+                    if (fileUrl) {
+                        fetchHistoryRecord(fileUrl, function (historyData) {
+                            // 保留传入 taskId，供“重新生成”继续使用
+                            if (param.taskId) {
+                                currentTaskId = param.taskId;
+                            }
+
+                            // 始终优先显示 latest 接口的最新数据（和 taskId 无关）
+                            if (historyData && historyData.markdown) {
+                                console.log('[DEBUG] historyData:', historyData);
+                                renderMindmap(historyData.markdown);
+                            }
+
+                            // 只有明确处于重新生成中的窗口，才接管当前 taskId 的轮询
+                            // 避免 latest 历史记录带出的旧 taskId 与当前账号无关时触发 403 死循环
+                            if (param.taskId && param.isRegenerating) {
+                                isLoading.value = true;
+
+                                // 后端原子判断 should_deduct，前端不再自己算 needDeduct
+                                console.log('[Poll] 准备轮询当前任务:', param.taskId);
+                                listenMindmapPoll(param.taskId, pageTitle.value);
+                                api.sendEvent({ name: 'mindmap_poll_taken_over' });
+                            }
+                            else if (!historyData || !historyData.markdown) {
+                                // 既没有最新历史数据也没有当前进行中的任务，看传入的 content
+                                if (param.content) {
+                                    renderMindmap(param.content);
+                                } else {
+                                    var wrap = document.getElementById('mindmap-wrap');
+                                    if (wrap) {
+                                        wrap.innerHTML = '<div class="error-msg">暂无思维导图内容，请点击"重新生成"</div>';
+                                    }
+                                }
+                            }
+                        });
+                    } else if (param.content) {
+                        renderMindmap(param.content);
+                        // 保留传入 taskId，供“重新生成”继续使用
+                        if (param.taskId) {
+                            currentTaskId = param.taskId;
+                        }
+                        // 只有当前窗口明确是重新生成中的任务，才继续轮询
+                        if (param.taskId && param.isRegenerating) {
+                            isLoading.value = true;
+                            // 这里没有 needDeduct 信息，由后端 should_deduct 判断
+                            listenMindmapPoll(param.taskId, pageTitle.value);
+                            // 通知父窗口停止轮询
+                            api.sendEvent({ name: 'mindmap_poll_taken_over' });
+                        }
+                    }
+                });
+
+                // 关闭页面
+                const closeWin = () => {
+                    // 关闭前发送事件刷新额度
+                    api.sendEvent({ name: 'mindmap_quota_changed' });
+                    api.closeWin();
+                };
+
+                return { pageTitle, isLoading, regenerate, openAiStudy, closeWin };
+            }
+        });
+
+        apiready = function () {
+            if (typeof MindmapLinkHelper !== 'undefined') {
+                MindmapLinkHelper.bindBlocker();
+            }
+            apiObj = new GridOpenApi(UrlDomain, source, version);
+            stuInfo.uid = $api.getStorage('uid');
+            stuInfo.schoolid = $api.getStorage('schoolid');
+            stuInfo.token = $api.getStorage('token');
+            app.mount('#app');
+            // 监听思维导图额度变化事件，刷新额度数据
+            api.addEventListener({
+                name: 'mindmap_quota_changed'
+            }, function (ret, err) {
+                apiObj.Get(UrlRouter.GetPayfeeCountByType, {
+                    values: { uid: stuInfo.uid, type: 'mind_map', schoolid: stuInfo.schoolid }
+                }, (ret) => {
+                    if (ret && ret.ret === 0) {
+                        const merged = payfeeQuotaHelper.merge(ret.data);
+                        aiMindmapQuota = merged;
+                        stuInfo.card_type = merged.card_type;
+                        stuInfo.card_id = merged.card_id;
+                    }
+                });
+                console.log('win_mindmap_view 收到额度变化事件，刷新额度');
+            });
+        };
+    </script>
+</body>
+
+</html>

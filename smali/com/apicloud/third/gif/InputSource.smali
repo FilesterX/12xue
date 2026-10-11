@@ -1,19 +1,20 @@
 .class public abstract Lcom/apicloud/third/gif/InputSource;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations
 .annotation system Ldalvik/annotation/MemberClasses;
     value = {
         Lcom/apicloud/third/gif/InputSource$AssetFileDescriptorSource;,
-        Lcom/apicloud/third/gif/InputSource$AssetSource;,
-        Lcom/apicloud/third/gif/InputSource$ByteArraySource;,
-        Lcom/apicloud/third/gif/InputSource$DirectByteBufferSource;,
-        Lcom/apicloud/third/gif/InputSource$FileDescriptorSource;,
-        Lcom/apicloud/third/gif/InputSource$FileSource;,
-        Lcom/apicloud/third/gif/InputSource$InputStreamSource;,
         Lcom/apicloud/third/gif/InputSource$ResourcesSource;,
-        Lcom/apicloud/third/gif/InputSource$UriSource;
+        Lcom/apicloud/third/gif/InputSource$InputStreamSource;,
+        Lcom/apicloud/third/gif/InputSource$FileDescriptorSource;,
+        Lcom/apicloud/third/gif/InputSource$AssetSource;,
+        Lcom/apicloud/third/gif/InputSource$UriSource;,
+        Lcom/apicloud/third/gif/InputSource$FileSource;,
+        Lcom/apicloud/third/gif/InputSource$ByteArraySource;,
+        Lcom/apicloud/third/gif/InputSource$DirectByteBufferSource;
     }
 .end annotation
 
@@ -22,14 +23,16 @@
 .method private constructor <init>()V
     .locals 0
 
+    .line 2
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
 .end method
 
-.method synthetic constructor <init>(Lcom/apicloud/third/gif/InputSource;)V
+.method synthetic constructor <init>(Lcom/apicloud/third/gif/InputSource$1;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Lcom/apicloud/third/gif/InputSource;-><init>()V
 
     return-void
@@ -45,6 +48,7 @@
         }
     .end annotation
 
+    .line 1
     new-instance v0, Lcom/apicloud/third/gif/GifDrawable;
 
     invoke-virtual {p0, p4}, Lcom/apicloud/third/gif/InputSource;->createHandleWith(Lcom/apicloud/third/gif/GifOptions;)Lcom/apicloud/third/gif/GifInfoHandle;
@@ -64,10 +68,12 @@
         }
     .end annotation
 
+    .line 1
     invoke-virtual {p0}, Lcom/apicloud/third/gif/InputSource;->open()Lcom/apicloud/third/gif/GifInfoHandle;
 
     move-result-object v0
 
+    .line 2
     iget-char v1, p1, Lcom/apicloud/third/gif/GifOptions;->inSampleSize:C
 
     iget-boolean p1, p1, Lcom/apicloud/third/gif/GifOptions;->inIsOpaque:Z

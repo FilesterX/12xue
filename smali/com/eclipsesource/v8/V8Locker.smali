@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/V8Locker;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # instance fields
@@ -14,18 +15,23 @@
 .method constructor <init>(Lcom/eclipsesource/v8/V8;)V
     .locals 1
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const/4 v0, 0x0
 
+    .line 2
     iput-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->thread:Ljava/lang/Thread;
 
     const/4 v0, 0x0
 
+    .line 3
     iput-boolean v0, p0, Lcom/eclipsesource/v8/V8Locker;->released:Z
 
+    .line 7
     iput-object p1, p0, Lcom/eclipsesource/v8/V8Locker;->runtime:Lcom/eclipsesource/v8/V8;
 
+    .line 8
     invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Locker;->acquire()V
 
     return-void
@@ -38,12 +44,11 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->thread:Ljava/lang/Thread;
 
     if-eqz v0, :cond_1
-
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->thread:Ljava/lang/Thread;
 
     invoke-static {}, Ljava/lang/Thread;->currentThread()Ljava/lang/Thread;
 
@@ -53,14 +58,17 @@
 
     goto :goto_0
 
+    .line 2
     :cond_0
     new-instance v0, Ljava/lang/Error;
 
     new-instance v1, Ljava/lang/StringBuilder;
 
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v2, "Invalid V8 thread access: current thread is "
 
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-static {}, Ljava/lang/Thread;->currentThread()Ljava/lang/Thread;
 
@@ -84,6 +92,7 @@
 
     throw v0
 
+    .line 3
     :cond_1
     :goto_0
     iget-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->thread:Ljava/lang/Thread;
@@ -100,18 +109,18 @@
 
     return-void
 
+    .line 6
     :cond_2
     :try_start_1
     iget-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->runtime:Lcom/eclipsesource/v8/V8;
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Locker;->runtime:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v1
 
     invoke-virtual {v0, v1, v2}, Lcom/eclipsesource/v8/V8;->acquireLock(J)V
 
+    .line 7
     invoke-static {}, Ljava/lang/Thread;->currentThread()Ljava/lang/Thread;
 
     move-result-object v0
@@ -120,6 +129,7 @@
 
     const/4 v0, 0x0
 
+    .line 8
     iput-boolean v0, p0, Lcom/eclipsesource/v8/V8Locker;->released:Z
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
@@ -139,6 +149,7 @@
 .method public checkThread()V
     .locals 3
 
+    .line 1
     iget-boolean v0, p0, Lcom/eclipsesource/v8/V8Locker;->released:Z
 
     if-eqz v0, :cond_1
@@ -149,6 +160,7 @@
 
     goto :goto_0
 
+    .line 2
     :cond_0
     new-instance v0, Ljava/lang/Error;
 
@@ -158,6 +170,7 @@
 
     throw v0
 
+    .line 4
     :cond_1
     :goto_0
     iget-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->thread:Ljava/lang/Thread;
@@ -170,14 +183,17 @@
 
     return-void
 
+    .line 5
     :cond_2
     new-instance v0, Ljava/lang/Error;
 
     new-instance v1, Ljava/lang/StringBuilder;
 
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v2, "Invalid V8 thread access: current thread is "
 
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-static {}, Ljava/lang/Thread;->currentThread()Ljava/lang/Thread;
 
@@ -205,6 +221,7 @@
 .method public getThread()Ljava/lang/Thread;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->thread:Ljava/lang/Thread;
 
     return-object v0
@@ -213,6 +230,7 @@
 .method public hasLock()Z
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->thread:Ljava/lang/Thread;
 
     invoke-static {}, Ljava/lang/Thread;->currentThread()Ljava/lang/Thread;
@@ -236,6 +254,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-boolean v0, p0, Lcom/eclipsesource/v8/V8Locker;->released:Z
 
@@ -248,7 +267,7 @@
     :cond_0
     iget-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->runtime:Lcom/eclipsesource/v8/V8;
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->isReleased()Z
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->isReleased()Z
 
     move-result v0
     :try_end_0
@@ -261,15 +280,15 @@
 
     return-void
 
+    .line 4
     :cond_2
     :try_start_1
     invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Locker;->checkThread()V
 
+    .line 5
     iget-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->runtime:Lcom/eclipsesource/v8/V8;
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Locker;->runtime:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v1
 
@@ -277,10 +296,12 @@
 
     const/4 v0, 0x0
 
+    .line 6
     iput-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->thread:Ljava/lang/Thread;
 
     const/4 v0, 0x1
 
+    .line 7
     iput-boolean v0, p0, Lcom/eclipsesource/v8/V8Locker;->released:Z
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
@@ -302,14 +323,13 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->thread:Ljava/lang/Thread;
 
     const/4 v1, 0x0
 
     if-eqz v0, :cond_0
-
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->thread:Ljava/lang/Thread;
 
     invoke-static {}, Ljava/lang/Thread;->currentThread()Ljava/lang/Thread;
 
@@ -323,6 +343,7 @@
 
     return v1
 
+    .line 3
     :cond_0
     :try_start_1
     iget-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->thread:Ljava/lang/Thread;
@@ -341,24 +362,25 @@
 
     return v3
 
+    .line 6
     :cond_1
     :try_start_2
     iget-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->runtime:Lcom/eclipsesource/v8/V8;
 
-    iget-object v2, p0, Lcom/eclipsesource/v8/V8Locker;->runtime:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v4
 
     invoke-virtual {v0, v4, v5}, Lcom/eclipsesource/v8/V8;->acquireLock(J)V
 
+    .line 7
     invoke-static {}, Ljava/lang/Thread;->currentThread()Ljava/lang/Thread;
 
     move-result-object v0
 
     iput-object v0, p0, Lcom/eclipsesource/v8/V8Locker;->thread:Ljava/lang/Thread;
 
+    .line 8
     iput-boolean v1, p0, Lcom/eclipsesource/v8/V8Locker;->released:Z
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_0

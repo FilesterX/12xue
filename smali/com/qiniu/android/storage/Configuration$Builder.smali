@@ -15,11 +15,13 @@
 
 
 # instance fields
+.field private allowBackupHost:Z
+
 .field private chunkSize:I
 
-.field private connectTimeout:I
+.field private concurrentTaskCount:I
 
-.field private dns:Lcom/qiniu/android/dns/DnsManager;
+.field private connectTimeout:I
 
 .field private keyGen:Lcom/qiniu/android/storage/KeyGenerator;
 
@@ -29,158 +31,197 @@
 
 .field private recorder:Lcom/qiniu/android/storage/Recorder;
 
+.field private requestClient:Lcom/qiniu/android/http/request/IRequestClient;
+
 .field private responseTimeout:I
+
+.field private resumeUploadVersion:I
+
+.field private retryInterval:I
 
 .field private retryMax:I
 
 .field private urlConverter:Lcom/qiniu/android/http/UrlConverter;
 
+.field private useConcurrentResumeUpload:Z
+
 .field private useHttps:Z
+
+.field private writeTimeout:I
 
 .field private zone:Lcom/qiniu/android/common/Zone;
 
 
 # direct methods
 .method public constructor <init>()V
-    .locals 6
+    .locals 4
 
-    .line 130
+    .line 182
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const/4 v0, 0x0
 
-    .line 116
+    .line 183
+    iput-object v0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->requestClient:Lcom/qiniu/android/http/request/IRequestClient;
+
+    .line 184
     iput-object v0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->zone:Lcom/qiniu/android/common/Zone;
 
-    .line 117
+    .line 185
     iput-object v0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->recorder:Lcom/qiniu/android/storage/Recorder;
 
-    .line 118
+    .line 186
     iput-object v0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->keyGen:Lcom/qiniu/android/storage/KeyGenerator;
 
-    .line 119
+    .line 187
     iput-object v0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->proxy:Lcom/qiniu/android/http/ProxyConfiguration;
 
-    const/4 v1, 0x0
+    const/4 v1, 0x1
 
-    .line 121
+    .line 189
     iput-boolean v1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->useHttps:Z
 
     const/high16 v2, 0x200000
 
-    .line 122
+    .line 190
     iput v2, p0, Lcom/qiniu/android/storage/Configuration$Builder;->chunkSize:I
 
     const/high16 v2, 0x400000
 
-    .line 123
+    .line 191
     iput v2, p0, Lcom/qiniu/android/storage/Configuration$Builder;->putThreshold:I
 
     const/16 v2, 0xa
 
-    .line 124
+    .line 192
     iput v2, p0, Lcom/qiniu/android/storage/Configuration$Builder;->connectTimeout:I
 
-    const/16 v2, 0x3c
+    const/16 v3, 0x1e
 
-    .line 125
+    .line 193
+    iput v3, p0, Lcom/qiniu/android/storage/Configuration$Builder;->writeTimeout:I
+
+    .line 194
     iput v2, p0, Lcom/qiniu/android/storage/Configuration$Builder;->responseTimeout:I
 
-    const/4 v2, 0x3
+    .line 195
+    iput v1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->retryMax:I
 
-    .line 126
-    iput v2, p0, Lcom/qiniu/android/storage/Configuration$Builder;->retryMax:I
+    const/16 v2, 0x1f4
 
-    .line 127
+    .line 196
+    iput v2, p0, Lcom/qiniu/android/storage/Configuration$Builder;->retryInterval:I
+
+    .line 197
+    iput-boolean v1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->allowBackupHost:Z
+
+    .line 198
     iput-object v0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->urlConverter:Lcom/qiniu/android/http/UrlConverter;
 
-    .line 128
-    iput-object v0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->dns:Lcom/qiniu/android/dns/DnsManager;
+    const/4 v0, 0x0
 
-    .line 131
-    invoke-static {}, Lcom/qiniu/android/dns/local/AndroidDnsServer;->defaultResolver()Lcom/qiniu/android/dns/IResolver;
+    .line 199
+    iput-boolean v0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->useConcurrentResumeUpload:Z
 
-    move-result-object v2
+    .line 200
+    sget v0, Lcom/qiniu/android/storage/Configuration;->RESUME_UPLOAD_VERSION_V1:I
 
-    .line 134
-    :try_start_0
-    new-instance v3, Lcom/qiniu/android/dns/local/Resolver;
+    iput v0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->resumeUploadVersion:I
 
-    const-string v4, "119.29.29.29"
+    const/4 v0, 0x3
 
-    invoke-static {v4}, Ljava/net/InetAddress;->getByName(Ljava/lang/String;)Ljava/net/InetAddress;
-
-    move-result-object v4
-
-    invoke-direct {v3, v4}, Lcom/qiniu/android/dns/local/Resolver;-><init>(Ljava/net/InetAddress;)V
-    :try_end_0
-    .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_0
-
-    move-object v0, v3
-
-    goto :goto_0
-
-    :catch_0
-    move-exception v3
-
-    .line 136
-    invoke-virtual {v3}, Ljava/io/IOException;->printStackTrace()V
-
-    .line 138
-    :goto_0
-    new-instance v3, Lcom/qiniu/android/dns/DnsManager;
-
-    sget-object v4, Lcom/qiniu/android/dns/NetworkInfo;->normal:Lcom/qiniu/android/dns/NetworkInfo;
-
-    const/4 v5, 0x2
-
-    new-array v5, v5, [Lcom/qiniu/android/dns/IResolver;
-
-    aput-object v2, v5, v1
-
-    const/4 v1, 0x1
-
-    aput-object v0, v5, v1
-
-    invoke-direct {v3, v4, v5}, Lcom/qiniu/android/dns/DnsManager;-><init>(Lcom/qiniu/android/dns/NetworkInfo;[Lcom/qiniu/android/dns/IResolver;)V
-
-    iput-object v3, p0, Lcom/qiniu/android/storage/Configuration$Builder;->dns:Lcom/qiniu/android/dns/DnsManager;
+    .line 201
+    iput v0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->concurrentTaskCount:I
 
     return-void
 .end method
 
-.method static synthetic access$000(Lcom/qiniu/android/storage/Configuration$Builder;)Z
+.method static synthetic access$000(Lcom/qiniu/android/storage/Configuration$Builder;)Lcom/qiniu/android/http/request/IRequestClient;
     .locals 0
 
-    .line 115
+    .line 182
+    iget-object p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->requestClient:Lcom/qiniu/android/http/request/IRequestClient;
+
+    return-object p0
+.end method
+
+.method static synthetic access$100(Lcom/qiniu/android/storage/Configuration$Builder;)Z
+    .locals 0
+
+    .line 182
+    iget-boolean p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->useConcurrentResumeUpload:Z
+
+    return p0
+.end method
+
+.method static synthetic access$1000(Lcom/qiniu/android/storage/Configuration$Builder;)Lcom/qiniu/android/storage/KeyGenerator;
+    .locals 0
+
+    .line 182
+    iget-object p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->keyGen:Lcom/qiniu/android/storage/KeyGenerator;
+
+    return-object p0
+.end method
+
+.method static synthetic access$1100(Lcom/qiniu/android/storage/Configuration$Builder;)I
+    .locals 0
+
+    .line 182
+    iget p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->retryMax:I
+
+    return p0
+.end method
+
+.method static synthetic access$1200(Lcom/qiniu/android/storage/Configuration$Builder;)I
+    .locals 0
+
+    .line 182
+    iget p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->retryInterval:I
+
+    return p0
+.end method
+
+.method static synthetic access$1300(Lcom/qiniu/android/storage/Configuration$Builder;)Z
+    .locals 0
+
+    .line 182
+    iget-boolean p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->allowBackupHost:Z
+
+    return p0
+.end method
+
+.method static synthetic access$1400(Lcom/qiniu/android/storage/Configuration$Builder;)Lcom/qiniu/android/http/ProxyConfiguration;
+    .locals 0
+
+    .line 182
+    iget-object p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->proxy:Lcom/qiniu/android/http/ProxyConfiguration;
+
+    return-object p0
+.end method
+
+.method static synthetic access$1500(Lcom/qiniu/android/storage/Configuration$Builder;)Lcom/qiniu/android/http/UrlConverter;
+    .locals 0
+
+    .line 182
+    iget-object p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->urlConverter:Lcom/qiniu/android/http/UrlConverter;
+
+    return-object p0
+.end method
+
+.method static synthetic access$1600(Lcom/qiniu/android/storage/Configuration$Builder;)Z
+    .locals 0
+
+    .line 182
     iget-boolean p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->useHttps:Z
 
     return p0
 .end method
 
-.method static synthetic access$100(Lcom/qiniu/android/storage/Configuration$Builder;)I
+.method static synthetic access$1700(Lcom/qiniu/android/storage/Configuration$Builder;)Lcom/qiniu/android/common/Zone;
     .locals 0
 
-    .line 115
-    iget p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->chunkSize:I
-
-    return p0
-.end method
-
-.method static synthetic access$1000(Lcom/qiniu/android/storage/Configuration$Builder;)Lcom/qiniu/android/common/Zone;
-    .locals 0
-
-    .line 115
+    .line 182
     iget-object p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->zone:Lcom/qiniu/android/common/Zone;
-
-    return-object p0
-.end method
-
-.method static synthetic access$1100(Lcom/qiniu/android/storage/Configuration$Builder;)Lcom/qiniu/android/dns/DnsManager;
-    .locals 0
-
-    .line 115
-    iget-object p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->dns:Lcom/qiniu/android/dns/DnsManager;
 
     return-object p0
 .end method
@@ -188,8 +229,8 @@
 .method static synthetic access$200(Lcom/qiniu/android/storage/Configuration$Builder;)I
     .locals 0
 
-    .line 115
-    iget p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->putThreshold:I
+    .line 182
+    iget p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->resumeUploadVersion:I
 
     return p0
 .end method
@@ -197,8 +238,8 @@
 .method static synthetic access$300(Lcom/qiniu/android/storage/Configuration$Builder;)I
     .locals 0
 
-    .line 115
-    iget p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->connectTimeout:I
+    .line 182
+    iget p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->concurrentTaskCount:I
 
     return p0
 .end method
@@ -206,63 +247,81 @@
 .method static synthetic access$400(Lcom/qiniu/android/storage/Configuration$Builder;)I
     .locals 0
 
-    .line 115
-    iget p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->responseTimeout:I
+    .line 182
+    iget p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->chunkSize:I
 
     return p0
 .end method
 
-.method static synthetic access$500(Lcom/qiniu/android/storage/Configuration$Builder;)Lcom/qiniu/android/storage/Recorder;
+.method static synthetic access$402(Lcom/qiniu/android/storage/Configuration$Builder;I)I
     .locals 0
 
-    .line 115
-    iget-object p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->recorder:Lcom/qiniu/android/storage/Recorder;
+    .line 182
+    iput p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->chunkSize:I
 
-    return-object p0
+    return p1
 .end method
 
-.method static synthetic access$600(Lcom/qiniu/android/storage/Configuration$Builder;)Lcom/qiniu/android/storage/KeyGenerator;
+.method static synthetic access$500(Lcom/qiniu/android/storage/Configuration$Builder;)I
     .locals 0
 
-    .line 115
-    iget-object p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->keyGen:Lcom/qiniu/android/storage/KeyGenerator;
+    .line 182
+    iget p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->putThreshold:I
 
-    return-object p0
+    return p0
+.end method
+
+.method static synthetic access$600(Lcom/qiniu/android/storage/Configuration$Builder;)I
+    .locals 0
+
+    .line 182
+    iget p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->connectTimeout:I
+
+    return p0
 .end method
 
 .method static synthetic access$700(Lcom/qiniu/android/storage/Configuration$Builder;)I
     .locals 0
 
-    .line 115
-    iget p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->retryMax:I
+    .line 182
+    iget p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->writeTimeout:I
 
     return p0
 .end method
 
-.method static synthetic access$800(Lcom/qiniu/android/storage/Configuration$Builder;)Lcom/qiniu/android/http/ProxyConfiguration;
+.method static synthetic access$800(Lcom/qiniu/android/storage/Configuration$Builder;)I
     .locals 0
 
-    .line 115
-    iget-object p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->proxy:Lcom/qiniu/android/http/ProxyConfiguration;
+    .line 182
+    iget p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->responseTimeout:I
 
-    return-object p0
+    return p0
 .end method
 
-.method static synthetic access$900(Lcom/qiniu/android/storage/Configuration$Builder;)Lcom/qiniu/android/http/UrlConverter;
+.method static synthetic access$900(Lcom/qiniu/android/storage/Configuration$Builder;)Lcom/qiniu/android/storage/Recorder;
     .locals 0
 
-    .line 115
-    iget-object p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->urlConverter:Lcom/qiniu/android/http/UrlConverter;
+    .line 182
+    iget-object p0, p0, Lcom/qiniu/android/storage/Configuration$Builder;->recorder:Lcom/qiniu/android/storage/Recorder;
 
     return-object p0
 .end method
 
 
 # virtual methods
+.method public allowBackupHost(Z)Lcom/qiniu/android/storage/Configuration$Builder;
+    .locals 0
+
+    .line 265
+    iput-boolean p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->allowBackupHost:Z
+
+    return-object p0
+.end method
+
 .method public build()Lcom/qiniu/android/storage/Configuration;
     .locals 2
 
-    .line 203
+    .line 295
     new-instance v0, Lcom/qiniu/android/storage/Configuration;
 
     const/4 v1, 0x0
@@ -275,8 +334,17 @@
 .method public chunkSize(I)Lcom/qiniu/android/storage/Configuration$Builder;
     .locals 0
 
-    .line 163
+    .line 230
     iput p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->chunkSize:I
+
+    return-object p0
+.end method
+
+.method public concurrentTaskCount(I)Lcom/qiniu/android/storage/Configuration$Builder;
+    .locals 0
+
+    .line 285
+    iput p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->concurrentTaskCount:I
 
     return-object p0
 .end method
@@ -284,17 +352,8 @@
 .method public connectTimeout(I)Lcom/qiniu/android/storage/Configuration$Builder;
     .locals 0
 
-    .line 173
+    .line 240
     iput p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->connectTimeout:I
-
-    return-object p0
-.end method
-
-.method public dns(Lcom/qiniu/android/dns/DnsManager;)Lcom/qiniu/android/storage/Configuration$Builder;
-    .locals 0
-
-    .line 193
-    iput-object p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->dns:Lcom/qiniu/android/dns/DnsManager;
 
     return-object p0
 .end method
@@ -302,16 +361,16 @@
 .method public proxy(Lcom/qiniu/android/http/ProxyConfiguration;)Lcom/qiniu/android/storage/Configuration$Builder;
     .locals 0
 
-    .line 158
+    .line 225
     iput-object p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->proxy:Lcom/qiniu/android/http/ProxyConfiguration;
 
     return-object p0
 .end method
 
-.method public putThreshhold(I)Lcom/qiniu/android/storage/Configuration$Builder;
+.method public putThreshold(I)Lcom/qiniu/android/storage/Configuration$Builder;
     .locals 0
 
-    .line 168
+    .line 235
     iput p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->putThreshold:I
 
     return-object p0
@@ -320,7 +379,7 @@
 .method public recorder(Lcom/qiniu/android/storage/Recorder;)Lcom/qiniu/android/storage/Configuration$Builder;
     .locals 0
 
-    .line 147
+    .line 214
     iput-object p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->recorder:Lcom/qiniu/android/storage/Recorder;
 
     return-object p0
@@ -329,11 +388,20 @@
 .method public recorder(Lcom/qiniu/android/storage/Recorder;Lcom/qiniu/android/storage/KeyGenerator;)Lcom/qiniu/android/storage/Configuration$Builder;
     .locals 0
 
-    .line 152
+    .line 219
     iput-object p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->recorder:Lcom/qiniu/android/storage/Recorder;
 
-    .line 153
+    .line 220
     iput-object p2, p0, Lcom/qiniu/android/storage/Configuration$Builder;->keyGen:Lcom/qiniu/android/storage/KeyGenerator;
+
+    return-object p0
+.end method
+
+.method public requestClient(Lcom/qiniu/android/http/request/IRequestClient;)Lcom/qiniu/android/storage/Configuration$Builder;
+    .locals 0
+
+    .line 204
+    iput-object p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->requestClient:Lcom/qiniu/android/http/request/IRequestClient;
 
     return-object p0
 .end method
@@ -341,8 +409,26 @@
 .method public responseTimeout(I)Lcom/qiniu/android/storage/Configuration$Builder;
     .locals 0
 
-    .line 178
+    .line 250
     iput p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->responseTimeout:I
+
+    return-object p0
+.end method
+
+.method public resumeUploadVersion(I)Lcom/qiniu/android/storage/Configuration$Builder;
+    .locals 0
+
+    .line 280
+    iput p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->resumeUploadVersion:I
+
+    return-object p0
+.end method
+
+.method public retryInterval(I)Lcom/qiniu/android/storage/Configuration$Builder;
+    .locals 0
+
+    .line 260
+    iput p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->retryInterval:I
 
     return-object p0
 .end method
@@ -350,7 +436,7 @@
 .method public retryMax(I)Lcom/qiniu/android/storage/Configuration$Builder;
     .locals 0
 
-    .line 183
+    .line 255
     iput p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->retryMax:I
 
     return-object p0
@@ -359,8 +445,17 @@
 .method public urlConverter(Lcom/qiniu/android/http/UrlConverter;)Lcom/qiniu/android/storage/Configuration$Builder;
     .locals 0
 
-    .line 188
+    .line 270
     iput-object p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->urlConverter:Lcom/qiniu/android/http/UrlConverter;
+
+    return-object p0
+.end method
+
+.method public useConcurrentResumeUpload(Z)Lcom/qiniu/android/storage/Configuration$Builder;
+    .locals 0
+
+    .line 275
+    iput-boolean p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->useConcurrentResumeUpload:Z
 
     return-object p0
 .end method
@@ -368,8 +463,17 @@
 .method public useHttps(Z)Lcom/qiniu/android/storage/Configuration$Builder;
     .locals 0
 
-    .line 198
+    .line 290
     iput-boolean p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->useHttps:Z
+
+    return-object p0
+.end method
+
+.method public writeTimeout(I)Lcom/qiniu/android/storage/Configuration$Builder;
+    .locals 0
+
+    .line 245
+    iput p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->writeTimeout:I
 
     return-object p0
 .end method
@@ -377,7 +481,7 @@
 .method public zone(Lcom/qiniu/android/common/Zone;)Lcom/qiniu/android/storage/Configuration$Builder;
     .locals 0
 
-    .line 142
+    .line 209
     iput-object p1, p0, Lcom/qiniu/android/storage/Configuration$Builder;->zone:Lcom/qiniu/android/common/Zone;
 
     return-object p0

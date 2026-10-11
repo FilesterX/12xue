@@ -38,33 +38,33 @@
 
 .field public static final action_layout_9pt:I = 0x7f07001c
 
-.field public static final layout_button:I = 0x7f0700be
+.field public static final layout_button:I = 0x7f0700b7
 
-.field public static final navigation_bar:I = 0x7f0700d4
+.field public static final navigation_bar:I = 0x7f0700cb
 
-.field public static final outline_button:I = 0x7f0700df
+.field public static final outline_button:I = 0x7f0700d6
 
-.field public static final page_label:I = 0x7f0700e4
+.field public static final page_label:I = 0x7f0700db
 
-.field public static final page_seekbar:I = 0x7f0700e5
+.field public static final page_seekbar:I = 0x7f0700dc
 
-.field public static final page_view:I = 0x7f0700e6
+.field public static final page_view:I = 0x7f0700dd
 
-.field public static final search_backward_button:I = 0x7f07010a
+.field public static final search_backward_button:I = 0x7f0700f8
 
-.field public static final search_bar:I = 0x7f07010c
+.field public static final search_bar:I = 0x7f0700fa
 
-.field public static final search_button:I = 0x7f07010d
+.field public static final search_button:I = 0x7f0700fb
 
-.field public static final search_close_button:I = 0x7f07010f
+.field public static final search_close_button:I = 0x7f0700fd
 
-.field public static final search_forward_button:I = 0x7f070111
+.field public static final search_forward_button:I = 0x7f0700ff
 
-.field public static final search_text:I = 0x7f070116
+.field public static final search_text:I = 0x7f070104
 
-.field public static final title_label:I = 0x7f07013f
+.field public static final title_label:I = 0x7f07012b
 
-.field public static final zoom_button:I = 0x7f070155
+.field public static final zoom_button:I = 0x7f07013e
 
 
 # direct methods

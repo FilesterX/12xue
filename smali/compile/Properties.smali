@@ -10,9 +10,9 @@
 
 .field static final CERT_PSW:Ljava/lang/String; = null
 
-.field static final CLOUD_KEY:Ljava/lang/String; = "r8doo550OsXjXFO6pcd3"
+.field static final CLOUD_KEY:Ljava/lang/String; = "Af0GgdGpcOJ8e8y17A7E"
 
-.field static final CLOUD_STAMP:J = 0x19d0bacf16cL
+.field static final CLOUD_STAMP:J = 0x1a0edca5608L
 
 .field static final DESCRIPTOR:Ljava/lang/String; = "{descriptor}"
 
@@ -38,7 +38,7 @@
 
 .field static final S_MODE:Z = false
 
-.field static final WIDGET_KEY:Ljava/lang/String; = "hWLaI4Kd8WudMioHGIgHqe18D3y59vsSBttqVuri5ynm9B1S"
+.field static final WIDGET_KEY:Ljava/lang/String; = "BRSsa1vypwlWwDKzkasww5JwJ8ugc+TAcnVxi4qtQG2FZ37I"
 
 
 # direct methods
@@ -90,7 +90,7 @@
 .method public static cloudKey()Ljava/lang/String;
     .locals 1
 
-    const-string v0, "r8doo550OsXjXFO6pcd3"
+    const-string v0, "Af0GgdGpcOJ8e8y17A7E"
 
     return-object v0
 .end method
@@ -98,7 +98,7 @@
 .method public static cloudStamp()J
     .locals 2
 
-    const-wide v0, 0x19d0bacf16cL
+    const-wide v0, 0x1a0edca5608L
 
     return-wide v0
 .end method
@@ -231,7 +231,7 @@
 .method public static widgetKey()Ljava/lang/String;
     .locals 1
 
-    const-string v0, "hWLaI4Kd8WudMioHGIgHqe18D3y59vsSBttqVuri5ynm9B1S"
+    const-string v0, "BRSsa1vypwlWwDKzkasww5JwJ8ugc+TAcnVxi4qtQG2FZ37I"
 
     return-object v0
 .end method

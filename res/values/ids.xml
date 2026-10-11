@@ -40,8 +40,6 @@
     <id name="add" />
     <id name="alertTitle" />
     <id name="always" />
-    <id name="app_video_control_icon" />
-    <id name="app_video_volume" />
     <id name="async" />
     <id name="back" />
     <id name="backBtn" />
@@ -184,11 +182,6 @@
     <id name="imgView" />
     <id name="info" />
     <id name="italic" />
-    <id name="iv_back" />
-    <id name="iv_full_screen" />
-    <id name="iv_play" />
-    <id name="iv_progress" />
-    <id name="iv_repeatImg" />
     <id name="jcameraview" />
     <id name="layout_button" />
     <id name="left" />
@@ -198,7 +191,6 @@
     <id name="listMode" />
     <id name="listView1" />
     <id name="list_item" />
-    <id name="ll_control" />
     <id name="loadProgress" />
     <id name="lowerButtons" />
     <id name="media_actions" />
@@ -209,7 +201,6 @@
     <id name="mo_fnscanner_photo" />
     <id name="mo_fnscanner_preview_view" />
     <id name="mo_fnscanner_viewfinder_view" />
-    <id name="mo_video" />
     <id name="multiply" />
     <id name="navi_title" />
     <id name="navigation_bar" />
@@ -233,7 +224,6 @@
     <id name="page_view" />
     <id name="paint_size_text" />
     <id name="parentPanel" />
-    <id name="pb" />
     <id name="photoView" />
     <id name="previewImage" />
     <id name="progress_circular" />
@@ -242,21 +232,13 @@
     <id name="rect" />
     <id name="relativeLayout1" />
     <id name="relativeLayout2" />
-    <id name="relayout_seek_light" />
-    <id name="relayout_seek_volume" />
     <id name="repeatBtn" />
     <id name="right" />
     <id name="right_icon" />
     <id name="right_side" />
     <id name="ring" />
-    <id name="rl_bottom" />
-    <id name="rl_head" />
     <id name="rl_navigation" />
-    <id name="rl_progress" />
-    <id name="rl_right" />
     <id name="rl_root" />
-    <id name="root" />
-    <id name="sb_progress" />
     <id name="screen" />
     <id name="scrollIndicatorDown" />
     <id name="scrollIndicatorUp" />
@@ -280,8 +262,6 @@
     <id name="search_src_text" />
     <id name="search_text" />
     <id name="search_voice_btn" />
-    <id name="seek_light" />
-    <id name="seek_volume" />
     <id name="selectIcon" />
     <id name="select_dialog_listview" />
     <id name="selected_image_layout" />
@@ -328,9 +308,6 @@
     <id name="topBar2" />
     <id name="topPanel" />
     <id name="topbar" />
-    <id name="tv_current_progress" />
-    <id name="tv_title" />
-    <id name="tv_total_time" />
     <id name="two" />
     <id name="uniform" />
     <id name="up" />

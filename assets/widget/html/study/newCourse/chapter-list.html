@@ -125,6 +125,10 @@
                 }, function (ret, err) {
                     if (ret) {
                         if (ret.ret == 0) {
+                            if (!ret.data || ret.data.length === 0) {
+                                api.toast({ msg: '当前资源包数据为空', duration: 2000, location: 'bottom' });
+                                return;
+                            }
                             vm.chapters = ret.data[0].data[index].data;
                             $api.css($api.dom('dl'), 'display:block');
                             api.hideProgress();

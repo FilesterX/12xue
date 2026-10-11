@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/uzmap/pkg/uzkit/UzCallback;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # virtual methods

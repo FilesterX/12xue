@@ -124,77 +124,73 @@
 
 .field public static final mo_fnscanner_main:I = 0x7f090036
 
-.field public static final mo_ijkplayer_player:I = 0x7f090037
+.field public static final mo_ui_action_selector_citys:I = 0x7f090037
 
-.field public static final mo_ui_action_selector_citys:I = 0x7f090038
+.field public static final mo_ui_action_selector_main:I = 0x7f090038
 
-.field public static final mo_ui_action_selector_main:I = 0x7f090039
+.field public static final mo_voiceline_view:I = 0x7f090039
 
-.field public static final mo_voiceline_view:I = 0x7f09003a
+.field public static final mupdf_view_layout:I = 0x7f09003a
 
-.field public static final mupdf_view_layout:I = 0x7f09003b
+.field public static final notification_action:I = 0x7f09003b
 
-.field public static final notification_action:I = 0x7f09003c
+.field public static final notification_action_tombstone:I = 0x7f09003c
 
-.field public static final notification_action_tombstone:I = 0x7f09003d
+.field public static final notification_media_action:I = 0x7f09003d
 
-.field public static final notification_media_action:I = 0x7f09003e
+.field public static final notification_media_cancel_action:I = 0x7f09003e
 
-.field public static final notification_media_cancel_action:I = 0x7f09003f
+.field public static final notification_template_big_media:I = 0x7f09003f
 
-.field public static final notification_template_big_media:I = 0x7f090040
+.field public static final notification_template_big_media_custom:I = 0x7f090040
 
-.field public static final notification_template_big_media_custom:I = 0x7f090041
+.field public static final notification_template_big_media_narrow:I = 0x7f090041
 
-.field public static final notification_template_big_media_narrow:I = 0x7f090042
+.field public static final notification_template_big_media_narrow_custom:I = 0x7f090042
 
-.field public static final notification_template_big_media_narrow_custom:I = 0x7f090043
+.field public static final notification_template_custom_big:I = 0x7f090043
 
-.field public static final notification_template_custom_big:I = 0x7f090044
+.field public static final notification_template_icon_group:I = 0x7f090044
 
-.field public static final notification_template_icon_group:I = 0x7f090045
+.field public static final notification_template_lines_media:I = 0x7f090045
 
-.field public static final notification_template_lines_media:I = 0x7f090046
+.field public static final notification_template_media:I = 0x7f090046
 
-.field public static final notification_template_media:I = 0x7f090047
+.field public static final notification_template_media_custom:I = 0x7f090047
 
-.field public static final notification_template_media_custom:I = 0x7f090048
+.field public static final notification_template_part_chronometer:I = 0x7f090048
 
-.field public static final notification_template_part_chronometer:I = 0x7f090049
+.field public static final notification_template_part_time:I = 0x7f090049
 
-.field public static final notification_template_part_time:I = 0x7f09004a
+.field public static final outline_entry:I = 0x7f09004a
 
-.field public static final outline_entry:I = 0x7f09004b
+.field public static final photo_browser_item_layout:I = 0x7f09004b
 
-.field public static final photo_browser_item_layout:I = 0x7f09004c
+.field public static final photobrowser_main_layout:I = 0x7f09004c
 
-.field public static final photobrowser_main_layout:I = 0x7f09004d
+.field public static final picker_entry:I = 0x7f09004d
 
-.field public static final picker_entry:I = 0x7f09004e
+.field public static final select_dialog_item_material:I = 0x7f09004e
 
-.field public static final select_dialog_item_material:I = 0x7f09004f
+.field public static final select_dialog_multichoice_material:I = 0x7f09004f
 
-.field public static final select_dialog_multichoice_material:I = 0x7f090050
+.field public static final select_dialog_singlechoice_material:I = 0x7f090050
 
-.field public static final select_dialog_singlechoice_material:I = 0x7f090051
+.field public static final support_simple_spinner_dropdown_item:I = 0x7f090051
 
-.field public static final support_simple_spinner_dropdown_item:I = 0x7f090052
+.field public static final tooltip:I = 0x7f090052
 
-.field public static final test:I = 0x7f090053
+.field public static final uz_media_scanner_activity_main:I = 0x7f090053
 
-.field public static final tooltip:I = 0x7f090054
+.field public static final uz_media_scanner_imgfileadapter:I = 0x7f090054
 
-.field public static final uz_media_scanner_activity_main:I = 0x7f090055
+.field public static final uz_media_scanner_imgfilelist:I = 0x7f090055
 
-.field public static final uz_media_scanner_imgfileadapter:I = 0x7f090056
+.field public static final uz_media_scanner_imgsitem:I = 0x7f090056
 
-.field public static final uz_media_scanner_imgfilelist:I = 0x7f090057
+.field public static final uz_media_scanner_photogrally:I = 0x7f090057
 
-.field public static final uz_media_scanner_imgsitem:I = 0x7f090058
-
-.field public static final uz_media_scanner_photogrally:I = 0x7f090059
-
-.field public static final uz_media_scanner_title_layout:I = 0x7f09005a
+.field public static final uz_media_scanner_title_layout:I = 0x7f090058
 
 
 # direct methods

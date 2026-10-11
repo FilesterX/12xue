@@ -1,5 +1,6 @@
 .class Lcom/apicloud/third/gif/GifDrawable$1;
 .super Lcom/apicloud/third/gif/SafeRunnable;
+.source "SourceFile"
 
 
 # annotations
@@ -21,6 +22,7 @@
 .method constructor <init>(Lcom/apicloud/third/gif/GifDrawable;Lcom/apicloud/third/gif/GifDrawable;)V
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/apicloud/third/gif/GifDrawable$1;->this$0:Lcom/apicloud/third/gif/GifDrawable;
 
     invoke-direct {p0, p2}, Lcom/apicloud/third/gif/SafeRunnable;-><init>(Lcom/apicloud/third/gif/GifDrawable;)V
@@ -33,6 +35,7 @@
 .method public doWork()V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable$1;->this$0:Lcom/apicloud/third/gif/GifDrawable;
 
     iget-object v0, v0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
@@ -43,6 +46,7 @@
 
     if-eqz v0, :cond_0
 
+    .line 2
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable$1;->this$0:Lcom/apicloud/third/gif/GifDrawable;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifDrawable;->start()V

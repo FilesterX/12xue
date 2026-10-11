@@ -23,9 +23,9 @@
 
 
 # static fields
-.field public static final enum DONE:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
+.field private static final synthetic $VALUES:[Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
 
-.field private static final synthetic ENUM$VALUES:[Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
+.field public static final enum DONE:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
 
 .field public static final enum PREVIEW:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
 
@@ -36,7 +36,7 @@
 .method static constructor <clinit>()V
     .locals 6
 
-    .line 52
+    .line 54
     new-instance v0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
 
     const/4 v1, 0x0
@@ -71,7 +71,7 @@
 
     new-array v4, v4, [Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
 
-    .line 51
+    .line 53
     sget-object v5, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;->PREVIEW:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
 
     aput-object v5, v4, v1
@@ -82,15 +82,20 @@
 
     aput-object v0, v4, v3
 
-    sput-object v4, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;->ENUM$VALUES:[Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
+    sput-object v4, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;->$VALUES:[Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
 
     return-void
 .end method
 
 .method private constructor <init>(Ljava/lang/String;I)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
-    .line 51
+    .line 53
     invoke-direct {p0, p1, p2}, Ljava/lang/Enum;-><init>(Ljava/lang/String;I)V
 
     return-void
@@ -99,7 +104,7 @@
 .method public static valueOf(Ljava/lang/String;)Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
     .locals 1
 
-    .line 1
+    .line 53
     const-class v0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
 
     invoke-static {v0, p0}, Ljava/lang/Enum;->valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
@@ -112,18 +117,16 @@
 .end method
 
 .method public static values()[Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
-    .locals 4
+    .locals 1
 
-    .line 1
-    sget-object v0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;->ENUM$VALUES:[Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
+    .line 53
+    sget-object v0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;->$VALUES:[Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
 
-    array-length v1, v0
+    invoke-virtual {v0}, [Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;->clone()Ljava/lang/Object;
 
-    new-array v2, v1, [Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
+    move-result-object v0
 
-    const/4 v3, 0x0
+    check-cast v0, [Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandler$State;
 
-    invoke-static {v0, v3, v2, v3, v1}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
-
-    return-object v2
+    return-object v0
 .end method

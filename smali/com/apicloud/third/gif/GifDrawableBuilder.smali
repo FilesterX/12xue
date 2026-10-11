@@ -1,5 +1,6 @@
 .class public Lcom/apicloud/third/gif/GifDrawableBuilder;
 .super Lcom/apicloud/third/gif/GifDrawableInit;
+.source "SourceFile"
 
 
 # annotations
@@ -16,6 +17,7 @@
 .method public constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Lcom/apicloud/third/gif/GifDrawableInit;-><init>()V
 
     return-void
@@ -32,6 +34,7 @@
 .method protected bridge synthetic self()Lcom/apicloud/third/gif/GifDrawableInit;
     .locals 1
 
+    .line 2
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableBuilder;->self()Lcom/apicloud/third/gif/GifDrawableBuilder;
 
     move-result-object v0

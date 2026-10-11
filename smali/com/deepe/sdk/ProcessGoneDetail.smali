@@ -1,5 +1,6 @@
 .class public Lcom/deepe/sdk/ProcessGoneDetail;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # instance fields
@@ -10,8 +11,10 @@
 .method public constructor <init>(Landroid/webkit/RenderProcessGoneDetail;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 2
     iput-object p1, p0, Lcom/deepe/sdk/ProcessGoneDetail;->mRenderProcessGoneDetail:Landroid/webkit/RenderProcessGoneDetail;
 
     return-void
@@ -22,6 +25,7 @@
 .method public didCrash()Z
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/deepe/sdk/ProcessGoneDetail;->mRenderProcessGoneDetail:Landroid/webkit/RenderProcessGoneDetail;
 
     invoke-virtual {v0}, Landroid/webkit/RenderProcessGoneDetail;->didCrash()Z
@@ -34,6 +38,7 @@
 .method public rendererPriorityAtExit()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/deepe/sdk/ProcessGoneDetail;->mRenderProcessGoneDetail:Landroid/webkit/RenderProcessGoneDetail;
 
     invoke-virtual {v0}, Landroid/webkit/RenderProcessGoneDetail;->rendererPriorityAtExit()I

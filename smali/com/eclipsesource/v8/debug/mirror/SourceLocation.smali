@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/debug/mirror/SourceLocation;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # instance fields
@@ -18,16 +19,22 @@
 .method public constructor <init>(Ljava/lang/String;IIILjava/lang/String;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 2
     iput-object p1, p0, Lcom/eclipsesource/v8/debug/mirror/SourceLocation;->scriptName:Ljava/lang/String;
 
+    .line 3
     iput p2, p0, Lcom/eclipsesource/v8/debug/mirror/SourceLocation;->position:I
 
+    .line 4
     iput p3, p0, Lcom/eclipsesource/v8/debug/mirror/SourceLocation;->line:I
 
+    .line 5
     iput p4, p0, Lcom/eclipsesource/v8/debug/mirror/SourceLocation;->column:I
 
+    .line 6
     iput-object p5, p0, Lcom/eclipsesource/v8/debug/mirror/SourceLocation;->sourceText:Ljava/lang/String;
 
     return-void
@@ -38,6 +45,7 @@
 .method public getColumn()I
     .locals 1
 
+    .line 1
     iget v0, p0, Lcom/eclipsesource/v8/debug/mirror/SourceLocation;->column:I
 
     return v0
@@ -46,6 +54,7 @@
 .method public getLine()I
     .locals 1
 
+    .line 1
     iget v0, p0, Lcom/eclipsesource/v8/debug/mirror/SourceLocation;->line:I
 
     return v0
@@ -54,6 +63,7 @@
 .method public getPosition()I
     .locals 1
 
+    .line 1
     iget v0, p0, Lcom/eclipsesource/v8/debug/mirror/SourceLocation;->position:I
 
     return v0
@@ -62,6 +72,7 @@
 .method public getScriptName()Ljava/lang/String;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/SourceLocation;->scriptName:Ljava/lang/String;
 
     return-object v0
@@ -70,6 +81,7 @@
 .method public getSourceText()Ljava/lang/String;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/SourceLocation;->sourceText:Ljava/lang/String;
 
     return-object v0
@@ -78,15 +90,14 @@
 .method public toString()Ljava/lang/String;
     .locals 3
 
+    .line 1
     new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
     iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/SourceLocation;->scriptName:Ljava/lang/String;
 
-    invoke-static {v1}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v1, " : "
 

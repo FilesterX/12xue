@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/debug/ScriptBreakPoint;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Lcom/eclipsesource/v8/Releasable;
@@ -23,8 +24,10 @@
 .method constructor <init>(Lcom/eclipsesource/v8/V8Object;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 2
     invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Object;->twin()Lcom/eclipsesource/v8/V8Object;
 
     move-result-object p1
@@ -39,22 +42,25 @@
 .method public close()V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/ScriptBreakPoint;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Object;->isReleased()Z
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->isReleased()Z
 
     move-result v0
 
     if-nez v0, :cond_0
 
+    .line 2
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/ScriptBreakPoint;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Object;->close()V
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     const/4 v0, 0x0
 
+    .line 3
     iput-object v0, p0, Lcom/eclipsesource/v8/debug/ScriptBreakPoint;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     :cond_0
@@ -64,6 +70,7 @@
 .method public getBreakPointNumber()I
     .locals 3
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/ScriptBreakPoint;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v1, "number"
@@ -80,6 +87,7 @@
 .method public getCondition()Ljava/lang/String;
     .locals 3
 
+    .line 1
     :try_start_0
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/ScriptBreakPoint;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
@@ -104,6 +112,7 @@
 .method public getLine()I
     .locals 3
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/ScriptBreakPoint;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v1, "line"
@@ -120,6 +129,7 @@
 .method public release()V
     .locals 0
 
+    .line 1
     invoke-virtual {p0}, Lcom/eclipsesource/v8/debug/ScriptBreakPoint;->close()V
 
     return-void
@@ -128,18 +138,21 @@
 .method public setCondition(Ljava/lang/String;)V
     .locals 2
 
+    .line 1
     new-instance v0, Lcom/eclipsesource/v8/V8Array;
 
     iget-object v1, p0, Lcom/eclipsesource/v8/debug/ScriptBreakPoint;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
-    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8Object;->getRuntime()Lcom/eclipsesource/v8/V8;
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8Value;->getRuntime()Lcom/eclipsesource/v8/V8;
 
     move-result-object v1
 
     invoke-direct {v0, v1}, Lcom/eclipsesource/v8/V8Array;-><init>(Lcom/eclipsesource/v8/V8;)V
 
+    .line 2
     invoke-virtual {v0, p1}, Lcom/eclipsesource/v8/V8Array;->push(Ljava/lang/String;)Lcom/eclipsesource/v8/V8Array;
 
+    .line 4
     :try_start_0
     iget-object p1, p0, Lcom/eclipsesource/v8/debug/ScriptBreakPoint;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
@@ -149,14 +162,17 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 6
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     return-void
 
     :catchall_0
     move-exception p1
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 7
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
+    .line 8
     throw p1
 .end method

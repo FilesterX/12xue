@@ -9,18 +9,24 @@
     <title>学习报告</title>
     <link rel="stylesheet" type="text/css" href="../../css/api.2.0.css" />
     <link rel="stylesheet" type="text/css" href="../../css/aui.2.0.css" />
-    <style>
+<style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        html {
+            height: 100%;
+            overflow: hidden;
+        }
+
         body {
             margin: 0;
             padding: 0;
             background: #e8d5f0;
-            height: 100vh;
+            height: 100%;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
         }
@@ -33,8 +39,72 @@
             background: transparent;
             color: #333;
             position: relative;
+
             border-bottom: none;
         }
+
+        .header-tabs {
+            position: absolute;
+            width: 320px;
+            /* 稍微加宽一点 */
+            height: 48px;
+            /* 增加高度更显大气 */
+            left: 50%;
+            transform: translateX(-50%);
+            /* 更加精准的水平居中方式 */
+            top: -24px;
+            /* 向上偏移，使其压在边框线上 */
+            display: flex;
+            background: #EBF2FF;
+            /* 浅蓝色背景，类似图片效果 */
+            border-radius: 24px;
+            /* 完全圆角 */
+            padding: 4px;
+            /* 内部留白，让激活项有边距 */
+            gap: 0;
+            /* 内部不需要间距，靠 flex 填充 */
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            /* 加点阴影更有浮起感 */
+            border: 1px solid #fff;
+            /* 加个白边，在紫色背景上更明显 */
+        }
+
+        /* 2. 调整单个选项样式 */
+        .header-tab {
+            flex: 1;
+            /* 平分宽度 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            /* 字号稍微大一点 */
+            color: #4E5969;
+            /* 未激活时的文字颜色 */
+            background: transparent;
+            /* 默认透明 */
+            border: none;
+            /* 移除旧的边框 */
+            border-radius: 20px;
+            /* 内部选项的圆角 */
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            /* 平滑过渡 */
+            font-weight: 500;
+        }
+
+        /* 3. 激活状态样式 */
+        .header-tab.active {
+            color: #fff;
+            /* 白色文字 */
+            background: #1759EA;
+            /* 纯正蓝色背景 */
+            border: none;
+            box-shadow: 0 2px 8px rgba(23, 89, 234, 0.3);
+            /* 激活项的小投影 */
+        }
+
+
 
         .back-btn {
             display: inline-flex;
@@ -62,8 +132,7 @@
 
         .header-right {
             position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
+            right: 12px;
             display: flex;
             align-items: center;
             font-size: 14px;
@@ -90,10 +159,10 @@
         .content-wrapper {
             flex: 1;
             display: flex;
-            overflow: hidden;
             padding: 12px 12px 0 0;
             gap: 12px;
             align-items: stretch;
+            min-height: 0;
         }
 
         .left-list {
@@ -189,7 +258,10 @@
         .list-container {
             flex: 1;
             overflow-y: auto;
+            overflow-x: hidden;
             position: relative;
+            min-height: 0;
+            -webkit-overflow-scrolling: touch;
         }
 
         .empty-state {
@@ -216,6 +288,13 @@
             word-wrap: break-word;
         }
 
+        .loading-more {
+            text-align: center;
+            padding: 12px 0 20px;
+            font-size: 12px;
+            color: #999;
+        }
+
         .list-item {
             padding: 6px 12px;
             border-bottom: none;
@@ -229,6 +308,7 @@
             border-radius: 4px;
             transition: background-color 0.2s;
             background: #e8f4f8;
+            position: relative;
         }
 
         .list-item:hover .list-item-content {
@@ -238,6 +318,36 @@
         .list-item.active .list-item-content {
             background-color: #b8d9e8;
         }
+
+        .subject-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            font-size: 12px;
+            line-height: 1;
+            padding: 4px 8px;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 500;
+            background: #909399;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+            z-index: 1;
+            max-width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .subject-badge.subject-math { background: #ff7a45; }
+        .subject-badge.subject-chinese { background: #f5222d; }
+        .subject-badge.subject-english { background: #1890ff; }
+        .subject-badge.subject-physics { background: #13c2c2; }
+        .subject-badge.subject-chemistry { background: #52c41a; }
+        .subject-badge.subject-biology { background: #a0d911; }
+        .subject-badge.subject-history { background: #faad14; }
+        .subject-badge.subject-geography { background: #fa8c16; }
+        .subject-badge.subject-politics { background: #eb2f96; }
+        .subject-badge.subject-default { background: #909399; }
 
         .list-item-title {
             font-size: 14px;
@@ -267,10 +377,22 @@
             align-items: center;
             justify-content: center;
             background: #F9FAFB;
-            position: relative;
+            width: 100%;
             border-radius: 20px 20px 0 0;
             overflow: hidden;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            z-index: 1;
+        }
+
+        .right-contentH {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #F9FAFB;
+            position: relative;
+            min-height: 0;
         }
 
         .select-panel {
@@ -287,7 +409,7 @@
             display: none;
         }
 
-        .select-panel > img:first-child {
+        .select-panel>img:first-child {
             width: 200px;
             height: auto;
             max-width: 80%;
@@ -298,7 +420,7 @@
             box-sizing: border-box;
         }
 
-        .select-panel > div:nth-child(2) {
+        .select-panel>div:nth-child(2) {
             font-size: 14px;
             color: #666;
             text-align: center;
@@ -356,6 +478,71 @@
             flex-shrink: 0;
         }
 
+        /* 学科 + 时间并排容器 */
+        .picker-row {
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
+        }
+
+        .picker-row > .subject-display {
+            flex: 0 0 auto;
+            min-width: 110px;
+            margin: 0;
+        }
+
+        .picker-row > .time-display {
+            flex: 1 1 auto;
+            margin: 0;
+        }
+
+        /* 学科显示区域（chip 标签风格，紧凑优雅） */
+        .subject-display {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 14px 14px;
+            font-size: 13px;
+            color: #1759EA;
+            background: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            user-select: none;
+            line-height: 1;
+            transition: all 0.3s;
+            box-shadow: none;
+        }
+
+        .subject-display:active {
+            background: #F4F7FF;
+        }
+
+        .subject-display .subject-label {
+            color: #6B7A99;
+            font-weight: 500;
+        }
+
+        .subject-display .subject-value {
+            color: #1759EA;
+            font-weight: 600;
+            max-width: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .subject-display .subject-arrow {
+            color: #B2C1CE;
+            font-size: 10px;
+            margin-left: 2px;
+        }
+
         .time-display:hover {
             background: #fafafa;
             border-color: #4BC7C7;
@@ -401,6 +588,70 @@
 
         .report-container.show {
             display: block;
+        }
+
+        /* 提示对话框样式（单按钮） */
+        .tips-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .tips-modal-content {
+            background: #fff;
+            border-radius: 12px;
+            padding: 30px 24px 20px;
+            width: 85%;
+            max-width: 400px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .tips-modal-text {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .tips-modal-title {
+            font-size: 16px;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .tips-modal-desc {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .tips-modal-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            background: #1759EA;
+            color: #fff;
+        }
+
+        .tips-modal-btn:hover {
+            background: #1448c0;
+        }
+
+        .tips-modal-btn:active {
+            background: #1138a6;
         }
 
         /* 确认对话框样式 */
@@ -499,8 +750,106 @@
             background: #1138a6;
         }
 
-        [v-cloak] {
+        /* 加载动画样式 */
+        .confirm-btn-ok.loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .confirm-btn-ok.loading::after {
+            content: '';
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            margin-left: 8px;
+            border: 2px solid #fff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .no-prompt-row {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 13px;
+            color: #999;
+        }
+        .no-prompt-row label {
+            cursor: pointer;
+            user-select: none;
+        }
+        .no-prompt-row input {
+            vertical-align: middle;
+            margin-right: 4px;
+        }
+
+        .generate-btn.loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .generate-btn.loading::after {
+            content: '';
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            margin-left: 8px;
+            border: 2px solid #fff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+        }
+
+        /* 加载遮罩层 */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .loading-overlay.hidden {
             display: none;
+        }
+
+        /* 加载动画图标 */
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #E8E8E8;
+            border-top-color: #1759EA;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        /* 加载文字 */
+        .loading-text {
+            font-size: 16px;
+            color: #666;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .loading-text-sub {
+            font-size: 14px;
+            color: #999;
+            margin-top: 8px;
         }
     </style>
 </head>
@@ -510,12 +859,13 @@
         <div class="back-btn" onclick="api.closeWin()">
             <span class="aui-iconfont aui-icon-left" style="color:#333;font-size:1rem;"></span>
         </div>
-        <div class="title">学情诊断报告</div>
-        <div class="header-right">
+        <div class="title">诊断提升</div>
+
+        <!-- <div class="header-right">
             <div class="remaining-count">
-                剩余使用次数：<span class="count-text" id="remainingCount">--</span>
+                剩余生成次数：<span class="count-text" id="remainingCount">--</span>
             </div>
-        </div>
+        </div> -->
     </div>
 
     <div class="content-wrapper">
@@ -523,38 +873,65 @@
             <div class="left-list-header">
                 <button class="generate-report-btn" onclick="showGeneratePanel()">
                     <img class="generate-report-btn-icon" src="../../image/testReport/bgbtnImg.png" alt="">
-                    <span>生成学情诊断报告</span>
+                    <span>生成学情诊断与靶向提升报告</span>
                 </button>
             </div>
             <div class="list-container" id="reportList" v-cloak>
-                <div 
-                    v-for="(item, index) in reportListData" 
-                    :key="index"
-                    class="list-item"
-                    :class="{ active: selectedIndex === index }"
-                    @click="selectItem(index)">
+                <div v-for="(item, index) in reportListData" :key="(item.data || '') + '_' + (item.subjectXkid || '')" class="list-item"
+                    :class="{ active: selectedIndex === index }" @click="selectItem(index)">
                     <div class="list-item-content">
-                        <div class="list-item-time">统计时间</div>
-                        <div class="list-item-time-range">{{ item.data }}</div>
+                        <div class="subject-badge" :class="getSubjectClass(item.subjectName)" v-if="item.subjectName">{{ item.subjectName }}</div>
+                        <div class="list-item-time">统计周期</div>
+                        <div class="list-item-time-range">{{formatTime(item.data) }}</div>
                     </div>
                 </div>
                 <div v-if="reportListData.length === 0" class="empty-state">
                     <img src="../../image/testReport/kongXS.png" alt="" class="empty-state-img">
-                    <div class="empty-state-text">当前暂无学情诊断报告，请生成一份吧～</div>
+                    <div class="empty-state-text">当前暂无学情诊断与靶向提升报告请生成一份吧～</div>
+                </div>
+                <div v-if="isLoadingMore" class="loading-more">
+                    <span>正在加载...</span>
+                </div>
+                <div v-if="!hasMore && reportListData.length > 0" class="loading-more">
+                    <span>— 没有更多了 —</span>
                 </div>
             </div>
         </div>
-        <div class="right-content">
-            <div class="select-panel" id="selectPanel">
-                <img src="../../image/testReport/aisctu.png" alt="">
-                <div>AI将根据您选择的时间段，智能分析学习数据，生成个性化学情诊断报告和提升建议～</div>
-                <div class="time-display" id="timeDisplay" onclick="selectTimeRange()">
-                    <img src="../../image/testReport/rilizuo.png" alt="">
-                    <p>选择生成报告时间</p>  
-                </div>
-                <button class="generate-btn" onclick="generateReport()">立即生成</button>
+        <div class="right-contentH">
+            <div class="header-tabs" id="headerTabs" style="display: none;">
+                <div class="header-tab active" id="tabXueqing" onclick="switchTab('xueqing')">学情诊断报告</div>
+                <div class="header-tab" id="tabZhenduan" onclick="switchTab('zhenduan')">靶向错题提升</div>
             </div>
-            <div class="report-container" id="reportContainer"></div>
+
+            <div class="right-content">
+                <div class="select-panel" id="selectPanel">
+                    <img src="../../image/testReport/aisctu.png" alt="">
+                    <div>AI将根据您选择的时间段，智能分析学习数据，生成个性化学情诊断报告和靶向错题提升习题集～</div>
+                    <div class="picker-row">
+                        <div class="subject-display" id="subjectDisplay" onclick="selectTimeRange()">
+                            <span class="subject-label">学科</span>
+                            <span class="subject-value" id="subjectValue">未选择</span>
+                            <span class="subject-arrow">▾</span>
+                        </div>
+                        <div class="time-display" id="timeDisplay" onclick="selectTimeRange()">
+                            <img src="../../image/testReport/rilizuo.png" alt="">
+                            <p>选择生成报告时间</p>
+                        </div>
+                    </div>
+                    <button class="generate-btn" onclick="generateReport()">立即生成</button>
+                </div>
+                <div class="report-container" id="reportContainer">
+                    <!-- 加载遮罩层 -->
+                    <div class="loading-overlay hidden" id="loadingOverlay">
+                        <div class="loading-spinner"></div>
+                        <div class="loading-text">
+                            正在生成报告
+                            <div class="loading-text-sub">请稍候...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 
@@ -562,13 +939,30 @@
     <div class="confirm-modal" id="confirmModal" style="display: none;">
         <div class="confirm-modal-content">
             <div class="confirm-modal-text">
-                <div class="confirm-modal-title">生成 <span id="confirmTimeRange"></span> 学情诊断报告</div>
-                <div class="confirm-modal-desc">将消耗 1 次生成次数,</div>
-                <div class="confirm-modal-desc">您还有 <span id="confirmRemainingCount"></span> 次生成次数, 是否生成?</div>
+                <div class="confirm-modal-title">生成 <span id="confirmTimeRange"></span> 学情诊断与靶向提升报告</div>
+                <div class="confirm-modal-desc" id="confirmModalDesc">将消耗 1 次生成次数，您还有 <span
+                        id="confirmRemainingCount">--</span> 次生成次数，是否生成?</div>
             </div>
             <div class="confirm-modal-buttons">
                 <button class="confirm-btn-cancel" onclick="closeConfirmModal()">否</button>
                 <button class="confirm-btn-ok" onclick="confirmGenerate()">是</button>
+            </div>
+            <div class="no-prompt-row">
+                <label><input type="checkbox" id="confirmNoPrompt" /> 不再提醒</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示对话框（无可用次数和点数 / 已订阅次数用尽有点数） -->
+    <div class="confirm-modal" id="tipsModal" style="display: none;">
+        <div class="confirm-modal-content">
+            <div class="confirm-modal-text">
+                <div class="confirm-modal-title" id="tipsModalTitle"></div>
+                <div class="confirm-modal-desc" id="tipsModalDesc"></div>
+            </div>
+            <div class="confirm-modal-buttons">
+                <button class="confirm-btn-cancel" id="tipsModalCancelBtn" onclick="closeTipsModal()">取消</button>
+                <button class="confirm-btn-ok" id="tipsModalOkBtn" onclick="tipsModalOk()"></button>
             </div>
         </div>
     </div>
@@ -580,61 +974,193 @@
     <script type="text/javascript">
         // 存储选中的时间周期
         var selectedTmPeriod = '';
-        // 存储剩余使用次数
+        var selectedSubject = '';
+        var selectedSubjectXkid = ''; // 学科 xkid（用于生成报告、跳转报告页等接口）
         var remainingCount = 0;
         var card_type = '';
-        var card_id;
-        // API对象
+        var card_id = null;
+        var disabled = false;
+        var present_remain = 0;
+        var point_remain = 0;
+        var points_per_use = 0;
+        var vip_status = 0; // VIP状态：0-未订阅，1-已订阅
+        var diagnosis_vip_status = false; // diagnosis专区VIP状态
         var apiObj = new GridOpenApi(UrlDomain, source, version);
+        var notifyParentStorageKey = 'notifyParentJpush_diagnosis.lastDate';
+       
+        apiObj.SetAuthToken($api.getStorage('token'));
         var vm;
+        var currentTab = 'xueqing';
 
-        // 更新时间显示文本的辅助函数（保留图片）
+        // 定义 Frame 名称
+        var xueqingFrameName = 'report-frame';
+        var zhenduanFrameName = 'zhenduan-report-frame'; // 修改为统一的诊断 Frame 名称
+
+        // 更新时间显示文本
         function updateTimeDisplayText(text) {
             var timeDisplay = document.getElementById('timeDisplay');
             if (!timeDisplay) return;
             var pTag = timeDisplay.querySelector('p');
-            if (pTag) {
-                pTag.textContent = text;
-            } else {
-                timeDisplay.textContent = text;
+            if (pTag) pTag.textContent = text;
+        }
+
+        // 构造学情诊断 H5 URL
+        function buildReportUrl(tm, subjectXkid) {
+            return UrlRouter.GetStudentReportH5 + '?schoolId=' + $api.getStorage('schoolid') +
+                '&tmPeriod=' + tm +
+                '&studentUid=' + $api.getStorage('uid') +
+                '&token=' + $api.getStorage('token') +
+                '&subjectXkid=' + (subjectXkid || '') +
+                '&key=' + encodeURIComponent((vm && vm.currentListKey) || '') +
+                '&type=1';
+        }
+
+        // 更新学科显示文本
+        function updateSubjectDisplayText(text) {
+            var subjectValue = document.getElementById('subjectValue');
+            if (subjectValue) {
+                subjectValue.textContent = text || '未选择';
             }
         }
 
-        // 获取时间显示文本的辅助函数
+        // 获取时间显示文本
         function getTimeDisplayText() {
             var timeDisplay = document.getElementById('timeDisplay');
             if (!timeDisplay) return '';
             var pTag = timeDisplay.querySelector('p');
             return pTag ? pTag.textContent : timeDisplay.textContent;
         }
+
+        function getTodayDateKey() {
+            var d = new Date();
+            var m = d.getMonth() + 1;
+            var day = d.getDate();
+            return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+        }
+
+        function hasBoundParent() {
+            return new Promise(function (resolve) {
+                apiObj.SetAuthToken($api.getStorage('token'));
+                var reqParam = {
+                    cuid: $api.getStorage('uid')
+                };
+                console.log('[API GetStudentAllparents Request]:', JSON.stringify(reqParam));
+                apiObj.Get(UrlRouter.GetStudentAllparents, {
+                    values: reqParam
+                }, function (ret) {
+                    console.log('[API GetStudentAllparents Response]:', JSON.stringify(ret));
+                    if (!(ret && ret.ret === 0 && Array.isArray(ret.data))) {
+                        resolve(false);
+                        return;
+                    }
+                    var hasVerifiedParent = ret.data.some(function (item) {
+                        return Number(item && item.is_verify) === 1;
+                    });
+                    resolve(hasVerifiedParent);
+                });
+            });
+        }
+
+        // 切换 Tab 逻辑
+        var isTabSwitching = false; // 防抖标志
+        function switchTab(tab) {
+            if (isTabSwitching) return;
+            if (currentTab === tab) return;
+            isTabSwitching = true;
+            currentTab = tab;
+
+            // 更新 UI 样式
+            document.getElementById('tabXueqing').classList.toggle('active', tab === 'xueqing');
+            document.getElementById('tabZhenduan').classList.toggle('active', tab === 'zhenduan');
+
+            // 如果当前左侧有选中的项，切换 Tab 时直接重新打开对应的 Frame
+            if (vm && vm.selectedIndex !== -1 && vm.reportListData[vm.selectedIndex]) {
+                var item = vm.reportListData[vm.selectedIndex];
+                var schoolId = $api.getStorage('schoolid');
+                var uid = $api.getStorage('uid');
+                var token = $api.getStorage('token');
+                var tmPeriod = (item.data || '').replace(/-/g, '');
+
+                if (tab === 'xueqing') {
+                    var reportUrl = UrlRouter.GetStudentReportH5 + '?schoolId=' + schoolId +
+                        '&tmPeriod=' + tmPeriod +
+                        '&studentUid=' + uid +
+                        '&token=' + token +
+                        '&subjectXkid=' + (item.subjectXkid || '') +
+                        '&key=' + encodeURIComponent((vm && vm.currentListKey) || '') +
+                        '&type=1';
+                    openReport(reportUrl, item.data, false, item.subjectXkid || '');
+                } else {
+                    openReport('./LBA/first_start.html', item.data, false, item.subjectXkid || '');
+                }
+            } else {
+                // 如果没选中任何项，隐藏 tab，显示选择面板
+                document.getElementById('headerTabs').style.display = 'none';
+                showGeneratePanel();
+            }
+
+            // 300ms 防抖
+            setTimeout(function () {
+                isTabSwitching = false;
+            }, 300);
+        }
+
         apiready = function () {
             vue();
-            // 进入界面先请求GetpayfeeUseLog接口
             vm.getPayfeeUseLog();
-            // 获取剩余使用次数
             getRemainingCount();
-            // 设置左侧按钮默认点击态
-            setTimeout(function() {
+            getVipStatus();
+
+            // 默认选中第一个 Tab
+            setTimeout(function () {
                 var generateBtn = document.querySelector('.generate-report-btn');
-                if (generateBtn) {
-                    generateBtn.classList.add('active');
-                }
+                if (generateBtn) generateBtn.classList.add('active');
             }, 100);
-            // 监听日期选择器返回结果
-            api.addEventListener({
-                name: 'datePickerResult'
-            }, function (ret, err) {
+
+            // 监听日期选择
+            api.addEventListener({ name: 'datePickerResult' }, function (ret) {
                 if (ret && ret.value) {
-                    if (!ret.value.cancelled && ret.value.displayRange) {
-                        // 更新显示的时间范围（只更新p标签内容，保留图片）
+                    if (!ret.value.cancelled) {
                         updateTimeDisplayText(ret.value.displayRange);
-                        // 保存tmPeriod参数
-                        if (ret.value.tmPeriod) {
-                            selectedTmPeriod = ret.value.tmPeriod;
+                        selectedTmPeriod = ret.value.tmPeriod;
+                    }
+                    // 同步当前选中的学科（确认和取消都更新，便于回显）
+                    if (ret.value.subject) {
+                        selectedSubject = ret.value.subject;
+                        selectedSubjectXkid = ret.value.subjectXkid || '';
+                        updateSubjectDisplayText(selectedSubject);
+                        // 同步到 vm（其他模块可能需要用到）
+                        if (typeof vm !== 'undefined' && vm) {
+                            vm.selectedSubject = selectedSubject;
+                            vm.selectedSubjectXkid = selectedSubjectXkid;
                         }
                     }
                 }
             });
+
+            api.addEventListener({ name: 'closeFrame' }, function (ret) {
+                if (ret) {
+                    console.log(JSON.stringify(ret));
+
+                    showGeneratePanel();
+                }
+            });
+
+            // 列表滚动加载更多
+            var listContainer = document.querySelector('.list-container');
+            if (listContainer) {
+                listContainer.addEventListener('scroll', function (e) {
+                    if (vm && vm.hasMore && !vm.isLoadingMore) {
+                        var el = e.target || e.srcElement;
+                        var threshold = 80;
+                        if (el.scrollHeight - el.scrollTop - el.clientHeight < threshold) {
+                            vm.isLoadingMore = true;
+                            vm.currentPage = vm.currentPage + 1;
+                            vm.getPayfeeUseLog(true);
+                        }
+                    }
+                });
+            }
         };
 
         function vue() {
@@ -642,445 +1168,705 @@
                 el: '#reportList',
                 data: {
                     reportListData: [],
-                    selectedIndex: -1
+                    selectedIndex: -1,
+                    rawCount: 0,
+                    selectedSubject: '',
+                    selectedSubjectXkid: '',
+                    currentListKey: '',
+                    currentPage: 1,
+                    pageSize: 20,
+                    total: 0,
+                    hasMore: false,
+                    isLoadingMore: false,
+                    currentXd: ''
                 },
-                methods: {
-                    formatTimeRange: function(timeStr) {
-                        // 如果时间字符串已经是范围格式，直接返回
-                        if (timeStr && timeStr.indexOf('—') > -1) {
-                            return timeStr;
-                        }
-                        // 如果格式是 "2025.11.25-2025.11.31"，转换为 "2025.11.25 — 2025.11.31"
-                        if (timeStr && timeStr.indexOf('-') > -1) {
-                            return timeStr.replace('-', ' — ');
-                        }
-                        // 否则，根据当前选择的时间范围显示，或者显示默认值
-                        var displayText = getTimeDisplayText();
-                        if (displayText) {
-                            // 将 "MM.DD~MM.DD" 格式转换为 "YYYY.MM.DD — YYYY.MM.DD"
-                            var currentYear = new Date().getFullYear();
-                            if (displayText && displayText.indexOf('~') > -1) {
-                                var parts = displayText.split('~');
-                                if (parts.length === 2) {
-                                    return currentYear + '.' + parts[0] + ' — ' + currentYear + '.' + parts[1];
-                                }
-                            }
-                        }
-                        // 默认返回原始时间或格式化后的时间
-                        return timeStr || '2025.11.24 — 2025.11.30';
-                    },
 
-                    selectItem: function(index) {
+                mounted: function () {
+                   console.log($api.getStorage('token'));
+                   
+                },
+               
+                methods: {
+                    selectItem: function (index) {
                         this.selectedIndex = index;
-                        // 移除按钮的active类（点击列表时按钮变成非点击态）
-                        var generateBtn = document.querySelector('.generate-report-btn');
-                        if (generateBtn) {
-                            generateBtn.classList.remove('active');
-                        }
-                        
-                        // 获取当前点击的item
+                        document.querySelector('.generate-report-btn').classList.remove('active');
+
+                        // 选中列表时显示 tab
+                        document.getElementById('headerTabs').style.display = 'flex';
+
                         var item = this.reportListData[index];
-                        if (!item || !item.data) {
-                            console.log('列表项数据不完整');
-                            return;
-                        }
-                        
-                        // 从storage获取参数
-                        var schoolId = $api.getStorage('schoolid');
-                        var studentUid = $api.getStorage('uid');
-                        var token = $api.getStorage('token');
-                        
-                        // 检查必要参数
-                        if (!schoolId || !studentUid || !token) {
-                            api.toast({
-                                msg: '缺少必要参数，请重新登录',
-                                duration: 2000,
-                                location: 'middle'
-                            });
-                            return;
-                        }
-                        
-                        // 拼接链接，使用item.data作为tmPeriod
-                        var reportUrl = 'https://data-report.12xue.com/report/#schoolId=' + schoolId +
-                            '&tmPeriod=' + item.data +
-                            '&studentUid=' + studentUid +
-                            '&token=' + token;
-                        
-                        // 调用openReport方法（点击列表切换，不需要减次数和延时）
-                        openReport(reportUrl, item.data, false);
-                    },
-                    // 获取功能使用记录
-                    getPayfeeUseLog: function() {
-                        apiObj.SetAuthToken($api.getStorage('token'));
                         var schoolId = $api.getStorage('schoolid');
                         var uid = $api.getStorage('uid');
-                        if (!schoolId || !uid) {
-                            console.log('缺少必要参数，无法获取使用记录');
-                            return;
-                        }
-                        var self = this;
-                        apiObj.Get(UrlRouter.GetpayfeeUseLog, {
-                            values: {
-                                schoolid: schoolId,
-                                uid: uid,
-                                type: 'test_report' // 根据实际业务需求修改type值
+                        var token = $api.getStorage('token');
+                        console.log(token)
+                        
+
+                        if (currentTab === 'xueqing') {
+                            // 学情逻辑：拼接内部报告 H5 链接
+                            if (this.selectedIndex === -1) {
+
+                                return;
                             }
+                            // tmPeriod 兼容 "20260524_20260623" 与 "2026-05-24_2026-06-23" 两种格式，统一压成 YYYYMMDD_YYYYMMDD
+                            function compactTmPeriod(p) {
+                                if (!p) return '';
+                                return p.replace(/-/g, '');
+                            }
+                            var reportUrl = UrlRouter.GetStudentReportH5 + '?schoolId=' + schoolId +
+                                '&tmPeriod=' + compactTmPeriod(item.data) +
+                                '&studentUid=' + uid +
+                                '&token=' + token +
+                                '&subjectXkid=' + (item.subjectXkid || '') +
+                                '&key=' + encodeURIComponent((vm && vm.currentListKey) || '')+
+                                '&type=1';
+                            openReport(reportUrl, item.data, false);
+                        } else {
+                            // 诊断逻辑：打开我们修改过的本地 AI 报告页面
+                            openReport('./LBA/first_start.html', item.data, false, item.subjectXkid || '');
+                        }
+                    },
+                    getPayfeeUseLog: function (isAppend) {
+                        var self = this;
+                        if (!isAppend) {
+                            self.currentPage = 1;
+                            self.reportListData = [];
+                        }
+                        var reqParam = {
+                            schoolId: $api.getStorage('schoolid'),
+                            studentUid: $api.getStorage('uid'),
+                            token: $api.getStorage('token'),
+                            page: self.currentPage,
+                            pageSize: self.pageSize
+                        };
+                        console.log('[API GetStudentReports Request]:', JSON.stringify(reqParam));
+                        apiObj.Get(UrlRouter.GetStudentReports, {
+                            values: reqParam
                         }, function (ret, err) {
-                            if (ret && ret.ret === 0) {
-                                console.log('GetpayfeeUseLog 接口返回数据:', ret);
-                                console.log('使用记录数据:', ret.data);
-                                self.reportListData = ret.data;
+                            console.log('[API GetStudentReports Response]:', JSON.stringify(ret), 'Error:', JSON.stringify(err));
+                            var body = (ret && ret.body && typeof ret.body === 'object') ? ret.body : ret;
+                            var list = (body && (body.list || body.data)) || [];
+                            self.currentListKey = (body && body.key) || '';
+                            self.currentXd = (body && body.xd) || '';
+                            console.log('[getStudentReports] 设置 vm.currentXd=' + self.currentXd);
+                            self.total = (body && body.total) || 0;
+                            self.hasMore = (body && body.hasMore) || false;
+                            self.isLoadingMore = false;
+                            if (body && (body.ret === 0 || body.code === 0) && Array.isArray(list) && list.length > 0) {
+                                var sorted = list.slice().sort(function (a, b) {
+                                    return (b.statPeriod || '').localeCompare(a.statPeriod || '');
+                                });
+                                var mapped = sorted.map(function (item) {
+                                    return {
+                                        data: item.statPeriod || '',
+                                        reportNo: item.reportNo || '',
+                                        subjectXkid: item.subjectXkid || '',
+                                        subjectName: item.subjectName || '',
+                                        startDate: item.startDate || '',
+                                        endDate: item.endDate || '',
+                                        createdAt: item.createdAt || '',
+                                        status: item.status
+                                    };
+                                });
+                                if (isAppend) {
+                                    self.reportListData = self.reportListData.concat(mapped);
+                                } else {
+                                    self.reportListData = mapped;
+                                }
+                                console.log('[getStudentReports] reportListData 长度=' + self.reportListData.length + ', hasMore=' + self.hasMore + ', total=' + self.total);
                             } else {
-                                console.log('GetpayfeeUseLog 接口调用失败:', err);
-                                console.log('返回结果:', ret);
+                                if (!isAppend) {
+                                    self.reportListData = [];
+                                }
+                                console.log('[getStudentReports] 无数据或状态码不匹配, ret=' + (body && body.ret) + ', code=' + (body && body.code) + ', list=' + JSON.stringify(list));
                             }
                         });
+                    },
+                    formatTime: function (tmPeriod) {
+                        // 格式化时间显示
+                        // statPeriod 可能是 "20240401_20240430" 或 "2026-05-24_2026-06-23"
+                        if (!tmPeriod) return '';
+                        var parts = tmPeriod.split('_');
+                        if (parts.length !== 2) return tmPeriod;
+
+                        var start = parts[0];
+                        var end = parts[1];
+
+                        // 解析函数，兼容 YYYYMMDD 和 YYYY-MM-DD 两种格式
+                        function parseDate(str) {
+                            if (!str) return { year: '', month: '', day: '' };
+                            var year, month, day;
+                            if (str.indexOf('-') !== -1) {
+                                var d = str.split('-');
+                                year = d[0]; month = d[1]; day = d[2];
+                            } else {
+                                year = str.substring(0, 4);
+                                month = str.substring(4, 6);
+                                day = str.substring(6, 8);
+                            }
+                            return { year: year, month: month, day: day };
+                        }
+
+                        var s = parseDate(start);
+                        var e = parseDate(end);
+
+                        // 开始时间用 . 分隔，结束时间用 — 连接
+                        return s.year + '.' + s.month + '.' + s.day + ' — ' + e.year + '.' + e.month + '.' + e.day;
+                    },
+                    // 根据学科名称返回对应的样式类（每个学科一种颜色，未识别到的走默认灰色）
+                    getSubjectClass: function (subjectName) {
+                        if (!subjectName) return 'subject-default';
+                        var map = {
+                            '数学': 'subject-math',
+                            '语文': 'subject-chinese',
+                            '英语': 'subject-english',
+                            '物理': 'subject-physics',
+                            '化学': 'subject-chemistry',
+                            '生物': 'subject-biology',
+                            '历史': 'subject-history',
+                            '地理': 'subject-geography',
+                            '政治': 'subject-politics'
+                        };
+                        return map[subjectName] || 'subject-default';
                     }
                 }
             });
         }
 
-        // 获取剩余使用次数
-        function getRemainingCount() {
-            apiObj.SetAuthToken($api.getStorage('token'));
-            var schoolId = $api.getStorage('schoolid');
+        // 打开报告的统一函数
+        function openReport(url, tmPeriod, shouldDecreaseCount, subjectXkid, onLoaded) {
+            // 关闭旧 Frame
+            api.closeFrame({ name: xueqingFrameName });
+            api.closeFrame({ name: zhenduanFrameName });
 
-            if (!schoolId) {
-                return;
-            }
-
-            apiObj.Get(UrlRouter.GetPayfeeCountByType, {
-                values: {
-                    type: 'test_report', // 根据实际业务需求修改type值
-                    schoolid: schoolId
-                }
-            }, function (ret, err) {
-                if (ret && ret.ret === 0) {
-                    remainingCount = ret.data.count || 0;
-                    card_id = ret.data.card_id;
-                    card_type = ret.data.card_type;
-                    updateRemainingCountDisplay();
-                } else {
-                    remainingCount = 0;
-                    updateRemainingCountDisplay();
-                }
-            });
-        }
-
-        // 更新剩余次数显示
-        function updateRemainingCountDisplay() {
-            var countElement = document.getElementById('remainingCount');
-            if (countElement) {
-                countElement.textContent = remainingCount;
-                // 根据剩余次数设置颜色
-                if (remainingCount > 0) {
-                    countElement.className = 'count-text has-count';
-                } else {
-                    countElement.className = 'count-text no-count';
-                }
-            }
-        }
-
-
-        function selectTimeRange() {
-            // 打开日期选择器
-            api.openFrame({
-                name: 'date-picker',
-                url: 'date-picker.html',
-                rect: {
-                    x: 0,
-                    y: 0,
-                    w: api.winWidth,
-                    h: api.winHeight
-                },
-                bounces: false,
-                reload: true
-            });
-        }
-
-        // 左侧按钮：显示生成面板
-        function showGeneratePanel() {
-            // 关闭打开的frame
-            api.closeFrame({
-                name: 'report-frame'
-            });
-            // 显示selectPanel
-            var selectPanel = document.getElementById('selectPanel');
-            var reportContainer = document.getElementById('reportContainer');
-            if (selectPanel) {
-                selectPanel.classList.remove('hidden');
-            }
-            if (reportContainer) {
-                reportContainer.classList.remove('show');
-            }
-            // 清除列表的点击态
-            if (vm) {
-                vm.selectedIndex = -1;
-            }
-            // 添加按钮的active类（点击态）
-            var generateBtn = document.querySelector('.generate-report-btn');
-            if (generateBtn) {
-                generateBtn.classList.add('active');
-            }
-        }
-
-        // 存储待生成的tmPeriod，用于确认后使用
-        var pendingTmPeriod = '';
-
-        // 右侧按钮：生成报告
-        function generateReport() {
-            // 检查剩余次数
-            if (remainingCount <= 0) {
-                api.toast({
-                    msg: '无剩余次数',
-                    duration: 2000,
-                    location: 'middle'
-                });
-                return;
-            }
-            
-            // 检查是否选择了时间范围
-            var timeDisplayText = getTimeDisplayText();
-            if (!selectedTmPeriod || timeDisplayText === '选择生成报告时间') {
-                api.toast({
-                    msg: '请先选择时间范围',
-                    duration: 2000,
-                    location: 'middle'
-                });
-                return;
-            }
-
-            // 保存待生成的tmPeriod
-            pendingTmPeriod = selectedTmPeriod;
-
-            // 显示确认对话框
-            showConfirmModal(timeDisplayText);
-        }
-
-        // 显示确认对话框
-        function showConfirmModal(timeRange) {
-            var modal = document.getElementById('confirmModal');
-            var timeRangeSpan = document.getElementById('confirmTimeRange');
-            var remainingCountSpan = document.getElementById('confirmRemainingCount');
-            
-            if (modal && timeRangeSpan && remainingCountSpan) {
-                timeRangeSpan.textContent = timeRange;
-                remainingCountSpan.textContent = remainingCount;
-                modal.style.display = 'flex';
-            }
-        }
-
-        // 关闭确认对话框
-        function closeConfirmModal() {
-            var modal = document.getElementById('confirmModal');
-            if (modal) {
-                modal.style.display = 'none';
-            }
-            pendingTmPeriod = '';
-        }
-
-        // 确认生成
-        function confirmGenerate() {
-            // 先保存pendingTmPeriod，因为closeConfirmModal会清空它
-            var savedPendingTmPeriod = pendingTmPeriod;
-            
-            if (!savedPendingTmPeriod) {
-                closeConfirmModal();
-                return;
-            }
-            
-            // 关闭对话框
-            closeConfirmModal();
-            
-            // 继续执行生成报告的逻辑
-            doGenerateReport(savedPendingTmPeriod);
-        }
-
-        // 执行生成报告的实际操作
-        function doGenerateReport(tmPeriod) {
-            // 使用传入的tmPeriod参数
-            var currentTmPeriod = tmPeriod || pendingTmPeriod;
-            
-            if (!currentTmPeriod) {
-                return;
-            }
-            
-            // 检查是否已经生成过本周报告
-            if (vm && vm.reportListData && vm.reportListData.length > 0) {
-                var hasGenerated = vm.reportListData.some(function(item) {
-                    return item.data === currentTmPeriod;
-                });
-                if (hasGenerated) {
-                    api.toast({
-                        msg: '已经生成过本周报告',
-                        duration: 2000,
-                        location: 'middle'
-                    });
-                    return;
-                }
-            }
-            
-            // 从storage获取参数
-            var schoolId = $api.getStorage('schoolid');
-            var studentUid = $api.getStorage('uid');
-            var token = $api.getStorage('token');
-
-            // 检查必要参数
-            if (!schoolId || !studentUid || !token) {
-                api.toast({
-                    msg: '缺少必要参数，请重新登录',
-                    duration: 2000,
-                    location: 'middle'
-                });
-                return;
-            }
-
-            // 拼接链接
-            var reportUrl = 'https://data-report.12xue.com/report/#schoolId=' + schoolId +
-                '&tmPeriod=' + currentTmPeriod +
-                '&studentUid=' + studentUid +
-                '&token=' + token;
-
-            // 从storage获取其他参数
-            var uid = $api.getStorage('uid');
-            var type = 'test_report';
-            // 调用接口记录操作日志
-            apiObj.SetAuthToken(token);
-            apiObj.Post(UrlRouter.PostPayfeeOperationLog, {
-                values: {
-                    uid: uid,
-                    schoolid: schoolId,
-                    type: type,
-                    card_type: card_type,
-                    card_id: card_id,
-                    count: remainingCount,
-                    data: currentTmPeriod, 
-                }
-            }, function (ret, err) {
-                    if (ret && ret.ret === 0) {
-                        console.log(reportUrl);
-                        // 重置时间显示文字
-                        updateTimeDisplayText('选择生成报告时间');
-                        selectedTmPeriod = '';
-                        pendingTmPeriod = '';
-                        // 刷新左侧列表数据
-                        if (vm && vm.getPayfeeUseLog) {
-                            vm.getPayfeeUseLog();
-                        }
-                        // 延时2秒后打开报告（点击立即生成，需要减次数）
-                        setTimeout(function() {
-                            openReport(reportUrl, currentTmPeriod, true);
-                        }, 2000);
-                    } else {
-                        // 接口调用失败，仍然打开报告，但可以记录错误
-                        console.log(reportUrl);
-                        console.log('记录操作日志失败:', err);
-                        // 重置时间显示文字
-                        updateTimeDisplayText('选择生成报告时间');
-                        selectedTmPeriod = '';
-                        pendingTmPeriod = '';
-                        // 刷新左侧列表数据
-                        if (vm && vm.getPayfeeUseLog) {
-                            vm.getPayfeeUseLog();
-                        }
-                        // 延时2秒后打开报告（点击立即生成，需要减次数）
-                        setTimeout(function() {
-                            openReport(reportUrl, currentTmPeriod, true);
-                        }, 2000);
-                    }
-            });
-        }
-
-        // 打开报告的函数
-        function openReport(reportUrl, tmPeriod, shouldDecreaseCount) {
-            // 先关闭之前打开的frame（如果存在）
-            api.closeFrame({
-                name: 'report-frame'
-            });
-            
-            // 隐藏选择面板，显示报告容器
             var selectPanel = document.getElementById('selectPanel');
             var reportContainer = document.getElementById('reportContainer');
             selectPanel.classList.add('hidden');
             reportContainer.classList.add('show');
 
-            // 移除按钮的active状态
-            var generateBtn = document.querySelector('.generate-report-btn');
-            if (generateBtn) {
-                generateBtn.classList.remove('active');
-            }
-
-            // 只有点击立即生成按钮时才减次数
             if (shouldDecreaseCount && remainingCount > 0) {
                 remainingCount--;
                 updateRemainingCountDisplay();
             }
 
-            // 如果提供了tmPeriod，查找并设置匹配的列表项为点击态
-            // 使用setTimeout确保列表数据已刷新
-            if (tmPeriod && vm) {
-                setTimeout(function() {
-                    if (vm.reportListData) {
-                        var matchedIndex = -1;
-                        for (var i = 0; i < vm.reportListData.length; i++) {
-                            if (vm.reportListData[i].data === tmPeriod) {
-                                matchedIndex = i;
-                                break;
-                            }
-                        }
-                        if (matchedIndex !== -1) {
-                            vm.selectedIndex = matchedIndex;
-                        }
-                    }
-                }, 100);
-            }
+            // --- 核心修改部分 ---
+            // 获取容器位置
+            var rect = document.querySelector('.right-content').getBoundingClientRect();
 
-            // 计算右侧区域的rect（让frame完全在右侧卡片内部）
-            var headerHeight = 56;
-            var contentWrapperPaddingTop = 12;
-            var contentWrapperPaddingRight = 12;
-            var gap = 12;
-            
-            // 获取右侧卡片的实际DOM元素来计算宽度和位置
-            var rightContent = document.querySelector('.right-content');
-            var rightX, rightWidth, rightHeight;
-            
-            if (rightContent) {
-                // 使用实际DOM元素的宽度和位置，确保完全一致
-                var rect = rightContent.getBoundingClientRect();
-                rightX = Math.round(rect.left);
-                rightWidth = Math.round(rect.width);
-            } else {
-                // 备用计算方式
-                var leftWidth = Math.floor((api.winWidth - contentWrapperPaddingRight - gap) * 0.3);
-                rightX = leftWidth + gap;
-                rightWidth = api.winWidth - contentWrapperPaddingRight - gap - leftWidth;
-            }
-            
-            // 计算高度：和左侧列表高度一致（content-wrapper的高度）
-            var contentWrapperHeight = api.winHeight - headerHeight - contentWrapperPaddingTop;
-            rightHeight = contentWrapperHeight;
+            // 设置一个顶部的偏移量，确保不遮挡 Tab
+            // 你的 Tab 高度大约是 40px，且向上偏移了 15px
+            // 建议向下偏移 30-40px 以露出完整的 Tab 按钮
+            var topOffset = 35;
 
-            // 在右侧区域打开外部链接，frame完全在右侧卡片内部
+            var frameName = currentTab === 'xueqing' ? xueqingFrameName : zhenduanFrameName;
+            console.log('[openReport] currentTab=' + currentTab + ', frameName=' + frameName + ', url=' + url);
             api.openFrame({
-                name: 'report-frame',
-                url: reportUrl,
+                name: frameName,
+                url: url,
                 rect: {
-                    x: rightX,
-                    y: headerHeight + contentWrapperPaddingTop,
-                    w: rightWidth,
-                    h: rightHeight
+                    x: Math.round(rect.left),
+                    y: Math.round(rect.top) + topOffset, // 纵坐标向下推
+                    w: Math.round(rect.width),
+                    h: Math.round(rect.height) - topOffset // 高度相应减小，防止超出底部
+                },
+                pageParam: {
+                    timePeriod: tmPeriod,
+                    subjectXkid: subjectXkid || ''
                 },
                 bounces: false,
                 useWKWebView: true,
-                allowEdit: false,
                 vScrollBarEnabled: true,
-                hScrollBarEnabled: true
+                callback: function (ret) {
+                    // frame 页面加载完成后回调（h5 报告渲染完 / first_start.html 渲染完）
+                    if (ret && ret.eventType === 'load' && typeof onLoaded === 'function') {
+                        onLoaded();
+                    }
+                }
             });
         }
 
+        // --- 其他辅助函数 (保持原样) ---
+        function getRemainingCount() {
+            apiObj.SetAuthToken($api.getStorage('token'));
+            var reqParam = { uid: $api.getStorage('uid'), type: 'test_report', schoolid: $api.getStorage('schoolid') };
+            console.log('[API GetPayfeeCountByType Request]:', JSON.stringify(reqParam));
+            apiObj.Get(UrlRouter.GetPayfeeCountByType, {
+                values: reqParam
+            }, function (ret) {
+                console.log('[API GetPayfeeCountByType Response]:', JSON.stringify(ret));
+                if (ret && ret.ret === 0) {
+                    var data = ret.data || {};
 
+                    disabled = data.disabled || false;
+                    card_type = data.card_type || '';
+                    card_id = data.card_id || null;
+                    present_remain = data.present_remain || 0;
+                    point_remain = data.point_remain || 0;
+                    points_per_use = data.points_per_use || 0;
 
+                    // 根据 card_type 计算剩余次数
+                    if (card_type === 'school') {
+                        remainingCount = data.count || 0;
+                        vm.rawCount = data.count || 0;
+                    } else if (card_type === 'present') {
+                        remainingCount = present_remain;
+                        vm.rawCount=data.count || 0
+                    } else if (card_type === 'point') {
+                        remainingCount = point_remain > 0 ? Math.floor(point_remain / points_per_use) : 0;
+                        vm.rawCount=data.count || 0
+                    } else {
+                        remainingCount = 0;
+                        vm.rawCount=data.count || 0
+                    }
+
+                    // card_type === 'point' 时，updateHeaderDisplay 已完整渲染点数余额，不再调用 updateRemainingCountDisplay 覆盖
+                    if (card_type !== 'point') {
+                        updateRemainingCountDisplay();
+                    }
+                    updateHeaderDisplay();
+                }
+            });
+        }
+
+        function updateRemainingCountDisplay() {
+            var el = document.getElementById('remainingCount');
+            if (!el) return;
+
+            // 根据 card_type 显示不同的信息
+            var displayText = '';
+            if (disabled) {
+                displayText = '已禁用';
+            } else if (card_type === 'school') {
+                displayText = remainingCount + '次';
+            } else if (card_type === 'present') {
+                displayText = remainingCount + '次';
+            } else if (card_type === 'point') {
+                displayText = point_remain + ' 点数';
+            } else {
+                displayText = '--';
+            }
+
+            el.textContent = displayText;
+            if (disabled) {
+                el.className = 'count-text no-count';
+            } else {
+                el.className = remainingCount > 0 ? 'count-text has-count' : 'count-text no-count';
+            }
+        }
+
+        // 获取VIP状态
+        function getVipStatus() {
+            apiObj.SetAuthToken($api.getStorage('token'));
+            var reqParam = {
+                uid: $api.getStorage('uid'),
+                type: 'diagnosis'
+            };
+            console.log('[API GetGoodsVipStatus Request]:', JSON.stringify(reqParam));
+            apiObj.Get(UrlRouter.GetGoodsVipStatus, {
+                values: reqParam
+            }, function (ret) {
+                console.log('[API GetGoodsVipStatus Response]:', JSON.stringify(ret));
+                if (ret && ret.ret === 0) {
+                    vip_status = ret.data.status || 0;
+                    // 获取diagnosis专区VIP状态
+                    if (ret.data.vip_by_category && ret.data.vip_by_category.diagnosis) {
+                        diagnosis_vip_status = ret.data.vip_by_category.diagnosis.is_vip || false;
+                    }
+                }
+            });
+        }
+
+        // 更新头部显示模式
+        function updateHeaderDisplay() {
+            var headerRight = document.querySelector('.header-right');
+            if (!headerRight) return;
+
+            if (disabled) {
+                headerRight.innerHTML = '<div class="remaining-count">功能已禁用</div>';
+            } else if (card_type === 'point') {
+                headerRight.innerHTML = '<div class="remaining-count">' +
+                    '<span style="color:#666;font-size:12px;">点数余额: <span class="count-text" id="remainingCount">' + point_remain + '</span></span>' +
+                    '<span style="color:#999;font-size:12px;margin-left:12px;">每次消耗: ' + points_per_use + '点数</span>' +
+                    '</div>';
+            } else {
+                headerRight.innerHTML = '<div class="remaining-count">' +
+                    '剩余生成次数：<span class="count-text" id="remainingCount">--</span>' +
+                    '</div>';
+                updateRemainingCountDisplay();
+            }
+        }
+
+        function showGeneratePanel() {
+            api.closeFrame({ name: xueqingFrameName });
+            api.closeFrame({ name: zhenduanFrameName });
+            document.getElementById('selectPanel').classList.remove('hidden');
+            document.getElementById('reportContainer').classList.remove('show');
+            document.getElementById('headerTabs').style.display = 'none';
+            if (vm) vm.selectedIndex = -1;
+            document.querySelector('.generate-report-btn').classList.add('active');
+        }
+
+        function selectTimeRange() {
+            var xd = (vm && vm.currentXd) || '';
+            api.openFrame({
+                name: 'date-picker',
+                url: 'date-picker.html',
+                rect: { x: 0, y: 0, w: api.winWidth, h: api.winHeight },
+                pageParam: {
+                    subject: selectedSubject || '',
+                    xd: xd || ''
+                }
+            });
+        }
+
+        function generateReport() {
+            // 检查功能是否被禁用
+            if (disabled) {
+                api.toast({ msg: '该功能已禁用', location: 'middle' });
+                return;
+            }
+            // 情况1：无订阅 + 无足够抵扣点数
+            if (!diagnosis_vip_status && remainingCount <= 0) {
+                var tipsTitle = document.getElementById('tipsModalTitle');
+                var tipsDesc = document.getElementById('tipsModalDesc');
+                var okBtn = document.getElementById('tipsModalOkBtn');
+                var cancelBtn = document.getElementById('tipsModalCancelBtn');
+                if (tipsTitle) tipsTitle.textContent = '暂无诊断提升可用次数';
+                if (tipsDesc) tipsDesc.textContent = '您可提醒家长前往「12xue生活」App 订阅诊断提升会员，解锁对应功能与使用次数。';
+                if (okBtn) okBtn.textContent = '通知家长';
+                if (cancelBtn) cancelBtn.textContent = '取消';
+                document.getElementById('tipsModal').style.display = 'flex';
+                return;
+            }
+
+            // 情况2：已订阅 + 订阅次数用尽(仅school类型) + 账户有点数
+            // present类型应该看present_remain，只有present_remain用完才降级到点数
+            if (diagnosis_vip_status && card_type === 'point' && vm.rawCount <= 0 && point_remain >= points_per_use) {
+                console.log('情况2')
+                var tipsTitle = document.getElementById('tipsModalTitle');
+                var tipsDesc = document.getElementById('tipsModalDesc');
+                var okBtn = document.getElementById('tipsModalOkBtn');
+                var cancelBtn = document.getElementById('tipsModalCancelBtn');
+                if (tipsTitle) tipsTitle.textContent = '诊断提升次数已用完';
+                if (tipsDesc) tipsDesc.innerHTML = '您当前订阅权益内的诊断提升生成次数已用完。如需继续生成内容，可消耗 AI 功能点数，本次生成将扣除 <span>' + points_per_use + '</span> 点。';
+                if (okBtn) okBtn.textContent = '确认生成';
+                if (cancelBtn) cancelBtn.textContent = '取消';
+                document.getElementById('tipsModal').style.display = 'flex';
+                return;
+            }
+
+            if (card_type === 'school') {
+                // school 类型：count 为 0 则需要购买
+                if (remainingCount <= 0) {
+                    api.openFrame({
+                        name: 'purchase',
+                        url: '../study/frame-number-exhausted.html'
+                    })
+                    return;
+                }
+            } else if (card_type === 'present') {
+                // present 类型：显示 present_remain 次数
+                if (remainingCount <= 0) {
+                    api.openFrame({
+                        name: 'purchase',
+                        url: '../study/frame-number-exhausted.html'
+                    })
+                    return;
+                }
+            } else if (card_type === 'point') {
+                // point 类型：显示 point_remain 和 points_per_use
+                if (point_remain < points_per_use) {
+                    api.openFrame({
+                        name: 'purchase',
+                        url: '../study/frame-number-exhausted.html'
+                    })
+                    return;
+                }
+            } else {
+                api.toast({ msg: '暂无可用的计费方式', location: 'middle' });
+                return;
+            }
+
+            var timeText = getTimeDisplayText();
+            if (!selectedTmPeriod || timeText === '选择生成报告时间') {
+                api.toast({ msg: '请先选择时间范围', location: 'middle' });
+                return;
+            }
+
+            // 检查是否已存在相同时间段 + 相同学科的报告（兼容带横线 / 不带横线两种格式）
+            if (vm && vm.reportListData && vm.reportListData.length > 0) {
+                var compactSelected = (selectedTmPeriod || '').replace(/-/g, '');
+                var selXkid = selectedSubjectXkid || '';
+                var exists = vm.reportListData.some(function (item) {
+                    var sameTm = ((item.data || '').replace(/-/g, '')) === compactSelected;
+                    if (!sameTm) return false;
+                    // 同一时间段：科目也一致才算重复（允许同时间不同学科）
+                    var itemXkid = item.subjectXkid || '';
+                    if (!selXkid || !itemXkid) {
+                        // 任一端拿不到 xkid，回退到按时间段判断（保留旧行为，防止漏判）
+                        return true;
+                    }
+                    return itemXkid === selXkid;
+                });
+                if (exists) {
+                    api.toast({ msg: '该时间段该学科的报告已存在，请勿重复生成', location: 'middle' });
+                    return;
+                }
+            }
+
+            // 检查是否已选择学科
+            if (!selectedSubjectXkid || !selectedSubject) {
+                api.toast({ msg: '请先选择学科', location: 'middle' });
+                return;
+            }
+
+            // 根据 card_type 判断次数
+            pendingTmPeriod = selectedTmPeriod;
+
+            // 构建消耗提示
+            var consumeText = '';
+            var modal = document.getElementById('confirmModal');
+            var modalTitleEl = document.getElementById('confirmTimeRange');
+            var descEl = document.getElementById('confirmModalDesc');
+            var confirmRemainingCountEl = document.getElementById('confirmRemainingCount');
+            var okBtn = document.querySelector('.confirm-btn-ok');
+            var cancelBtn = document.querySelector('.confirm-btn-cancel');
+
+            if (card_type === 'school') {
+                consumeText = '将消耗 1 次生成次数';
+            } else if (card_type === 'present') {
+                consumeText = '本次生成将扣除1 次生成次数';
+            } else if (card_type === 'point') {
+                consumeText = '将消耗 ' + points_per_use + ' 点数';
+            }
+
+            if (modalTitleEl) modalTitleEl.textContent = timeText;
+            if (confirmRemainingCountEl) confirmRemainingCountEl.textContent = card_type === 'point' ? (point_remain + ' 点') : (card_type === 'present' ? present_remain + ' 次' : remainingCount + ' 次');
+            if (descEl) {
+                descEl.innerHTML = consumeText + '，' +
+                    (card_type === 'point' ? ('您还有 ' + point_remain + ' 点数') : (card_type === 'present' ? ('您还有 ' + present_remain + ' 次') : ('您还有 ' + remainingCount + ' 次生成次数'))) +
+                    '，是否生成?';
+            }
+            if (okBtn) okBtn.textContent = '是';
+            if (cancelBtn) cancelBtn.textContent = '否';
+
+            // 检查是否勾选"不再提醒"
+            if ($api.getStorage('diagnosis_confirm_no_prompt')) {
+                confirmGenerate();
+                return;
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').style.display = 'none';
+        }
+
+        function closeTipsModal() {
+            document.getElementById('tipsModal').style.display = 'none';
+        }
+
+        async function tipsModalOk() {
+            closeTipsModal();
+            var tipsTitle = document.getElementById('tipsModalTitle');
+            var title = tipsTitle ? tipsTitle.textContent : '';
+
+            // 点击"通知家长"时触发推送
+            if (title === '暂无诊断提升可用次数') {
+                var canNotify = await hasBoundParent();
+                if (!canNotify) {
+                    api.toast({ msg: '暂无绑定家长,请家长绑定后再通知', location: 'middle' });
+                    return;
+                }
+                if ($api.getStorage(notifyParentStorageKey) === getTodayDateKey()) {
+                    api.toast({ msg: '今日已通知过家长', location: 'middle' });
+                    return;
+                }
+                var token = $api.getStorage('token');
+                apiObj.SetAuthToken(token);
+                var reqParam = {
+                    Source: source,
+                    Version: version,
+                    Token: token
+                };
+                console.log('[API PostJpushDiagnosisunlock Request]:', JSON.stringify(reqParam));
+                apiObj.Post(UrlRouter.PostJpushDiagnosisunlock, {
+                    values: reqParam
+                }, function(ret, err) {
+                    console.log('[API PostJpushDiagnosisunlock Response]:', JSON.stringify(ret), 'Error:', JSON.stringify(err));
+                    if (ret && ret.ret === 0) {
+                        $api.setStorage(notifyParentStorageKey, getTodayDateKey());
+                        api.toast({ msg: '已通知家长', location: 'middle' });
+                    } else {
+                        api.toast({ msg: (ret && ret.msg) || '通知失败', location: 'middle' });
+                        console.log('diagnosis-unlock error:', err);
+                    }
+                });
+                return;
+            }
+
+            var timeText = getTimeDisplayText();
+            if (!selectedTmPeriod || timeText === '选择生成报告时间') {
+                api.toast({ msg: '请先选择时间范围', location: 'middle' });
+                return;
+            }
+            if (!selectedSubjectXkid || !selectedSubject) {
+                api.toast({ msg: '请先选择学科', location: 'middle' });
+                return;
+            }
+
+            pendingTmPeriod = selectedTmPeriod;
+            confirmGenerate();
+        }
+
+        function confirmGenerate() {
+            var tm = pendingTmPeriod;
+            closeConfirmModal();
+
+            // 保存"不再提醒"选项
+            var chk = document.getElementById('confirmNoPrompt');
+            if (chk && chk.checked) {
+                $api.setStorage('diagnosis_confirm_no_prompt', true);
+            }
+
+            // 隐藏 selectPanel，显示 report-container 并显示全屏加载动画
+            var selectPanel = document.getElementById('selectPanel');
+            var reportContainer = document.getElementById('reportContainer');
+            var loadingOverlay = document.getElementById('loadingOverlay');
+
+            selectPanel.classList.add('hidden');
+            reportContainer.classList.add('show');
+            loadingOverlay.classList.remove('hidden');
+
+            // 先检查数据是否为空
+            checkReportData(tm);
+        }
+
+        // 检查报告数据
+        function checkReportData(timeStr) {
+            var uid = $api.getStorage('uid');
+            var schoolId = $api.getStorage('schoolid');
+            var token = $api.getStorage('token');
+
+            apiObj.SetAuthToken(token);
+            var reqParam = {
+                schoolid: schoolId,
+                uid: uid,
+                start_time: timeStr.split('_')[0],
+                end_time: timeStr.split('_')[1],
+                type: 'enhance',
+                xkid: selectedSubjectXkid || ''
+            };
+            console.log('[API WrongPonit Request]:', JSON.stringify(reqParam));
+            apiObj.Get(UrlRouter.WrongPonit, {
+                values: reqParam
+            }, function (ret) {
+                console.log('[API WrongPonit Response Success]:', JSON.stringify(ret));
+                // 隐藏加载动画
+                document.getElementById('loadingOverlay').classList.add('hidden');          // 数据有内容，执行生成逻辑
+                executeGenerate(timeStr);
+            }, function (err) {
+                console.log('[API WrongPonit Response Error]:', JSON.stringify(err));
+                // 请求失败，隐藏加载动画
+                document.getElementById('loadingOverlay').classList.add('hidden');
+                api.toast({ msg: '请求失败，请重试', location: 'middle' });
+                setTimeout(function () {
+                    showGeneratePanel();
+                }, 1500);
+            });
+        }
+
+        // 执行生成操作
+        function executeGenerate(tm) {
+            // 记录操作日志
+            console.log(tm)
+            apiObj.SetAuthToken($api.getStorage('token'));
+            var reqParam = {
+                uid: $api.getStorage('uid'),
+                schoolid: $api.getStorage('schoolid'),
+                type: 'test_report',
+                card_type: card_type,
+                card_id: card_id,
+                count: card_type === 'point' ? points_per_use : remainingCount,
+                data: tm,
+                subjectXkid: selectedSubjectXkid || ''
+            };
+            console.log('[API PostPayfeeOperationLog Request]:', JSON.stringify(reqParam));
+            apiObj.Post(UrlRouter.PostPayfeeOperationLog, {
+                values: reqParam
+            }, function (ret) {
+                console.log('[API PostPayfeeOperationLog Response]:', JSON.stringify(ret));
+                updateTimeDisplayText('选择生成报告时间');
+
+                // 根据 card_type 扣减对应的值
+                if (card_type === 'school' || card_type === 'present') {
+                    remainingCount--;
+                    updateRemainingCountDisplay();
+                } else if (card_type === 'point') {
+                    point_remain = Math.max(0, point_remain - points_per_use);
+                    remainingCount = point_remain > 0 ? Math.floor(point_remain / points_per_use) : 0;
+                    updateHeaderDisplay();
+                }
+
+                // 生成后默认跳转到学情诊断tab，并自动选中刚生成的报告
+                setTimeout(function () {
+                    // 确保切换到学情诊断tab
+                    currentTab = 'xueqing';
+                    document.getElementById('tabXueqing').classList.add('active');
+                    document.getElementById('tabZhenduan').classList.remove('active');
+                    document.getElementById('headerTabs').style.display = 'flex';
+
+                    // 乐观插入：直接把刚生成的报告作为一项插入到列表最前面，并选中它
+                    // 不依赖接口刷新是否及时，避免落到兜底"第一条"
+                    console.log('[executeGenerate] 准备乐观插入, tm=' + tm + ', selectedSubjectXkid=' + selectedSubjectXkid + ', selectedSubject=' + selectedSubject);
+                    if (vm) {
+                        var compactTm = (tm || '').replace(/-/g, '');
+                        var newItem = {
+                            data: tm,
+                            reportNo: '',
+                            subjectXkid: selectedSubjectXkid || '',
+                            subjectName: selectedSubject || '',
+                            startDate: '',
+                            endDate: '',
+                            createdAt: '',
+                            status: 0 // 占位/生成中
+                        };
+
+                        // 去掉已有的同 tm + 同学科项，避免重复
+                        var list = vm.reportListData || [];
+                        console.log('[executeGenerate] 插入前列表长度=' + list.length);
+                        var filtered = list.filter(function (it) {
+                            var sameTm = ((it.data || '').replace(/-/g, '')) === compactTm;
+                            var sameXkid = (it.subjectXkid || '') === (selectedSubjectXkid || '');
+                            return !(sameTm && sameXkid);
+                        });
+                        console.log('[executeGenerate] 过滤后长度=' + filtered.length + ', 新项=' + JSON.stringify(newItem));
+                        vm.reportListData = [newItem].concat(filtered);
+                        vm.selectedIndex = 0;
+                        console.log('[executeGenerate] 插入后列表长度=' + vm.reportListData.length + ', selectedIndex=' + vm.selectedIndex);
+
+                        // 用 $nextTick 确保 Vue DOM 更新完成后再打开报告，避免样式闪烁
+                        vm.$nextTick(function () {
+                            // 滚动到顶部
+                            var listContainer = document.querySelector('.list-container');
+                            if (listContainer) listContainer.scrollTop = 0;
+
+                            // 打印当前 DOM 状态，确认第一个 .list-item 是否有 active
+                            var firstItem = listContainer && listContainer.querySelector('.list-item');
+                            var activeItem = listContainer && listContainer.querySelector('.list-item.active');
+                            console.log('[executeGenerate] nextTick 后 - 第一个 item.className=' + (firstItem && firstItem.className) +
+                                ', active item 数量=' + (listContainer ? listContainer.querySelectorAll('.list-item.active').length : 0));
+
+                            openReport(buildReportUrl(tm, selectedSubjectXkid), tm, false, selectedSubjectXkid);
+                            console.log('[executeGenerate] 已调用 openReport, url=' + buildReportUrl(tm, selectedSubjectXkid));
+                        });
+                    } else {
+                        console.warn('[executeGenerate] vm 不存在, 直接打开报告');
+                        openReport(buildReportUrl(tm, selectedSubjectXkid), tm, false, selectedSubjectXkid);
+                    }
+                }, 100);
+            });
+        }
     </script>
 
 </body>

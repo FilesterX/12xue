@@ -44,7 +44,10 @@
             param = {
                 kcid: api.pageParam.kcid,
                 bjid: api.pageParam.bjid,
-                schoolid: api.pageParam.schoolid
+                schoolid: api.pageParam.schoolid,
+                xkname: api.pageParam.xkname,
+                dyname: api.pageParam.dyname,
+                jiename: api.pageParam.jiename
             }
         }
 
@@ -74,6 +77,7 @@
         api.sendEvent({
             name: 'sxjylba'
         });
+       
         api.closeWin();
     }
 </script>

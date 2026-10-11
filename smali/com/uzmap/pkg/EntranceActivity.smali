@@ -1,9 +1,6 @@
 .class public final Lcom/uzmap/pkg/EntranceActivity;
 .super Lcom/uzmap/pkg/uzcore/UZAppActivity;
-
-
-# static fields
-.field static a:Ljava/lang/String; = "Decompile Is A Stupid Behavior"
+.source "SourceFile"
 
 
 # direct methods
@@ -16,6 +13,7 @@
 .method public constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;-><init>()V
 
     return-void
@@ -40,6 +38,7 @@
 .method protected onCreate(Landroid/os/Bundle;)V
     .locals 0
 
+    .line 1
     invoke-super {p0, p1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->onCreate(Landroid/os/Bundle;)V
 
     return-void

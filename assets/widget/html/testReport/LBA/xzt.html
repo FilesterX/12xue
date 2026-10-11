@@ -146,6 +146,8 @@
 <script type="text/javascript" src="../../../script/jquery-1.11.3.min.js"></script>
 <script type="text/javascript" src="../../../script/vue.js"></script>
 <script type="text/javascript" src="../../../script/html2canvas.js"></script>
+<script type="text/javascript" src="../../../script/payfeeQuotaHelper.js"></script>
+<script type="text/javascript" src="../../../script/errorNotebookPointConfirm.js"></script>
 <script>
     const TYPE_ONLINE = 1;
     const TYPE_OFFLINE = 2;
@@ -181,6 +183,27 @@
         vm.current_page = api.pageParam.index;///////
         //按钮状态监听
 
+
+        api.addEventListener({
+            name: 'onTopIndexChange'
+        }, function (ret, err) {
+            var sendIndex = ret.value.index;
+            vm.totalCount--;
+            if (sendIndex > vm.totalCount) {
+                vm.index = vm.totalCount;
+            } else {
+                vm.index = sendIndex;
+            }
+            vm.getInfo(vm.index);
+        });
+
+        // 监听点数确认弹窗返回的最新余额数据
+        api.addEventListener({ name: 'error_notebook_point_confirm' }, function(ret) {
+            console.log(JSON.stringify(ret))
+            if (ret && ret.value && ret.value.latestQuota) {
+                $api.setStorage('aiAnalysis', ret.value.latestQuota);
+            }
+        });
 
         document.getElementById('leftedit_btn_checkanswer_src').addEventListener('touchstart', function () {
             document.getElementById('leftedit_btn_checkanswer_src').src = "../../../image/check_answer_down.png";
@@ -561,42 +584,26 @@
                     return outTime;
                 },
                 PostAIBtn: async function () {
+                    if(api.pageParam.aiAnalysisAbandon == 1){
+                        alert(api.pageParam.aiAnalysisTsc || '您已被禁用该AI功能~');
+                        return;
+                    }
                     if (vm.data.tx == 'tdjh') {
                         api.toast({
                             msg: '听力题暂不支持AI解析'
                         })
                         return;
                     }
-                    const aiAnalysis = $api.getStorage('aiAnalysis');
-
-                    const ret = await new Promise((resolve, reject) => {
-                        apiObj.Header({ 'Content-Type': 'application/json' }).Post(UrlRouter.PostPayfeeOperationLog, {
-                            body: $api.jsonToStr({
-                                schoolid: $api.getStorage('schoolid'),
-                                type: 'ai_analysis',
-                                resource_id: vm.data.xtid,
-                                count: aiAnalysis.count,
-                                card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null,
-                                ...(aiAnalysis.card_id !== undefined && { card_id: aiAnalysis.card_id }),
-                            })
-                        }, function (ret, err) {
-                            if (ret) {
-
-                               
-                                    api.sendEvent({
-                                        name: 'aiAnalysisReduce'
-                                    });
-                                
-                                resolve(ret);
-                            } else {
-                                reject(err);
-                            }
-                        })
-                    });
-                    if ((aiAnalysis.count <= 0 && ret.ret === 0 && ret.data === 'nonumber') || ret.ret === -1) {
+                    const aiAnalysis = $api.getStorage('aiAnalysis') || {};
+                    if (payfeeQuotaHelper.isDisabled(aiAnalysis)) {
+                        alert((aiAnalysis.info || api.pageParam.aiAnalysisTsc) || '您已被禁用该AI功能~');
+                        return;
+                    }
+                    if (payfeeQuotaHelper.exhausted(aiAnalysis)) {
+                        var _aiExMsg = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
                         if ($api.getStorage('upgradeQRCode') === '1') {
                             api.toast({
-                                msg: '本月剩余AI解析次数已耗尽',
+                                msg: _aiExMsg,
                                 duration: 2000,
                                 location: 'bottom'
                             });
@@ -606,65 +613,114 @@
                                 url: '../../study/frame-number-exhausted.html',
                             })
                         }
-                        return
+                        return;
                     }
-
-                    if (ret.ret === 0 && ret.data === '') {
-
-                        api.execScript({
-                            name: 'win_error_detail_new',
-                            script: 'postAIjxNum();'
+                    var runAiAnalysisDeduction = async function () {
+                        const ret = await new Promise((resolve, reject) => {
+                            apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostPayfeeOperationLog, {
+                                body: $api.jsonToStr({
+                                    schoolid: $api.getStorage('schoolid'),
+                                    type: 'ai_analysis',
+                                    resource_id: vm.data.xtid,
+                                    count: payfeeQuotaHelper.operationCount(aiAnalysis),
+                                    card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null,
+                                    ...(aiAnalysis.card_id !== undefined && {card_id: aiAnalysis.card_id}),
+                                })
+                            }, function (ret, err) {
+                                if (ret) {
+                                    resolve(ret);
+                                } else {
+                                    reject(err);
+                                }
+                            })
                         });
-                    }
-                    api.showProgress({
-                        title: '正在请求AI',
-                        text: '请稍后...',
-                        modal: true
-                    });
-                    const tgContent = document.querySelector('.tg_content');
-                    const needPics = document.querySelectorAll('.needpic');
-                    const allElements = [tgContent, ...needPics];
-                    const imageUrls = [];
-                    let processedCount = 0;
-                    // 处理每个元素的截图
-                    allElements.forEach((element, index) => {
-                        if (!element) return;
-                        html2canvas(element, {
-                            backgroundColor: '#ffffff',
-                            scale: 2,
-                            useCORS: true
-                        }).then(canvas => {
-                            const imgUrl = canvas.toDataURL('image/png');
-                            // 保存图片到相册    
-                            imageUrls[index] = imgUrl;
-                            processedCount++;
-                            // 当所有图片都处理完成时
-                            if (processedCount == allElements.length) {
-                                api.hideProgress();
-                                api.openFrame({
-                                    name: 'frame_liushi',
-                                    url: '../../study/newHomework/frame_liushi.html',
-                                    rect: {
-                                        x: 0,
-                                        y: 0,
-                                        w: 'auto',
-                                        h: api.winHeight
-                                    },
-                                    pageParam: {
-                                        xtid: vm.data.xtid,
-                                        imagePaths: imageUrls
-                                    },
-                                    bounces: false
+                        if ((ret.ret === 0 && ret.data === 'subsection') || ret.ret === -1) {
+                            var _aiExMsgPost = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
+                            if ($api.getStorage('upgradeQRCode') === '1') {
+                                api.toast({
+                                    msg: _aiExMsgPost,
+                                    duration: 2000,
+                                    location: 'bottom'
                                 });
+                            } else {
+                                api.openFrame({
+                                    name: 'frame-number-exhausted',
+                                    url: '../../study/frame-number-exhausted.html',
+                                })
                             }
-                        }).catch(error => {
-                            api.toast({
-                                msg: '截图失败：' + error,
-                                duration: 2000,
-                                location: 'bottom'
+                            return;
+                        }
+
+                        if (ret.ret === 0 && ret.data === '') {
+                            const updated = payfeeQuotaHelper.consumeOne(aiAnalysis);
+                            $api.setStorage('aiAnalysis', updated);
+                            api.sendEvent({ name: 'aiAnalysisReduce' });
+                            api.execScript({
+                                name: 'win_question_detail',
+                                script: 'postAIjxNum();'
+                            });
+                        }
+                        api.showProgress({
+                            title: '正在请求AI',
+                            text: '请稍后...',
+                            modal: true
+                        });
+                        const tgContent = document.querySelector('.tg_content');
+                        const needPics = document.querySelectorAll('.needpic');
+                        const allElements = [tgContent, ...needPics];
+                        const imageUrls = [];
+                        let processedCount = 0;
+                        allElements.forEach((element, index) => {
+                            if (!element) return;
+                            html2canvas(element, {
+                                backgroundColor: '#ffffff',
+                                scale: 2,
+                                useCORS: true
+                            }).then(canvas => {
+                                const imgUrl = canvas.toDataURL('image/png');
+                                imageUrls[index] = imgUrl;
+                                processedCount++;
+                                if (processedCount == allElements.length) {
+                                    api.hideProgress();
+                                    api.openFrame({
+                                        name: 'frame_liushi',
+                                        url: '../../study/newHomework/frame_liushi.html',
+                                        rect: {
+                                            x: 0,
+                                            y: 0,
+                                            w: 'auto',
+                                            h: api.winHeight
+                                        },
+                                        pageParam: {
+                                            xtid: vm.data.xtid,
+                                            imagePaths: imageUrls
+                                        },
+                                        bounces: false
+                                    });
+                                }
+                            }).catch(error => {
+                                api.hideProgress();
+                                api.toast({
+                                    msg: '截图失败：' + error,
+                                    duration: 2000,
+                                    location: 'bottom'
+                                });
                             });
                         });
-                    });
+                    };
+                    if (typeof errorNotebookPointConfirm !== 'undefined' && errorNotebookPointConfirm.needsPointConfirm(aiAnalysis)) {
+                        errorNotebookPointConfirm.request({
+                            noPromptScope: 'LBA',
+                            action: 'ai_analysis',
+                            quota: aiAnalysis,
+                            frameUrl: '../../study/errorNewEx/frame_error_point_confirm.html',
+                            onConfirm: function () {
+                                return runAiAnalysisDeduction();
+                            }
+                        });
+                        return;
+                    }
+                    await runAiAnalysisDeduction();
                 },
             }
         });

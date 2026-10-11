@@ -1,5 +1,6 @@
 .class Lcom/eclipsesource/v8/utils/V8ObjectUtils$ListWrapper;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations
@@ -39,8 +40,10 @@
         }
     .end annotation
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 2
     iput-object p1, p0, Lcom/eclipsesource/v8/utils/V8ObjectUtils$ListWrapper;->list:Ljava/util/List;
 
     return-void
@@ -51,12 +54,14 @@
 .method public equals(Ljava/lang/Object;)Z
     .locals 2
 
+    .line 1
     instance-of v0, p1, Lcom/eclipsesource/v8/utils/V8ObjectUtils$ListWrapper;
 
     const/4 v1, 0x0
 
     if-eqz v0, :cond_0
 
+    .line 2
     check-cast p1, Lcom/eclipsesource/v8/utils/V8ObjectUtils$ListWrapper;
 
     iget-object p1, p1, Lcom/eclipsesource/v8/utils/V8ObjectUtils$ListWrapper;->list:Ljava/util/List;
@@ -76,6 +81,7 @@
 .method public hashCode()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/utils/V8ObjectUtils$ListWrapper;->list:Ljava/util/List;
 
     invoke-static {v0}, Ljava/lang/System;->identityHashCode(Ljava/lang/Object;)I

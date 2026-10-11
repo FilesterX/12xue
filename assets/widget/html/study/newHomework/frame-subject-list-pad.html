@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="utf-8">
-    <meta name="format-detection" content="telephone=no"/>
-    <meta name="format-detection" content="telephone=no"/>
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="format-detection" content="telephone=no" />
     <meta name="viewport"
-          content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"/>
+        content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0" />
     <title>学科列表</title>
-    <link rel="stylesheet" type="text/css" href="../../../css/api.2.0.css"/>
-    <link rel="stylesheet" type="text/css" href="../../../css/aui.2.0.css"/>
+    <link rel="stylesheet" type="text/css" href="../../../css/api.2.0.css" />
+    <link rel="stylesheet" type="text/css" href="../../../css/aui.2.0.css" />
 
     <style>
         [v-cloak] {
@@ -137,13 +138,18 @@
             height: 30px;
             display: none;
         }
+
         .allsub p {
             font-size: 22px;
             height: 22px;
         }
+
         @media only screen and (min-width: 800px) and (max-width: 900px) {
-            .zifbl{ font-size: 0.5rem!important;}
+            .zifbl {
+                font-size: 0.5rem !important;
+            }
         }
+
         .noError {
             display: none;
             width: 100%;
@@ -151,10 +157,12 @@
             text-align: center;
             position: absolute;
         }
+
         .noError img {
             height: auto;
             width: 26%;
         }
+
         .red {
             display: block;
             position: absolute;
@@ -168,28 +176,29 @@
         }
     </style>
 </head>
-<body>
-<div class="content" v-cloak>
-    <div style="width: 30%; margin: 0 auto; padding-top: 12%; text-align: center" v-if="subjects.length==0&&isNull">
-        <img src="../../../image/stuHomePad/noHomework.png" style="width: 100%; max-width: 508px;">
-    </div>
-    <ul v-else class="clearfix">
-        <li v-for="subject in subjects" tapmode @click="openWin(subject)" v-if="subject.name !=undefined">
-            <div class="item"
-                 :style="{background:subjectBackground(subject.name),border:'1px solid'+subjectBorder(subject.name)}">
-                <img :src="'../../../image/stuHomePad/'+subjectImg(subject.name)+'.png'">
 
-                <div class="subject">
-                    <div style="font-size: 0.9rem;color: white" v-text="subject.name"></div>
-                    <div class="zifbl" style="font-size: 0.7rem;margin-top: 20px;color: #effaf3"
-                    >未开始{{subject.wks}}</div>
-                    <div  class="zifbl"  style="font-size: 0.7rem;color: #effaf3" >未提交{{subject.wwc}}</div>
+<body>
+    <div class="content" v-cloak>
+        <div style="width: 30%; margin: 0 auto; padding-top: 12%; text-align: center" v-if="subjects.length==0&&isNull">
+            <img src="../../../image/stuHomePad/noHomework.png" style="width: 100%; max-width: 508px;">
+        </div>
+        <ul v-else class="clearfix">
+            <li v-for="subject in subjects" tapmode @click="openWin(subject)" v-if="subject.name !=undefined">
+                <div class="item"
+                    :style="{background:subjectBackground(subject.name),border:'1px solid'+subjectBorder(subject.name)}">
+                    <img :src="'../../../image/stuHomePad/'+subjectImg(subject.name)+'.png'">
+
+                    <div class="subject">
+                        <div style="font-size: 0.9rem;color: white" v-text="subject.name"></div>
+                        <div class="zifbl" style="font-size: 0.7rem;margin-top: 20px;color: #effaf3">未开始{{subject.wks}}
+                        </div>
+                        <div class="zifbl" style="font-size: 0.7rem;color: #effaf3">未提交{{subject.wwc}}</div>
+                    </div>
+                    <span class="red" v-if="subject.wks != 0 || subject.wwc !=0"></span>
                 </div>
-                <span class="red" v-if="subject.wks != 0 || subject.wwc !=0"></span>
-            </div>
-        </li>
-    </ul>
-</div>
+            </li>
+        </ul>
+    </div>
 </body>
 <script type="text/javascript" src="../../../script/api.js"></script>
 <script type="text/javascript" src="../../../script/12XueApi_SDK.js"></script>
@@ -202,11 +211,11 @@
     var apiObj = new GridOpenApi(UrlDomain, source, version);
     apiObj.SetAuthToken($api.getStorage('token'));
     apiready = function () {
-  
 
-        if($api.getStorage("padType")==='2'){
+
+        if ($api.getStorage("padType") === '2') {
             // 1. 调用函数，它会立即返回一个权限数组
-            const permissions = api.hasPermission({list:['camera','microphone','storage']});
+            const permissions = api.hasPermission({ list: ['camera', 'microphone', 'storage'] });
 
             // 2. 使用 some() 检查这个数组中是否“有任何一个”权限未被授予
             const hasDeniedPermission = permissions.some(p => !p.granted);
@@ -218,7 +227,7 @@
                 getPermission2();//小米家审核
             }
         }
-        else{
+        else {
             checkPermission();
         }
         vm.GetHomeworkXklists();
@@ -231,9 +240,9 @@
     var vm = new Vue({
         el: '.content',
         data: {
-//            subjects: [{"xkid":"1","wks":"7","wwc":"0","name":"化学"},{"xkid":"2887","wks":"39","wwc":"0","name":"英语"},{"xkid":"3599","wks":"7","wwc":"0","name":"生物"},{"xkid":"7348","wks":"9","wwc":"0","name":"思想政治"}] ,
-            subjects:[],
-            isNull:false
+            //            subjects: [{"xkid":"1","wks":"7","wwc":"0","name":"化学"},{"xkid":"2887","wks":"39","wwc":"0","name":"英语"},{"xkid":"3599","wks":"7","wwc":"0","name":"生物"},{"xkid":"7348","wks":"9","wwc":"0","name":"思想政治"}] ,
+            subjects: [],
+            isNull: false
         },
         methods: {
             subjectBackground: function (subject) {
@@ -388,7 +397,7 @@
                 api.openWin({
                     name: 'win-homework-list-pad',
                     url: 'win-homework-list-pad.html',
-                    pageParam: {xkid: subject.xkid, classid: api.pageParam.classids, subjectname: subject.name}
+                    pageParam: { xkid: subject.xkid, classid: api.pageParam.classids, subjectname: subject.name }
                 });
             },
             GetHomeworkXklists: function () {
@@ -410,7 +419,7 @@
                             if (ret.data.length == 0) {
                                 vm.isNull = true;
                             } else {
-//                        GetHomeworkXklists();
+                                //                        GetHomeworkXklists();
 
                                 vm.subjects = ret.data;
                             }
@@ -471,7 +480,7 @@
                     api.requestPermission({
                         list: permissions,
                     }, function (res) {
-                       
+
                         // 5. 再次检查返回的结果，确保所有请求的权限都被授予
                         var allRequestGranted = res.list.every(function (permission) {
                             return permission.granted;

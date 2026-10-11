@@ -1,11 +1,13 @@
 .class public Lcom/deepe/sdk/LoloAppActivity;
 .super Landroid/app/Activity;
+.source "SourceFile"
 
 
 # direct methods
 .method public constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Landroid/app/Activity;-><init>()V
 
     return-void
@@ -16,6 +18,7 @@
 .method public finish()V
     .locals 0
 
+    .line 1
     invoke-super {p0}, Landroid/app/Activity;->finish()V
 
     return-void
@@ -24,6 +27,7 @@
 .method public onConfigurationChanged(Landroid/content/res/Configuration;)V
     .locals 0
 
+    .line 1
     invoke-super {p0, p1}, Landroid/app/Activity;->onConfigurationChanged(Landroid/content/res/Configuration;)V
 
     return-void
@@ -32,6 +36,7 @@
 .method public onCreate(Landroid/os/Bundle;)V
     .locals 0
 
+    .line 1
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
 
     return-void
@@ -40,6 +45,7 @@
 .method protected onDestroy()V
     .locals 0
 
+    .line 1
     invoke-super {p0}, Landroid/app/Activity;->onDestroy()V
 
     return-void

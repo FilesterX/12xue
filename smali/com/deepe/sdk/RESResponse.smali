@@ -1,5 +1,6 @@
 .class public Lcom/deepe/sdk/RESResponse;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # instance fields
@@ -26,6 +27,7 @@
 
     const/4 v0, 0x0
 
+    .line 1
     invoke-direct {p0, v0}, Lcom/deepe/sdk/RESResponse;-><init>(Ljava/io/InputStream;)V
 
     return-void
@@ -34,10 +36,13 @@
 .method public constructor <init>(Ljava/io/InputStream;)V
     .locals 0
 
+    .line 2
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 3
     iput-object p1, p0, Lcom/deepe/sdk/RESResponse;->data:Ljava/io/InputStream;
 
+    .line 4
     new-instance p1, Ljava/util/ArrayList;
 
     invoke-direct {p1}, Ljava/util/ArrayList;-><init>()V
@@ -52,6 +57,7 @@
 .method public addResTag(Ljava/lang/String;)V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/deepe/sdk/RESResponse;->resTags:Ljava/util/List;
 
     invoke-interface {v0, p1}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
@@ -60,6 +66,7 @@
 
     if-nez v0, :cond_0
 
+    .line 2
     iget-object v0, p0, Lcom/deepe/sdk/RESResponse;->resTags:Ljava/util/List;
 
     invoke-interface {v0, p1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
@@ -79,6 +86,7 @@
         }
     .end annotation
 
+    .line 1
     iget-object v0, p0, Lcom/deepe/sdk/RESResponse;->resTags:Ljava/util/List;
 
     return-object v0
@@ -87,6 +95,7 @@
 .method public setData(Ljava/io/InputStream;)V
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/deepe/sdk/RESResponse;->data:Ljava/io/InputStream;
 
     return-void
@@ -95,6 +104,7 @@
 .method public setEncoding(Ljava/lang/String;)V
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/deepe/sdk/RESResponse;->encoding:Ljava/lang/String;
 
     return-void
@@ -103,6 +113,7 @@
 .method public setMimeType(Ljava/lang/String;)V
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/deepe/sdk/RESResponse;->mimeType:Ljava/lang/String;
 
     return-void

@@ -1,5 +1,6 @@
 .class public interface abstract annotation Lcom/uzmap/pkg/uzcore/annotation/UzJavascriptMethod;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Ljava/lang/annotation/Annotation;

@@ -12,9 +12,9 @@
 
 .field public static final FLAVOR:Ljava/lang/String; = ""
 
-.field public static final VERSION_CODE:I = 0x11d
+.field public static final VERSION_CODE:I = 0x137
 
-.field public static final VERSION_NAME:Ljava/lang/String; = "3.7.2"
+.field public static final VERSION_NAME:Ljava/lang/String; = "3.9.0"
 
 
 # direct methods

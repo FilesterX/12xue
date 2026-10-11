@@ -1,5 +1,6 @@
 .class Lcom/apicloud/third/gif/PlaceholderDrawingSurfaceTextureListener;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Landroid/view/TextureView$SurfaceTextureListener;
@@ -13,8 +14,10 @@
 .method constructor <init>(Lcom/apicloud/third/gif/GifTextureView$PlaceholderDrawListener;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 2
     iput-object p1, p0, Lcom/apicloud/third/gif/PlaceholderDrawingSurfaceTextureListener;->mDrawer:Lcom/apicloud/third/gif/GifTextureView$PlaceholderDrawListener;
 
     return-void
@@ -25,22 +28,27 @@
 .method public onSurfaceTextureAvailable(Landroid/graphics/SurfaceTexture;II)V
     .locals 0
 
+    .line 1
     new-instance p2, Landroid/view/Surface;
 
     invoke-direct {p2, p1}, Landroid/view/Surface;-><init>(Landroid/graphics/SurfaceTexture;)V
 
     const/4 p1, 0x0
 
+    .line 2
     invoke-virtual {p2, p1}, Landroid/view/Surface;->lockCanvas(Landroid/graphics/Rect;)Landroid/graphics/Canvas;
 
     move-result-object p1
 
+    .line 3
     iget-object p3, p0, Lcom/apicloud/third/gif/PlaceholderDrawingSurfaceTextureListener;->mDrawer:Lcom/apicloud/third/gif/GifTextureView$PlaceholderDrawListener;
 
     invoke-interface {p3, p1}, Lcom/apicloud/third/gif/GifTextureView$PlaceholderDrawListener;->onDrawPlaceholder(Landroid/graphics/Canvas;)V
 
+    .line 4
     invoke-virtual {p2, p1}, Landroid/view/Surface;->unlockCanvasAndPost(Landroid/graphics/Canvas;)V
 
+    .line 5
     invoke-virtual {p2}, Landroid/view/Surface;->release()V
 
     return-void

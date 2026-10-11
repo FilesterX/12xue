@@ -1,5 +1,6 @@
 .class public interface abstract annotation Lcom/apicloud/third/yoga/annotations/DoNotStripAny;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Ljava/lang/annotation/Annotation;

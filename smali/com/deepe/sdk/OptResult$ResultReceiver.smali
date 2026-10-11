@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/deepe/sdk/OptResult$ResultReceiver;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations

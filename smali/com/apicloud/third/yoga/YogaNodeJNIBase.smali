@@ -1,16 +1,13 @@
 .class public abstract Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 .super Lcom/apicloud/third/yoga/YogaNode;
+.source "SourceFile"
 
 # interfaces
 .implements Ljava/lang/Cloneable;
 
 
 # static fields
-.field private static synthetic $SWITCH_TABLE$com$apicloud$third$yoga$YogaEdge:[I = null
-
 .field private static final BORDER:B = 0x4t
-
-.field private static final DOES_LEGACY_STRETCH_BEHAVIOUR:B = 0x8t
 
 .field private static final HAS_NEW_LAYOUT:B = 0x10t
 
@@ -52,6 +49,8 @@
     .end annotation
 .end field
 
+.field protected mConfig:Lcom/apicloud/third/yoga/YogaConfig;
+
 .field private mData:Ljava/lang/Object;
 
 .field private mHasNewLayout:Z
@@ -66,158 +65,10 @@
 
 
 # direct methods
-.method static synthetic $SWITCH_TABLE$com$apicloud$third$yoga$YogaEdge()[I
-    .locals 3
-
-    sget-object v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->$SWITCH_TABLE$com$apicloud$third$yoga$YogaEdge:[I
-
-    if-eqz v0, :cond_0
-
-    return-object v0
-
-    :cond_0
-    invoke-static {}, Lcom/apicloud/third/yoga/YogaEdge;->values()[Lcom/apicloud/third/yoga/YogaEdge;
-
-    move-result-object v0
-
-    array-length v0, v0
-
-    new-array v0, v0, [I
-
-    :try_start_0
-    sget-object v1, Lcom/apicloud/third/yoga/YogaEdge;->ALL:Lcom/apicloud/third/yoga/YogaEdge;
-
-    invoke-virtual {v1}, Lcom/apicloud/third/yoga/YogaEdge;->ordinal()I
-
-    move-result v1
-
-    const/16 v2, 0x9
-
-    aput v2, v0, v1
-    :try_end_0
-    .catch Ljava/lang/NoSuchFieldError; {:try_start_0 .. :try_end_0} :catch_0
-
-    :catch_0
-    :try_start_1
-    sget-object v1, Lcom/apicloud/third/yoga/YogaEdge;->BOTTOM:Lcom/apicloud/third/yoga/YogaEdge;
-
-    invoke-virtual {v1}, Lcom/apicloud/third/yoga/YogaEdge;->ordinal()I
-
-    move-result v1
-
-    const/4 v2, 0x4
-
-    aput v2, v0, v1
-    :try_end_1
-    .catch Ljava/lang/NoSuchFieldError; {:try_start_1 .. :try_end_1} :catch_1
-
-    :catch_1
-    :try_start_2
-    sget-object v1, Lcom/apicloud/third/yoga/YogaEdge;->END:Lcom/apicloud/third/yoga/YogaEdge;
-
-    invoke-virtual {v1}, Lcom/apicloud/third/yoga/YogaEdge;->ordinal()I
-
-    move-result v1
-
-    const/4 v2, 0x6
-
-    aput v2, v0, v1
-    :try_end_2
-    .catch Ljava/lang/NoSuchFieldError; {:try_start_2 .. :try_end_2} :catch_2
-
-    :catch_2
-    :try_start_3
-    sget-object v1, Lcom/apicloud/third/yoga/YogaEdge;->HORIZONTAL:Lcom/apicloud/third/yoga/YogaEdge;
-
-    invoke-virtual {v1}, Lcom/apicloud/third/yoga/YogaEdge;->ordinal()I
-
-    move-result v1
-
-    const/4 v2, 0x7
-
-    aput v2, v0, v1
-    :try_end_3
-    .catch Ljava/lang/NoSuchFieldError; {:try_start_3 .. :try_end_3} :catch_3
-
-    :catch_3
-    :try_start_4
-    sget-object v1, Lcom/apicloud/third/yoga/YogaEdge;->LEFT:Lcom/apicloud/third/yoga/YogaEdge;
-
-    invoke-virtual {v1}, Lcom/apicloud/third/yoga/YogaEdge;->ordinal()I
-
-    move-result v1
-
-    const/4 v2, 0x1
-
-    aput v2, v0, v1
-    :try_end_4
-    .catch Ljava/lang/NoSuchFieldError; {:try_start_4 .. :try_end_4} :catch_4
-
-    :catch_4
-    :try_start_5
-    sget-object v1, Lcom/apicloud/third/yoga/YogaEdge;->RIGHT:Lcom/apicloud/third/yoga/YogaEdge;
-
-    invoke-virtual {v1}, Lcom/apicloud/third/yoga/YogaEdge;->ordinal()I
-
-    move-result v1
-
-    const/4 v2, 0x3
-
-    aput v2, v0, v1
-    :try_end_5
-    .catch Ljava/lang/NoSuchFieldError; {:try_start_5 .. :try_end_5} :catch_5
-
-    :catch_5
-    :try_start_6
-    sget-object v1, Lcom/apicloud/third/yoga/YogaEdge;->START:Lcom/apicloud/third/yoga/YogaEdge;
-
-    invoke-virtual {v1}, Lcom/apicloud/third/yoga/YogaEdge;->ordinal()I
-
-    move-result v1
-
-    const/4 v2, 0x5
-
-    aput v2, v0, v1
-    :try_end_6
-    .catch Ljava/lang/NoSuchFieldError; {:try_start_6 .. :try_end_6} :catch_6
-
-    :catch_6
-    :try_start_7
-    sget-object v1, Lcom/apicloud/third/yoga/YogaEdge;->TOP:Lcom/apicloud/third/yoga/YogaEdge;
-
-    invoke-virtual {v1}, Lcom/apicloud/third/yoga/YogaEdge;->ordinal()I
-
-    move-result v1
-
-    const/4 v2, 0x2
-
-    aput v2, v0, v1
-    :try_end_7
-    .catch Ljava/lang/NoSuchFieldError; {:try_start_7 .. :try_end_7} :catch_7
-
-    :catch_7
-    :try_start_8
-    sget-object v1, Lcom/apicloud/third/yoga/YogaEdge;->VERTICAL:Lcom/apicloud/third/yoga/YogaEdge;
-
-    invoke-virtual {v1}, Lcom/apicloud/third/yoga/YogaEdge;->ordinal()I
-
-    move-result v1
-
-    const/16 v2, 0x8
-
-    aput v2, v0, v1
-    :try_end_8
-    .catch Ljava/lang/NoSuchFieldError; {:try_start_8 .. :try_end_8} :catch_8
-
-    :catch_8
-    sput-object v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->$SWITCH_TABLE$com$apicloud$third$yoga$YogaEdge:[I
-
-    return-object v0
-.end method
-
 .method constructor <init>()V
     .locals 2
 
+    .line 16
     invoke-static {}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeNewJNI()J
 
     move-result-wide v0
@@ -230,18 +81,22 @@
 .method private constructor <init>(J)V
     .locals 2
 
+    .line 1
     invoke-direct {p0}, Lcom/apicloud/third/yoga/YogaNode;-><init>()V
 
     const/4 v0, 0x0
 
+    .line 2
     iput-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     const/4 v0, 0x0
 
+    .line 5
     iput v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mLayoutDirection:I
 
     const/4 v0, 0x1
 
+    .line 8
     iput-boolean v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mHasNewLayout:Z
 
     const-wide/16 v0, 0x0
@@ -250,10 +105,12 @@
 
     if-eqz v0, :cond_0
 
+    .line 14
     iput-wide p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     return-void
 
+    .line 15
     :cond_0
     new-instance p1, Ljava/lang/IllegalStateException;
 
@@ -267,15 +124,21 @@
 .method constructor <init>(Lcom/apicloud/third/yoga/YogaConfig;)V
     .locals 2
 
-    check-cast p1, Lcom/apicloud/third/yoga/YogaConfigJNIBase;
+    .line 17
+    move-object v0, p1
 
-    iget-wide v0, p1, Lcom/apicloud/third/yoga/YogaConfigJNIBase;->mNativePointer:J
+    check-cast v0, Lcom/apicloud/third/yoga/YogaConfigJNIBase;
+
+    iget-wide v0, v0, Lcom/apicloud/third/yoga/YogaConfigJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeNewWithConfigJNI(J)J
 
     move-result-wide v0
 
     invoke-direct {p0, v0, v1}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;-><init>(J)V
+
+    .line 18
+    iput-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mConfig:Lcom/apicloud/third/yoga/YogaConfig;
 
     return-void
 .end method
@@ -285,29 +148,34 @@
 
     const/4 v0, 0x0
 
+    .line 1
     iput-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
 
+    .line 2
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
-    invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeClearChildrenJNI(J)V
+    invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeRemoveAllChildrenJNI(J)V
 
     return-void
 .end method
 
-.method private freeze()V
+.method private freeze(Lcom/apicloud/third/yoga/YogaNode;)V
     .locals 2
 
+    .line 1
     invoke-virtual {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->getData()Ljava/lang/Object;
 
     move-result-object v0
 
+    .line 2
     instance-of v1, v0, Lcom/apicloud/third/yoga/YogaNode$Inputs;
 
     if-eqz v1, :cond_0
 
+    .line 3
     check-cast v0, Lcom/apicloud/third/yoga/YogaNode$Inputs;
 
-    invoke-interface {v0}, Lcom/apicloud/third/yoga/YogaNode$Inputs;->freeze()V
+    invoke-interface {v0, p0, p1}, Lcom/apicloud/third/yoga/YogaNode$Inputs;->freeze(Lcom/apicloud/third/yoga/YogaNode;Lcom/apicloud/third/yoga/YogaNode;)V
 
     :cond_0
     return-void
@@ -316,22 +184,28 @@
 .method private final replaceChild(Lcom/apicloud/third/yoga/YogaNodeJNIBase;I)J
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
 
     if-eqz v0, :cond_0
 
+    .line 4
     invoke-interface {v0, p2}, Ljava/util/List;->remove(I)Ljava/lang/Object;
 
+    .line 5
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
 
     invoke-interface {v0, p2, p1}, Ljava/util/List;->add(ILjava/lang/Object;)V
 
+    .line 6
     iput-object p0, p1, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mOwner:Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
+    .line 7
     iget-wide p1, p1, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     return-wide p1
 
+    .line 8
     :cond_0
     new-instance p1, Ljava/lang/IllegalStateException;
 
@@ -345,6 +219,7 @@
 .method private static valueFromLong(J)Lcom/apicloud/third/yoga/YogaValue;
     .locals 3
 
+    .line 1
     new-instance v0, Lcom/apicloud/third/yoga/YogaValue;
 
     long-to-int v1, p0
@@ -369,23 +244,28 @@
 .method public addChildAt(Lcom/apicloud/third/yoga/YogaNode;I)V
     .locals 4
 
+    .line 1
     instance-of v0, p1, Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
     if-nez v0, :cond_0
 
     return-void
 
+    .line 4
     :cond_0
     check-cast p1, Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
+    .line 5
     iget-object v0, p1, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mOwner:Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
     if-nez v0, :cond_2
 
+    .line 9
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
 
     if-nez v0, :cond_1
 
+    .line 10
     new-instance v0, Ljava/util/ArrayList;
 
     const/4 v1, 0x4
@@ -394,13 +274,16 @@
 
     iput-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
 
+    .line 12
     :cond_1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
 
     invoke-interface {v0, p2, p1}, Ljava/util/List;->add(ILjava/lang/Object;)V
 
+    .line 13
     iput-object p0, p1, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mOwner:Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
+    .line 14
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     iget-wide v2, p1, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
@@ -409,6 +292,7 @@
 
     return-void
 
+    .line 15
     :cond_2
     new-instance p1, Ljava/lang/IllegalStateException;
 
@@ -422,6 +306,7 @@
 .method public final baseline(FF)F
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mBaselineFunction:Lcom/apicloud/third/yoga/YogaBaselineFunction;
 
     invoke-interface {v0, p0, p1, p2}, Lcom/apicloud/third/yoga/YogaBaselineFunction;->baseline(Lcom/apicloud/third/yoga/YogaNode;FF)F
@@ -434,25 +319,76 @@
 .method public calculateLayout(FF)V
     .locals 8
 
-    invoke-direct {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->freeze()V
+    const/4 v0, 0x0
 
+    .line 1
+    invoke-direct {p0, v0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->freeze(Lcom/apicloud/third/yoga/YogaNode;)V
+
+    .line 2
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
+    .line 3
     invoke-virtual {v0, p0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
     const/4 v1, 0x0
 
     move v2, v1
 
+    .line 4
     :goto_0
     invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
 
     move-result v3
 
-    if-lt v2, v3, :cond_1
+    if-ge v2, v3, :cond_1
 
+    .line 5
+    invoke-virtual {v0, v2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+
+    move-result-object v3
+
+    check-cast v3, Lcom/apicloud/third/yoga/YogaNodeJNIBase;
+
+    .line 6
+    iget-object v4, v3, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
+
+    if-eqz v4, :cond_0
+
+    .line 8
+    invoke-interface {v4}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v4
+
+    :goto_1
+    invoke-interface {v4}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v5
+
+    if-eqz v5, :cond_0
+
+    invoke-interface {v4}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v5
+
+    check-cast v5, Lcom/apicloud/third/yoga/YogaNodeJNIBase;
+
+    .line 9
+    invoke-direct {v5, v3}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->freeze(Lcom/apicloud/third/yoga/YogaNode;)V
+
+    .line 10
+    invoke-virtual {v0, v5}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    goto :goto_1
+
+    :cond_0
+    add-int/lit8 v2, v2, 0x1
+
+    goto :goto_0
+
+    .line 14
+    :cond_1
     invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
 
     move-result v2
@@ -467,15 +403,30 @@
 
     check-cast v7, [Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
+    .line 15
     array-length v0, v7
 
     new-array v6, v0, [J
 
-    :goto_1
+    .line 16
+    :goto_2
     array-length v0, v7
 
-    if-lt v1, v0, :cond_0
+    if-ge v1, v0, :cond_2
 
+    .line 17
+    aget-object v0, v7, v1
+
+    iget-wide v2, v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
+
+    aput-wide v2, v6, v1
+
+    add-int/lit8 v1, v1, 0x1
+
+    goto :goto_2
+
+    .line 19
+    :cond_2
     iget-wide v2, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     move v4, p1
@@ -485,65 +436,12 @@
     invoke-static/range {v2 .. v7}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeCalculateLayoutJNI(JFF[J[Lcom/apicloud/third/yoga/YogaNodeJNIBase;)V
 
     return-void
-
-    :cond_0
-    aget-object v0, v7, v1
-
-    iget-wide v2, v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
-
-    aput-wide v2, v6, v1
-
-    add-int/lit8 v1, v1, 0x1
-
-    goto :goto_1
-
-    :cond_1
-    invoke-virtual {v0, v2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
-
-    move-result-object v3
-
-    check-cast v3, Lcom/apicloud/third/yoga/YogaNodeJNIBase;
-
-    iget-object v3, v3, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
-
-    if-eqz v3, :cond_3
-
-    invoke-interface {v3}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    move-result-object v3
-
-    :goto_2
-    invoke-interface {v3}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v4
-
-    if-nez v4, :cond_2
-
-    goto :goto_3
-
-    :cond_2
-    invoke-interface {v3}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v4
-
-    check-cast v4, Lcom/apicloud/third/yoga/YogaNodeJNIBase;
-
-    invoke-direct {v4}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->freeze()V
-
-    invoke-virtual {v0, v4}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
-
-    goto :goto_2
-
-    :cond_3
-    :goto_3
-    add-int/lit8 v2, v2, 0x1
-
-    goto :goto_0
 .end method
 
 .method public bridge synthetic cloneWithChildren()Lcom/apicloud/third/yoga/YogaNode;
     .locals 1
 
+    .line 1
     invoke-virtual {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->cloneWithChildren()Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
     move-result-object v0
@@ -554,6 +452,7 @@
 .method public cloneWithChildren()Lcom/apicloud/third/yoga/YogaNodeJNIBase;
     .locals 4
 
+    .line 2
     :try_start_0
     invoke-super {p0}, Ljava/lang/Object;->clone()Ljava/lang/Object;
 
@@ -561,10 +460,12 @@
 
     check-cast v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
+    .line 3
     iget-object v1, v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
 
     if-eqz v1, :cond_0
 
+    .line 4
     new-instance v1, Ljava/util/ArrayList;
 
     iget-object v2, v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
@@ -573,6 +474,7 @@
 
     iput-object v1, v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
 
+    .line 6
     :cond_0
     iget-wide v1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
@@ -582,22 +484,23 @@
 
     const/4 v3, 0x0
 
+    .line 7
     iput-object v3, v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mOwner:Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
+    .line 8
     iput-wide v1, v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     const/4 v1, 0x0
 
+    .line 9
     :goto_0
     invoke-virtual {v0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->getChildCount()I
 
     move-result v2
 
-    if-lt v1, v2, :cond_1
+    if-ge v1, v2, :cond_1
 
-    return-object v0
-
-    :cond_1
+    .line 10
     invoke-virtual {v0, v1}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->getChildAt(I)Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
     move-result-object v2
@@ -614,9 +517,13 @@
 
     goto :goto_0
 
+    :cond_1
+    return-object v0
+
     :catch_0
     move-exception v0
 
+    .line 15
     new-instance v1, Ljava/lang/RuntimeException;
 
     invoke-direct {v1, v0}, Ljava/lang/RuntimeException;-><init>(Ljava/lang/Throwable;)V
@@ -627,6 +534,7 @@
 .method public bridge synthetic cloneWithoutChildren()Lcom/apicloud/third/yoga/YogaNode;
     .locals 1
 
+    .line 1
     invoke-virtual {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->cloneWithoutChildren()Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
     move-result-object v0
@@ -637,6 +545,7 @@
 .method public cloneWithoutChildren()Lcom/apicloud/third/yoga/YogaNodeJNIBase;
     .locals 4
 
+    .line 2
     :try_start_0
     invoke-super {p0}, Ljava/lang/Object;->clone()Ljava/lang/Object;
 
@@ -644,6 +553,7 @@
 
     check-cast v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
+    .line 3
     iget-wide v1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v1, v2}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeCloneJNI(J)J
@@ -652,10 +562,13 @@
 
     const/4 v3, 0x0
 
+    .line 4
     iput-object v3, v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mOwner:Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
+    .line 5
     iput-wide v1, v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
+    .line 6
     invoke-direct {v0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->clearChildren()V
     :try_end_0
     .catch Ljava/lang/CloneNotSupportedException; {:try_start_0 .. :try_end_0} :catch_0
@@ -665,6 +578,7 @@
     :catch_0
     move-exception v0
 
+    .line 10
     new-instance v1, Ljava/lang/RuntimeException;
 
     invoke-direct {v1, v0}, Ljava/lang/RuntimeException;-><init>(Ljava/lang/Throwable;)V
@@ -675,12 +589,14 @@
 .method public copyStyle(Lcom/apicloud/third/yoga/YogaNode;)V
     .locals 4
 
+    .line 1
     instance-of v0, p1, Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
     if-nez v0, :cond_0
 
     return-void
 
+    .line 4
     :cond_0
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
@@ -696,6 +612,7 @@
 .method public dirty()V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeMarkDirtyJNI(J)V
@@ -703,19 +620,10 @@
     return-void
 .end method
 
-.method public dirtyAllDescendants()V
-    .locals 2
-
-    iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
-
-    invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeMarkDirtyAndPropogateToDescendantsJNI(J)V
-
-    return-void
-.end method
-
 .method public getAlignContent()Lcom/apicloud/third/yoga/YogaAlign;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetAlignContentJNI(J)I
@@ -732,6 +640,7 @@
 .method public getAlignItems()Lcom/apicloud/third/yoga/YogaAlign;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetAlignItemsJNI(J)I
@@ -748,6 +657,7 @@
 .method public getAlignSelf()Lcom/apicloud/third/yoga/YogaAlign;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetAlignSelfJNI(J)I
@@ -764,6 +674,7 @@
 .method public getAspectRatio()F
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetAspectRatioJNI(J)F
@@ -776,6 +687,7 @@
 .method public getBorder(Lcom/apicloud/third/yoga/YogaEdge;)F
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->intValue()I
@@ -789,9 +701,27 @@
     return p1
 .end method
 
+.method public getBoxSizing()Lcom/apicloud/third/yoga/YogaBoxSizing;
+    .locals 2
+
+    .line 1
+    iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
+
+    invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetBoxSizingJNI(J)I
+
+    move-result v0
+
+    invoke-static {v0}, Lcom/apicloud/third/yoga/YogaBoxSizing;->fromInt(I)Lcom/apicloud/third/yoga/YogaBoxSizing;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
 .method public bridge synthetic getChildAt(I)Lcom/apicloud/third/yoga/YogaNode;
     .locals 0
 
+    .line 1
     invoke-virtual {p0, p1}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->getChildAt(I)Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
     move-result-object p1
@@ -802,10 +732,12 @@
 .method public getChildAt(I)Lcom/apicloud/third/yoga/YogaNodeJNIBase;
     .locals 1
 
+    .line 2
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
 
     if-eqz v0, :cond_0
 
+    .line 5
     invoke-interface {v0, p1}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object p1
@@ -814,6 +746,7 @@
 
     return-object p1
 
+    .line 6
     :cond_0
     new-instance p1, Ljava/lang/IllegalStateException;
 
@@ -827,26 +760,27 @@
 .method public getChildCount()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
 
     if-nez v0, :cond_0
 
     const/4 v0, 0x0
 
-    goto :goto_0
+    return v0
 
     :cond_0
     invoke-interface {v0}, Ljava/util/List;->size()I
 
     move-result v0
 
-    :goto_0
     return v0
 .end method
 
 .method public getData()Ljava/lang/Object;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mData:Ljava/lang/Object;
 
     return-object v0
@@ -855,6 +789,7 @@
 .method public getDisplay()Lcom/apicloud/third/yoga/YogaDisplay;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetDisplayJNI(J)I
@@ -868,36 +803,10 @@
     return-object v0
 .end method
 
-.method public getDoesLegacyStretchFlagAffectsLayout()Z
-    .locals 3
-
-    iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
-
-    const/4 v1, 0x0
-
-    if-eqz v0, :cond_0
-
-    aget v0, v0, v1
-
-    float-to-int v0, v0
-
-    const/16 v2, 0x8
-
-    and-int/2addr v0, v2
-
-    if-ne v0, v2, :cond_0
-
-    const/4 v0, 0x1
-
-    return v0
-
-    :cond_0
-    return v1
-.end method
-
 .method public getFlex()F
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetFlexJNI(J)F
@@ -910,6 +819,7 @@
 .method public getFlexBasis()Lcom/apicloud/third/yoga/YogaValue;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetFlexBasisJNI(J)J
@@ -926,6 +836,7 @@
 .method public getFlexDirection()Lcom/apicloud/third/yoga/YogaFlexDirection;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetFlexDirectionJNI(J)I
@@ -942,6 +853,7 @@
 .method public getFlexGrow()F
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetFlexGrowJNI(J)F
@@ -954,6 +866,7 @@
 .method public getFlexShrink()F
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetFlexShrinkJNI(J)F
@@ -963,9 +876,27 @@
     return v0
 .end method
 
+.method public getGap(Lcom/apicloud/third/yoga/YogaGutter;)F
+    .locals 2
+
+    .line 1
+    iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
+
+    invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaGutter;->intValue()I
+
+    move-result p1
+
+    invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetGapJNI(JI)F
+
+    move-result p1
+
+    return p1
+.end method
+
 .method public getHeight()Lcom/apicloud/third/yoga/YogaValue;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetHeightJNI(J)J
@@ -982,6 +913,7 @@
 .method public getJustifyContent()Lcom/apicloud/third/yoga/YogaJustify;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetJustifyContentJNI(J)I
@@ -998,53 +930,44 @@
 .method public getLayoutBorder(Lcom/apicloud/third/yoga/YogaEdge;)F
     .locals 6
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     if-eqz v0, :cond_4
 
     const/4 v1, 0x0
 
-    aget v2, v0, v1
-
-    float-to-int v2, v2
-
-    const/4 v3, 0x4
-
-    and-int/2addr v2, v3
-
-    if-ne v2, v3, :cond_4
-
     aget v0, v0, v1
 
     float-to-int v0, v0
 
-    const/4 v2, 0x1
+    and-int/lit8 v2, v0, 0x4
 
-    and-int/2addr v0, v2
+    const/4 v3, 0x4
 
-    if-ne v0, v2, :cond_0
+    if-ne v2, v3, :cond_4
 
-    move v0, v1
+    and-int/lit8 v2, v0, 0x1
+
+    const/4 v4, 0x1
+
+    if-ne v2, v4, :cond_0
+
+    move v2, v1
 
     goto :goto_0
 
     :cond_0
-    move v0, v3
+    move v2, v3
 
     :goto_0
-    rsub-int/lit8 v0, v0, 0xe
-
-    iget-object v4, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
-
-    aget v4, v4, v1
-
-    float-to-int v4, v4
+    rsub-int/lit8 v2, v2, 0xe
 
     const/4 v5, 0x2
 
-    and-int/2addr v4, v5
+    and-int/2addr v0, v5
 
-    if-ne v4, v5, :cond_1
+    if-ne v0, v5, :cond_1
 
     goto :goto_1
 
@@ -1052,20 +975,20 @@
     move v1, v3
 
     :goto_1
-    sub-int/2addr v0, v1
+    sub-int/2addr v2, v1
 
-    invoke-static {}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->$SWITCH_TABLE$com$apicloud$third$yoga$YogaEdge()[I
+    .line 4
+    sget-object v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase$1;->$SwitchMap$com$apicloud$third$yoga$YogaEdge:[I
 
-    move-result-object v1
-
-    invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->ordinal()I
+    invoke-virtual {p1}, Ljava/lang/Enum;->ordinal()I
 
     move-result p1
 
-    aget p1, v1, p1
+    aget p1, v0, p1
 
     packed-switch p1, :pswitch_data_0
 
+    .line 18
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
     const-string v0, "Cannot get layout border of multi-edge shorthands"
@@ -1074,87 +997,91 @@
 
     throw p1
 
+    .line 19
     :pswitch_0
     invoke-virtual {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->getLayoutDirection()Lcom/apicloud/third/yoga/YogaDirection;
 
     move-result-object p1
 
-    sget-object v1, Lcom/apicloud/third/yoga/YogaDirection;->RTL:Lcom/apicloud/third/yoga/YogaDirection;
+    sget-object v0, Lcom/apicloud/third/yoga/YogaDirection;->RTL:Lcom/apicloud/third/yoga/YogaDirection;
 
-    if-ne p1, v1, :cond_2
+    if-ne p1, v0, :cond_2
 
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
-    aget p1, p1, v0
+    aget p1, p1, v2
 
-    goto :goto_2
+    return p1
 
     :cond_2
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
-    add-int/2addr v0, v5
+    add-int/2addr v2, v5
 
-    aget p1, p1, v0
+    aget p1, p1, v2
 
-    :goto_2
     return p1
 
+    .line 20
     :pswitch_1
     invoke-virtual {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->getLayoutDirection()Lcom/apicloud/third/yoga/YogaDirection;
 
     move-result-object p1
 
-    sget-object v1, Lcom/apicloud/third/yoga/YogaDirection;->RTL:Lcom/apicloud/third/yoga/YogaDirection;
+    sget-object v0, Lcom/apicloud/third/yoga/YogaDirection;->RTL:Lcom/apicloud/third/yoga/YogaDirection;
 
-    if-ne p1, v1, :cond_3
+    if-ne p1, v0, :cond_3
 
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
-    add-int/2addr v0, v5
+    add-int/2addr v2, v5
 
-    aget p1, p1, v0
+    aget p1, p1, v2
 
-    goto :goto_3
+    return p1
 
     :cond_3
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
-    aget p1, p1, v0
+    aget p1, p1, v2
 
-    :goto_3
     return p1
 
+    .line 21
     :pswitch_2
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
-    add-int/lit8 v0, v0, 0x3
+    add-int/lit8 v2, v2, 0x3
 
-    aget p1, p1, v0
+    aget p1, p1, v2
 
     return p1
 
+    .line 22
     :pswitch_3
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
-    add-int/2addr v0, v5
+    add-int/2addr v2, v5
 
-    aget p1, p1, v0
+    aget p1, p1, v2
 
     return p1
 
+    .line 23
     :pswitch_4
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
-    add-int/2addr v0, v2
+    add-int/2addr v2, v4
 
-    aget p1, p1, v0
+    aget p1, p1, v2
 
     return p1
 
+    .line 24
     :pswitch_5
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
-    aget p1, p1, v0
+    aget p1, p1, v2
 
     return p1
 
@@ -1179,6 +1106,7 @@
 .method public getLayoutDirection()Lcom/apicloud/third/yoga/YogaDirection;
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     if-eqz v0, :cond_0
@@ -1205,6 +1133,7 @@
 .method public getLayoutHeight()F
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     if-eqz v0, :cond_0
@@ -1213,18 +1142,18 @@
 
     aget v0, v0, v1
 
-    goto :goto_0
+    return v0
 
     :cond_0
     const/4 v0, 0x0
 
-    :goto_0
     return v0
 .end method
 
 .method public getLayoutMargin(Lcom/apicloud/third/yoga/YogaEdge;)F
     .locals 3
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     if-eqz v0, :cond_2
@@ -1241,11 +1170,10 @@
 
     if-ne v0, v1, :cond_2
 
-    invoke-static {}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->$SWITCH_TABLE$com$apicloud$third$yoga$YogaEdge()[I
+    .line 2
+    sget-object v0, Lcom/apicloud/third/yoga/YogaNodeJNIBase$1;->$SwitchMap$com$apicloud$third$yoga$YogaEdge:[I
 
-    move-result-object v0
-
-    invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->ordinal()I
+    invoke-virtual {p1}, Ljava/lang/Enum;->ordinal()I
 
     move-result p1
 
@@ -1257,6 +1185,7 @@
 
     packed-switch p1, :pswitch_data_0
 
+    .line 16
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
     const-string v0, "Cannot get layout margins of multi-edge shorthands"
@@ -1265,6 +1194,7 @@
 
     throw p1
 
+    .line 17
     :pswitch_0
     invoke-virtual {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->getLayoutDirection()Lcom/apicloud/third/yoga/YogaDirection;
 
@@ -1278,16 +1208,16 @@
 
     aget p1, p1, v1
 
-    goto :goto_0
+    return p1
 
     :cond_0
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     aget p1, p1, v0
 
-    :goto_0
     return p1
 
+    .line 18
     :pswitch_1
     invoke-virtual {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->getLayoutDirection()Lcom/apicloud/third/yoga/YogaDirection;
 
@@ -1301,16 +1231,16 @@
 
     aget p1, p1, v0
 
-    goto :goto_1
+    return p1
 
     :cond_1
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     aget p1, p1, v1
 
-    :goto_1
     return p1
 
+    .line 19
     :pswitch_2
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
@@ -1320,6 +1250,7 @@
 
     return p1
 
+    .line 20
     :pswitch_3
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
@@ -1327,6 +1258,7 @@
 
     return p1
 
+    .line 21
     :pswitch_4
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
@@ -1336,6 +1268,7 @@
 
     return p1
 
+    .line 22
     :pswitch_5
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
@@ -1364,25 +1297,22 @@
 .method public getLayoutPadding(Lcom/apicloud/third/yoga/YogaEdge;)F
     .locals 4
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     if-eqz v0, :cond_3
 
     const/4 v1, 0x0
 
-    aget v2, v0, v1
-
-    float-to-int v2, v2
-
-    const/4 v3, 0x2
-
-    and-int/2addr v2, v3
-
-    if-ne v2, v3, :cond_3
-
     aget v0, v0, v1
 
     float-to-int v0, v0
+
+    and-int/lit8 v2, v0, 0x2
+
+    const/4 v3, 0x2
+
+    if-ne v2, v3, :cond_3
 
     const/4 v2, 0x1
 
@@ -1398,18 +1328,18 @@
     :goto_0
     rsub-int/lit8 v0, v1, 0xa
 
-    invoke-static {}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->$SWITCH_TABLE$com$apicloud$third$yoga$YogaEdge()[I
+    .line 3
+    sget-object v2, Lcom/apicloud/third/yoga/YogaNodeJNIBase$1;->$SwitchMap$com$apicloud$third$yoga$YogaEdge:[I
 
-    move-result-object v1
-
-    invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->ordinal()I
+    invoke-virtual {p1}, Ljava/lang/Enum;->ordinal()I
 
     move-result p1
 
-    aget p1, v1, p1
+    aget p1, v2, p1
 
     packed-switch p1, :pswitch_data_0
 
+    .line 17
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
     const-string v0, "Cannot get layout paddings of multi-edge shorthands"
@@ -1418,83 +1348,87 @@
 
     throw p1
 
+    .line 18
     :pswitch_0
     invoke-virtual {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->getLayoutDirection()Lcom/apicloud/third/yoga/YogaDirection;
 
     move-result-object p1
 
-    sget-object v1, Lcom/apicloud/third/yoga/YogaDirection;->RTL:Lcom/apicloud/third/yoga/YogaDirection;
+    sget-object v2, Lcom/apicloud/third/yoga/YogaDirection;->RTL:Lcom/apicloud/third/yoga/YogaDirection;
 
-    if-ne p1, v1, :cond_1
+    if-ne p1, v2, :cond_1
 
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     aget p1, p1, v0
 
-    goto :goto_1
+    return p1
 
     :cond_1
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
-    add-int/2addr v0, v3
+    rsub-int/lit8 v0, v1, 0xc
 
     aget p1, p1, v0
 
-    :goto_1
     return p1
 
+    .line 19
     :pswitch_1
     invoke-virtual {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->getLayoutDirection()Lcom/apicloud/third/yoga/YogaDirection;
 
     move-result-object p1
 
-    sget-object v1, Lcom/apicloud/third/yoga/YogaDirection;->RTL:Lcom/apicloud/third/yoga/YogaDirection;
+    sget-object v2, Lcom/apicloud/third/yoga/YogaDirection;->RTL:Lcom/apicloud/third/yoga/YogaDirection;
 
-    if-ne p1, v1, :cond_2
+    if-ne p1, v2, :cond_2
 
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
-    add-int/2addr v0, v3
+    rsub-int/lit8 v0, v1, 0xc
 
     aget p1, p1, v0
 
-    goto :goto_2
+    return p1
 
     :cond_2
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     aget p1, p1, v0
 
-    :goto_2
     return p1
 
+    .line 20
     :pswitch_2
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
-    add-int/lit8 v0, v0, 0x3
+    rsub-int/lit8 v0, v1, 0xd
 
     aget p1, p1, v0
 
     return p1
 
+    .line 21
     :pswitch_3
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
-    add-int/2addr v0, v3
+    rsub-int/lit8 v0, v1, 0xc
 
     aget p1, p1, v0
 
     return p1
 
+    .line 22
     :pswitch_4
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
-    add-int/2addr v0, v2
+    rsub-int/lit8 v0, v1, 0xb
 
     aget p1, p1, v0
 
     return p1
 
+    .line 23
     :pswitch_5
     iget-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
@@ -1521,6 +1455,7 @@
 .method public getLayoutWidth()F
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     if-eqz v0, :cond_0
@@ -1529,18 +1464,18 @@
 
     aget v0, v0, v1
 
-    goto :goto_0
+    return v0
 
     :cond_0
     const/4 v0, 0x0
 
-    :goto_0
     return v0
 .end method
 
 .method public getLayoutX()F
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     if-eqz v0, :cond_0
@@ -1549,18 +1484,18 @@
 
     aget v0, v0, v1
 
-    goto :goto_0
+    return v0
 
     :cond_0
     const/4 v0, 0x0
 
-    :goto_0
     return v0
 .end method
 
 .method public getLayoutY()F
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     if-eqz v0, :cond_0
@@ -1569,18 +1504,18 @@
 
     aget v0, v0, v1
 
-    goto :goto_0
+    return v0
 
     :cond_0
     const/4 v0, 0x0
 
-    :goto_0
     return v0
 .end method
 
 .method public getMargin(Lcom/apicloud/third/yoga/YogaEdge;)Lcom/apicloud/third/yoga/YogaValue;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->intValue()I
@@ -1601,6 +1536,7 @@
 .method public getMaxHeight()Lcom/apicloud/third/yoga/YogaValue;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetMaxHeightJNI(J)J
@@ -1617,6 +1553,7 @@
 .method public getMaxWidth()Lcom/apicloud/third/yoga/YogaValue;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetMaxWidthJNI(J)J
@@ -1633,6 +1570,7 @@
 .method public getMinHeight()Lcom/apicloud/third/yoga/YogaValue;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetMinHeightJNI(J)J
@@ -1649,6 +1587,7 @@
 .method public getMinWidth()Lcom/apicloud/third/yoga/YogaValue;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetMinWidthJNI(J)J
@@ -1665,6 +1604,7 @@
 .method public getOverflow()Lcom/apicloud/third/yoga/YogaOverflow;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetOverflowJNI(J)I
@@ -1681,6 +1621,7 @@
 .method public bridge synthetic getOwner()Lcom/apicloud/third/yoga/YogaNode;
     .locals 1
 
+    .line 1
     invoke-virtual {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->getOwner()Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
     move-result-object v0
@@ -1691,6 +1632,7 @@
 .method public getOwner()Lcom/apicloud/third/yoga/YogaNodeJNIBase;
     .locals 1
 
+    .line 2
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mOwner:Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
     return-object v0
@@ -1699,6 +1641,7 @@
 .method public getPadding(Lcom/apicloud/third/yoga/YogaEdge;)Lcom/apicloud/third/yoga/YogaValue;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->intValue()I
@@ -1718,7 +1661,10 @@
 
 .method public bridge synthetic getParent()Lcom/apicloud/third/yoga/YogaNode;
     .locals 1
+    .annotation runtime Ljava/lang/Deprecated;
+    .end annotation
 
+    .line 1
     invoke-virtual {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->getParent()Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
     move-result-object v0
@@ -1731,6 +1677,7 @@
     .annotation runtime Ljava/lang/Deprecated;
     .end annotation
 
+    .line 2
     invoke-virtual {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->getOwner()Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
     move-result-object v0
@@ -1741,6 +1688,7 @@
 .method public getPosition(Lcom/apicloud/third/yoga/YogaEdge;)Lcom/apicloud/third/yoga/YogaValue;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->intValue()I
@@ -1761,6 +1709,7 @@
 .method public getPositionType()Lcom/apicloud/third/yoga/YogaPositionType;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetPositionTypeJNI(J)I
@@ -1777,6 +1726,7 @@
 .method public getStyleDirection()Lcom/apicloud/third/yoga/YogaDirection;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetDirectionJNI(J)I
@@ -1793,6 +1743,7 @@
 .method public getWidth()Lcom/apicloud/third/yoga/YogaValue;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetWidthJNI(J)J
@@ -1809,6 +1760,7 @@
 .method public getWrap()Lcom/apicloud/third/yoga/YogaWrap;
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleGetFlexWrapJNI(J)I
@@ -1825,12 +1777,14 @@
 .method public hasNewLayout()Z
     .locals 3
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     if-eqz v0, :cond_1
 
     const/4 v1, 0x0
 
+    .line 2
     aget v0, v0, v1
 
     float-to-int v0, v0
@@ -1848,6 +1802,7 @@
     :cond_0
     return v1
 
+    .line 4
     :cond_1
     iget-boolean v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mHasNewLayout:Z
 
@@ -1857,26 +1812,27 @@
 .method public indexOf(Lcom/apicloud/third/yoga/YogaNode;)I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
 
     if-nez v0, :cond_0
 
     const/4 p1, -0x1
 
-    goto :goto_0
+    return p1
 
     :cond_0
     invoke-interface {v0, p1}, Ljava/util/List;->indexOf(Ljava/lang/Object;)I
 
     move-result p1
 
-    :goto_0
     return p1
 .end method
 
 .method public isBaselineDefined()Z
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mBaselineFunction:Lcom/apicloud/third/yoga/YogaBaselineFunction;
 
     if-eqz v0, :cond_0
@@ -1894,6 +1850,7 @@
 .method public isDirty()Z
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeIsDirtyJNI(J)Z
@@ -1906,6 +1863,7 @@
 .method public isMeasureDefined()Z
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mMeasureFunction:Lcom/apicloud/third/yoga/YogaMeasureFunction;
 
     if-eqz v0, :cond_0
@@ -1923,6 +1881,7 @@
 .method public isReferenceBaseline()Z
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeIsReferenceBaselineJNI(J)Z
@@ -1935,12 +1894,14 @@
 .method public markLayoutSeen()V
     .locals 3
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     const/4 v1, 0x0
 
     if-eqz v0, :cond_0
 
+    .line 2
     aget v2, v0, v1
 
     float-to-int v2, v2
@@ -1951,6 +1912,7 @@
 
     aput v2, v0, v1
 
+    .line 4
     :cond_0
     iput-boolean v1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mHasNewLayout:Z
 
@@ -1960,12 +1922,14 @@
 .method public final measure(FIFI)J
     .locals 7
 
+    .line 1
     invoke-virtual {p0}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->isMeasureDefined()Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
+    .line 4
     iget-object v1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mMeasureFunction:Lcom/apicloud/third/yoga/YogaMeasureFunction;
 
     invoke-static {p2}, Lcom/apicloud/third/yoga/YogaMeasureMode;->fromInt(I)Lcom/apicloud/third/yoga/YogaMeasureMode;
@@ -1988,6 +1952,7 @@
 
     return-wide p1
 
+    .line 5
     :cond_0
     new-instance p1, Ljava/lang/RuntimeException;
 
@@ -1998,19 +1963,10 @@
     throw p1
 .end method
 
-.method public print()V
-    .locals 2
-
-    iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
-
-    invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodePrintJNI(J)V
-
-    return-void
-.end method
-
 .method public bridge synthetic removeChildAt(I)Lcom/apicloud/third/yoga/YogaNode;
     .locals 0
 
+    .line 1
     invoke-virtual {p0, p1}, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->removeChildAt(I)Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
     move-result-object p1
@@ -2021,10 +1977,12 @@
 .method public removeChildAt(I)Lcom/apicloud/third/yoga/YogaNodeJNIBase;
     .locals 4
 
+    .line 2
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
 
     if-eqz v0, :cond_0
 
+    .line 5
     invoke-interface {v0, p1}, Ljava/util/List;->remove(I)Ljava/lang/Object;
 
     move-result-object p1
@@ -2033,8 +1991,10 @@
 
     const/4 v0, 0x0
 
+    .line 6
     iput-object v0, p1, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mOwner:Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
+    .line 7
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     iget-wide v2, p1, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
@@ -2043,6 +2003,7 @@
 
     return-object p1
 
+    .line 8
     :cond_0
     new-instance p1, Ljava/lang/IllegalStateException;
 
@@ -2058,22 +2019,29 @@
 
     const/4 v0, 0x0
 
+    .line 1
     iput-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mMeasureFunction:Lcom/apicloud/third/yoga/YogaMeasureFunction;
 
+    .line 2
     iput-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mBaselineFunction:Lcom/apicloud/third/yoga/YogaBaselineFunction;
 
+    .line 3
     iput-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mData:Ljava/lang/Object;
 
+    .line 4
     iput-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->arr:[F
 
     const/4 v0, 0x1
 
+    .line 5
     iput-boolean v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mHasNewLayout:Z
 
     const/4 v0, 0x0
 
+    .line 6
     iput v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mLayoutDirection:I
 
+    .line 7
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeResetJNI(J)V
@@ -2084,6 +2052,7 @@
 .method public setAlignContent(Lcom/apicloud/third/yoga/YogaAlign;)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaAlign;->intValue()I
@@ -2098,6 +2067,7 @@
 .method public setAlignItems(Lcom/apicloud/third/yoga/YogaAlign;)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaAlign;->intValue()I
@@ -2112,6 +2082,7 @@
 .method public setAlignSelf(Lcom/apicloud/third/yoga/YogaAlign;)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaAlign;->intValue()I
@@ -2123,9 +2094,21 @@
     return-void
 .end method
 
+.method public setAlwaysFormsContainingBlock(Z)V
+    .locals 2
+
+    .line 1
+    iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
+
+    invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeSetAlwaysFormsContainingBlockJNI(JZ)V
+
+    return-void
+.end method
+
 .method public setAspectRatio(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetAspectRatioJNI(JF)V
@@ -2136,8 +2119,10 @@
 .method public setBaselineFunction(Lcom/apicloud/third/yoga/YogaBaselineFunction;)V
     .locals 2
 
+    .line 1
     iput-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mBaselineFunction:Lcom/apicloud/third/yoga/YogaBaselineFunction;
 
+    .line 2
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     if-eqz p1, :cond_0
@@ -2158,6 +2143,7 @@
 .method public setBorder(Lcom/apicloud/third/yoga/YogaEdge;F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->intValue()I
@@ -2169,9 +2155,25 @@
     return-void
 .end method
 
+.method public setBoxSizing(Lcom/apicloud/third/yoga/YogaBoxSizing;)V
+    .locals 2
+
+    .line 1
+    iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
+
+    invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaBoxSizing;->intValue()I
+
+    move-result p1
+
+    invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetBoxSizingJNI(JI)V
+
+    return-void
+.end method
+
 .method public setData(Ljava/lang/Object;)V
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mData:Ljava/lang/Object;
 
     return-void
@@ -2180,6 +2182,7 @@
 .method public setDirection(Lcom/apicloud/third/yoga/YogaDirection;)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaDirection;->intValue()I
@@ -2194,6 +2197,7 @@
 .method public setDisplay(Lcom/apicloud/third/yoga/YogaDisplay;)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaDisplay;->intValue()I
@@ -2208,6 +2212,7 @@
 .method public setFlex(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetFlexJNI(JF)V
@@ -2218,6 +2223,7 @@
 .method public setFlexBasis(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetFlexBasisJNI(JF)V
@@ -2228,6 +2234,7 @@
 .method public setFlexBasisAuto()V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetFlexBasisAutoJNI(J)V
@@ -2238,6 +2245,7 @@
 .method public setFlexBasisPercent(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetFlexBasisPercentJNI(JF)V
@@ -2248,6 +2256,7 @@
 .method public setFlexDirection(Lcom/apicloud/third/yoga/YogaFlexDirection;)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaFlexDirection;->intValue()I
@@ -2262,6 +2271,7 @@
 .method public setFlexGrow(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetFlexGrowJNI(JF)V
@@ -2272,6 +2282,7 @@
 .method public setFlexShrink(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetFlexShrinkJNI(JF)V
@@ -2279,9 +2290,40 @@
     return-void
 .end method
 
+.method public setGap(Lcom/apicloud/third/yoga/YogaGutter;F)V
+    .locals 2
+
+    .line 1
+    iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
+
+    invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaGutter;->intValue()I
+
+    move-result p1
+
+    invoke-static {v0, v1, p1, p2}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetGapJNI(JIF)V
+
+    return-void
+.end method
+
+.method public setGapPercent(Lcom/apicloud/third/yoga/YogaGutter;F)V
+    .locals 2
+
+    .line 1
+    iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
+
+    invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaGutter;->intValue()I
+
+    move-result p1
+
+    invoke-static {v0, v1, p1, p2}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetGapPercentJNI(JIF)V
+
+    return-void
+.end method
+
 .method public setHeight(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetHeightJNI(JF)V
@@ -2292,6 +2334,7 @@
 .method public setHeightAuto()V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetHeightAutoJNI(J)V
@@ -2302,6 +2345,7 @@
 .method public setHeightPercent(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetHeightPercentJNI(JF)V
@@ -2312,6 +2356,7 @@
 .method public setIsReferenceBaseline(Z)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeSetIsReferenceBaselineJNI(JZ)V
@@ -2322,6 +2367,7 @@
 .method public setJustifyContent(Lcom/apicloud/third/yoga/YogaJustify;)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaJustify;->intValue()I
@@ -2336,6 +2382,7 @@
 .method public setMargin(Lcom/apicloud/third/yoga/YogaEdge;F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->intValue()I
@@ -2350,6 +2397,7 @@
 .method public setMarginAuto(Lcom/apicloud/third/yoga/YogaEdge;)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->intValue()I
@@ -2364,6 +2412,7 @@
 .method public setMarginPercent(Lcom/apicloud/third/yoga/YogaEdge;F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->intValue()I
@@ -2378,6 +2427,7 @@
 .method public setMaxHeight(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetMaxHeightJNI(JF)V
@@ -2388,6 +2438,7 @@
 .method public setMaxHeightPercent(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetMaxHeightPercentJNI(JF)V
@@ -2398,6 +2449,7 @@
 .method public setMaxWidth(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetMaxWidthJNI(JF)V
@@ -2408,6 +2460,7 @@
 .method public setMaxWidthPercent(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetMaxWidthPercentJNI(JF)V
@@ -2418,8 +2471,10 @@
 .method public setMeasureFunction(Lcom/apicloud/third/yoga/YogaMeasureFunction;)V
     .locals 2
 
+    .line 1
     iput-object p1, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mMeasureFunction:Lcom/apicloud/third/yoga/YogaMeasureFunction;
 
+    .line 2
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     if-eqz p1, :cond_0
@@ -2440,6 +2495,7 @@
 .method public setMinHeight(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetMinHeightJNI(JF)V
@@ -2450,6 +2506,7 @@
 .method public setMinHeightPercent(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetMinHeightPercentJNI(JF)V
@@ -2460,6 +2517,7 @@
 .method public setMinWidth(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetMinWidthJNI(JF)V
@@ -2470,6 +2528,7 @@
 .method public setMinWidthPercent(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetMinWidthPercentJNI(JF)V
@@ -2480,6 +2539,7 @@
 .method public setOverflow(Lcom/apicloud/third/yoga/YogaOverflow;)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaOverflow;->intValue()I
@@ -2494,6 +2554,7 @@
 .method public setPadding(Lcom/apicloud/third/yoga/YogaEdge;F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->intValue()I
@@ -2508,6 +2569,7 @@
 .method public setPaddingPercent(Lcom/apicloud/third/yoga/YogaEdge;F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->intValue()I
@@ -2522,6 +2584,7 @@
 .method public setPosition(Lcom/apicloud/third/yoga/YogaEdge;F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->intValue()I
@@ -2533,9 +2596,25 @@
     return-void
 .end method
 
+.method public setPositionAuto(Lcom/apicloud/third/yoga/YogaEdge;)V
+    .locals 2
+
+    .line 1
+    iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
+
+    invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->intValue()I
+
+    move-result p1
+
+    invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetPositionAutoJNI(JI)V
+
+    return-void
+.end method
+
 .method public setPositionPercent(Lcom/apicloud/third/yoga/YogaEdge;F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaEdge;->intValue()I
@@ -2550,6 +2629,7 @@
 .method public setPositionType(Lcom/apicloud/third/yoga/YogaPositionType;)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaPositionType;->intValue()I
@@ -2564,6 +2644,7 @@
 .method public setWidth(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetWidthJNI(JF)V
@@ -2574,6 +2655,7 @@
 .method public setWidthAuto()V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetWidthAutoJNI(J)V
@@ -2584,6 +2666,7 @@
 .method public setWidthPercent(F)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-static {v0, v1, p1}, Lcom/apicloud/third/yoga/YogaNative;->jni_YGNodeStyleSetWidthPercentJNI(JF)V
@@ -2594,6 +2677,7 @@
 .method public setWrap(Lcom/apicloud/third/yoga/YogaWrap;)V
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     invoke-virtual {p1}, Lcom/apicloud/third/yoga/YogaWrap;->intValue()I
@@ -2608,25 +2692,31 @@
 .method public swapChildAt(Lcom/apicloud/third/yoga/YogaNode;I)V
     .locals 4
 
+    .line 1
     instance-of v0, p1, Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
     if-nez v0, :cond_0
 
     return-void
 
+    .line 4
     :cond_0
     check-cast p1, Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
+    .line 5
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
 
     invoke-interface {v0, p2}, Ljava/util/List;->remove(I)Ljava/lang/Object;
 
+    .line 6
     iget-object v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mChildren:Ljava/util/List;
 
     invoke-interface {v0, p2, p1}, Ljava/util/List;->add(ILjava/lang/Object;)V
 
+    .line 7
     iput-object p0, p1, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mOwner:Lcom/apicloud/third/yoga/YogaNodeJNIBase;
 
+    .line 8
     iget-wide v0, p0, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J
 
     iget-wide v2, p1, Lcom/apicloud/third/yoga/YogaNodeJNIBase;->mNativePointer:J

@@ -6,8 +6,8 @@ var UrlDomain = urlArr[apiUrlIndex];
 var UrlWeibo = 'http://api.weibo.com';
 // var source = 'student_ioshd'; //student_androidhd 开放版 student_androidos 管控版 student_ioshd
 var source = 'student_androidhd'; //student_androidhd 开放版 student_androidos 管控版 student_ioshd
-var version = '3.7.2';
-var versioniOS = '3.7.2';//iOS审核用
+var version = '3.9.0';
+var versioniOS = '3.9.0';//iOS审核用
 
 var dbName = 'student_12xue'; //数据库名称
 var studentModel = 'inet_w';//定制机
@@ -20,6 +20,8 @@ var errorEmail = 'http://report.12xue.com/api/appclient/send';
 //口语项目入口,可以手动修改
 //新入口线上 https://enweb-new.12xue.com/
 var enWebEntry = apiUrlIndex == '3' ? 'https://en-test-front.12xue.com/static/' : 'https://enweb-new.12xue.com/static/';//测试？测试：线上
+//个测报告 H5 入口：apiUrlIndex 为 3 时使用测试线路，否则使用正式线路
+var personalReportH5Domain = apiUrlIndex == '3' ? 'http://115.190.96.180:3011' : 'https://data-report.12xue.com';
 // var teacherSwitch = 0;//学校动态开关 默认开-->0/practice/practiceinfo
 //pad高度设定
 var padWinHeight = document.documentElement.clientHeight; //document.body.clientHeight;//
@@ -319,6 +321,7 @@ var UrlRouter = {
     PostAnswerUpdateAnswerLog: '/answer/updateAnswerLog',  //记录作业资源作答时间
     GetStudentGetstuhwlist: '/student/getstuhwlist', // 学生获取作业列表（统一提交）基本信息
     GetStudentAuditNotify: '/student/auditNotify', //学生获取推送消息
+    GetCorrectAiList: '/correct/aiList', //作业按班级获取ai批阅学生列表
     //新题型
     PostAnswerV2SoHomework: '/answerV2/doHomework', //14.25. v2作业统一提交
     PostV2exercisesAnswer: '/v2exercises/answer', //14.28. v2单个习题作答接口 #### json格式传数据
@@ -384,20 +387,27 @@ var UrlRouter = {
     GetStudentStudentgradeid: '/student/studentgradeid',//获取学生高中年级的id
 
     //线上会员
-    GetPayfeeUserInfo: '/payfee/getUseInfo',//获取套餐信息
-    GetPayfeeCountByType: '/payfee/getCountByType',//获取单个功能剩余使用次数
-    PostPayfeeOperationLog: '/payfee/addOperationLog',//增加使用记录
+    GetPayfeeUserInfo: '/payfee/UseInfonew',//获取套餐信息
+    GetPayfeeCountByType: '/payfee/getByTypenew',//获取单个功能剩余使用次数
+    PostPayfeeOperationLog: '/payfee/addLognew',//增加使用记录
     PostPayfeeActivatePackage: '/payfee/activatePackage',//激活套餐
     GetPayfeeActivateCodeInfo: '/payfee/ActivateCodeInfo',//获取激活码信息
     GetMaterialMaterialServer: '/material/materialServer',//获取二维码
     GetpayfeeUseLog: '/payfee/getUseLog',//获取功能使用记录
+    GetPayfeePointDelLog: '/payfee/pointDelLog', //获取扣点记录
+    GetPayfeeDeductDesc: '/payfee/deductDesc', //获取扣点说明
+    GetGoodsVipStatus: '/payfee/goodsVipStatus', //查看VIP状态
 
     //AI模型相关业务
-    PostAIofflineAiCorrect: '/ai/offlineAiCorrect',//线下作文调用AI批阅
+    PostAIofflineAiCorrect: '/ai/offlineAiCorrectV2',//线下作文调用AI批阅
     GetFindOfflineRedTip: '/AI/findOfflineRedTip',//获取AI线下作文批阅批阅成功红点
     GetAiOfflineCorrectList: '/ai/getAiOfflineCorrectList', //线下作文调用批阅历史
     GetClassSwitch: '/ai/getClassSwitch', //课堂老师控制学生功能开关状态获取
     GetPhetScienceExperiment: '/phet/scienceExperiment',
+
+    //思维导图
+    MindmapRegenerate: '/api/mindmap/regenerate',
+    MindmapStatus: '/api/mindmap/status',
 
     //靶向提升
     WrongPonit: '/answer/wrongpointStats',
@@ -405,7 +415,21 @@ var UrlRouter = {
     AiCorrect: '/ai/triggerAiCorrect',
     GetMultipleAiCorrectStatus: '/ai/getMultipleAiCorrectStatus',
     AiPrompts: '/ai/getAiPrompts',
-    GetSingle: '/ai/getSingleAiCorrectResult'
+    GetSingle: '/ai/getSingleAiCorrectResult',
+    PostJpushDiagnosisunlock: '/jpush/diagnosis-unlock',//诊断提升不足时提示家长
+    PostJpushRechargelow: '/jpush/recharge-low',//不足20点学生触发推送
+    PostJpushRechargeempty: '/jpush/recharge-empty',//点数不足时提示家长
+
+    GetModelConfig: '/ai/getModelConfig',//业务获取大模型配置信息
+
+    // 习题截图
+    GetExercisesShot: '/deepseek/getExercisesShot',//获取习题截图（旧接口）
+    XtidGetImg: '/ai/abcimg',//根据xtid获取题目切题图片（新接口，返回数组）
+
+    // ===== 个人报告（personalreport）=====
+    GetReportRec: '/answer/reportRec',//靶向错题推荐
+    GetStudentReports: '/v1/reports',//学生个测报告列表
+    GetStudentReportH5: personalReportH5Domain + '/api/v1/reports/mobile/h5',//学生个测报告 H5 页面
 
 
 };

@@ -224,6 +224,8 @@
 <script type="text/javascript" src="../../../../script/api.js"></script>
 <script type="text/javascript" src="../../../../script/12XueApi_SDK.js"></script>
 <script type="text/javascript" src="../../../../script/12XueApi_Router.js"></script>
+<script type="text/javascript" src="../../../../script/payfeeQuotaHelper.js"></script>
+<script type="text/javascript" src="../../../../script/errorNotebookPointConfirm.js"></script>
 <script type="text/javascript" src="../../../../script/jquery-1.11.3.min.js"></script>
 <script type="text/javascript" src="../../../../script/vue.js"></script>
 <script type="text/javascript" src="../../../../script/html2canvas.js"></script>
@@ -892,7 +894,37 @@
 
                     var tkindex = $(context).attr('id');
                     var type = $(context).attr('type');
-                    var answerType = vm.anniuparam;
+                    var answerType = {
+                        "data": [
+                            {
+                                "viewType": 100,
+                                "x": api.winWidth / 2 - 150,
+                                "y": 0,
+                                "h": 0,
+                                "w": 300
+                            },
+                            {
+                                "viewType": 104,
+                                "x": api.winWidth / 2 - 150 + 75,
+                                "y": 0,
+                                "h": 38,
+                                "w": 150,
+                                "clickID": "img",
+                                "img": 'widget://image/newhomework/os_06.png',
+                                "img_down": 'widget://image/newhomework/20_06.png'
+                            },
+                            {
+                                "viewType": 104,
+                                "x": api.winWidth / 2 - 150 + 75,
+                                "y": 0,
+                                "h": 38,
+                                "w": 150,
+                                "clickID": "input",
+                                "img": 'widget://image/newhomework/os_03.png',
+                                "img_down": 'widget://image/newhomework/20_03.png'
+                            }
+                        ]
+                    };
                     if (vm.material.tx == 'syytj' || vm.material.tx == 'zhtj') {
                         answerType.data[0] = {
                             "viewType": 100,
@@ -929,7 +961,7 @@
                     }
                     if (type == '1') {//普通问答
                         // if (vm.material.tx == 'syytj' || vm.material.tx == 'zhtj') {
-                        moduleDialog.showDialog(vm.anniuparam, function (ret, err) {
+                        moduleDialog.showDialog(answerType, function (ret, err) {
                             if (ret.state == 'success' && ret.clickID) {
                                 if (ret.clickID == 'input') {//输入
                                     if (vm.answer[tkindex].da.length > 0 && vm.answer[tkindex].is_txt == 1) {
@@ -1643,29 +1675,16 @@
                         });
                         return;
                     }
-                    const aiAnalysis = $api.getStorage('aiAnalysis');
-                    const ret = await new Promise((resolve, reject) => {
-                        apiObj.Header({ 'Content-Type': 'application/json' }).Post(UrlRouter.PostPayfeeOperationLog, {
-                            body: $api.jsonToStr({
-                                schoolid: $api.getStorage('schoolid'),
-                                type: 'ai_analysis',
-                                resource_id: vm.data.xtid,
-                                count: aiAnalysis.count,
-                                card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null,
-                                ...(aiAnalysis.card_id !== undefined && { card_id: aiAnalysis.card_id }),
-                            })
-                        }, function (ret, err) {
-                            if (ret) {
-                                resolve(ret);
-                            } else {
-                                reject(err);
-                            }
-                        })
-                    });
-                    if ((aiAnalysis.count <= 0 && ret.ret === 0 && ret.data === 'nonumber') || ret.ret === -1) {
+                    const aiAnalysis = $api.getStorage('aiAnalysis') || {};
+                    if (payfeeQuotaHelper.isDisabled(aiAnalysis)) {
+                        alert((aiAnalysis.info || api.pageParam.aiAnalysisTsc) || '您已被禁用该AI功能~');
+                        return;
+                    }
+                    if (payfeeQuotaHelper.exhausted(aiAnalysis)) {
+                        var _aiExMsg = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
                         if ($api.getStorage('upgradeQRCode') === '1') {
                             api.toast({
-                                msg: '本月剩余AI解析次数已耗尽',
+                                msg: _aiExMsg,
                                 duration: 2000,
                                 location: 'bottom'
                             });
@@ -1675,63 +1694,112 @@
                                 url: '../../frame-number-exhausted.html',
                             })
                         }
-                        return
+                        return;
                     }
-                    if (ret.ret === 0 && ret.data === '') {
-                        api.execScript({
-                            name: 'win_detail_kzxt',
-                            script: 'postAddOperationLog();'
+                    var runAiAnalysisDeduction = async function () {
+                        const ret = await new Promise((resolve, reject) => {
+                            apiObj.Header({ 'Content-Type': 'application/json' }).Post(UrlRouter.PostPayfeeOperationLog, {
+                                body: $api.jsonToStr({
+                                    schoolid: $api.getStorage('schoolid'),
+                                    type: 'ai_analysis',
+                                    resource_id: vm.data.xtid,
+                                    count: payfeeQuotaHelper.operationCount(aiAnalysis),
+                                    card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null,
+                                    ...(aiAnalysis.card_id !== undefined && { card_id: aiAnalysis.card_id }),
+                                })
+                            }, function (ret, err) {
+                                if (ret) {
+                                    resolve(ret);
+                                } else {
+                                    reject(err);
+                                }
+                            })
                         });
-                    }
-                    api.showProgress({
-                        title: '正在请求AI',
-                        text: '请稍后...',
-                        modal: true
-                    });
-                    const tgContent = document.querySelector('.tg_content');
-                    const wxtk_tgs = document.querySelectorAll('.wxtk_tg');
-                    const needpics = document.querySelectorAll('.needpic');
-                    const allElements = [tgContent, ...wxtk_tgs, ...needpics];
-                    const imageUrls = [];
-                    let processedCount = 0;
-                    // 处理每个元素的截图
-                    allElements.forEach((element, index) => {
-                        if (!element) return;
-                        html2canvas(element, {
-                            backgroundColor: '#ffffff',
-                            scale: 2,
-                            useCORS: true
-                        }).then(canvas => {
-                            const imgUrl = canvas.toDataURL('image/png');
-                            imageUrls[index] = imgUrl;
-                            processedCount++;
-                            // 当所有图片都处理完成时
-                            if (processedCount == allElements.length) {
-                                api.hideProgress();
-                                api.openFrame({
-                                    name: 'frame_liushi',
-                                    url: '../frame_liushi.html',
-                                    rect: {
-                                        x: 0,
-                                        y: 0,
-                                        w: 'auto',
-                                        h: api.winHeight
-                                    },
-                                    pageParam: {
-                                        xtid: vm.data.xtid,
-                                        imagePaths: imageUrls
-                                    },
-                                    bounces: false
+                        if ((ret.ret === 0 && ret.data === 'nonumber') || ret.ret === -1) {
+                            var _aiExMsgPost = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
+                            if ($api.getStorage('upgradeQRCode') === '1') {
+                                api.toast({
+                                    msg: _aiExMsgPost,
+                                    duration: 2000,
+                                    location: 'bottom'
                                 });
+                            } else {
+                                api.openFrame({
+                                    name: 'frame-number-exhausted',
+                                    url: '../../frame-number-exhausted.html',
+                                })
                             }
-                        }).catch(error => {
-                            api.toast({
-                                msg: '截图失败：' + error,
-                                duration: 2000,
-                                location: 'bottom'
+                            return
+                        }
+                        if (ret.ret === 0 && ret.data === '') {
+                            api.execScript({
+                                name: 'win_detail_kzxt',
+                                script: 'postAddOperationLog();'
+                            });
+                        }
+                        api.showProgress({
+                            title: '正在请求AI',
+                            text: '请稍后...',
+                            modal: true
+                        });
+                        const tgContent = document.querySelector('.tg_content');
+                        const wxtk_tgs = document.querySelectorAll('.wxtk_tg');
+                        const needpics = document.querySelectorAll('.needpic');
+                        const allElements = [tgContent, ...wxtk_tgs, ...needpics];
+                        const imageUrls = [];
+                        let processedCount = 0;
+                        // 处理每个元素的截图
+                        allElements.forEach((element, index) => {
+                            if (!element) return;
+                            html2canvas(element, {
+                                backgroundColor: '#ffffff',
+                                scale: 2,
+                                useCORS: true
+                            }).then(canvas => {
+                                const imgUrl = canvas.toDataURL('image/png');
+                                imageUrls[index] = imgUrl;
+                                processedCount++;
+                                // 当所有图片都处理完成时
+                                if (processedCount == allElements.length) {
+                                    api.hideProgress();
+                                    api.openFrame({
+                                        name: 'frame_liushi',
+                                        url: '../frame_liushi.html',
+                                        rect: {
+                                            x: 0,
+                                            y: 0,
+                                            w: 'auto',
+                                            h: api.winHeight
+                                        },
+                                        pageParam: {
+                                            xtid: vm.data.xtid,
+                                            imagePaths: imageUrls
+                                        },
+                                        bounces: false
+                                    });
+                                }
+                            }).catch(error => {
+                                api.toast({
+                                    msg: '截图失败：' + error,
+                                    duration: 2000,
+                                    location: 'bottom'
+                                });
                             });
                         });
-                    });
+                    };
+                    if (typeof errorNotebookPointConfirm !== 'undefined' && errorNotebookPointConfirm.needsPointConfirm(aiAnalysis)) {
+                        errorNotebookPointConfirm.request({
+                            noPromptScope: 'newHomework',
+                            action: 'ai_analysis',
+                            quota: aiAnalysis,
+                            frameUrl: '../../errorNewEx/frame_error_point_confirm.html',
+                            onConfirm: function () {
+                                return runAiAnalysisDeduction();
+                            }
+                        });
+                        return;
+                    }
+                    await runAiAnalysisDeduction();
                 },
             }
         });

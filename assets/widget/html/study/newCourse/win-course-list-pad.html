@@ -126,7 +126,13 @@
             selectgrade:{},
             selectsxc:{},
             selectdy:{'id':0,'name':'全部单元'},
-            selectclass:{'id':0,'update_time':0,'bjmc':'当前所在班级'}
+            selectclass:{'id':0,'update_time':0,'bjmc':'当前所在班级'},
+            subject:'',
+            chapter:'',
+            jie:'',
+        },
+        mounted() {
+            console.log('nihao ')
         },
         methods: {
             openframe:function(){
@@ -156,7 +162,9 @@
                         selectgrade:vm.selectgrade,
                         selectsxc:vm.selectsxc,
                         selectdy:vm.selectdy,
-                        selectclass:vm.selectclass
+                        selectclass:vm.selectclass,
+                        
+                        
                     }
                 });
             },
@@ -173,10 +181,18 @@
                     values: params
                 }, function (ret, err) {
                     if (ret) {
-                        if (ret.ret == 0 && ret.data.length > 0) {
+                        if (ret.ret == 0) {
+                            if (!ret.data || ret.data.length === 0) {
+                                $api.css($api.dom('.unit'), 'display:none');
+                                $api.css($api.dom('.chapter'), 'display:none');
+                                $api.css($api.dom('.kong'), 'display:block');
+                                api.toast({ msg: '当前资源包数据为空', duration: 2000, location: 'bottom' });
+                                return;
+                            }
                             vm.data=ret.data[0].data;
                             vm.grade=ret.data[0].grade;
                             vm.selectgrade={'id':ret.data[0].near.njid,'name':ret.data[0].near.njname};
+                            
                             // vm.selectgrade={'id': vm.grade[0].id,'name':vm.grade[0].name};
                             for(var i=0;i<vm.grade.length;i++){
                                 if(vm.grade[i].id==vm.selectgrade.id){

@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/deepe/sdk/WebShare$PathHandler;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations

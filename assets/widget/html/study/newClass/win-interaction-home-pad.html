@@ -23,6 +23,25 @@
             background-size: 18px;
             color: #fff;
         }
+        .reconnect-spanBtn {
+            border: 1px solid #4a90e2 !important;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            background:url("../../../image/stuHomePad/shuaxin.png") no-repeat  6px 6px #fff;
+            padding: 5px;
+            margin-right: 8px;
+            background-size: 18px;
+            padding-left: 28px;
+            color: #4a90e2;
+        }
+        .reconnect-spanBtn:active{
+            background:url("../../../image/stuHomePad/shuaxinactive.png") no-repeat  6px 6px #4a90e2;
+            background-size: 18px;
+            color: #fff;
+        }
+        .titlea:active {
+            opacity: 0.7;
+        }
     </style>
 </head>
 <body>
@@ -32,6 +51,9 @@
     </a>
     <div style="float: right" tapmode onclick="addClass()">
         <span class="nav-spanBtn" style="font-size: 0.7rem">加入课堂</span>
+    </div>
+    <div id="reconnectClassBtn" style="float: right; display: none;" tapmode onclick="reconnectClass()">
+        <span class="reconnect-spanBtn" style="font-size: 0.7rem">重连课堂</span>
     </div>
 </header>
 </body>
@@ -44,6 +66,94 @@
     var socket;
     var classid;
     var apiObj = new GridOpenApi(UrlDomain, source, version);
+    var isCheckingExit = false;
+    var isAddingClass = false;
+    var isManualClosingSocket = false;
+    var isManualReconnecting = false;
+    var isJoiningClass = false;
+    var isScoreCloseEventBound = false;
+    var reconnectUnlockTimer;
+    function interactionWinDebugLog(step, data) {
+        try {
+            var msg = '[互动课堂窗口][' + step + ']';
+            if (typeof data != 'undefined') {
+                msg += ' ' + (typeof data == 'string' ? data : JSON.stringify(data));
+            }
+            console.log(msg);
+        } catch (e) {
+            console.log('[互动课堂窗口][' + step + '] 日志输出失败');
+        }
+    }
+    function showExitProgress() {
+        api.showProgress({
+            title: '正在检测',
+            text: '课堂',
+            modal: true
+        });
+    }
+    function finishExitCheck() {
+        isCheckingExit = false;
+        try {
+            api.hideProgress();
+        } catch (e) {
+        }
+    }
+    function clearClassStorage() {
+        $api.setStorage('inClass', '0');
+        $api.setStorage('classTN', '');
+        $api.setStorage('classTuid', '');
+        $api.setStorage('interactionClassRestoreWindow', '0');
+        setReconnectButtonVisible(false);
+    }
+    function setReconnectButtonVisible(isVisible) {
+        var btn = $api.dom('#reconnectClassBtn');
+        if (btn) {
+            $api.css(btn, 'display:' + (isVisible ? 'block' : 'none'));
+        }
+    }
+    function finishManualReconnect() {
+        isManualReconnecting = false;
+        isJoiningClass = false;
+        if (reconnectUnlockTimer) {
+            clearTimeout(reconnectUnlockTimer);
+            reconnectUnlockTimer = null;
+        }
+        try {
+            api.hideProgress();
+        } catch (e) {
+        }
+    }
+    function closeAuxiliaryFrames() {
+        api.closeFrame({
+            name: 'frame-slect-class-pad'
+        });
+    }
+    function closeCurrentSocketSilently(logStep) {
+        if (!socket) {
+            return;
+        }
+        isManualClosingSocket = true;
+        try {
+            socket._manualClose = true;
+            socket.close();
+        } catch (e) {
+            interactionWinDebugLog(logStep || 'close socket error', e);
+        }
+    }
+    function openClassPushFrame() {
+        closeAuxiliaryFrames();
+        api.openFrame({
+            name: 'pop-frame',
+            url: 'ktzl/pop-frame.html',
+            rect: {
+                x: 0,
+                y: 0,
+                w: 'auto',
+                h: api.winHeight
+            },
+            bounces: false
+        });
+    }
     apiready = function () {
         var header = document.querySelector('header');
         api.setStatusBarStyle({
@@ -54,7 +164,9 @@
 
         //课堂管控 刚进入课堂把classid置空
         $api.setStorage('classid', '');
+        $api.setStorage('classTuid', '');
         $api.setStorage('connectType', '');
+        $api.setStorage('interactionClassRestoreWindow', '0');
 
         api.openFrame({
             name: 'frame-interaction-home-pad',
@@ -75,6 +187,28 @@
             name: 'chooseClassRoom'
         }, function (ret, err) {
             classid = ret.value.classid;
+            isJoiningClass = true;
+            interactionWinDebugLog('chooseClassRoom', {
+                eventValue: ret && ret.value,
+                err: err,
+                storageUid: $api.getStorage('uid')
+            });
+        });
+
+        api.addEventListener({
+            name: 'interactionClassJoinState'
+        }, function (ret, err) {
+            isJoiningClass = !!(ret && ret.value && ret.value.joining);
+            interactionWinDebugLog('interactionClassJoinState', {
+                eventValue: ret && ret.value,
+                isJoiningClass: isJoiningClass
+            });
+        });
+
+        api.addEventListener({
+            name: 'reconnectSelectedClass'
+        }, function (ret, err) {
+            reconnectClass(ret && ret.value);
         });
 
 
@@ -85,9 +219,17 @@
         api.addEventListener({
             name: 'setIp'
         }, function (ret, err) {
+            interactionWinDebugLog('setIp event', {
+                isSocket: isSocket,
+                storageIp: $api.getStorage('ip'),
+                storageClassid: $api.getStorage('classid'),
+                storageConnectType: $api.getStorage('connectType'),
+                storageInClass: $api.getStorage('inClass')
+            });
             if (!isSocket) {
                 setSocket();
             }
+            setReconnectButtonVisible(true);
             //加入课堂成功后请求打分情况
             getScoreData();
         });
@@ -95,11 +237,31 @@
         api.addEventListener({
             name: 'closeSocket'
         }, function (ret, err) {
-            if (socket) {
-                socket.close(); //关闭socket
-            }
+            interactionWinDebugLog('closeSocket event', {
+                hasSocket: !!socket,
+                isSocket: isSocket,
+                storageConnectType: $api.getStorage('connectType'),
+                storageNetIP: $api.getStorage('netIP')
+            });
+            closeCurrentSocketSilently('closeSocket event close socket error');
+            isSocket = false;
+            setReconnectButtonVisible(true);
             //加入课堂成功后请求打分情况
             getScoreData();
+        });
+
+        api.addEventListener({
+            name: 'reconnectLanSocket'
+        }, function (ret, err) {
+            interactionWinDebugLog('reconnectLanSocket event', {
+                hasSocket: !!socket,
+                isSocket: isSocket,
+                storageConnectType: $api.getStorage('connectType'),
+                storageInClass: $api.getStorage('inClass')
+            });
+            if ($api.getStorage('connectType') == 'Lan' && $api.getStorage('inClass') == '1' && !isSocket) {
+                setSocket();
+            }
         });
 
         api.addEventListener({
@@ -108,24 +270,14 @@
             viewdisappear = false;
             if (popFrame) {
                 popFrame = false;
-                api.openFrame({
-                    name: 'pop-frame',
-                    url: 'ktzl/pop-frame.html',
-                    rect: {
-                        x: 0,
-                        y: 0,
-                        w: 'auto',
-                        h: api.winHeight
-                    },
-                    bounces: false
-                });
+                openClassPushFrame();
             }
         });
 
         api.addEventListener({
             name: 'inClassAnswer'
         }, function (ret, err) {
-            ketangguangkong();
+            closeWin();
         });
 
 
@@ -146,6 +298,20 @@
         }, function (ret, err) {
             if (!isSocket && $api.getStorage('connectType') == 'Lan') {
                 setSocket();
+            }
+            if ($api.getStorage('connectType') == 'Lan' && $api.getStorage('inClass') == '1') {
+                api.sendEvent({
+                    name: 'resumeClassStateSync'
+                });
+            }
+        });
+
+        api.addEventListener({
+            name: 'manualReconnectClassResult'
+        }, function (ret, err) {
+            finishManualReconnect();
+            if (ret && ret.value && ret.value.success) {
+                setReconnectButtonVisible(true);
             }
         });
 
@@ -185,7 +351,7 @@
     var windows;
     var topWinName;
     function openStuScoring() {
-        if (scoreData.stu_evaluate || scoreData.group_evaluate) {
+        if (scoreData && type && (scoreData.stu_evaluate || scoreData.group_evaluate)) {
             windows = api.windows();
             topWinName = windows[windows.length - 1].name;
             api.sendEvent({
@@ -216,71 +382,95 @@
         }, function (ret, err) {
             if (ret) {
                 if (ret.ret == 0) {
-                    //显示按钮
-                    scoreData = ret.data;
-                    if (ret.data.lesson_stu != 0) {
-                        if (ret.data.lesson_group != 0) {
-                            type = 'stuGroup';
-                            getGroupInfo();
-                            buttonView();
-                        } else {
-                            type = 'stu';
-                            buttonView();
-                        }
+                    scoreData = ret.data || {};
+                    var hasStuScore = scoreData.lesson_stu != 0 && scoreData.stu_evaluate;
+                    var hasGroupScore = scoreData.lesson_group != 0 && scoreData.group_evaluate;
+                    if (hasStuScore && hasGroupScore) {
+                        type = 'stuGroup';
+                        getGroupInfo();
+                        buttonView();
+                    } else if (hasStuScore) {
+                        type = 'stu';
+                        buttonView();
+                    } else if (hasGroupScore) {
+                        type = 'group';
+                        getGroupInfo();
+                        buttonView();
                     } else {
-                        if (ret.data.lesson_group != 0) {
-                            type = 'group';
-                            getGroupInfo();
-                            buttonView();
-                        } else {
-                            type = '';
-                        }
+                        type = '';
+                        hideScoreButton();
                     }
                 } else {
+                    type = '';
+                    hideScoreButton();
                     api.toast({
                         msg: ret.msg,
                         duration: 2000,
                         location: 'bottom'
                     });
                 }
+            } else {
+                interactionWinDebugLog('getScoreData error', err);
             }
         });
     }
 
     var floatButton;
+    function hideLocalScoreButton() {
+        if (api.systemType == 'ios' && floatButton) {
+            try {
+                floatButton.hidenButton();
+            } catch (e) {
+                interactionWinDebugLog('hide score button error', e);
+            }
+        }
+    }
+    function hideScoreButton() {
+        hideLocalScoreButton();
+        api.sendEvent({
+            name: 'closeScoreBt'
+        });
+    }
     function buttonView() {
+        if (!scoreData || !(scoreData.stu_evaluate || scoreData.group_evaluate)) {
+            hideScoreButton();
+            return;
+        }
         //加入课堂成功，显示打分按钮
         if (api.systemType == 'ios') {
-            api.addEventListener({
-                name: 'closeScoreBt'
-            }, function (ret, err) {
-                floatButton.hidenButton();
-            });
+            if (!isScoreCloseEventBound) {
+                api.addEventListener({
+                    name: 'closeScoreBt'
+                }, function (ret, err) {
+                    hideLocalScoreButton();
+                });
+                isScoreCloseEventBound = true;
+            }
 
-            floatButton = api.require('floatButton');
-            floatButton.openButton({
-                rect : {
-                    x : 10,
-                    y : api.winHeight - 200,
-                    w : 72,
-                    h : 72
-                },
-                btnPic : 'widget://icon/score_icon.png'
-            }, function(ret) {
-            });
+            // floatButton = api.require('floatButton');
+            // floatButton.openButton({
+            //     rect : {
+            //         x : 10,
+            //         y : api.winHeight - 200,
+            //         w : 72,
+            //         h : 72
+            //     },
+            //     btnPic : 'widget://icon/score_icon.png'
+            // }, function(ret) {
+            // });
 
-            floatButton.setOnClickListener(function(ret) {
-                if (ret.status) {
-                    api.sendEvent({
-                        name: 'stuScoring'
-                    });
-                }
-            });
+            // floatButton.setOnClickListener(function(ret) {
+            //     if (ret.status) {
+            //         api.sendEvent({
+            //             name: 'stuScoring'
+            //         });
+            //     }
+            // });
 
         } else {
-            api.sendEvent({
-                name: 'openScoreBt'
-            });
+            // api.sendEvent({
+            //     name: 'openScoreBt'
+            // });
         }
     }
 
@@ -328,8 +518,28 @@
 
         isSocket = true;
         var wsUrl = "ws://" + $api.getStorage('ip') + "/socket";
+        interactionWinDebugLog('setSocket start', {
+            wsUrl: wsUrl,
+            storageUid: $api.getStorage('uid'),
+            storageClassid: $api.getStorage('classid'),
+            storageConnectType: $api.getStorage('connectType')
+        });
         socket = new WebSocket(encodeURI(wsUrl));
+        var activeSocket = socket;
         socket.onopen = function (evt) {
+            if (socket !== activeSocket) {
+                return;
+            }
+            isSocket = true;
+            interactionWinDebugLog('lan socket open', {
+                wsUrl: wsUrl,
+                storageUid: $api.getStorage('uid'),
+                storageClassid: $api.getStorage('classid')
+            });
+            setReconnectButtonVisible(true);
+            if (isManualReconnecting) {
+                finishManualReconnect();
+            }
             if (window.WebSocket) {
 
                 //学生进入课堂 注册
@@ -349,20 +559,15 @@
                                 if (viewdisappear) {
                                     popFrame = true;
                                 } else {
-                                    //弹窗
-                                    api.openFrame({
-                                        name: 'pop-frame',
-                                        url: 'ktzl/pop-frame.html',
-                                        rect: {
-                                            x: 0,
-                                            y: 0,
-                                            w: 'auto',
-                                            h: api.winHeight
-                                        },
-                                        bounces: false
-                                    });
+                                    openClassPushFrame();
                                 }
                             } else if (ret.action == 'class_close') {
+                                api.sendEvent({
+                                    name: 'lanClassDisconnected',
+                                    extra: {
+                                        reason: 'class_close'
+                                    }
+                                });
                                 api.toast({
                                     msg: '老师已退出课堂',
                                     duration: 1500,
@@ -385,9 +590,54 @@
                 };
             }
         };
+        socket.onerror = function (evt) {
+            if (socket !== activeSocket) {
+                return;
+            }
+            interactionWinDebugLog('lan socket error', {
+                wsUrl: wsUrl,
+                eventType: evt && evt.type,
+                storageConnectType: $api.getStorage('connectType'),
+                storageInClass: $api.getStorage('inClass')
+            });
+            if (!isManualClosingSocket && $api.getStorage('connectType') == 'Lan' && $api.getStorage('inClass') == '1') {
+                api.toast({
+                    msg: '课堂连接异常，请检查网络',
+                    duration: 3000,
+                    location: 'bottom'
+                });
+            }
+        };
         socket.onclose = function () {
+            var manualClose = !!activeSocket._manualClose || isManualClosingSocket;
+            if (socket !== activeSocket) {
+                if (manualClose) {
+                    isManualClosingSocket = false;
+                }
+                return;
+            }
+            isManualClosingSocket = false;
             //连接关闭
+            interactionWinDebugLog('lan socket close', {
+                wsUrl: wsUrl,
+                manualClose: manualClose,
+                storageConnectType: $api.getStorage('connectType'),
+                storageInClass: $api.getStorage('inClass')
+            });
             isSocket = false;
+            if (!manualClose && $api.getStorage('connectType') == 'Lan' && $api.getStorage('inClass') == '1') {
+                api.sendEvent({
+                    name: 'lanClassDisconnected',
+                    extra: {
+                        reason: 'socket_close'
+                    }
+                });
+                api.toast({
+                    msg: '与老师端连接已断开，请检查网络',
+                    duration: 3000,
+                    location: 'bottom'
+                });
+            }
         };
     }
 
@@ -408,6 +658,13 @@
 
     //加入班级
     function addClass() {
+        if (isAddingClass) {
+            return;
+        }
+        isAddingClass = true;
+        setTimeout(function () {
+            isAddingClass = false;
+        }, 1000);
         api.openFrame({
             name: 'frame-slect-class-pad',
             url: 'frame-slect-class-pad.html',
@@ -422,26 +679,91 @@
         });
     }
 
+    //重连当前已加入的课堂
+    function reconnectClass(options) {
+        options = options || {};
+        var currentClassid = $api.getStorage('classid');
+        var currentConnectType = $api.getStorage('connectType');
+        if ($api.getStorage('inClass') != '1' || !currentClassid) {
+            setReconnectButtonVisible(false);
+            api.toast({
+                msg: '请先加入课堂后再重连',
+                duration: 2000,
+                location: 'bottom'
+            });
+            return;
+        }
+        if (currentConnectType != 'Lan' && currentConnectType != 'Cloud') {
+            api.toast({
+                msg: '当前课堂连接状态异常，请重新加入课堂',
+                duration: 2000,
+                location: 'bottom'
+            });
+            return;
+        }
+        if (isManualReconnecting) {
+            return;
+        }
+        isManualReconnecting = true;
+        isJoiningClass = true;
+        api.showProgress({
+            title: '正在重连',
+            text: '课堂',
+            modal: true
+        });
+        if (currentConnectType == 'Lan') {
+            closeCurrentSocketSilently('manual reconnect close socket error');
+        }
+        if (currentConnectType == 'Lan') {
+            isSocket = false;
+        }
+        api.sendEvent({
+            name: 'manualReconnectClass',
+            extra: {
+                connectType: currentConnectType,
+                preferLan: true,
+                tuid: options.tuid,
+                teachername: options.teachername
+            }
+        });
+        reconnectUnlockTimer = setTimeout(function () {
+            finishManualReconnect();
+        }, 12000);
+    }
+
 
 
     function exit_app() {
 
-        if (socket) {
-            socket.close(); //关闭socket
-        }
-        $api.setStorage('inClass', '0'); //退出课堂
-        $api.setStorage('classTN', '');
+        clearClassStorage();
+        closeCurrentSocketSilently('exit app close socket error');
         exitClassRoom();
     }
 
 
     function closeWin() {
-        // exit_app();
+        if (isJoiningClass || isManualReconnecting || $api.getStorage('interactionClassRestoreWindow') == '1') {
+            interactionWinDebugLog('closeWin ignored while joining', {
+                isJoiningClass: isJoiningClass,
+                isManualReconnecting: isManualReconnecting,
+                isRestoreWindow: $api.getStorage('interactionClassRestoreWindow') == '1'
+            });
+            return;
+        }
+        if (isCheckingExit) {
+            return;
+        }
+        isCheckingExit = true;
+        showExitProgress();
         ketangguangkong();
     }
 
 
     function ketangguangkong() {
+        if (!isCheckingExit) {
+            isCheckingExit = true;
+            showExitProgress();
+        }
         var checkClassid;
         if ($api.getStorage('connectSuccess') == 0) {
             checkClassid = classid;
@@ -464,6 +786,7 @@
             }, function (ret, err) {
                 if (ret) {
                     if (ret.status == 1) {
+                        finishExitCheck();
                         api.toast({
                             msg: '同学，老师正在上课中，不能退出互动课堂噢！',
                             duration: 2000,
@@ -473,11 +796,8 @@
                         exit_app();
                     }
                 } else {
-                    if (socket) {
-                        socket.close(); //关闭socket
-                    }
+                    closeCurrentSocketSilently('exit check close socket error');
 //                    $api.setStorage('inClass', '0'); //退出课堂
-                    $api.setStorage('classTN', '');
                     api.cancelAjax({
                         tag: 'checkClass'
                     });
@@ -513,7 +833,15 @@
                                 firstClose = false;
                                 if (!rtnInfo) {
 //                                    $api.setStorage('inClass', '0');
-                                    exitClassRoom();
+                                    finishExitCheck();
+                                    api.toast({
+                                        msg: '与老师端连接超时，已为您退出课堂',
+                                        duration: 1500,
+                                        location: 'bottom'
+                                    });
+                                    setTimeout(function () {
+                                        exitClassRoom();
+                                    }, 1500);
                                 }
                                 rtnInfo = false;
                             }, 5000);
@@ -521,20 +849,28 @@
 
 
                     } else {
+                        finishExitCheck();
                         api.toast({
-                            msg: 'PC端未响应',
+                            msg: '老师端网络延迟，已为您退出课堂',
                             duration: 1500,
                             location: 'bottom'
                         });
 //                        $api.setStorage('inClass', '0'); //退出课堂
-                        $api.setStorage('classTN', '');
                         setTimeout(function () {
                             exitClassRoom();
                         }, 1500);
                     }
                 } else {
 //                    $api.setStorage('inClass', '0');
-                    exitClassRoom();
+                    finishExitCheck();
+                    api.toast({
+                        msg: '与老师失去连接，正在退出...',
+                        duration: 1500,
+                        location: 'bottom'
+                    });
+                    setTimeout(function () {
+                        exitClassRoom();
+                    }, 800);
                 }
 
             });
@@ -551,6 +887,7 @@
     function ProcessRet1(ret) {
         if (ret) {
             if (ret.status == 1) {
+                finishExitCheck();
                 api.toast({
                     msg: '同学，老师正在上课中，不能退出互动课堂噢！',
                     duration: 2000,
@@ -561,16 +898,18 @@
             }
         } else {
 //            $api.setStorage('inClass', '0'); //退出课堂
-            $api.setStorage('classTN', '');
             exitClassRoom();
         }
     }
     
     //退出课堂
     function exitClassRoom() {
+        finishExitCheck();
+        clearClassStorage();
         // if (api.systemType == 'ios') {
         //     floatButton.hidenButton();
         // }
+        hideLocalScoreButton();
         api.sendEvent({
             name: 'closeScoreBt'
         });

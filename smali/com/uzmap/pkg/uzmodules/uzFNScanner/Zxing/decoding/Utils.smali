@@ -182,12 +182,10 @@
 
     invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 55
     aget-object p0, p0, v1
 
     invoke-virtual {p1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 54
     invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object p0
@@ -378,43 +376,42 @@
     :goto_0
     array-length v2, p0
 
-    if-lt v1, v2, :cond_0
-
-    const/4 p0, 0x1
-
-    return p0
+    if-ge v1, v2, :cond_3
 
     .line 19
-    :cond_0
     aget-char v2, p0, v1
 
     const v3, 0xfffd
 
-    if-ltz v2, :cond_1
+    if-ltz v2, :cond_0
 
     aget-char v2, p0, v1
 
-    if-lt v2, v3, :cond_2
+    if-lt v2, v3, :cond_1
 
-    .line 20
-    :cond_1
+    :cond_0
     aget-char v2, p0, v1
 
-    if-le v2, v3, :cond_3
+    if-le v2, v3, :cond_2
 
     aget-char v2, p0, v1
 
     const v3, 0xffff
 
-    if-ge v2, v3, :cond_3
+    if-ge v2, v3, :cond_2
 
-    :cond_2
+    :cond_1
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_0
 
-    :cond_3
+    :cond_2
     return v0
+
+    :cond_3
+    const/4 p0, 0x1
+
+    return p0
 .end method
 
 .method public static isDownloadsDocument(Landroid/net/Uri;)Z

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"><meta name="format-detection" content="telephone=no"/>
+    <meta name="viewport" content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"/>
+    <title>未成年人个人信息保护规则及监护人须知</title>
+    <link rel="stylesheet" type="text/css" href="../../../css/api.2.0.css"/>
+    <link rel="stylesheet" type="text/css" href="../../../css/aui.2.0.css"/>
+    <link rel="stylesheet" href="../../../css/ThirdCss/style.css"/>
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #ffffff;
+        }
+
+        .titlea {
+            width: 100%;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+<header class="aui-bar aui-bar-nav">
+    <a class="aui-toolbar-title aui-pull-left titlea">
+        <span class="aui-iconfont aui-icon-left" tapmode onclick="closeWin()"></span><b tapmode onclick="closeWin()" style="font-weight: normal">未成年人个人信息保护规则及监护人须知</b>
+    </a>
+</header>
+</body>
+<script type="text/javascript" src="../../../script/api.js"></script>
+<script type="text/javascript" src="../../../script/remote-frame-error-dialog.js"></script>
+<script type="text/javascript">
+    var remoteFrameName = 'frame-minor-protection';
+    var remoteFrameUrl = 'https://newk12.12xue.com/user/share/stu_protection';
+    var remoteFrameLoadTimer;
+    var remoteFrameReadyProbeTimer;
+
+    apiready = function () {
+        var header = document.querySelector('header');
+//        $api.fixStatusBar(header);
+        api.setStatusBarStyle({ style: 'light' });
+        var headerH = $api.offset($api.dom('header')).h;
+        api.addEventListener({ name: 'remotePolicyFrameReady' }, function () {
+            showRemoteFrame();
+        });
+        openRemoteFrame(headerH);
+    };
+
+    function openRemoteFrame(headerH) {
+        api.showProgress({
+            title: '加载中',
+            text: '正在加载内容，请稍候...',
+            modal: true
+        });
+
+        if (api.connectionType === 'none' || api.connectionType === 'unknown') {
+            handleRemoteFrameLoadFailure(headerH);
+            return;
+        }
+
+        api.ajax({
+            url: remoteFrameUrl,
+            method: 'get',
+            timeout: 5
+        }, function (ret, err) {
+            if (ret || (err && err.statusCode === 200)) {
+                openRemoteFrameView(headerH);
+            } else {
+                handleRemoteFrameLoadFailure(headerH);
+            }
+        });
+    }
+
+    function openRemoteFrameView(headerH) {
+        api.openFrame({
+            name: remoteFrameName,
+            url: remoteFrameUrl,
+            rect: { x: 0, y: headerH, w: api.winWidth, h: api.winHeight - headerH },
+            pageParam: {},
+            reload: true,
+            hidden: true,
+            bgColor: '#ffffff'
+        });
+        startRemoteFrameReadyProbe();
+
+        clearTimeout(remoteFrameLoadTimer);
+        remoteFrameLoadTimer = setTimeout(function () {
+            handleRemoteFrameLoadFailure(headerH);
+        }, 20000);
+    }
+
+    function handleRemoteFrameLoadFailure(headerH) {
+        hideRemoteFrameLoading();
+        api.closeFrame({ name: remoteFrameName });
+        showRemoteFrameErrorDialog({
+            onRetry: function () {
+                openRemoteFrame(headerH);
+            },
+            onClose: closeWin
+        });
+    }
+
+    function hideRemoteFrameLoading() {
+        clearTimeout(remoteFrameLoadTimer);
+        clearInterval(remoteFrameReadyProbeTimer);
+        api.hideProgress();
+    }
+
+    function showRemoteFrame() {
+        api.setFrameAttr({
+            name: remoteFrameName,
+            hidden: false
+        });
+        hideRemoteFrameLoading();
+    }
+
+    function startRemoteFrameReadyProbe() {
+        clearInterval(remoteFrameReadyProbeTimer);
+        remoteFrameReadyProbeTimer = setInterval(function () {
+            api.execScript({
+                frameName: remoteFrameName,
+                script: "if (document.readyState === 'complete' && typeof apiready === 'function') { api.sendEvent({name: 'remotePolicyFrameReady'}); }"
+            });
+        }, 500);
+    }
+
+    function closeWin() {
+        hideRemoteFrameLoading();
+        api.closeWin();
+    }
+</script>
+</html>

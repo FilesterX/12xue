@@ -1,14 +1,15 @@
 .class public Lcom/uzmap/pkg/uzkit/request/FineHttpUtils;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations
 .annotation system Ldalvik/annotation/MemberClasses;
     value = {
-        Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$DownloadCallback;,
-        Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$ErrorInfo;,
         Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;,
-        Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$SubmitCallback;
+        Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$SubmitCallback;,
+        Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$DownloadCallback;,
+        Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$ErrorInfo;
     }
 .end annotation
 
@@ -17,14 +18,16 @@
 .method public constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
 .end method
 
-.method static synthetic access$0(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/request/HttpResult;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)V
+.method static synthetic access$000(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/request/HttpResult;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)V
     .locals 0
 
+    .line 1
     invoke-static {p0, p1, p2}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils;->finishRequest(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/request/HttpResult;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)V
 
     return-void
@@ -37,20 +40,24 @@
 
     if-eqz p2, :cond_5
 
+    .line 1
     invoke-static {p1, p0}, Lcom/uzmap/pkg/uzkit/request/HttpParams;->toRequest(Lcom/uzmap/pkg/uzkit/fineHttp/RequestParam;Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;)Lcom/uzmap/pkg/uzkit/request/Request;
 
     move-result-object v0
 
+    .line 2
     iget v1, p1, Lcom/uzmap/pkg/uzkit/fineHttp/RequestParam;->method:I
 
     if-eqz v0, :cond_4
 
+    .line 4
     invoke-virtual {p1}, Lcom/uzmap/pkg/uzkit/fineHttp/RequestParam;->isDownloadRequest()Z
 
     move-result v2
 
     if-eqz v2, :cond_0
 
+    .line 5
     invoke-static {v0, p2}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils;->makeDownloadCallback(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)Lcom/uzmap/pkg/uzkit/request/RequestCallback;
 
     goto :goto_1
@@ -66,15 +73,18 @@
 
     goto :goto_0
 
+    .line 9
     :cond_1
     invoke-static {v0, p2}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils;->makeNormalCallback(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)Lcom/uzmap/pkg/uzkit/request/RequestCallback;
 
     goto :goto_1
 
+    .line 10
     :cond_2
     :goto_0
     invoke-static {v0, p2}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils;->makeSubmitCallback(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)Lcom/uzmap/pkg/uzkit/request/RequestCallback;
 
+    .line 15
     :goto_1
     invoke-virtual {p1}, Lcom/uzmap/pkg/uzkit/fineHttp/RequestParam;->isDownloadRequest()Z
 
@@ -82,19 +92,21 @@
 
     if-eqz p1, :cond_3
 
+    .line 16
     check-cast v0, Lcom/uzmap/pkg/uzkit/request/HttpDownload;
 
     invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;->download(Lcom/uzmap/pkg/uzkit/request/HttpDownload;)V
 
-    goto :goto_2
+    return-void
 
+    .line 18
     :cond_3
     invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;->request(Lcom/uzmap/pkg/uzkit/request/Request;)V
 
     :cond_4
-    :goto_2
     return-void
 
+    .line 19
     :cond_5
     new-instance p0, Ljava/lang/IllegalArgumentException;
 
@@ -112,6 +124,7 @@
 
     return-void
 
+    .line 1
     :cond_0
     iget v0, p1, Lcom/uzmap/pkg/uzkit/request/HttpResult;->statusCode:I
 
@@ -121,11 +134,13 @@
 
     const/16 v0, 0xc8
 
+    .line 5
     :cond_1
     iget-object v1, p1, Lcom/uzmap/pkg/uzkit/request/HttpResult;->data:Ljava/lang/String;
 
     const/4 v2, 0x0
 
+    .line 9
     invoke-virtual {p1}, Lcom/uzmap/pkg/uzkit/request/HttpResult;->success()Z
 
     move-result v3
@@ -134,44 +149,54 @@
 
     if-nez v3, :cond_2
 
+    .line 10
     invoke-static {p0, p1}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils;->transError(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/request/HttpResult;)Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$ErrorInfo;
 
     move-result-object v1
 
+    .line 11
     iget v2, v1, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$ErrorInfo;->type:I
 
+    .line 12
     iget-object v3, v1, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$ErrorInfo;->des:Ljava/lang/String;
 
+    .line 13
     iget-object v1, v1, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$ErrorInfo;->rawDes:Ljava/lang/String;
 
-    move-object v6, v3
+    move v6, v2
 
-    move-object v3, v1
+    move-object v2, v1
 
     move-object v1, v4
 
-    move-object v4, v6
+    move-object v4, v3
+
+    move v3, v6
 
     goto :goto_0
 
     :cond_2
-    move-object v3, v2
+    move v3, v0
 
-    move v2, v0
-
+    .line 16
     :goto_0
     new-instance v5, Lcom/uzmap/pkg/uzkit/fineHttp/Response;
 
-    invoke-direct {v5, v2}, Lcom/uzmap/pkg/uzkit/fineHttp/Response;-><init>(I)V
+    invoke-direct {v5, v3}, Lcom/uzmap/pkg/uzkit/fineHttp/Response;-><init>(I)V
 
+    .line 17
     iput-object v1, v5, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->content:Ljava/lang/String;
 
+    .line 18
     iput v0, v5, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->statusCode:I
 
+    .line 19
     invoke-virtual {v5, v4}, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->setError(Ljava/lang/String;)Lcom/uzmap/pkg/uzkit/fineHttp/Response;
 
-    invoke-virtual {v5, v3}, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->setRawError(Ljava/lang/String;)Lcom/uzmap/pkg/uzkit/fineHttp/Response;
+    .line 20
+    invoke-virtual {v5, v2}, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->setRawError(Ljava/lang/String;)Lcom/uzmap/pkg/uzkit/fineHttp/Response;
 
+    .line 21
     new-instance v0, Lorg/json/JSONObject;
 
     iget-object p1, p1, Lcom/uzmap/pkg/uzkit/request/HttpResult;->headers:Ljava/util/Map;
@@ -180,8 +205,10 @@
 
     iput-object v0, v5, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->headers:Lorg/json/JSONObject;
 
+    .line 22
     invoke-virtual {v5, p0}, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->setRequest(Lcom/uzmap/pkg/uzkit/request/Request;)Lcom/uzmap/pkg/uzkit/fineHttp/Response;
 
+    .line 23
     invoke-interface {p2, v5}, Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;->onResult(Lcom/uzmap/pkg/uzkit/fineHttp/Response;)V
 
     return-void
@@ -190,6 +217,7 @@
 .method private static makeDownloadCallback(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)Lcom/uzmap/pkg/uzkit/request/RequestCallback;
     .locals 2
 
+    .line 1
     new-instance v0, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$DownloadCallback;
 
     move-object v1, p0
@@ -198,6 +226,7 @@
 
     invoke-direct {v0, v1, p1}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$DownloadCallback;-><init>(Lcom/uzmap/pkg/uzkit/request/HttpDownload;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)V
 
+    .line 2
     invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzkit/request/Request;->addCallback(Lcom/uzmap/pkg/uzkit/request/RequestCallback;)V
 
     return-object v0
@@ -206,10 +235,12 @@
 .method private static makeNormalCallback(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)Lcom/uzmap/pkg/uzkit/request/RequestCallback;
     .locals 1
 
+    .line 1
     new-instance v0, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;
 
     invoke-direct {v0, p0, p1}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;-><init>(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)V
 
+    .line 2
     invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzkit/request/Request;->addCallback(Lcom/uzmap/pkg/uzkit/request/RequestCallback;)V
 
     return-object v0
@@ -218,10 +249,12 @@
 .method private static makeSubmitCallback(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)Lcom/uzmap/pkg/uzkit/request/RequestCallback;
     .locals 1
 
+    .line 1
     new-instance v0, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$SubmitCallback;
 
     invoke-direct {v0, p0, p1}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$SubmitCallback;-><init>(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)V
 
+    .line 2
     invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzkit/request/Request;->addCallback(Lcom/uzmap/pkg/uzkit/request/RequestCallback;)V
 
     return-object v0
@@ -241,20 +274,25 @@
         }
     .end annotation
 
+    .line 1
     new-instance v0, Ljava/util/Hashtable;
 
     invoke-direct {v0}, Ljava/util/Hashtable;-><init>()V
 
+    .line 2
     iget-object v1, p0, Lcom/uzmap/pkg/uzkit/request/HttpParams;->values:Ljava/util/List;
 
     if-eqz v1, :cond_1
 
+    .line 3
     new-instance v1, Ljava/util/Hashtable;
 
     invoke-direct {v1}, Ljava/util/Hashtable;-><init>()V
 
+    .line 4
     iget-object v2, p0, Lcom/uzmap/pkg/uzkit/request/HttpParams;->values:Ljava/util/List;
 
+    .line 5
     invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v2
@@ -264,26 +302,20 @@
 
     move-result v3
 
-    if-nez v3, :cond_0
+    if-eqz v3, :cond_0
 
-    const-string v2, "values"
-
-    invoke-interface {v0, v2, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-
-    goto :goto_1
-
-    :cond_0
     invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v3
 
-    check-cast v3, Lcom/deepe/c/j/e/h;
+    check-cast v3, Lcom/deepe/stable/x3/h;
 
-    invoke-virtual {v3}, Lcom/deepe/c/j/e/h;->a()Ljava/lang/String;
+    .line 6
+    invoke-virtual {v3}, Lcom/deepe/stable/x3/h;->a()Ljava/lang/String;
 
     move-result-object v4
 
-    invoke-virtual {v3}, Lcom/deepe/c/j/e/h;->b()Ljava/lang/String;
+    invoke-virtual {v3}, Lcom/deepe/stable/x3/h;->b()Ljava/lang/String;
 
     move-result-object v3
 
@@ -291,75 +323,85 @@
 
     goto :goto_0
 
+    :cond_0
+    const-string v2, "values"
+
+    .line 8
+    invoke-interface {v0, v2, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 10
     :cond_1
-    :goto_1
     iget-object v1, p0, Lcom/uzmap/pkg/uzkit/request/HttpParams;->body:Ljava/lang/Object;
 
     if-eqz v1, :cond_2
 
-    iget-object v1, p0, Lcom/uzmap/pkg/uzkit/request/HttpParams;->body:Ljava/lang/Object;
-
     const-string v2, "body"
 
+    .line 11
     invoke-interface {v0, v2, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
+    .line 13
     :cond_2
     iget-object v1, p0, Lcom/uzmap/pkg/uzkit/request/HttpParams;->files:Ljava/util/List;
 
     if-eqz v1, :cond_4
 
+    .line 14
     new-instance v1, Ljava/util/Hashtable;
 
     invoke-direct {v1}, Ljava/util/Hashtable;-><init>()V
 
+    .line 15
     iget-object v2, p0, Lcom/uzmap/pkg/uzkit/request/HttpParams;->files:Ljava/util/List;
 
+    .line 16
     invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v2
 
-    :goto_2
+    :goto_1
     invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v3
 
-    if-nez v3, :cond_3
+    if-eqz v3, :cond_3
 
-    const-string v2, "files"
-
-    invoke-interface {v0, v2, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-
-    goto :goto_3
-
-    :cond_3
     invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v3
 
-    check-cast v3, Lcom/deepe/c/j/e/h;
+    check-cast v3, Lcom/deepe/stable/x3/h;
 
-    invoke-virtual {v3}, Lcom/deepe/c/j/e/h;->a()Ljava/lang/String;
+    .line 17
+    invoke-virtual {v3}, Lcom/deepe/stable/x3/h;->a()Ljava/lang/String;
 
     move-result-object v4
 
-    invoke-virtual {v3}, Lcom/deepe/c/j/e/h;->b()Ljava/lang/String;
+    invoke-virtual {v3}, Lcom/deepe/stable/x3/h;->b()Ljava/lang/String;
 
     move-result-object v3
 
     invoke-interface {v1, v4, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    goto :goto_2
+    goto :goto_1
 
+    :cond_3
+    const-string v2, "files"
+
+    .line 19
+    invoke-interface {v0, v2, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 21
     :cond_4
-    :goto_3
     iget-object v1, p0, Lcom/uzmap/pkg/uzkit/request/HttpParams;->fileStream:Ljava/lang/String;
 
-    invoke-static {v1}, Lcom/deepe/c/i/e;->a(Ljava/lang/CharSequence;)Z
+    invoke-static {v1}, Lcom/deepe/stable/r3/e;->a(Ljava/lang/CharSequence;)Z
 
     move-result v1
 
     if-nez v1, :cond_5
 
+    .line 22
     iget-object p0, p0, Lcom/uzmap/pkg/uzkit/request/HttpParams;->fileStream:Ljava/lang/String;
 
     const-string v1, "fileStream"
@@ -373,8 +415,10 @@
 .method public static transError(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/request/HttpResult;)Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$ErrorInfo;
     .locals 3
 
+    .line 1
     iget-object v0, p1, Lcom/uzmap/pkg/uzkit/request/HttpResult;->data:Ljava/lang/String;
 
+    .line 2
     invoke-virtual {p1}, Lcom/uzmap/pkg/uzkit/request/HttpResult;->getErrorType()I
 
     move-result v1
@@ -383,11 +427,14 @@
 
     packed-switch v1, :pswitch_data_0
 
+    .line 44
     new-instance p0, Ljava/lang/StringBuilder;
+
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
 
     const-string v1, "\u672a\u6355\u83b7\u7684\u9519\u8bef:"
 
-    invoke-direct {p0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -404,8 +451,9 @@
 
     goto :goto_0
 
+    .line 46
     :pswitch_1
-    invoke-static {v0}, Lcom/deepe/c/i/e;->a(Ljava/lang/CharSequence;)Z
+    invoke-static {v0}, Lcom/deepe/stable/r3/e;->a(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
@@ -421,7 +469,8 @@
     :pswitch_2
     const/4 v2, 0x2
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/Request;->needErrorInfo()Z
+    .line 47
+    invoke-virtual {p0}, Lcom/deepe/stable/x3/f;->needErrorInfo()Z
 
     move-result p0
 
@@ -434,7 +483,8 @@
     :pswitch_3
     const/4 v2, 0x1
 
-    invoke-static {v0}, Lcom/deepe/c/i/e;->a(Ljava/lang/CharSequence;)Z
+    .line 49
+    invoke-static {v0}, Lcom/deepe/stable/r3/e;->a(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
@@ -447,8 +497,9 @@
 
     goto :goto_0
 
+    .line 50
     :pswitch_4
-    invoke-static {v0}, Lcom/deepe/c/i/e;->a(Ljava/lang/CharSequence;)Z
+    invoke-static {v0}, Lcom/deepe/stable/r3/e;->a(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
@@ -464,7 +515,8 @@
     :pswitch_5
     const/4 v2, 0x3
 
-    invoke-static {v0}, Lcom/deepe/c/i/e;->a(Ljava/lang/CharSequence;)Z
+    .line 51
+    invoke-static {v0}, Lcom/deepe/stable/r3/e;->a(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
@@ -477,8 +529,9 @@
 
     goto :goto_0
 
+    .line 52
     :pswitch_6
-    invoke-static {v0}, Lcom/deepe/c/i/e;->a(Ljava/lang/CharSequence;)Z
+    invoke-static {v0}, Lcom/deepe/stable/r3/e;->a(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
@@ -491,8 +544,9 @@
 
     goto :goto_0
 
+    .line 53
     :pswitch_7
-    invoke-static {v0}, Lcom/deepe/c/i/e;->a(Ljava/lang/CharSequence;)Z
+    invoke-static {v0}, Lcom/deepe/stable/r3/e;->a(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
@@ -505,8 +559,9 @@
 
     goto :goto_0
 
+    .line 54
     :pswitch_8
-    invoke-static {v0}, Lcom/deepe/c/i/e;->a(Ljava/lang/CharSequence;)Z
+    invoke-static {v0}, Lcom/deepe/stable/r3/e;->a(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
@@ -517,6 +572,7 @@
     :cond_6
     const-string v0, "\u672a\u77e5\u9519\u8bef"
 
+    .line 95
     :cond_7
     :goto_0
     new-instance p0, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$ErrorInfo;
@@ -528,6 +584,8 @@
     invoke-direct {p0, v2, v0, p1}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$ErrorInfo;-><init>(ILjava/lang/String;Ljava/lang/String;)V
 
     return-object p0
+
+    nop
 
     :pswitch_data_0
     .packed-switch 0x0

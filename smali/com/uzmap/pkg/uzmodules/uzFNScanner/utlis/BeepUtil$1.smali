@@ -25,10 +25,9 @@
 .method constructor <init>(Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;)V
     .locals 0
 
-    .line 1
+    .line 104
     iput-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil$1;->this$0:Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;
 
-    .line 105
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -41,7 +40,7 @@
 
     const/4 v0, 0x0
 
-    .line 107
+    .line 106
     invoke-virtual {p1, v0}, Landroid/media/MediaPlayer;->seekTo(I)V
 
     return-void

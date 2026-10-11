@@ -1,5 +1,6 @@
 .class public Lcom/deepe/sdk/PerformanceContext$ResourceTiming;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations
@@ -25,8 +26,10 @@
 .method public constructor <init>(J)V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 2
     iput-wide p1, p0, Lcom/deepe/sdk/PerformanceContext$ResourceTiming;->interceptTime:J
 
     return-void
@@ -37,11 +40,14 @@
 .method public final toString()Ljava/lang/String;
     .locals 3
 
+    .line 1
     new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
     const-string v1, "[interceptTime="
 
-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     iget-wide v1, p0, Lcom/deepe/sdk/PerformanceContext$ResourceTiming;->interceptTime:J
 

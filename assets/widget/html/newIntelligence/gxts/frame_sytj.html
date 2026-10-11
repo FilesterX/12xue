@@ -201,6 +201,7 @@
 <script type="text/javascript" src="../../../script/ThridJS/qiniu.min.js"></script>
 <script type="text/javascript" src="../../../script/12xueUpload.js"></script>
 <script type="text/javascript" src="../../../script/html2canvas.js"></script>
+<script type="text/javascript" src="../../../script/payfeeQuotaHelper.js"></script>
 <!--<script type="text/javascript" src="../../../script/common.js"></script>-->
 <!--<script type="text/javascript" src="../../../script/fastclick.js"></script>-->
 <script>
@@ -741,7 +742,37 @@
                     }
                     var tkindex = $(context).attr('id');
                     var type = $(context).attr('type');
-                    var answerType = vm.anniuparam;
+                    var answerType = {
+                        "data": [
+                            {
+                                "viewType": 100,
+                                "x": api.winWidth / 2 - 150,
+                                "y": 0,
+                                "h": 0,
+                                "w": 300
+                            },
+                            {
+                                "viewType": 104,
+                                "x": api.winWidth / 2 - 150 + 75,
+                                "y": 0,
+                                "h": 38,
+                                "w": 150,
+                                "clickID": "img",
+                                "img": 'widget://image/newhomework/os_06.png',
+                                "img_down": 'widget://image/newhomework/20_06.png'
+                            },
+                            {
+                                "viewType": 104,
+                                "x": api.winWidth / 2 - 150 + 75,
+                                "y": 0,
+                                "h": 38,
+                                "w": 150,
+                                "clickID": "input",
+                                "img": 'widget://image/newhomework/os_03.png',
+                                "img_down": 'widget://image/newhomework/20_03.png'
+                            }
+                        ]
+                    };
                     if (vm.material.tx == 'syytj' || vm.material.tx == 'zhtj') {
                         answerType.data[0] = {
                             "viewType": 100,
@@ -752,10 +783,7 @@
                         };
                         answerType.data[1].y = $api.getStorage('padHeight') / 2 - 148 + 40;
                         answerType.data[2].y = $api.getStorage('padHeight') / 2 - 148 + 100;
-                        if (answerType.data[3]) {
-                            answerType.data[3].y = $api.getStorage('padHeight') / 2 - 148 + 160;
-                        }
-                        answerType.data[4] = {
+                        answerType.data[3] = {
                             "viewType": 104,
                             "x": api.winWidth / 2 - 150 + 75,
                             "y": $api.getStorage('padHeight') / 2 - 148 + 160,
@@ -775,16 +803,6 @@
                         };
                         answerType.data[1].y = $api.getStorage('padHeight') / 2 - 118 + 40;
                         answerType.data[2].y = $api.getStorage('padHeight') / 2 - 118 + 100;
-                        if (answerType.data[3]) {
-                            answerType.data[3].y = $api.getStorage('padHeight') / 2 - 118 + 160;
-                        }
-                        // 同 newIntelligence/frame_sytj：勿对仅 3 项 data 先写 data[4] 再 splice，避免空洞导致 moduleDialog 不弹窗
-                        if (answerType.data.length > 4) {
-                            answerType.data.splice(4);
-                        }
-                        answerType.data = answerType.data.filter(function (item) {
-                            return item != null;
-                        });
                     }
                     if (type == '1' || type == 1) {//普通问答（datatype 可能为数字）
                         // if (vm.material.tx == 'syytj' || vm.material.tx == 'zhtj') {
@@ -1448,14 +1466,40 @@
                         alert(api.pageParam.aiAnalysisTsc || 'AI批阅功能暂不可用');
                         return;
                     }
-                    const aiAnalysis = $api.getStorage('aiAnalysis');
+                    const aiAnalysis = payfeeQuotaHelper.merge($api.getStorage('aiAnalysis') || {});
+                    if (payfeeQuotaHelper.isDisabled(aiAnalysis)) {
+                        alert((aiAnalysis.info || api.pageParam.aiAnalysisTsc) || 'AI批阅功能暂不可用');
+                        return;
+                    }
+                    if (payfeeQuotaHelper.exhausted(aiAnalysis)) {
+                        var _aiExMsg = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
+                        if (payfeeQuotaHelper.isSchoolDailyLimitBlocked(aiAnalysis)) {
+                            api.toast({
+                                msg: _aiExMsg,
+                                duration: 4000,
+                                location: 'bottom'
+                            });
+                        } else if ($api.getStorage('upgradeQRCode') === '1') {
+                            api.toast({
+                                msg: _aiExMsg,
+                                duration: 2000,
+                                location: 'bottom'
+                            });
+                        } else {
+                            api.openFrame({
+                                name: 'frame-number-exhausted',
+                                url: '../../study/frame-number-exhausted.html',
+                            })
+                        }
+                        return;
+                    }
                     const ret = await new Promise((resolve, reject) => {
                         apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostPayfeeOperationLog, {
                             body: $api.jsonToStr({
                                 schoolid: $api.getStorage('schoolid'),
                                 type: 'ai_analysis',
                                 resource_id: vm.material.id,
-                                count: aiAnalysis.count,
+                                count: payfeeQuotaHelper.operationCount(aiAnalysis),
                                 card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null,
                                 ...(aiAnalysis.card_id !== undefined && {card_id: aiAnalysis.card_id}),
                             })
@@ -1467,10 +1511,17 @@
                             }
                         })
                     });
-                    if ((aiAnalysis.count <= 0 && ret.ret === 0 && ret.data === 'nonumber') || ret.ret === -1) {
-                        if ($api.getStorage('upgradeQRCode') === '1') {
+                    if ((ret.ret === 0 && ret.data === 'nonumber') || ret.ret === -1) {
+                        var _aiExMsgPost = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
+                        if (payfeeQuotaHelper.isSchoolDailyLimitBlocked(aiAnalysis)) {
                             api.toast({
-                                msg: '本月剩余AI解析次数已耗尽',
+                                msg: _aiExMsgPost,
+                                duration: 4000,
+                                location: 'bottom'
+                            });
+                        } else if ($api.getStorage('upgradeQRCode') === '1') {
+                            api.toast({
+                                msg: _aiExMsgPost,
                                 duration: 2000,
                                 location: 'bottom'
                             });

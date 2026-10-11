@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/eclipsesource/v8/Releasable;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Ljava/io/Closeable;

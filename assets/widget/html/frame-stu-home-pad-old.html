@@ -1150,10 +1150,36 @@
                         path = '../html/study/studentDf/win_studentDf.html';
                         break;
                     case '10':
-                        //ai伴学
-                        name = 'win_aiAssistant';
-                        path = '../html/aiAssistant/win_aiAssistant_new.html';
-                        break;
+                        //ai伴学 - 先检查是否被禁用
+                        var self = this;
+                        apiObj.SetAuthToken($api.getStorage('token'));
+                        apiObj.Get(UrlRouter.GetPayfeeCountByType, {
+                            values: {
+                                uid: $api.getStorage('uid'),
+                                account: $api.getStorage('uid'),
+                                type: 'ai_study',
+                                schoolid: $api.getStorage('schoolid'),
+                            }
+                        }, function(ret, err) {
+                            if (ret && ret.ret === 0 && ret.data) {
+                                var dis = ret.data.disable === true || ret.data.disabled === true;
+                                if (dis) {
+                                    api.toast({
+                                        msg: ret.data.info || '您已被禁用该功能',
+                                        duration: 2000,
+                                        location: 'bottom'
+                                    });
+                                    return;
+                                }
+                            }
+                            // 未禁用，正常打开页面
+                            name = 'win_aiAssistant';
+                            path = '../html/aiAssistant/win_aiAssistant_new.html';
+                            if ($api.getStorage('isLogin') == 'true') {
+                                checkClassid();
+                            }
+                        });
+                        return;
                     case '11':
 
                         var ruurl = apiUrlIndex == '3' ? 'http://gitcode.12xue.com:4000' : 'https://en-web.12xue.com';//测试？测试：线上

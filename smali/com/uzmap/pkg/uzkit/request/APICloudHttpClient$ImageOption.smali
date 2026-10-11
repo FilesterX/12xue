@@ -1,5 +1,6 @@
 .class public Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations
@@ -31,8 +32,10 @@
 .method public constructor <init>(Ljava/lang/String;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 2
     iput-object p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;->url:Ljava/lang/String;
 
     return-void
@@ -43,6 +46,7 @@
 .method public setDefaultImageResId(I)V
     .locals 0
 
+    .line 1
     iput p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;->defaultImageResId:I
 
     return-void
@@ -51,6 +55,7 @@
 .method public setErrorImageResId(I)V
     .locals 0
 
+    .line 1
     iput p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;->errorImageResId:I
 
     return-void
@@ -59,8 +64,10 @@
 .method public setMaxSize(II)V
     .locals 0
 
+    .line 1
     iput p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;->maxWidth:I
 
+    .line 2
     iput p2, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;->maxHeight:I
 
     return-void
@@ -69,6 +76,7 @@
 .method public setScaleType(Landroid/widget/ImageView$ScaleType;)V
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;->scaleType:Landroid/widget/ImageView$ScaleType;
 
     return-void

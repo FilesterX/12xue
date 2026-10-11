@@ -28,15 +28,50 @@
 <script type="text/javascript">
 
     var url;
+    var originalOrientation;
+    var orientationChanged = false;
     apiready = function () {
+        var video = $api.dom('video');
+        originalOrientation = 'landscape_right';
+        window.addEventListener('resize', resizeVideo);
+        api.addEventListener({
+            name: 'toggleVideoOrientation'
+        }, function () {
+            toggleOrientation();
+        });
         api.addEventListener({
             name: 'closeVideo'
         }, function (ret, err) {
+            restoreOrientation();
             api.closeWin();
         });
         url = api.pageParam.path;
-        $api.css($api.dom('video'), 'height:' + api.frameHeight + 'px !important;');
-        $api.css($api.dom('video'), 'width:' + api.frameWidth + 'px !important;');
-        $api.attr($api.dom('video'), 'src', decodeURIComponent(url));
+        resizeVideo();
+        $api.attr(video, 'src', decodeURIComponent(url));
     };
+
+    function resizeVideo() {
+        var video = $api.dom('video');
+        $api.css(video, 'height:' + api.frameHeight + 'px !important;');
+        $api.css(video, 'width:' + api.frameWidth + 'px !important;');
+    }
+
+    function toggleOrientation() {
+        var targetOrientation = orientationChanged
+            ? originalOrientation
+            : 'portrait_up';
+        orientationChanged = !orientationChanged;
+
+        api.setScreenOrientation({
+            orientation: targetOrientation
+        });
+    }
+
+    function restoreOrientation() {
+        if (orientationChanged) {
+            api.setScreenOrientation({
+                orientation: originalOrientation
+            });
+        }
+    }
 </script>

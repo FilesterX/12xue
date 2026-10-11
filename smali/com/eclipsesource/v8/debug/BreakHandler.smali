@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/eclipsesource/v8/debug/BreakHandler;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # virtual methods

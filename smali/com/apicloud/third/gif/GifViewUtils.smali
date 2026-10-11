@@ -1,5 +1,6 @@
 .class final Lcom/apicloud/third/gif/GifViewUtils;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations
@@ -35,6 +36,7 @@
 
     const-string v2, "mipmap"
 
+    .line 1
     filled-new-array {v0, v1, v2}, [Ljava/lang/String;
 
     move-result-object v0
@@ -51,6 +53,7 @@
 .method private constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -59,10 +62,12 @@
 .method static applyLoopCount(ILandroid/graphics/drawable/Drawable;)V
     .locals 1
 
+    .line 1
     instance-of v0, p1, Lcom/apicloud/third/gif/GifDrawable;
 
     if-eqz v0, :cond_0
 
+    .line 2
     check-cast p1, Lcom/apicloud/third/gif/GifDrawable;
 
     invoke-virtual {p1, p0}, Lcom/apicloud/third/gif/GifDrawable;->setLoopCount(I)V
@@ -74,14 +79,17 @@
 .method static getDensityScale(Landroid/content/res/Resources;I)F
     .locals 2
 
+    .line 1
     new-instance v0, Landroid/util/TypedValue;
 
     invoke-direct {v0}, Landroid/util/TypedValue;-><init>()V
 
     const/4 v1, 0x1
 
+    .line 2
     invoke-virtual {p0, p1, v0, v1}, Landroid/content/res/Resources;->getValue(ILandroid/util/TypedValue;Z)V
 
+    .line 3
     iget p1, v0, Landroid/util/TypedValue;->density:I
 
     if-nez p1, :cond_0
@@ -100,6 +108,7 @@
     :cond_1
     const/4 p1, 0x0
 
+    .line 12
     :goto_0
     invoke-virtual {p0}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
 
@@ -130,27 +139,32 @@
 
     if-eqz p1, :cond_1
 
+    .line 1
     invoke-virtual {p0}, Landroid/widget/ImageView;->isInEditMode()Z
 
     move-result v0
 
     if-nez v0, :cond_1
 
+    .line 2
     new-instance v0, Lcom/apicloud/third/gif/GifViewUtils$GifImageViewAttributes;
 
     invoke-direct {v0, p0, p1, p2, p3}, Lcom/apicloud/third/gif/GifViewUtils$GifImageViewAttributes;-><init>(Landroid/widget/ImageView;Landroid/util/AttributeSet;II)V
 
-    iget p1, v0, Lcom/apicloud/third/gif/GifViewUtils$GifImageViewAttributes;->mLoopCount:I
+    .line 3
+    iget p1, v0, Lcom/apicloud/third/gif/GifViewUtils$GifViewAttributes;->mLoopCount:I
 
     if-ltz p1, :cond_0
 
+    .line 5
     invoke-virtual {p0}, Landroid/widget/ImageView;->getDrawable()Landroid/graphics/drawable/Drawable;
 
     move-result-object p2
 
     invoke-static {p1, p2}, Lcom/apicloud/third/gif/GifViewUtils;->applyLoopCount(ILandroid/graphics/drawable/Drawable;)V
 
-    invoke-virtual {p0}, Landroid/widget/ImageView;->getBackground()Landroid/graphics/drawable/Drawable;
+    .line 6
+    invoke-virtual {p0}, Landroid/view/View;->getBackground()Landroid/graphics/drawable/Drawable;
 
     move-result-object p0
 
@@ -159,6 +173,7 @@
     :cond_0
     return-object v0
 
+    .line 10
     :cond_1
     new-instance p0, Lcom/apicloud/third/gif/GifViewUtils$GifImageViewAttributes;
 
@@ -172,10 +187,11 @@
 
     if-eqz p1, :cond_0
 
+    .line 1
     :try_start_0
     new-instance v0, Lcom/apicloud/third/gif/GifDrawable;
 
-    invoke-virtual {p0}, Landroid/widget/ImageView;->getContext()Landroid/content/Context;
+    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object v1
 
@@ -203,7 +219,8 @@
 .method static setResource(Landroid/widget/ImageView;ZI)Z
     .locals 4
 
-    invoke-virtual {p0}, Landroid/widget/ImageView;->getResources()Landroid/content/res/Resources;
+    .line 1
+    invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
 
@@ -211,11 +228,13 @@
 
     if-eqz v0, :cond_2
 
+    .line 4
     :try_start_0
     invoke-virtual {v0, p2}, Landroid/content/res/Resources;->getResourceTypeName(I)Ljava/lang/String;
 
     move-result-object v2
 
+    .line 5
     sget-object v3, Lcom/apicloud/third/gif/GifViewUtils;->SUPPORTED_RESOURCE_TYPE_NAMES:Ljava/util/List;
 
     invoke-interface {v3, v2}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
@@ -226,6 +245,7 @@
 
     return v1
 
+    .line 8
     :cond_0
     new-instance v2, Lcom/apicloud/third/gif/GifDrawable;
 
@@ -233,10 +253,12 @@
 
     if-eqz p1, :cond_1
 
+    .line 10
     invoke-virtual {p0, v2}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
 
     goto :goto_0
 
+    .line 12
     :cond_1
     invoke-virtual {p0, v2}, Landroid/widget/ImageView;->setBackground(Landroid/graphics/drawable/Drawable;)V
     :try_end_0

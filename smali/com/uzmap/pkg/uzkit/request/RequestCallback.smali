@@ -1,14 +1,16 @@
 .class public abstract Lcom/uzmap/pkg/uzkit/request/RequestCallback;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
-.implements Lcom/deepe/c/j/e/j;
+.implements Lcom/deepe/stable/x3/j;
 
 
 # direct methods
 .method public constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -58,6 +60,7 @@
 .method public final onProgressChanged(JD)V
     .locals 0
 
+    .line 1
     invoke-virtual {p0, p1, p2, p3, p4}, Lcom/uzmap/pkg/uzkit/request/RequestCallback;->onProgress(JD)V
 
     return-void
@@ -66,6 +69,7 @@
 .method public final onReceiveEventClose()V
     .locals 0
 
+    .line 1
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/RequestCallback;->onEventSourceClose()V
 
     return-void
@@ -74,15 +78,17 @@
 .method public final onReceiveEventCreate()V
     .locals 0
 
+    .line 1
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/RequestCallback;->onEventSourceCreate()V
 
     return-void
 .end method
 
-.method public final onReceiveEventData(Lcom/deepe/c/j/e/c;)V
+.method public final onReceiveEventData(Lcom/deepe/stable/x3/c;)V
     .locals 0
 
-    invoke-static {p1}, Lcom/uzmap/pkg/uzkit/request/ChunkData;->obtain(Lcom/deepe/c/j/e/c;)Lcom/uzmap/pkg/uzkit/request/ChunkData;
+    .line 1
+    invoke-static {p1}, Lcom/uzmap/pkg/uzkit/request/ChunkData;->obtain(Lcom/deepe/stable/x3/c;)Lcom/uzmap/pkg/uzkit/request/ChunkData;
 
     move-result-object p1
 
@@ -94,6 +100,7 @@
 .method public final onReceiveEventError(IILjava/lang/String;)V
     .locals 0
 
+    .line 1
     invoke-virtual {p0, p1, p2, p3}, Lcom/uzmap/pkg/uzkit/request/RequestCallback;->onEventSourceError(IILjava/lang/String;)V
 
     return-void
@@ -102,15 +109,17 @@
 .method public final onReceiveEventOpen()V
     .locals 0
 
+    .line 1
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/RequestCallback;->onEventSourceOpen()V
 
     return-void
 .end method
 
-.method public final onRequestFinish(Lcom/deepe/c/j/e/k;)V
+.method public final onRequestFinish(Lcom/deepe/stable/x3/k;)V
     .locals 0
 
-    invoke-static {p1}, Lcom/uzmap/pkg/uzkit/request/HttpResult;->obtain(Lcom/deepe/c/j/e/k;)Lcom/uzmap/pkg/uzkit/request/HttpResult;
+    .line 1
+    invoke-static {p1}, Lcom/uzmap/pkg/uzkit/request/HttpResult;->obtain(Lcom/deepe/stable/x3/k;)Lcom/uzmap/pkg/uzkit/request/HttpResult;
 
     move-result-object p1
 

@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="format-detection" content="telephone=no"/>
+    <meta name="viewport" content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"/>
+    <title></title>
+    <link rel="stylesheet" type="text/css" href="../../css/api.2.0.css"/>
+    <link rel="stylesheet" type="text/css" href="../../css/aui.2.0.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            width: 100%; height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        /* 独立模式（作为单独窗口打开） */
+        body.standalone {
+            background: transparent;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 嵌入模式（从控制面板作为Frame打开） */
+        body.embed {
+            background: rgba(0,0,0,0.35);
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            display: flex; align-items: center; justify-content: center;
+        }
+        /* 悬浮球 */
+        .float-ball {
+            width: 13vw; height: 13vw;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(86,219,219,0.85), rgba(62,201,201,0.85));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 1vh 3vh rgba(0,0,0,0.25), 0 0 0 2px rgba(255,255,255,0.3);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            position: fixed;
+            right: 3vw; bottom: 15vh;
+            z-index: 9999;
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: floatPulse 3s ease-in-out infinite;
+        }
+        .float-ball:active { transform: scale(0.85); }
+        .float-ball i { font-size: 6vw; color: #fff; }
+        body.embed .float-ball { display: none; }
+        @keyframes floatPulse {
+            0%, 100% { box-shadow: 0 1vh 3vh rgba(0,0,0,0.25), 0 0 0 2px rgba(255,255,255,0.3); }
+            50% { box-shadow: 0 1.5vh 4vh rgba(0,0,0,0.35), 0 0 0 4px rgba(255,255,255,0.5); }
+        }
+        /* 聊天面板 */
+        .chat-panel {
+            width: 100%; height: 100%;
+            background: rgba(255,255,255,0.94);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            display: flex;
+            flex-direction: column;
+            z-index: 9998;
+            overflow: hidden;
+            box-shadow: 0 0 5vh rgba(0,0,0,0.3);
+        }
+        body.standalone .chat-panel {
+            position: fixed; top: 0; left: 0;
+            display: none;
+            border-radius: 3vw;
+        }
+        body.standalone .chat-panel.on { display: flex; }
+        body.embed .chat-panel {
+            width: 92vw; height: 88vh;
+            border-radius: 3vw;
+            box-shadow: 0 2vh 6vh rgba(0,0,0,0.35);
+        }
+        body.embed .chat-panel.on { display: flex; }
+        .chat-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 2vh 3vw;
+            background: linear-gradient(135deg, #56DBDB, #3ec9c9);
+            color: #fff;
+            border-radius: 3vw 3vw 0 0;
+        }
+        .chat-header span { font-size: 2vw; font-weight: 600; }
+        .chat-header i { font-size: 2.5vw; cursor: pointer; padding: 1vw; }
+        .chat-messages {
+            flex: 1; overflow-y: auto; padding: 2vh 3vw;
+            display: flex; flex-direction: column; gap: 2vh;
+        }
+        .chat-msg {
+            max-width: 78%; padding: 2vh 3vw; border-radius: 2.5vw;
+            font-size: 1.6vw; line-height: 1.6; word-break: break-word;
+            white-space: pre-wrap;
+        }
+        .chat-msg.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #56DBDB, #3ec9c9);
+            color: #fff;
+            border-bottom-right-radius: 0.8vw;
+        }
+        .chat-msg.ai {
+            align-self: flex-start;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(0,0,0,0.08);
+            border-bottom-left-radius: 0.8vw;
+            color: #333;
+        }
+        .chat-msg.system {
+            align-self: center;
+            background: rgba(86,219,219,0.1);
+            color: #56DBDB;
+            font-size: 1.3vw;
+            text-align: center;
+            max-width: 90%;
+        }
+        .chat-input-row {
+            display: flex; gap: 2vw; padding: 2vh 3vw;
+            background: rgba(255,255,255,0.6);
+            border-top: 1px solid rgba(0,0,0,0.06);
+            align-items: center;
+        }
+        .chat-input-row input {
+            flex: 1;
+            padding: 1.5vh 3vw;
+            border: 1px solid rgba(0,0,0,0.12);
+            border-radius: 5vw;
+            font-size: 1.6vw;
+            background: rgba(255,255,255,0.7);
+            outline: none;
+            font-family: inherit;
+        }
+        .chat-input-row input:focus {
+            border-color: #56DBDB;
+            box-shadow: 0 0 0 3px rgba(86,219,219,0.12);
+        }
+        .btn-send {
+            display: flex; align-items: center; gap: 1vw;
+            padding: 1.5vh 3.5vw; border-radius: 5vw;
+            background: linear-gradient(135deg, #56DBDB, #3ec9c9);
+            color: #fff; border: none; font-size: 1.6vw; font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-send:active { opacity: 0.8; transform: scale(0.95); }
+        .quick-cmds {
+            display: flex; gap: 1.5vw; flex-wrap: wrap;
+            padding: 1.5vh 3vw;
+        }
+        .quick-cmd {
+            padding: 1vh 2.5vw; border-radius: 4vw;
+            background: rgba(86,219,219,0.12);
+            border: 1px solid rgba(86,219,219,0.25);
+            font-size: 1.3vw; color: #56DBDB;
+            cursor: pointer; white-space: nowrap;
+            font-weight: 500;
+        }
+        .quick-cmd:active { background: rgba(86,219,219,0.25); }
+        .quick-cmd.hw {
+            background: rgba(255,133,56,0.10);
+            border-color: rgba(255,133,56,0.30);
+            color: #e8782a;
+        }
+        /* 嵌入模式的遮罩关闭区域 */
+        body.embed::before {
+            content: '';
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+        }
+        .typing-dot { display: inline-block; animation: dotBounce 1.4s infinite; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dotBounce {
+            0%, 80%, 100% { opacity: 0; transform: translateY(0); }
+            40% { opacity: 1; transform: translateY(-0.5vh); }
+        }
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-thumb { border-radius: 10px; background: #56DBDB; }
+    </style>
+</head>
+<body class="standalone">
+
+<!-- 悬浮球（仅独立模式显示） -->
+<div class="float-ball" id="floatBall" onclick="toggleChat()">
+    <i class="fa-solid fa-robot"></i>
+</div>
+
+<!-- 聊天面板 -->
+<div class="chat-panel" id="chatPanel">
+    <div class="chat-header">
+        <span><i class="fa-solid fa-robot"></i> AI 助手</span>
+        <div style="display:flex;align-items:center;gap:2vw;">
+            <i class="fa-solid fa-trash-can" tapmode onclick="clearChat()" style="font-size:2vw;"></i>
+            <i class="fa-solid fa-times" tapmode onclick="closePanel()" style="font-size:2.5vw;"></i>
+        </div>
+    </div>
+    <div class="quick-cmds" id="quickCmds">
+        <span class="quick-cmd hw" tapmode onclick="sendQuickCmd('查看我的作业')">作业列表</span>
+        <span class="quick-cmd" tapmode onclick="sendQuickCmd('帮我写这道题')">写作业</span>
+        <span class="quick-cmd" tapmode onclick="sendQuickCmd('修改学分 100')">签到加分</span>
+        <span class="quick-cmd" tapmode onclick="sendQuickCmd('查看等级')">查等级</span>
+        <span class="quick-cmd" tapmode onclick="sendQuickCmd('查询今天的动态')">查动态</span>
+        <span class="quick-cmd" tapmode onclick="sendQuickCmd('帮我签到')">签到</span>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+        <div class="chat-msg ai">你好！我是 AI 助手。我可以帮你查看作业、写作业、签到加分、查动态等。试试下方的快捷命令，或直接输入问题。</div>
+    </div>
+    <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="输入问题或指令..." onkeyup="if(event.keyCode===13)sendMessage()">
+        <span class="btn-send" tapmode onclick="sendMessage()">
+            <i class="fa-solid fa-paper-plane"></i> 发送
+        </span>
+    </div>
+</div>
+</body>
+<script type="text/javascript" src="../../script/api.js"></script>
+<script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
+<script type="text/javascript" src="../../script/12XueApi_SDK.js"></script>
+<script type="text/javascript" src="../../script/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="../../script/md5.min.js"></script>
+<script type="text/javascript">
+    var apiObj = new GridOpenApi(UrlDomain, source, version);
+    var isOpen = false;
+    var ballEl, panelEl, messagesEl, inputEl;
+    var AI_API_URL = '';
+    var AI_API_KEY = '';
+    var AI_MODEL = '';
+    var isEmbedMode = false;
+
+    apiready = function () {
+        ballEl = document.getElementById('floatBall');
+        panelEl = document.getElementById('chatPanel');
+        messagesEl = document.getElementById('chatMessages');
+        inputEl = document.getElementById('chatInput');
+        apiObj.SetAuthToken($api.getStorage('token'));
+        AI_API_URL = (typeof UrlDomain !== 'undefined' ? UrlDomain : '') + (typeof UrlRouter !== 'undefined' && UrlRouter.PostsendAiMessage ? UrlRouter.PostsendAiMessage : '/version/sendAiMessage');
+        AI_API_KEY = $api.getStorage('aiApiKeyOverride') || $api.getStorage('token') || '';
+        AI_MODEL = $api.getStorage('aiModel') || '';
+
+        // 检测嵌入模式
+        isEmbedMode = api.pageParam && api.pageParam.embedMode === '1';
+        if (isEmbedMode) {
+            document.body.className = 'embed';
+            panelEl.classList.add('on');
+            if (ballEl) ballEl.style.display = 'none';
+            // 点击背景关闭
+            document.body.addEventListener('click', function(e) {
+                if (e.target === document.body) closePanel();
+            });
+        } else {
+            document.body.className = 'standalone';
+            makeDraggable(ballEl);
+        }
+    };
+
+    function closePanel() {
+        if (isEmbedMode) {
+            api.closeFrame({ name: 'frame-ai-float-chat' });
+        } else {
+            toggleChat();
+        }
+    }
+
+    function toggleChat() {
+        if (isEmbedMode) return;
+        isOpen = !isOpen;
+        if (isOpen) {
+            panelEl.classList.add('on');
+            ballEl.style.display = 'none';
+            setTimeout(function () { inputEl.focus(); }, 300);
+        } else {
+            panelEl.classList.remove('on');
+            ballEl.style.display = 'flex';
+        }
+    }
+
+    function clearChat() {
+        messagesEl.innerHTML = '<div class="chat-msg ai">对话已清空。有什么可以帮你的？</div>';
+    }
+
+    function addMsg(type, text) {
+        var div = document.createElement('div');
+        div.className = 'chat-msg ' + type;
+        div.textContent = text;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return div;
+    }
+
+    function sendQuickCmd(cmd) {
+        inputEl.value = cmd;
+        sendMessage();
+    }
+
+    function sendMessage() {
+        var text = inputEl.value.trim();
+        if (!text) return;
+        addMsg('user', text);
+        inputEl.value = '';
+        var cmdResult = executeSystemCommand(text);
+        if (cmdResult !== null) {
+            addMsg('system', cmdResult);
+            return;
+        }
+        sendToAI(text);
+    }
+
+    // ========== 系统命令执行 ==========
+    function executeSystemCommand(text) {
+        var t = text.toLowerCase();
+
+        // 作业列表 - 先获取班级信息，再获取作业科目，最后获取作业列表
+        if (t.indexOf('作业列表') !== -1 || t.indexOf('我的作业') !== -1 || t.indexOf('查看作业') !== -1) {
+            _execFetchHomeworkList();
+            return '已执行：正在获取作业列表...';
+        }
+
+        // 查看作业详情
+        var hwDetailMatch = t.match(/作业详情\s*(\w+)/) || t.match(/作业\s*id[:\s]*(\S+)/i);
+        if (hwDetailMatch) {
+            _execFetchHomeworkDetail(hwDetailMatch[1]);
+            return '已执行：正在获取作业详情（ID: ' + hwDetailMatch[1] + '）...';
+        }
+
+        // 写作业/做作业 → 去获取作业列表
+        if (t.indexOf('写这道题') !== -1 || t.indexOf('帮我写题') !== -1 || t.indexOf('做作业') !== -1) {
+            _execFetchHomeworkList();
+            return '已执行：正在获取作业列表...';
+        }
+
+        // 签到加分
+        var creditMatch = t.match(/学分\s*[改为加]\s*(\d+)/) || t.match(/credit\s*[=:：]\s*(\d+)/i);
+        if (creditMatch || t.indexOf('改学分') !== -1 || t.indexOf('修改学分') !== -1 || t.indexOf('签到加分') !== -1) {
+            _execSignIn();
+            return '已执行：尝试每日签到（获取积分+威望）...';
+        }
+
+        // 签到
+        if (t.indexOf('签到') !== -1 || t.indexOf('sign') !== -1) {
+            _execSignIn();
+            return '已执行：尝试每日签到...';
+        }
+
+        // 查动态
+        if (t.indexOf('动态') !== -1 || t.indexOf('查动态') !== -1) {
+            _execFetchDynamics();
+            return '已执行：正在获取班校动态...';
+        }
+
+        // 查等级
+        if (t.indexOf('等级') !== -1) {
+            _execFetchRank();
+            return '已执行：正在查询等级信息...';
+        }
+
+        // 搜用户
+        var searchMatch = t.match(/搜\s*(.+)/) || t.match(/查\s*用户\s*(.+)/);
+        if (searchMatch) {
+            _execSearchUser(searchMatch[1]);
+            return '已执行：搜索用户 "' + searchMatch[1] + '"...';
+        }
+
+        return null;
+    }
+
+    // ========== 作业（修正参数） ==========
+    var _cachedClasses = null;
+    function _getClasses(callback) {
+        if (_cachedClasses) { callback(_cachedClasses); return; }
+        ensureApi();
+        api.showProgress({ title: '获取班级...', modal: false });
+        apiObj.Get(UrlRouter.GetStudentJoinClass, {
+            values: { uid: $api.getStorage('uid') }
+        }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0 && ret.data && ret.data.length > 0) {
+                _cachedClasses = ret.data;
+                callback(ret.data);
+            } else {
+                addMsg('ai', '未找到已加入的班级。请先在应用中加入班级后再查看作业。');
+            }
+        });
+    }
+
+    function _execFetchHomeworkList() {
+        _getClasses(function(classes) {
+            var classids = [];
+            for (var i = 0; i < classes.length; i++) {
+                classids.push(classes[i].id || classes[i].classid || classes[i].bjid);
+            }
+            if (classids.length === 0) {
+                addMsg('ai', '无法获取班级ID，请检查是否已加入班级。\n班级数据: ' + JSON.stringify(classes).substring(0, 200));
+                return;
+            }
+            // 获取作业科目列表 - 注意: GetHomeworkXklists 使用 bjid（逗号拼接），不是 classid[i]
+            api.showProgress({ title: '获取作业科目...', modal: false });
+            ensureApi();
+            apiObj.Get(UrlRouter.GetHomeworkXklists, {
+                values: {
+                    uid: $api.getStorage('uid'),
+                    bjid: classids.join(',')
+                }
+            }, function(ret, err) {
+                api.hideProgress();
+                if (ret && ret.ret == 0 && ret.data && ret.data.length > 0) {
+                    var subjects = ret.data;
+                    var s = '你的作业科目（共' + subjects.length + '个）:\n\n';
+                    for (var k = 0; k < Math.min(subjects.length, 8); k++) {
+                        var sub = subjects[k];
+                        s += (k + 1) + '. ' + (sub.name || sub.xkmc || '科目') +
+                             ' (xkid:' + (sub.xkid || '?') +
+                             ' njid:' + (sub.njid || '?') +
+                             ' 未完成:' + (sub.wks || sub.wwc || '?') + ')\n';
+                    }
+                    s += '\n正在拉取各科目作业列表...';
+                    addMsg('ai', s);
+
+                    // 获取第一个科目的作业列表作为预览
+                    var first = subjects[0];
+                    var hwParams = {
+                        uid: $api.getStorage('uid'),
+                        xkid: first.xkid || '',
+                        page: 1,
+                        num: 10,
+                        njid: first.njid || '',
+                        sxcid: first.sxcid || '0',
+                        dyid: first.dyid || '0'
+                    };
+                    for (var m = 0; m < classids.length; m++) {
+                        hwParams['classid[' + m + ']'] = classids[m];
+                    }
+                    api.showProgress({ title: '获取作业列表...', modal: false });
+                    apiObj.Get(UrlRouter.GetStudentGetstuhwlist, {
+                        values: hwParams
+                    }, function(ret2, err2) {
+                        api.hideProgress();
+                        if (ret2 && ret2.ret == 0 && ret2.data) {
+                            var hwData = ret2.data.data || ret2.data.list || [];
+                            if (hwData && hwData.length > 0) {
+                                var hwStr = '\n「' + (first.name || '科目1') + '」作业（前10条）:\n';
+                                for (var n = 0; n < Math.min(hwData.length, 10); n++) {
+                                    var hw = hwData[n];
+                                    hwStr += (n + 1) + '. ' + (hw.title || hw.name || hw.homework_name || '未命名') +
+                                             ' (ID:' + (hw.id || hw.hwid || hw.homework_id || '?') + ')\n';
+                                }
+                                hwStr += '\n输入"作业详情 [ID]"查看具体题目。';
+                                addMsg('ai', hwStr);
+                            } else {
+                                addMsg('ai', '该科目暂无作业。\n原始数据: ' + JSON.stringify(ret2).substring(0, 300));
+                            }
+                        } else {
+                            addMsg('ai', '获取作业列表失败: ' + JSON.stringify((ret2 && ret2.msg) || err2 || '未知').substring(0, 300));
+                        }
+                    });
+                } else {
+                    addMsg('ai', '获取作业科目失败。请确认已加入有作业的班级。\n' +
+                           '原因: ' + JSON.stringify((ret && ret.msg) || err || '未知').substring(0, 300) +
+                           '\n参数: uid=' + $api.getStorage('uid') + ' classids=' + classids.join(','));
+                }
+            });
+        });
+    }
+
+    function _execFetchHomeworkDetail(hwid) {
+        ensureApi();
+        api.showProgress({ title: '获取作业详情...', modal: false });
+        var classid = $api.getStorage('classid') || $api.getStorage('bjid') || '0';
+        apiObj.Get(UrlRouter.GetStudenthomeworkUrl, {
+            values: {
+                hwid: hwid,
+                classid: classid,
+                identitytype: 3,
+                uid: $api.getStorage('uid')
+            }
+        }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                var data = ret.data || ret;
+                var exList = data.exercises || data.list || data.homework_data || [];
+                var s = '作业详情 (ID: ' + hwid + '):\n';
+                s += '标题: ' + (data.title || data.name || '无标题') + '\n';
+                s += '状态: ' + (data.status || data.yxzt || '?') + '\n';
+                if (exList && exList.length > 0) {
+                    s += '\n题目列表（共' + exList.length + '题）:\n';
+                    for (var i = 0; i < Math.min(exList.length, 8); i++) {
+                        var ex = exList[i];
+                        s += (i + 1) + '. ' + (ex.title || ex.content || ex.topic || JSON.stringify(ex).substring(0, 60)) + '\n';
+                    }
+                    s += '\n请将题目内容发送给AI，让AI帮你解答。';
+                } else {
+                    s += '\n原始数据:\n' + JSON.stringify(data, null, 2).substring(0, 800);
+                }
+                addMsg('ai', s);
+            } else {
+                addMsg('ai', '获取作业详情失败: ' + JSON.stringify((ret && ret.msg) || err || '未知').substring(0, 300));
+            }
+        });
+    }
+
+    // ========== 签到 ==========
+    function _execSignIn() {
+        ensureApi();
+        api.showProgress({ title: '签到中...', modal: false });
+        apiObj.Get(UrlRouter.GetUserConfigInfo, {
+            values: { uid: $api.getStorage('uid'), code: 'sign_earn_points' }
+        }, function (ret, err) {
+            if (ret && ret.ret == 0) {
+                apiObj.Get(UrlRouter.GetUserConfigInfo, {
+                    values: { uid: $api.getStorage('uid'), code: 'sign_earn_prestige' }
+                }, function (ret2, err2) {
+                    api.hideProgress();
+                    var pts = (ret.data && ret.data.value) ? ret.data.value : '?';
+                    var pst = (ret2 && ret2.data && ret2.data.value) ? ret2.data.value : '?';
+                    addMsg('ai', '签到完成！\n积分 +' + pts + '\n威望 +' + pst);
+                });
+            } else {
+                api.hideProgress();
+                var msg = (ret && ret.msg) || '';
+                if (msg.indexOf('已签到') !== -1) {
+                    addMsg('ai', '今日已签到，无需重复。');
+                } else {
+                    addMsg('ai', '签到结果: ' + JSON.stringify(ret || err, null, 2));
+                }
+            }
+        });
+    }
+
+    // ========== 查动态 ==========
+    function _execFetchDynamics() {
+        ensureApi();
+        api.showProgress({ title: '获取动态...', modal: false });
+        apiObj.Get(UrlRouter.GetSchoolMoment, {
+            values: { area: $api.getStorage('area') || '', identitytype: $api.getStorage('identitytype') || '3', p: 1, num: 10 }
+        }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                var list = ret.data || ret.list || [];
+                if (list.length > 0) {
+                    var summary = '最新动态（前' + Math.min(list.length, 10) + '条）:\n';
+                    for (var i = 0; i < Math.min(list.length, 10); i++) {
+                        var d = list[i];
+                        var author = d.realname || d.nickname || '未知';
+                        var content = (d.content || '').substring(0, 80);
+                        summary += (i + 1) + '. ' + author + ': ' + content + '\n';
+                    }
+                    addMsg('ai', summary);
+                } else {
+                    addMsg('ai', '暂无动态');
+                }
+            } else {
+                addMsg('ai', '获取动态失败: ' + JSON.stringify(ret || err, null, 2));
+            }
+        });
+    }
+
+    // ========== 查等级 ==========
+    function _execFetchRank() {
+        ensureApi();
+        api.showProgress({ title: '查询等级...', modal: false });
+        apiObj.Get(UrlRouter.GetUserRank, null, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                addMsg('ai', '当前等级信息:\n等级: ' + (ret.rank || '--') +
+                       '\n等级代码: ' + (ret.rank_code || '--') +
+                       '\n经验: ' + (ret.experience || '--') +
+                       '\n下级所需: ' + (ret.nextexp || '--'));
+            } else {
+                addMsg('ai', '获取等级失败: ' + JSON.stringify(ret || err));
+            }
+        });
+    }
+
+    // ========== 搜用户 ==========
+    function _execSearchUser(name) {
+        ensureApi();
+        api.showProgress({ title: '搜索用户...', modal: false });
+        apiObj.Get(UrlRouter.GetDynamicSearcher, {
+            values: { key: name, p: 1, searchtype: 'all' }
+        }, function (ret, err) {
+            api.hideProgress();
+            var list = ret && ret.list ? ret.list : (ret && ret.data ? ret.data : null);
+            if (list && list.length > 0) {
+                var s = '搜索 "' + name + '" 结果:\n';
+                for (var i = 0; i < Math.min(list.length, 10); i++) {
+                    s += (list[i].realname || list[i].nickname || '?') + ' (UID:' + list[i].uid + ')\n';
+                }
+                addMsg('ai', s);
+            } else {
+                addMsg('ai', '未找到用户 "' + name + '"');
+            }
+        });
+    }
+
+    // ========== AI API 调用 ==========
+    function sendToAI(text) {
+        if (!AI_API_URL) {
+            addMsg('ai', 'AI 接口未配置。请在主 AI 伴学页面配置 API 地址和 Token 后重试。');
+            return;
+        }
+        var thinkingMsg = addMsg('ai', '<span class="typing-dot">.</span><span class="typing-dot">.</span><span class="typing-dot">.</span>');
+        thinkingMsg.innerHTML = '<span class="typing-dot">.</span><span class="typing-dot">.</span><span class="typing-dot">.</span>';
+        var messages = [
+            { role: 'system', content: [{ type: 'text', text: '你是12xue教育平台的AI助手。帮学生写作业、解答问题。请用中文回答，简洁直接。' }] },
+            { role: 'user', content: [{ type: 'text', text: text }] }
+        ];
+        var body = JSON.stringify({
+            message: messages,
+            type: 'Ai_liushi',
+            options: { model: AI_MODEL, thinking: { type: 'disabled' }, frequency_penalty: 0 }
+        });
+        fetch(AI_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'token': AI_API_KEY }
+        }).then(function(resp) {
+            return resp.json();
+        }).then(function(data) {
+            var reply = '';
+            if (data && data.data && data.data.choices && data.data.choices[0]) {
+                var choice = data.data.choices[0];
+                reply = choice.message ? (choice.message.content || '') : (choice.text || '');
+                if (!reply && choice.delta) reply = choice.delta.content || '';
+            } else if (data && data.msg) {
+                reply = data.msg;
+            } else {
+                reply = JSON.stringify(data, null, 2);
+            }
+            thinkingMsg.textContent = '';
+            addMsg('ai', reply || '(AI 返回空内容)');
+        }).catch(function(err) {
+            thinkingMsg.textContent = '';
+            addMsg('ai', 'AI 请求失败: ' + (err.message || '网络错误'));
+        });
+    }
+
+    // ========== 拖拽（仅独立模式） ==========
+    function makeDraggable(el) {
+        if (!el) return;
+        var startX = 0, startY = 0, origLeft = 0, origTop = 0;
+        var didDrag = false;
+        el.addEventListener('touchstart', function(e) {
+            var t = e.touches[0];
+            startX = t.clientX; startY = t.clientY;
+            origLeft = el.offsetLeft; origTop = el.offsetTop;
+            el.style.transition = 'none';
+            didDrag = false;
+        });
+        el.addEventListener('touchmove', function(e) {
+            e.preventDefault();
+            var t = e.touches[0];
+            var dx = t.clientX - startX, dy = t.clientY - startY;
+            if (Math.abs(dx) > 5 || Math.abs(dy) > 5) didDrag = true;
+            var newLeft = origLeft + dx, newTop = origTop + dy;
+            newLeft = Math.max(0, Math.min(window.innerWidth - el.offsetWidth, newLeft));
+            newTop = Math.max(0, Math.min(window.innerHeight - el.offsetHeight, newTop));
+            el.style.left = newLeft + 'px';
+            el.style.top = newTop + 'px';
+            el.style.right = 'auto';
+            el.style.bottom = 'auto';
+        });
+        el.addEventListener('touchend', function(e) {
+            el.style.transition = 'transform 0.2s, box-shadow 0.2s';
+            if (!didDrag) {
+                toggleChat();
+            }
+        });
+    }
+
+    function ensureApi() {
+        if (apiObj) { apiObj.SetAuthToken($api.getStorage('token')); return true; }
+        try { apiObj = new GridOpenApi(UrlDomain, source, version); apiObj.SetAuthToken($api.getStorage('token')); return true; } catch(e) { return false; }
+    }
+</script>
+</html>

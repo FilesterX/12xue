@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/eclipsesource/v8/inspector/DebuggerConnectionListener;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # virtual methods

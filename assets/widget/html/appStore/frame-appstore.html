@@ -78,23 +78,6 @@
     <section class="aui-refresh-content">
         <div class="content" v-cloak>
             <ul v-if="apps.length > 0">
-
-                <!--<li class="list-item aui-col-xs-my" v-for="list in 20">-->
-                <!--<div class="appInfo">-->
-                <!--<img class="appIcon" src="../../icon/icon150x150.png"/>-->
-                <!--<p class=" app-name">学生端</p>-->
-                <!--</div>-->
-                <!--<div class="aui-content-padded">-->
-                <!--<div class="aui-progress">-->
-                <!--<div class="aui-progress-bar" style="width: 60%;">-->
-                <!--<span class="jx2">继续</span>-->
-                <!--</div>-->
-                <!--<span class="jx1">继续</span>-->
-                <!--</div>-->
-                <!--</div>-->
-                <!--</li>-->
-
-
                 <li class="list-item aui-col-xs-my" v-for="app in apps">
                     <div class="downloadInfo"  :url="app.downloadurl" :id="app.id">
                         <img :src="app.ico" class="appIcon" onerror="ErrIcon(this)"/>
@@ -110,7 +93,6 @@
                         </div>
                     </div>
                 </li>
-
             </ul>
 
             <div class="noApps aui-hide">
@@ -309,59 +291,6 @@
                 });
             }
         });
-
-
-
-//        if (downLoadState == 1 && ($api.text($api.last(context)) == '下载' || $api.text($api.last(context)) == '继续')) {
-//            api.toast({
-//                msg: '正在下载其他应用，请稍后',
-//                duration: 2000,
-//                location: 'bottom'
-//            });
-//        } else {
-//            newContext = context;
-//            if ($api.text($api.last(context)) == '下载') {
-//
-//                downloadManager.enqueue({
-//                    url: $api.attr(context, 'url'),
-//                    savePath: 'file:///storage/emulated/0/UZMap/A6919706055886/download/'+$api.attr(context, 'appName'),
-//                    cache: true,
-//                    allowResume: true,
-//                    networkTypes: 'all'
-//                }, function (ret, err) {
-//                    var newContext = context;
-//                    if (ret) {
-//                        downLoadState = 1;
-//                        $api.attr(context, 'appId', ret.id);
-//                        timer = setInterval("checkDownLoad(newContext)", 1000);
-//                    } else {
-//                        api.toast({
-//                            msg: err.msg,
-//                            duration: 2000,
-//                            location: 'bottom'
-//                        });
-//                    }
-//                });
-//            } else if ($api.text($api.last(context)) == '点击安装') {
-//                itemClick1(context, $api.attr(context, 'appId')); // 下载id
-//            } else if ($api.text($api.last(context)) == '继续') {
-//                downLoadState = 1;
-//                downloadManager.resume({
-//                    id: $api.attr(context, 'appId')
-//                }, function(ret, err) {
-//                });
-//                timer = setInterval("checkDownLoad(newContext)", 1000);
-//            } else {
-//                downLoadState = 2;
-//                clearInterval(timer);
-//                downloadManager.pause({
-//                    id: $api.attr(context, 'appId')
-//                }, function(ret, err) {
-//                });
-////                $api.text($api.last(context), '继续');
-//                setText(context, '继续');
-//            }
-//        }
     }
 
     function itemClick1(context, id) {

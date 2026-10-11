@@ -1,0 +1,2004 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="viewport"
+        content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0" />
+    <title>答题卡作业详情</title>
+    <link rel="stylesheet" type="text/css" href="../../../../css/publicCss.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../css/frameDetail.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../css/winDetailCss.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../script/aiAssistant/markdown/katex-0.16.9.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f5f7f9;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #app {
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- 卡片容器渲染 --- */
+        .card-container {
+            background: white;
+            min-height: 100%;
+            padding: 10px;
+            padding-left: 10px;
+            padding-bottom: 30px;
+            margin-left: 37px;
+            box-sizing: border-box;
+        }
+
+        /* 左侧主容器，采用 flex 布局管理头部评级与下方图片滚动 */
+        .tkt_left {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        /* 批阅结果图片展示 */
+        .review-image-container {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            background: #f5f5f5;
+            overflow-y: auto;
+            overflow-x: hidden;
+            /* 严格禁用横向滚动 */
+            padding-bottom: 40px;
+        }
+
+        /* 第一页顶部的正确率与评级样式 */
+        .first-page-header-stats {
+            width: 100%;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #E60012;
+            /* 批阅专用红色 */
+            padding: 8px 0;
+            background-color: transparent;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+
+        /* 包裹器样式确保打标层比例在变形 and 滚动时贴合 */
+        .review-image-wrapper {
+            position: relative;
+            width: 100%;
+            display: block;
+            margin-bottom: 15px;
+            /* 图片之间添加间距 */
+        }
+
+        .review-student-img {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-width: 100%;
+            /* 防止图片溢出导致横向滚动 */
+            /* 确保图片像素缩放至与后端坐标系一致的网格 */
+            position: relative;
+            z-index: 1;
+        }
+
+        .mark-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            /* 让空白区域的手势穿透，顺畅滚动 */
+            z-index: 2;
+        }
+
+        /* 可点击的区域 */
+        .question-click-area {
+            position: absolute;
+            cursor: pointer;
+            border: 2px solid transparent;
+            /* 默认不选中时不显示边框 */
+            background-color: transparent;
+            /* 默认不选中时不显示背景色 */
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+            pointer-events: auto;
+            /* 仅让选中热区接受点击响应 */
+            z-index: 4;
+            border-radius: 4px;
+            /* 添加小圆角，视觉更加平滑 */
+        }
+
+
+        .question-click-area.selected {
+            border: 2px solid #45C7B3;
+            box-shadow: 0 0 0 2px rgba(69, 199, 179, 0.18);
+            background: rgba(69, 199, 179, 0.08);
+        }
+
+        /* 修改为图片图标定位 */
+        .mark-icon {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            transform: translate(-50%, -50%);
+            /* 保持中心对称点落在左下角顶点 */
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .noImgClick {
+            width: 18px;
+            height: 18px;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        .warn {
+            position: absolute;
+            left: 50%;
+            top: 15px;
+            display: flex;
+            flex-direction: row;
+            transform: translateX(-50%);
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            line-height: 1.6;
+            /* 提示文案可能覆盖返回标题，但不能拦截标题的点击 */
+            pointer-events: none;
+        }
+
+        /* 基础卡片样式优化 */
+        .card-item {
+            background: #fff;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            font-size: 13px;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            transform-origin: center center;
+        }
+
+        .card-item:hover {
+            border-color: #cbd5e1;
+        }
+
+        .card-item.selected {
+            background: #f0fdfa;
+            border-color: #45C7B3;
+            box-shadow: 0 4px 12px rgba(69, 199, 179, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #f0f0f0;
+        }
+
+        .card-num {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .status-box {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .color-correct {
+            color: #45C7B3;
+        }
+
+        .color-wrong {
+            color: #FF6B6B;
+        }
+
+        .color-partial {
+            color: #FFB800;
+        }
+
+        .info-line {
+            margin-bottom: 6px;
+            line-height: 1.6;
+        }
+
+        .info-label {
+            color: #64748b;
+            margin-right: 6px;
+            font-weight: 500;
+        }
+
+        .ans-stu {
+            color: #FF6B6B;
+            font-weight: 500;
+        }
+
+        .ans-cor {
+            color: #45C7B3;
+            font-weight: 500;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            gap: 10px;
+        }
+
+        .btn-mini {
+            flex: 1;
+            height: 28px;
+            border-radius: 14px;
+            border: 1px solid #3484FF;
+            color: #3484FF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            background: #fff;
+            will-change: transform;
+            transition: transform 0.1s ease-out;
+        }
+
+        .btn-mini:active {
+            transform: scale(0.92);
+        }
+
+        .btn-orange {
+            border-color: #F57F17;
+            color: #F57F17;
+        }
+
+        .score-not-full {
+            color: #F57F17;
+        }
+
+        .score-left {
+            color: #F57F17;
+        }
+
+        .score-divider {
+            color: #333;
+        }
+
+        .score-right {
+            color: #333;
+        }
+
+        .huakuai {
+            width: 50px;
+            height: 100%;
+            position: absolute;
+            left: -15px;
+            touch-action: none;
+            /* 禁用系统默认的拖动滚动行为 */
+        }
+
+        .warn_none {
+            font-weight: bold;
+            color: #FF778C;
+            line-height: 20px;
+            margin-right: 10px;
+        }
+
+        [v-cloak] {
+            display: none;
+        }
+
+        /* 大题与小题主从结构样式优化 */
+        .big-question-item {
+            position: relative;
+            background: #ffffff;
+            border-left: 4px solid #cbd5e1;
+        }
+
+        .big-question-item.hasChildSelected {
+            border-color: #e2e8f0;
+            border-left-color: #45C7B3;
+            box-shadow: 0 4px 12px rgba(69, 199, 179, 0.1);
+        }
+
+        .big-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .big-header .card-num {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+        }
+
+        .big-toggle-arrow {
+            display: inline-block;
+            margin-left: 8px;
+            color: #64748b;
+            font-size: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .big-toggle-arrow.expanded {
+            transform: rotate(180deg);
+            color: #45C7B3;
+        }
+
+        /* 子小题列表层级排版 */
+        .sub-question-list {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sub-question-list .sub-item {
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+            box-shadow: none;
+            padding: 12px;
+            margin-bottom: 0;
+            border-radius: 8px;
+        }
+
+        .sub-question-list .sub-item:hover {
+            border-color: #cbd5e1;
+            background: #f1f5f9;
+        }
+
+        .sub-question-list .sub-item.selected {
+            background: #f0fdfa;
+            border-color: #45C7B3;
+            box-shadow: 0 2px 8px rgba(69, 199, 179, 0.12);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app" v-cloak>
+        <div class="kong_bg">
+            <div class="cxjz">
+                <div class="cxjztop clearfix">
+                    <img src="../../../../image/newhomework/cxjz.png">
+                    <p>您的网络开小差了<br>请检查网络环境并点击重新加载吧～</p>
+                </div>
+                <div class="cxjz_button" @click="reload()">重新加载</div>
+            </div>
+        </div>
+
+        <header class="clearfix">
+            <div tapmode @click="closeWin" class="winTitle pull_left">
+                {{ title }}
+            </div>
+
+            <div class="warn" v-show="!isReviewed">
+                <p class="warn_none">未批阅</p>
+                <p>请等待批阅后查看结果</p>
+            </div>
+
+        </header>
+        <div class="tkt_content" id="tkt_content" style="background-color: transparent; border-top: none;">
+
+
+            <div class="tkt_left" id="left"
+                style="width: calc(70% - 53px); display: flex; flex-direction: column; height: 100%; overflow: hidden; margin-left: 20px; margin-top: -50px;">
+
+                <!-- 第一页顶部的正确率与评级展示 -->
+                <div class="first-page-header-stats" v-if="isReviewed">
+                    正确率: {{ totalCorrectRate }}% &nbsp;&nbsp;&nbsp;&nbsp; 评级: {{ correctLevel }}
+                </div>
+
+                <!-- 批阅结果图片展示区域 -->
+                <div class="review-image-container" id="reviewImageContainer" style="display: none;">
+                    <div v-for="(img, index) in imgList" :key="index" class="review-image-wrapper"
+                        :id="'wrapper_' + index">
+                        <img :id="'reviewStudentImg_' + index" class="review-student-img" :src="img.url"
+                            crossorigin="anonymous" :data-img-index="index">
+                        <div :id="'markOverlay_' + index" class="mark-overlay"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tkt_right clearfix" id="right" style="width: calc(30% + 37px);" v-show="isReviewed">
+                <div class="huakuai" id="huakuai"></div>
+
+                <!-- 右侧答题卡渲染列表 -->
+                <div class="card-container">
+                    <template v-for="big in bigQuestions" :key="big.xt_id + '_' + big.displayId">
+                        <!-- 单个小题时直接展示 -->
+                        <div v-if="big.subItems && big.subItems.length === 1" class="card-item sub-item"
+                            :data-question-id="big.subItems[0].rawId || big.subItems[0].id"
+                            :class="{ selected: selectedId === (big.subItems[0].rawId || big.subItems[0].id), 'hasChildSelected': true }"
+                            @click.stop="selectedId = (big.subItems[0].rawId || big.subItems[0].id); updateClickAreaSelection(big.subItems[0].rawId || big.subItems[0].id); scrollImageToSelected(big.subItems[0].rawId || big.subItems[0].id)">
+                            <div class="card-header">
+                                <span class="card-num">第{{ big.singleDisplayLabel || big.subItems[0].id }}题</span>
+                                <div :class="['status-box', 'color-' + big.subItems[0].status]">
+                                    <img class="noImgClick"
+                                        :src="big.subItems[0].status === 'wrong' ? '../../../../image/newhomework/cuowu.png' : big.subItems[0].status === 'partial' ? '../../../../image/newhomework/bandui.png' : '../../../../image/newhomework/zhengque.png'">
+                                    {{ big.subItems[0].statusTitle }}
+                                </div>
+                            </div>
+                            <div class="card-info">
+                                <div v-if="shouldShowBigScore(big)" class="info-line">
+                                    <span class="info-label">得分:</span>
+                                    <span :class="{ 'score-not-full': !isBigScoreFull(big) }">
+                                        <span class="score-left" :style="{ color: getBigScoreColor(big) }">
+                                            {{ getBigScorePart(big, 0) }}
+                                        </span>
+                                        <span class="score-divider">/</span>
+                                        <span class="score-right">
+                                            {{ getBigScorePart(big, 1) }}
+                                        </span>
+                                    </span>
+                                </div>
+                                <div class="info-line"><span class="info-label">学生答案:</span><span
+                                        class="ans-stu" v-html="big.subItems[0].stuAns"></span></div>
+                                <div class="info-line"><span class="info-label">正确答案:</span><span
+                                        class="ans-cor" v-html="big.subItems[0].corAns"></span></div>
+                                <div v-if="big.subItems[0].remark" class="info-line"><span class="info-label">批注:</span>{{big.subItems[0].remark}}
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <div v-if="sysType === -3" class="btn-mini"
+                                    :class="big.inBook ? 'btn-orange' : 'btn-add-book'"
+                                    @click.stop="toggleBook(big)">
+                                    {{ big.inBook ? '移出错题本' : '加入错题本' }}
+                                </div>
+                                <div v-if="sysType === -3" class="btn-mini" @click.stop="PostAIBtn(big)">AI解析</div>
+                            </div>
+                        </div>
+                        <!-- 多个小题时支持大题折叠结构 -->
+                        <div v-else class="card-item big-question-item"
+                            :class="{ selected: isBigSelected(big), hasChildSelected: isBigActive(big) }">
+                            <div class="card-header big-header" @click="toggleBigExpand(big)">
+                                <span class="card-num">
+                                    第{{ big.parentNo || big.displayId }}题
+                                    <span class="big-toggle-arrow"
+                                        :class="{ expanded: isBigExpanded(big) }">▾</span>
+                                </span>
+                            </div>
+                            <div class="card-info">
+                                <div v-if="shouldShowBigScore(big)" class="info-line">
+                                    <span class="info-label">得分:</span>
+                                    <span :class="{ 'score-not-full': !isBigScoreFull(big) }">
+                                        <span class="score-left" :style="{ color: getBigScoreColor(big) }">
+                                            {{ getBigScorePart(big, 0) }}
+                                        </span>
+                                        <span class="score-divider">/</span>
+                                        <span class="score-right">
+                                            {{ getBigScorePart(big, 1) }}
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <div v-if="sysType === -3" class="btn-mini"
+                                    :class="big.inBook ? 'btn-orange' : 'btn-add-book'"
+                                    @click.stop="toggleBook(big)">
+                                    {{ big.inBook ? '移除错题本' : '加入错题本' }}
+                                </div>
+                                <div v-if="sysType === -3" class="btn-mini" @click.stop="PostAIBtn(big)">AI解析</div>
+                            </div>
+
+                            <div v-show="isBigExpanded(big)" class="sub-question-list">
+                                <div v-for="item in big.subItems" :key="'sub_' + item.id" class="card-item sub-item"
+                                    :data-question-id="item.rawId || item.id"
+                                    :class="{ selected: selectedId === (item.rawId || item.id) }"
+                                    @click.stop="selectedId = (item.rawId || item.id); updateClickAreaSelection(item.rawId || item.id); scrollImageToSelected(item.rawId || item.id)">
+                                    <div class="card-header">
+                                        <span class="card-num">第{{ item.displayLabel || item.id }}题</span>
+                                        <div :class="['status-box', 'color-' + item.status]">
+                                            <img class="noImgClick"
+                                                :src="item.status === 'wrong' ? '../../../../image/newhomework/cuowu.png' : item.status === 'partial' ? '../../../../image/newhomework/bandui.png' : '../../../../image/newhomework/zhengque.png'">
+                                            {{ item.statusTitle }}
+                                        </div>
+                                    </div>
+                                    <div class="card-info">
+                                        <div class="info-line"><span class="info-label">学生答案:</span><span
+                                                class="ans-stu" v-html="item.stuAns"></span></div>
+                                        <div class="info-line"><span class="info-label">正确答案:</span><span
+                                                class="ans-cor" v-html="item.corAns"></span></div>
+                                        <div v-if="item.remark" class="info-line"><span class="info-label">批注:</span>{{item.remark}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+<script type="text/javascript" src="../../../../script/api.js"></script>
+<script type="text/javascript" src="../../../../script/12XueApi_SDK.js"></script>
+<script type="text/javascript" src="../../../../script/12XueApi_Router.js"></script>
+<script type="text/javascript" src="../../../../script/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="../../../../script/vue.global.prod-3.5.18.js"></script>
+<script type="text/javascript" src="../../../../script/html2canvas.js"></script>
+<script type="text/javascript" src="../../../../script/aiAssistant/markdown/katex-0.16.9.min.js"></script>
+<script type="text/javascript" src="../../../../script/ThridJS/qiniu.min.js"></script>
+<script type="text/javascript" src="../../../../script/12xueUpload.js"></script>
+<script type="text/javascript" src="../../../../script/payfeeQuotaHelper.js"></script>
+<script type="text/javascript" src="../../../../script/errorNotebookPointConfirm.js"></script>
+<script type="text/javascript" src="../../../../script/utils/debounce.js"></script>
+<script type="text/javascript" src="../../../../script/fastclick.js"></script>
+<script>
+    const { createApp, ref, onMounted, nextTick, watch } = Vue;
+
+    const apiObj = new GridOpenApi(UrlDomain, source, version);
+    apiObj.SetAuthToken($api.getStorage('token'));
+    let vm;
+    let imageObservers = [];
+
+    apiready = function () {
+        vm = createApp(scanApp).mount('#app');
+        vm.huakuai();
+
+        // 与其他窗口页面保持一致：Android 返回键关闭当前窗口
+        api.addEventListener({
+            name: 'keyback'
+        }, function () {
+            closeWin();
+        });
+    };
+
+    function closeWin() {
+        // frame_scan 是从 frame-homework-list-pad 打开的，返回时回到作业窗口
+        // 与 win_exercises_list 等同类详情页保持一致，关闭当前窗口栈上方页面。
+        api.closeToWin({
+            name: 'win-homework-list-pad'
+        });
+    }
+
+    const scanApp = {
+        setup() {
+            const pageData = api.pageParam;
+            const resourceId = pageData.resourceId;
+            const classId = pageData.classId;
+            const title = pageData.title;
+            const sysType = pageData.sysType; // -1/-2 隐藏加入错题本和AI解析按钮，-3 显示
+            const questionList = ref([]); // 扁平化小题列表
+            const bigQuestions = ref([]); // 按 xt_id 归类的大题列表，每项包含 subItems
+            const currentStudent = ref(null);
+            const currentReviewData = ref(null);
+            const questionData = ref({});
+            const selectedId = ref(null); // 仍为小题 id，便于在图片层定位
+            const currentImgIndex = ref(0);
+            const imgList = ref([]);
+            const expandedXtIds = ref({});
+
+            // KaTeX 渲染函数
+            const mathCache = new Map();
+            const renderMath = (text, displayMode = false) => {
+                if (!text) return '';
+                const cacheKey = `${text}-${displayMode}`;
+                if (mathCache.has(cacheKey)) {
+                    return mathCache.get(cacheKey);
+                }
+                try {
+                    // 自动将公式中的中文字符及中文标点符号包裹在 \text{} 中，防止 KaTeX 解析报错
+                    let cleanText = text.replace(/[^\x00-\x7F]+/g, (match) => {
+                        return `\\text{${match}}`;
+                    });
+
+                    const result = katex.renderToString(cleanText, {
+                        displayMode,
+                        throwOnError: false,
+                        strict: 'ignore'
+                    });
+                    mathCache.set(cacheKey, result);
+                    return result;
+                } catch (err) {
+                    console.error('KaTeX 渲染错误:', err);
+                    return text;
+                }
+            };
+
+            // 教师端智能公式清洗与包裹机制的完整移植
+            const normalizeLatexText = (value) => {
+                let text = String(value == null ? '' : value);
+                text = text
+                    .replace(/\u0008/g, '\\b')
+                    .replace(/\u000C/g, '\\f')
+                    .replace(/\u0009/g, '\\t')
+                    .replace(/\u000B/g, '\\v');
+
+                const trimmed = text.trim();
+                const hasMathDelimiter = /(\$\$[\s\S]*\$\$)|(\$[^$]+\$)|(\\\([\s\S]*\\\))|(\\\[[\s\S]*\\\])/.test(trimmed);
+                const looksLikePureLatex =
+                    /^[-+]?\\[a-zA-Z]+/.test(trimmed) ||
+                    /^[-+]?\\frac\s*\{[\s\S]+\}/.test(trimmed) ||
+                    /^[-+]?\\sqrt\s*(\{|\[)/.test(trimmed);
+
+                if (!trimmed || hasMathDelimiter) {
+                    return text;
+                }
+
+                if (looksLikePureLatex) {
+                    return '\\(' + trimmed + '\\)';
+                }
+
+                return text.replace(/[A-Za-z0-9+\-*/^_=()[\]{}|,.:\s\\]+/g, function(chunk) {
+                    if (!/\\[a-zA-Z]+/.test(chunk)) {
+                        return chunk;
+                    }
+
+                    const leadingSpaceMatch = chunk.match(/^\s*/);
+                    const trailingSpaceMatch = chunk.match(/\s*$/);
+                    const leadingSpace = (leadingSpaceMatch && leadingSpaceMatch[0]) || '';
+                    const trailingSpace = (trailingSpaceMatch && trailingSpaceMatch[0]) || '';
+                    const expr = chunk.slice(leadingSpace.length, chunk.length - trailingSpace.length);
+                    if (!expr) {
+                        return chunk;
+                    }
+
+                    return leadingSpace + '\\(' + expr + '\\)' + trailingSpace;
+                });
+            };
+
+            // 升级版的公式处理器：全面兼容 $...$, $$...$$, \(...\), \[...\] 并优先执行裸 LaTeX 包裹清洗
+            const processMathText = (text) => {
+                if (!text) return '';
+                
+                // 第一步：执行规范化清洗，确保纯 LaTeX 块与混合文本中的公式能够自动穿上 \智能外衣
+                text = normalizeLatexText(text);
+
+                // 第二步：渲染 $$ ... $$ (独立块)
+                text = text.replace(/\$\$(.+?)\$\$/g, (match, formula) => {
+                    return renderMath(formula.trim(), true);
+                });
+
+                // 第三步：渲染 \[ ... \] (独立块)
+                text = text.replace(/\\\[([\s\S]+?)\\\]/g, (match, formula) => {
+                    return renderMath(formula.trim(), true);
+                });
+
+                // 第四步：渲染 \( ... \) (内联)
+                text = text.replace(/\\\(([\s\S]+?)\\\)/g, (match, formula) => {
+                    return renderMath(formula.trim(), false);
+                });
+
+                // 第五步：渲染 $ ... $ (内联)
+                text = text.replace(/\$([^$]+?)\$/g, (match, formula) => {
+                    return renderMath(formula.trim(), false);
+                });
+
+                return text;
+            };
+
+            const expandBigForSelected = (qId) => {
+                if (!qId) return;
+                bigQuestions.value.forEach(big => {
+                    const key = big.xt_id || ('__no_xtid__' + big.displayId);
+                    const hasSelected = big.subItems.some(item => item.id === qId);
+                    if (hasSelected) {
+                        expandedXtIds.value[key] = true;
+                        nextTick(() => {
+                            scrollCardToSelected(qId);
+                        });
+                    }
+                });
+            };
+
+            watch(selectedId, (newVal) => {
+                if (newVal) {
+                    expandBigForSelected(newVal);
+                }
+            });
+
+            const questionBboxes = ref({});
+            const totalCorrectRate = ref(null);
+            const correctLevel = ref(null);
+            const isReviewed = ref(false);
+
+            const getQuestionText = (id) => {
+                const question = questionData.value[id];
+                return (question && question.text) || '';
+            };
+            const getOption = (id, option) => {
+                const question = questionData.value[id];
+                return (question && question[option]) || '';
+            };
+
+            // 归一化比例尺转换函数
+            const normalizeBbox = (bbox, imgWidth, imgHeight) => {
+                if (!bbox || bbox.length < 4) return null;
+                const [x1, y1, x2, y2] = bbox;
+                const maxVal = Math.max(x1, y1, x2, y2);
+                let nx1, ny1, nx2, ny2;
+
+                if (maxVal <= 1.0001) {
+                    nx1 = x1; ny1 = y1; nx2 = x2; ny2 = y2;
+                } else if (maxVal <= 1000.0001) {
+                    nx1 = x1 / 1000; ny1 = y1 / 1000; nx2 = x2 / 1000; ny2 = y2 / 1000;
+                } else {
+                    nx1 = x1 / imgWidth; ny1 = y1 / imgHeight; nx2 = x2 / imgWidth; ny2 = y2 / imgHeight;
+                }
+                return [nx1, ny1, nx2, ny2];
+            };
+
+            const getDisplayCoords = (bbox, displayWidth, displayHeight, imgWidth, imgHeight) => {
+                const norm = normalizeBbox(bbox, imgWidth, imgHeight);
+                if (!norm) return null;
+                const [nx1, ny1, nx2, ny2] = norm;
+                return {
+                    left: nx1 * displayWidth,
+                    top: ny1 * displayHeight,
+                    width: (nx2 - nx1) * displayWidth,
+                    height: (ny2 - ny1) * displayHeight,
+                    centerX: ((nx1 + nx2) / 2) * displayWidth,
+                    centerY: ((ny1 + ny2) / 2) * displayHeight,
+                };
+            };
+
+            const getMarksForItem = (item, group, questionNo) => {
+                const marks = [];
+                const fallbackImgIndex = item.img_index !== undefined ? parseInt(item.img_index) : 0;
+
+                if (item.handwriting_regions && item.handwriting_regions.length > 0) {
+                    item.handwriting_regions.forEach(region => {
+                        if (region.bbox) {
+                            marks.push({
+                                bbox: region.bbox,
+                                result: region.region_result,
+                                questionNo: questionNo,
+                                student_answer: region.student_answer || '',
+                                correct_answer: region.correct_answer || '',
+                                review_comment: region.review_comment || '',
+                                img_index: region.img_index !== undefined ? parseInt(region.img_index) : fallbackImgIndex
+                            });
+                        }
+                    });
+                }
+
+                if (item.sub_regions && item.sub_regions.length > 0) {
+                    item.sub_regions.forEach(sub => {
+                        const subImgIndex = sub.img_index !== undefined ? parseInt(sub.img_index) : fallbackImgIndex;
+                        const isLineType = ["choice", "fill_blank", "judgement", "mixed"].includes(sub.sub_type);
+                        if (isLineType && sub.lines && sub.lines.length > 0) {
+                            sub.lines.forEach(line => {
+                                if (line.bbox) {
+                                    marks.push({
+                                        bbox: line.bbox,
+                                        result: line.line_result,
+                                        questionNo: questionNo,
+                                        student_answer: line.student_answer || '',
+                                        correct_answer: line.correct_answer || '',
+                                        img_index: line.img_index !== undefined ? parseInt(line.img_index) : subImgIndex
+                                    });
+                                }
+                            });
+                        } else {
+                            if (sub.lines && sub.lines.length > 0) {
+                                const lastLine = sub.lines[sub.lines.length - 1];
+                                if (lastLine.bbox) {
+                                    marks.push({
+                                        bbox: lastLine.bbox,
+                                        result: sub.sub_result,
+                                        questionNo: questionNo,
+                                        student_answer: sub.student_answer || '',
+                                        correct_answer: sub.correct_answer || '',
+                                        img_index: lastLine.img_index !== undefined ? parseInt(lastLine.img_index) : subImgIndex
+                                    });
+                                }
+                            } else if (sub.bbox) {
+                                marks.push({
+                                    bbox: sub.bbox,
+                                    result: sub.sub_result,
+                                    questionNo: questionNo,
+                                    student_answer: sub.student_answer || '',
+                                    correct_answer: sub.correct_answer || '',
+                                    img_index: subImgIndex
+                                });
+                            }
+                        }
+                    });
+                }
+
+                if (marks.length === 0) {
+                    const fallbackBbox = item.handwriting_bbox || item.question_bbox;
+                    if (fallbackBbox) {
+                        marks.push({
+                            bbox: fallbackBbox,
+                            result: item.question_result,
+                            questionNo: questionNo,
+                            student_answer: item.student_answer || '',
+                            correct_answer: item.correct_answer || '',
+                            img_index: fallbackImgIndex
+                        });
+                    }
+                }
+
+                return marks;
+            };
+
+            const getQuestionNo = (group, item, idx) => {
+                if (item.question_no && item.question_no !== '0' && item.question_no !== '') {
+                    return parseInt(item.question_no) || item.question_no;
+                }
+                return item.index || (idx + 1);
+            };
+
+            const processApiData = (data) => {
+                if (!data) return;
+
+                // 统一处理平铺的数据结构
+                currentStudent.value = data;
+                currentReviewData.value = data;
+
+                if (!currentStudent.value.xtid) {
+                    currentStudent.value.xtid = resourceId;
+                }
+
+                const correctResult = currentStudent.value.correct_result;
+                if (!correctResult || !correctResult.review_groups) return;
+
+                if (correctResult.total_correct_rate !== undefined) {
+                    totalCorrectRate.value = correctResult.total_correct_rate;
+                    correctLevel.value = correctResult.correct_level || '无';
+                    isReviewed.value = true;
+                }
+
+                const sortedReviewGroups = [...correctResult.review_groups].sort((a, b) => {
+                    const idxA = parseInt(a.source_question_index) || 0;
+                    const idxB = parseInt(b.source_question_index) || 0;
+                    return idxA - idxB;
+                });
+
+                let sharedXtId = '';
+                let everyQuestionHasOwnXtId = false;
+                if (correctResult.questions && Array.isArray(correctResult.questions) && correctResult.questions.length > 0) {
+                    sharedXtId = correctResult.questions[0].xt_id || '';
+                    everyQuestionHasOwnXtId = correctResult.questions.every(function (q) {
+                        return q && q.xt_id;
+                    });
+                }
+                currentStudent.value.sharedXtId = sharedXtId;
+                currentStudent.value.everyQuestionHasOwnXtId = everyQuestionHasOwnXtId;
+                currentReviewData.value.sharedXtId = sharedXtId;
+                currentReviewData.value.everyQuestionHasOwnXtId = everyQuestionHasOwnXtId;
+
+                const qList = [];
+                const qData = {};
+                const bboxes = {};
+
+                const xtIdMap = {};
+                const xtIdMapStr = {};
+                if (correctResult.questions && Array.isArray(correctResult.questions)) {
+                    correctResult.questions.forEach(function (q, qIdx) {
+                        if (!q || !q.xt_id) return;
+                        xtIdMap[qIdx + 1] = q.xt_id;
+                        xtIdMapStr[String(qIdx + 1)] = q.xt_id;
+                        if (q.question_no !== undefined && q.question_no !== null) {
+                            xtIdMap[q.question_no] = q.xt_id;
+                            xtIdMapStr[String(q.question_no)] = q.xt_id;
+                        }
+                    });
+                }
+
+                sortedReviewGroups.forEach(group => {
+                    if (!group.data) return;
+
+                    group.data.forEach((item, idx) => {
+                        const qNo = getQuestionNo(group, item, idx);
+                        const itemMarks = getMarksForItem(item, group, qNo);
+
+                        const ownXtId = item.xt_id
+                            || xtIdMap[qNo]
+                            || xtIdMap[item.question_no]
+                            || xtIdMapStr[String(qNo)]
+                            || xtIdMapStr[String(item.question_no)]
+                            || '';
+
+                        const primeBbox = item.question_bbox || item.handwriting_bbox;
+                        if (primeBbox) {
+                            bboxes[qNo] = {
+                                bbox: primeBbox,
+                                img_index: item.img_index !== undefined ? parseInt(item.img_index) : 0
+                            };
+                        }
+
+                        // 独立对每一项子答案执行 LaTeX 渲染后，再用顿号进行连接，阻断跨区域 `$` 符号错配
+                        let stuAns = item.student_answer || '';
+                        if (item.handwriting_regions && item.handwriting_regions.length > 0) {
+                            stuAns = item.handwriting_regions.map(r => processMathText(r.student_answer || '')).filter(Boolean).join('、');
+                        } else if (itemMarks.length > 0) {
+                            stuAns = itemMarks.map(m => processMathText(m.student_answer || '')).filter(Boolean).join('、');
+                        } else {
+                            stuAns = processMathText(stuAns);
+                        }
+
+                        let corAns = normalizeAnswerText(item.correct_answer || '');
+                        if (item.handwriting_regions && item.handwriting_regions.length > 0) {
+                            corAns = item.handwriting_regions.map(r => processMathText(normalizeAnswerText(r.correct_answer || ''))).filter(Boolean).join('、');
+                        } else if (itemMarks.length > 0) {
+                            corAns = itemMarks.map(m => processMathText(normalizeAnswerText(m.correct_answer || ''))).filter(Boolean).join('、');
+                        } else {
+                            corAns = processMathText(corAns);
+                        }
+
+                        let status = 'partial';
+                        let statusTitle = '待批阅';
+                        if (item.question_result === 'correct') {
+                            status = 'correct';
+                            statusTitle = '正确';
+                        } else if (item.question_result === 'incorrect' || item.question_result === 'unanswered') {
+                            status = 'wrong';
+                            statusTitle = '错误';
+                        } else if (item.question_result === 'partially_correct') {
+                            status = 'partial';
+                            statusTitle = '半对';
+                        }
+
+                        let remark = '';
+                        if (item.handwriting_regions && item.handwriting_regions.length > 0) {
+                            const regions = item.handwriting_regions;
+                            const hasCorrectRegion = regions.some(r => r.region_result === 'correct');
+                            const hasWrongRegion = regions.some(r => r.region_result === 'incorrect' || r.region_result === 'unanswered' || r.region_result === 'partially_correct');
+                            const wrongComments = regions
+                                .filter(r => r.region_result === 'incorrect' || r.region_result === 'unanswered' || r.region_result === 'partially_correct')
+                                .map(r => r.review_comment)
+                                .filter(Boolean);
+
+                            if (!hasWrongRegion && hasCorrectRegion) {
+                                remark = '全部正确';
+                            } else if (hasWrongRegion && hasCorrectRegion) {
+                                remark = '部分正确';
+                                if (wrongComments.length > 0) {
+                                    remark += '：' + wrongComments.join('；');
+                                }
+                            } else if (hasWrongRegion) {
+                                remark = '全部错误';
+                                if (wrongComments.length > 0) {
+                                    remark += '：' + wrongComments.join('；');
+                                }
+                            }
+                        }
+
+                        const totalBlanks = itemMarks.length;
+                        const correctBlanks = itemMarks.filter(m => m.result === 'correct').length;
+                        const fallbackScoreDisplay = totalBlanks > 0 ? `${correctBlanks}/${totalBlanks}` : '0/0';
+                        const scoreDisplay = formatScoreDisplay(item.question_get_score, item.question_score) || fallbackScoreDisplay;
+
+                        qList.push({
+                            id: qNo,
+                            rawId: qNo,
+                            status: status,
+                            statusTitle: statusTitle,
+                            score: scoreDisplay,
+                            stuAns: stuAns || '无',
+                            corAns: corAns || '无',
+                            remark: remark,
+                            inBook: item.is_ctb === 1,
+                            sysId: item.sys_id || '',
+                            xt_id: ownXtId,
+                            questionScore: item.question_score,
+                            questionGetScore: item.question_get_score,
+                        });
+
+                        qData[qNo] = {
+                            text: group.title || '默写题',
+                            subTitle: group.description || ''
+                        };
+                    });
+                });
+
+                qList.sort((a, b) => (parseInt(a.id) || 0) - (parseInt(b.id) || 0));
+
+                questionList.value = qList;
+                questionData.value = qData;
+                questionBboxes.value = bboxes;
+
+                const bigList = [];
+                const bigMap = {};
+                qList.forEach(function (it) {
+                    const xtKey = it.xt_id || ('__no_xtid__' + it.id);
+                    if (!bigMap[xtKey]) {
+                        bigMap[xtKey] = {
+                            xt_id: it.xt_id || '',
+                            subItems: [],
+                            inBook: false,
+                            sysId: '',
+                            status: 'partial',
+                            statusTitle: '待批阅',
+                            score: '0/0',
+                            stuAns: '',
+                            corAns: '',
+                            remark: '',
+                            questionScore: '',
+                            questionGetScore: ''
+                        };
+                        bigList.push(bigMap[xtKey]);
+                    }
+                    const big = bigMap[xtKey];
+                    big.subItems.push(it);
+                    if (it.inBook) big.inBook = true;
+                    if (!big.sysId && it.sysId) big.sysId = it.sysId;
+                    if (it.questionScore !== undefined && it.questionScore !== null && it.questionScore !== '') {
+                        big.questionScore = (parseFloat(big.questionScore) || 0) + (parseFloat(it.questionScore) || 0);
+                    }
+                    if (it.questionGetScore !== undefined && it.questionGetScore !== null && it.questionGetScore !== '') {
+                        big.questionGetScore = (parseFloat(big.questionGetScore) || 0) + (parseFloat(it.questionGetScore) || 0);
+                    }
+                    big.score = formatScoreDisplay(big.questionGetScore, big.questionScore) || big.score;
+                    if (it.status === 'wrong') {
+                        big.status = 'wrong';
+                        big.statusTitle = '错误';
+                    } else if (it.status === 'partial' && big.status !== 'wrong') {
+                        big.status = 'partial';
+                        big.statusTitle = '半对';
+                    } else if (it.status === 'correct' && big.status === 'partial') {
+                        // ignore
+                    } else if (it.status === 'correct' && !big.subItems.some(function (s) { return s.status !== 'correct'; })) {
+                        big.status = 'correct';
+                        big.statusTitle = '正确';
+                    }
+                });
+                bigList.forEach(function (big, bigIndex) {
+                    if (big.subItems.length > 0) {
+                        big.displayId = big.subItems[0].id;
+                        big.parentNo = bigIndex + 1;
+                        if (big.subItems.length === 1) {
+                            big.singleDisplayLabel = String(big.parentNo);
+                            big.subItems[0].displayLabel = String(big.parentNo);
+                        } else {
+                            big.subItems.forEach(function (subItem, subIndex) {
+                                subItem.displayLabel = big.parentNo + '-' + (subIndex + 1);
+                            });
+                        }
+                    }
+                });
+                bigQuestions.value = bigList;
+                const expandInit = {};
+                bigList.forEach(function (b) { expandInit[b.xt_id || ('__no_xtid__' + b.displayId)] = false; });
+                expandedXtIds.value = expandInit;
+
+                if (qList.length > 0) {
+                    selectedId.value = qList[0].id;
+                    if (bigList.length > 0) {
+                        const firstKey = bigList[0].xt_id || ('__no_xtid__' + bigList[0].displayId);
+                        expandedXtIds.value[firstKey] = true;
+                    }
+                }
+
+                if (currentStudent.value.student_imgs && currentStudent.value.student_imgs.length > 0) {
+                    imgList.value = currentStudent.value.student_imgs.map((url, idx) => ({ url, index: idx }));
+                } else {
+                    const questions = currentStudent.value.correct_result && currentStudent.value.correct_result.questions;
+                    if (questions && questions.length > 0 && questions[0].student_urls) {
+                        imgList.value = questions[0].student_urls.map((url, idx) => ({ url, index: idx }));
+                    }
+                }
+
+                if (imgList.value.length > 0) {
+                    showReviewImages(imgList.value, currentStudent.value);
+                }
+            };
+
+            // 批量渲染和监测所有图片尺寸变化
+            const showReviewImages = (list, studentData) => {
+                const container = document.getElementById('reviewImageContainer');
+                if (!container) return;
+
+                container.style.display = 'block';
+
+                imageObservers.forEach(obs => obs.disconnect());
+                imageObservers = [];
+
+                nextTick(() => {
+                    list.forEach((imgItem, index) => {
+                        const img = document.getElementById('reviewStudentImg_' + index);
+                        const overlay = document.getElementById('markOverlay_' + index);
+                        const wrapper = document.getElementById('wrapper_' + index);
+
+                        if (!img || !overlay || !wrapper) return;
+
+                        const onDimensionsCalculated = () => {
+                            const rect = img.getBoundingClientRect();
+                            const displayWidth = rect.width;
+                            const displayHeight = rect.height;
+
+                            if (displayWidth > 0 && displayHeight > 0) {
+                                overlay.innerHTML = '';
+                                drawMarksForIndex(img, overlay, index, studentData, displayWidth, displayHeight);
+                                updateClickAreaSelection(selectedId.value);
+                            }
+                        };
+
+                        img.onload = onDimensionsCalculated;
+                        if (img.complete) {
+                            onDimensionsCalculated();
+                        }
+
+                        const resizeObs = new ResizeObserver(() => {
+                            onDimensionsCalculated();
+                        });
+                        resizeObs.observe(img);
+                        imageObservers.push(resizeObs);
+                    });
+                });
+            };
+
+            // 绘制选区框与批改符号
+            const drawMarksForIndex = (img, overlay, targetImgIndex, studentData, displayWidth, displayHeight) => {
+                const correctResult = studentData.correct_result;
+                if (!correctResult || !correctResult.review_groups) return;
+
+                const imgWidth = img.naturalWidth;
+                const imgHeight = img.naturalHeight;
+
+                const sortedReviewGroups = [...correctResult.review_groups].sort((a, b) => {
+                    const idxA = parseInt(a.source_question_index) || 0;
+                    const idxB = parseInt(b.source_question_index) || 0;
+                    return idxA - idxB;
+                });
+
+                // 辅助函数：合并一组 0~1 归一化坐标并绘制点击热区
+                const mergeAndCreateClickArea = (boxes, qNo) => {
+                    if (!boxes || boxes.length === 0) return;
+                    
+                    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                    boxes.forEach(box => {
+                        if (box[0] < minX) minX = box[0];
+                        if (box[1] < minY) minY = box[1];
+                        if (box[2] > maxX) maxX = box[2];
+                        if (box[3] > maxY) maxY = box[3];
+                    });
+
+                    if (minX === Infinity || minY === Infinity || maxX === -Infinity || maxY === -Infinity) return;
+
+                    const left = minX * displayWidth;
+                    const top = minY * displayHeight;
+                    const width = (maxX - minX) * displayWidth;
+                    const height = (maxY - minY) * displayHeight;
+
+                    const clickArea = document.createElement('div');
+                    clickArea.className = 'question-click-area';
+
+                    const padding = 6;
+                    clickArea.style.left = (left - padding) + 'px';
+                    clickArea.style.top = (top - padding) + 'px';
+                    clickArea.style.width = (width + padding * 2) + 'px';
+                    clickArea.style.height = (height + padding * 2) + 'px';
+
+                    clickArea.setAttribute('data-question-id', qNo);
+
+                    if (qNo === selectedId.value) {
+                        clickArea.classList.add('selected');
+                    }
+
+                    const handleClick = (e) => {
+                        e.stopPropagation();
+                        selectedId.value = qNo;
+                        updateClickAreaSelection(qNo);
+
+                        const bigItem = bigQuestions.value.find(big => big.subItems && big.subItems.some(sub => sub.id == qNo));
+                        if (bigItem) {
+                            const key = bigItem.xt_id || ('__no_xtid__' + bigItem.displayId);
+                            if (!expandedXtIds.value[key]) {
+                                expandedXtIds.value[key] = true;
+                                nextTick(() => {
+                                    scrollCardToSelected(qNo);
+                                });
+                            } else {
+                                scrollCardToSelected(qNo);
+                            }
+                        } else {
+                            scrollCardToSelected(qNo);
+                        }
+                    };
+
+                    clickArea.addEventListener('click', handleClick);
+                    overlay.appendChild(clickArea);
+                };
+
+                sortedReviewGroups.forEach(group => {
+                    if (!group.data) return;
+
+                    group.data.forEach((item, idx) => {
+                        const qNo = getQuestionNo(group, item, idx);
+
+                        const allSubMarks = getMarksForItem(item, group, qNo);
+                        const subMarksOnThisPage = allSubMarks.filter(mark => {
+                            const markImgIndex = mark.img_index !== undefined ? parseInt(mark.img_index) : 0;
+                            return markImgIndex === targetImgIndex;
+                        });
+
+                        if (subMarksOnThisPage.length === 0) return;
+
+                        const primaryImgIndex = item.img_index !== undefined ? parseInt(item.img_index) : 0;
+
+                        // 1. 提取大题的主判定区域（并进行归一化）
+                        let normMainBox = null;
+                        if (primaryImgIndex === targetImgIndex) {
+                            const mainBbox = item.question_bbox || item.handwriting_bbox;
+                            if (mainBbox && mainBbox.length >= 4) {
+                                normMainBox = normalizeBbox(mainBbox, imgWidth, imgHeight);
+                            }
+                        }
+
+                        // 2. 提取当前页的所有答题点子定位区域
+                        const normSubBboxes = [];
+                        subMarksOnThisPage.forEach(mark => {
+                            if (mark.bbox && mark.bbox.length >= 4) {
+                                const norm = normalizeBbox(mark.bbox, imgWidth, imgHeight);
+                                if (norm) normSubBboxes.push(norm);
+                            }
+                        });
+
+                        // 3. 智能几何包含算法：判断一个子小题框是否在主大题框内部
+                        // 采用软边界判定法（支持2%的冗余边界缓冲偏置），以处理微小的标注或检测误差
+                        const isBoxInsideMain = (box, main) => {
+                            if (!box || !main) return false;
+                            const padX = 0.02;
+                            const padY = 0.02;
+                            const centerX = (box[0] + box[2]) / 2;
+                            const centerY = (box[1] + box[3]) / 2;
+                            return (
+                                centerX >= (main[0] - padX) &&
+                                centerX <= (main[2] + padX) &&
+                                centerY >= (main[1] - padY) &&
+                                centerY <= (main[3] + padY)
+                            );
+                        };
+
+                        // 4. 对小题框进行归类分组
+                        const insideBoxes = [];   // 在主框内部的子小题框
+                        const outsideBoxes = [];  // 在主框外部的子小题框
+
+                        normSubBboxes.forEach(box => {
+                            if (normMainBox && isBoxInsideMain(box, normMainBox)) {
+                                insideBoxes.push(box);
+                            } else {
+                                outsideBoxes.push(box);
+                            }
+                        });
+
+                        // 5. 进行差异化融合渲染
+                        // 第一组：主框组合并
+                        // 如果主框存在，主框和所有位于其内部的小答题框融合为一个大高亮区域（如果不跨页，全部在此融合，包含选择题）
+                        if (normMainBox) {
+                            const mergeGroup1 = [normMainBox, ...insideBoxes];
+                            mergeAndCreateClickArea(mergeGroup1, qNo);
+                        } else if (insideBoxes.length > 0) {
+                            mergeAndCreateClickArea(insideBoxes, qNo);
+                        }
+
+                        // 第二组：外部（跨页/跨栏）答题点独立合并
+                        // 如果有答题点在主大题框外部（例如南极题右侧的写字答题区域），它们将脱离左侧的主框，单独在右侧相互融合成另外一个答题高亮区
+                        if (outsideBoxes.length > 0) {
+                            mergeAndCreateClickArea(outsideBoxes, qNo);
+                        }
+
+                        // 绘制判定小标记图标
+                        subMarksOnThisPage.forEach(mark => {
+                            if (!mark.bbox || mark.bbox.length < 4) return;
+
+                            const coordSub = getDisplayCoords(mark.bbox, displayWidth, displayHeight, imgWidth, imgHeight);
+                            if (!coordSub) return;
+
+                            const icon = document.createElement('img');
+                            icon.className = 'mark-icon';
+
+                            if (mark.result === 'correct') {
+                                icon.src = '../../../../image/newhomework/scan/right.png';
+                            } else if (mark.result === 'incorrect' || mark.result === 'unanswered') {
+                                icon.src = '../../../../image/newhomework/scan/wrong.png';
+                            } else if (mark.result === 'partially_correct') {
+                                icon.src = '../../../../image/newhomework/scan/half.png';
+                            } else {
+                                return;
+                            }
+
+                            icon.style.left = (coordSub.left + coordSub.width) + 'px';
+                            icon.style.top = (coordSub.top + coordSub.height) + 'px';
+                            overlay.appendChild(icon);
+                        });
+                    });
+                });
+            };
+
+            const scrollCardToSelected = (questionId) => {
+                const scrollContainer = document.getElementById('right');
+                if (!scrollContainer) return;
+
+                const targetCard = scrollContainer.querySelector(`[data-question-id="${questionId}"]`);
+                if (targetCard) {
+                    const containerRect = scrollContainer.getBoundingClientRect();
+                    const cardRect = targetCard.getBoundingClientRect();
+
+                    const targetScrollTop = scrollContainer.scrollTop
+                        + (cardRect.top - containerRect.top)
+                        - (containerRect.height / 2)
+                        + (cardRect.height / 2);
+
+                    scrollContainer.scrollTo({
+                        top: Math.max(0, targetScrollTop),
+                        behavior: 'smooth'
+                    });
+                }
+            };
+
+            const scrollImageToSelected = (questionId) => {
+                const activeArea = document.querySelector(`.question-click-area[data-question-id="${questionId}"]`);
+                const container = document.getElementById('reviewImageContainer');
+                if (activeArea && container) {
+                    const areaRect = activeArea.getBoundingClientRect();
+                    const containerRect = container.getBoundingClientRect();
+
+                    const targetScrollTop = container.scrollTop
+                        + (areaRect.top - containerRect.top)
+                        - (containerRect.height / 2)
+                        + (areaRect.height / 2);
+
+                    container.scrollTo({
+                        top: targetScrollTop,
+                        behavior: 'smooth'
+                    });
+                }
+            };
+
+            const updateClickAreaSelection = (questionId) => {
+                const clickAreas = document.querySelectorAll('.question-click-area');
+                clickAreas.forEach(area => {
+                    const attrId = area.getAttribute('data-question-id');
+                    if (attrId == questionId) {
+                        area.classList.add('selected');
+                    } else {
+                        area.classList.remove('selected');
+                    }
+                });
+            };
+
+            onMounted(() => {
+                const scanData = pageData.scanData;
+                if (scanData && scanData.ret === 0) {
+                    processApiData(scanData);
+                }
+
+                apiObj.Get(
+                    UrlRouter.GetPayfeeCountByType,
+                    {
+                        values: {
+                            type: 'ai_analysis',
+                            schoolid: $api.getStorage('schoolid')
+                        }
+                    },
+                    (ret, err) => {
+                        if (ret && ret.ret === 0) {
+                            var merged = payfeeQuotaHelper.merge(ret.data);
+                            $api.setStorage('aiAnalysis', merged);
+                        }
+                    }
+                );
+            });
+
+            const uploadBase64ToQiniu = (base64Str) => {
+                const uploadPromise = new Promise((resolve, reject) => {
+                    console.log('[AI-DEBUG] uploadBase64ToQiniu 开始执行');
+                    const fileKey = (new Date()).valueOf() + '_ai_analysis_screenshot.png';
+
+                    apiObj.Get(UrlRouter.GetQiNiuToken, {
+                        values: {
+                            uid: $api.getStorage('uid'),
+                            bucket: 'vodresource',
+                            key: fileKey
+                        }
+                    }, function (ret, err) {
+                        if (ret && ret.ret === 0) {
+                            const token = ret.data.token;
+                            let cleanBase64 = base64Str;
+                            if (base64Str.indexOf('base64,') !== -1) {
+                                cleanBase64 = base64Str.split('base64,')[1];
+                            }
+
+                            try {
+                                if (typeof b64ImgToBlob === 'undefined') {
+                                    reject(new Error('b64ImgToBlob is undefined'));
+                                    return;
+                                }
+                                const file = b64ImgToBlob(cleanBase64);
+
+                                if (typeof qiniu === 'undefined' || typeof qiniuPutExtra === 'undefined') {
+                                    reject(new Error('qiniu components are undefined'));
+                                    return;
+                                }
+
+                                const observable = qiniu.upload(file, fileKey, token, qiniuPutExtra, qiniuConfig);
+                                observable.subscribe({
+                                    error(uploadErr) {
+                                        reject(uploadErr);
+                                    },
+                                    complete(res) {
+                                        const finalUrl = QINIU_DOMAIN + res.key;
+                                        resolve(finalUrl);
+                                    }
+                                });
+                            } catch (e) {
+                                reject(e);
+                            }
+                        } else {
+                            reject(err || new Error('获取七牛Token失败'));
+                        }
+                    });
+                });
+
+                return Promise.race([
+                    uploadPromise,
+                    new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error('七牛上传超时，降级为Base64传输')), 10000)
+                    )
+                ]);
+            };
+
+            const captureWithTimeout = (element, options, timeoutMs = 4000) => {
+                try {
+                    const promise = html2canvas(element, options);
+                    return Promise.race([
+                        promise,
+                        new Promise((_, reject) =>
+                            setTimeout(() => reject(new Error('html2canvas 渲染执行超时')), timeoutMs)
+                        )
+                    ]);
+                } catch (e) {
+                    return Promise.reject(e);
+                }
+            };
+
+            // 显示点数不足提示
+            const showExhaustedTip = (msg) => {
+                if ($api.getStorage('upgradeQRCode') === '1') {
+                    api.toast({
+                        msg: msg || '点数不足',
+                        duration: 2000,
+                        location: 'bottom'
+                    });
+                } else {
+                    api.openFrame({
+                        name: 'frame-number-exhausted',
+                        url: '../../frame-number-exhausted.html',
+                    });
+                }
+            };
+
+            const PostAIBtn = async (bigItem) => {
+                console.log('[AI-DEBUG] "AI解析" 按钮被点击');
+                if (api.pageParam.isAbandon == 1) {
+                    alert(api.pageParam.aiAnalysisTsc || '您已被禁用该AI功能~');
+                    return;
+                }
+
+                const xtid = bigItem.xt_id;
+                const qid = bigItem.subItems && bigItem.subItems[0] ? bigItem.subItems[0].id : '';
+                if (!xtid) {
+                    api.toast({ msg: '无法获取题目ID', location: 'bottom' });
+                    return;
+                }
+
+                // 先调用缓存检查接口
+                apiObj.Get(
+                    UrlRouter.GetDeepSeekExerciseVoice,
+                    {
+                        values: {
+                            xtid: xtid,
+                            qid: qid
+                        }
+                    },
+                    (cacheRet, cacheErr) => {
+                        console.log('[AI-DEBUG] 缓存检查返回：' + JSON.stringify(cacheRet));
+                        
+                        const hasCache = cacheRet && cacheRet.ret === 0;
+                        
+                        // 不管有没有缓存，都需要获取点数信息
+                        apiObj.Get(
+                            UrlRouter.GetPayfeeCountByType,
+                            {
+                                values: {
+                                    type: 'ai_analysis',
+                                    schoolid: $api.getStorage('schoolid')
+                                }
+                            },
+                            (ret, err) => {
+                                if (ret && ret.ret === 0) {
+                                    $api.setStorage('aiAnalysis', payfeeQuotaHelper.merge(ret.data));
+                                }
+                                doAiAnalysis(hasCache);
+                            }
+                        );
+                    }
+                );
+
+                function doAiAnalysis(hasCache) {
+                    const aiAnalysis = $api.getStorage('aiAnalysis') || {};
+                    console.log('[AI-DEBUG] 获取扣费策略: ' + JSON.stringify(aiAnalysis));
+                    console.log('[AI-DEBUG] 当前是否有缓存: ' + hasCache);
+
+                    if (payfeeQuotaHelper.isDisabled(aiAnalysis)) {
+                        alert((aiAnalysis.info || api.pageParam.aiAnalysisTsc) || '您已被禁用该AI功能~');
+                        return;
+                    }
+
+                    // 如果没有缓存，检查点数是否足够
+                    if (!hasCache) {
+                        // 检查点数是否足够（school类型需要额外检查point_remain）
+                        var pointsExhausted = false;
+                        if (aiAnalysis.card_type === 'school') {
+                            var pointsPerUse = aiAnalysis.points_per_use || aiAnalysis.point_per_use || 1;
+                            var pointRemain = aiAnalysis.point_remain || 0;
+                            pointsExhausted = pointRemain < pointsPerUse;
+                        }
+                        
+                        if (payfeeQuotaHelper.exhausted(aiAnalysis) || pointsExhausted) {
+                            var _aiExMsg = pointsExhausted 
+                                ? 'AI 功能点数不足（剩余 ' + (aiAnalysis.point_remain || 0) + ' 点，每次使用需 ' + (aiAnalysis.points_per_use || aiAnalysis.point_per_use || 1) + ' 点）'
+                                : payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
+                            showExhaustedTip(_aiExMsg);
+                            return;
+                        }
+                    }
+
+                    var runAiAnalysisDeduction = async function () {
+                        console.log('[AI-DEBUG] 执行AI解析流程开始');
+                        
+                        // 如果没有缓存，需要扣点
+                        if (!hasCache) {
+                            console.log('[AI-DEBUG] 无缓存，执行扣减操作');
+                        try {
+                            const ret = await new Promise((resolve, reject) => {
+                                apiObj.Header({ 'Content-Type': 'application/json' }).Post(UrlRouter.PostPayfeeOperationLog, {
+                                    body: $api.jsonToStr({
+                                        schoolid: $api.getStorage('schoolid'),
+                                        type: 'ai_analysis',
+                                        resource_id: resourceId,
+                                        count: payfeeQuotaHelper.operationCount(aiAnalysis),
+                                        card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null,
+                                        ...(aiAnalysis.card_id !== undefined && { card_id: aiAnalysis.card_id }),
+                                    })
+                                }, function (ret, err) {
+                                    if (ret) {
+                                        resolve(ret);
+                                    } else {
+                                        reject(err);
+                                    }
+                                })
+                            });
+
+                            console.log('[AI-DEBUG] 扣减请求返回：' + JSON.stringify(ret));
+
+                            if ((ret.ret === 0 && ret.data === 'nonumber') || ret.ret === -1) {
+                                var _aiExMsgPost = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
+                                if ($api.getStorage('upgradeQRCode') === '1') {
+                                    api.toast({
+                                        msg: _aiExMsgPost,
+                                        duration: 2000,
+                                        location: 'bottom'
+                                    });
+                                } else {
+                                    api.openFrame({
+                                        name: 'frame-number-exhausted',
+                                        url: '../../frame-number-exhausted.html',
+                                    })
+                                }
+                                return
+                            }
+                            if (ret.ret === 0 && (ret.data === '' || ret.data === 'success')) {
+                                api.execScript({
+                                    name: 'win_detail',
+                                    script: 'postAddOperationLog();'
+                                });
+                            }
+                        } catch (deductErr) {
+                            api.hideProgress();
+                            api.toast({ msg: 'AI请求鉴权失败，请检查网络环境后重试', location: 'bottom' });
+                            return;
+                        }
+                        } else {
+                            console.log('[AI-DEBUG] 有缓存，跳过扣减');
+                        }
+
+                        api.showProgress({
+                            title: '正在请求AI',
+                            text: '正在获取题目截图...',
+                            modal: true
+                        });
+
+                        const imageUrls = [];
+                        try {
+                            const shotRet = await new Promise((resolve, reject) => {
+                                apiObj.Get(
+                                    UrlRouter.XtidGetImg,
+                                    {
+                                        values: {
+                                            xtid: xtid,
+                                            resource_id: resourceId
+                                        }
+                                    },
+                                    (ret, err) => {
+                                        if (ret && ret.ret === 0) {
+                                            resolve(ret);
+                                        } else {
+                                            reject(err || ret);
+                                        }
+                                    }
+                                );
+                            });
+
+                            if (shotRet.data && Array.isArray(shotRet.data)) {
+                                shotRet.data.forEach((url, idx) => {
+                                    if (url) {
+                                        imageUrls[idx] = url;
+                                    }
+                                });
+                            }
+                        } catch (shotErr) {
+                            console.log('[AI-DEBUG] 获取截图失败：' + JSON.stringify(shotErr));
+                        }
+
+                        finishAndOpenFrame();
+
+                        function finishAndOpenFrame() {
+                            api.hideProgress();
+                            const finalPaths = imageUrls.filter(Boolean);
+                            api.openFrame({
+                                name: 'frame_liushi',
+                                url: '../frame_liushi.html',
+                                rect: {
+                                    x: 0,
+                                    y: 0,
+                                    w: 'auto',
+                                    h: api.winHeight
+                                },
+                                pageParam: {
+                                    xtid: xtid,
+                                    imagePaths: finalPaths
+                                },
+                                bounces: false
+                            });
+                        }
+                    };
+
+                    if (typeof errorNotebookPointConfirm !== 'undefined' && errorNotebookPointConfirm.needsPointConfirm(aiAnalysis)) {
+                        errorNotebookPointConfirm.request({
+                            noPromptScope: 'newHomework',
+                            action: 'ai_analysis',
+                            quota: aiAnalysis,
+                            frameUrl: '../../errorNewEx/frame_error_point_confirm.html',
+                            onConfirm: function () {
+                                return runAiAnalysisDeduction();
+                            }
+                        });
+                        return;
+                    }
+
+                    runAiAnalysisDeduction().catch(err => {
+                        console.log('[AI-DEBUG] runAiAnalysisDeduction 执行异常: ' + err.message);
+                    });
+                }
+            };
+
+            const reload = () => {
+                api.reloadPage();
+            };
+
+            const formatScoreDisplay = (getScore, totalScore) => {
+                if (getScore === undefined || getScore === null || getScore === '') return '';
+                if (totalScore === undefined || totalScore === null || totalScore === '') return '';
+                return `${getScore}/${totalScore}`;
+            };
+
+            const normalizeAnswerText = (text) => {
+                if (text === undefined || text === null) return '';
+                const normalized = String(text).trim();
+                if (!normalized) return '';
+                return normalized.toLowerCase() === 'unknown' ? '暂无答案' : normalized;
+            };
+
+            const getScorePart = (item, index) => {
+                if (!item.score) return '';
+                const parts = item.score.split('/');
+                return parts[index] || '';
+            };
+
+            const isFullScore = (item) => {
+                if (!item.score) return true;
+                const cleanScore = item.score.replace('分', '');
+                const parts = cleanScore.split('/');
+                return parts[0] === parts[1];
+            };
+
+            const getScoreColor = (item) => {
+                if (!item.score) return '#333';
+                const cleanScore = item.score.replace('分', '');
+                const [cur, total] = cleanScore.split('/');
+
+                if (cur === '0') return '#FF6B6B';
+                if (cur === total) return '#45C7B3';
+                return '#F57F17';
+            };
+
+            const isBigExpanded = (big) => {
+                const key = big.xt_id || ('__no_xtid__' + big.displayId);
+                return expandedXtIds.value[key] || false;
+            };
+
+            const toggleBigExpand = (big) => {
+                const key = big.xt_id || ('__no_xtid__' + big.displayId);
+                return expandedXtIds.value[key] = !expandedXtIds.value[key];
+            };
+
+            const isBigSelected = (big) => {
+                return big.subItems.some(item => (item.rawId || item.id) === selectedId.value);
+            };
+
+            const isBigActive = (big) => {
+                return big.subItems.some(item => (item.rawId || item.id) === selectedId.value);
+            };
+
+            const isBigScoreFull = (big) => {
+                if (!shouldShowBigScore(big)) return true;
+                if (!big.score) return true;
+                const parts = big.score.split('/');
+                return parts[0] === parts[1];
+            };
+
+            const shouldShowBigScore = (big) => {
+                if (!big || !big.score) return false;
+                const parts = String(big.score).split('/');
+                if (parts.length < 2) return false;
+                const cur = String(parts[0]).trim();
+                const total = String(parts[1]).trim();
+                if (cur === '' || total === '') return false;
+                if (cur === '0' && total === '0') return false;
+                return true;
+            };
+
+            const getBigScorePart = (big, index) => {
+                if (!shouldShowBigScore(big)) return '';
+                if (!big.score) return '';
+                const parts = big.score.split('/');
+                return parts[index] || '';
+            };
+
+            const getBigScoreColor = (big) => {
+                if (!shouldShowBigScore(big)) return '#333';
+                if (!big.score) return '#333';
+                const [cur, total] = big.score.split('/');
+
+                if (cur === '0') return '#FF6B6B';
+                if (cur === total) return '#45C7B3';
+                return '#F57F17';
+            };
+
+            const PostExercisesTriggerWrong = (item) => {
+                const wasInBook = item.inBook;
+                const type = wasInBook ? 'outbook' : 'addbook';
+                apiObj.Post(UrlRouter.PostExercisesTriggerWrong, {
+                    values: {
+                        sys_id: item.sysId || '',
+                        kc_type: 2,
+                        type: type
+                    }
+                }, function (ret, err) {
+                    if (ret) {
+                        if (ret.ret == 0) {
+                            item.inBook = !item.inBook;
+                            api.toast({
+                                msg: item.inBook ? '成功加入错题本' : '已移出错题本',
+                                duration: 500,
+                                location: 'bottom'
+                            });
+                        } else {    
+                            api.toast({
+                                msg: ret.msg || '操作失败',
+                                duration: 2000,
+                                location: 'bottom'
+                            });
+                        }
+                    } else {
+                        api.toast({
+                            msg: err.msg || '网络异常',
+                            duration: 2000,
+                            location: 'bottom'
+                        });
+                    }
+                });
+            };
+
+            const toggleBookDebounced = debounce((item) => {
+                PostExercisesTriggerWrong(item);
+            }, 500);
+
+            const toggleBook = (item) => {
+                toggleBookDebounced(item);
+            };
+
+            const huakuai = () => {
+                var tktcontent = document.getElementById('tkt_content');
+                var right = document.getElementById('right');
+                var left = document.getElementById('left');
+                var huakuai = document.getElementById('huakuai');
+                var ifBool = false;
+                var touchStartX = 0; // 记录触摸开始 of X coordinate
+                var isDragging = false; // Whether dragging
+
+                // 滑块的触摸处理
+                huakuai.addEventListener("touchstart", function (e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    ifBool = true;
+                    touchStartX = e.touches[0].pageX || e.touches[0].clientX;
+                    isDragging = true;
+                }, { passive: false });
+
+                huakuai.addEventListener("touchmove", function (e) {
+                    if (ifBool) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        isDragging = true;
+                        handleDrag(e.touches[0].pageX || e.touches[0].clientX);
+                    }
+                }, { passive: false });
+
+                huakuai.addEventListener("touchend", function (e) {
+                    e.stopPropagation();
+                    ifBool = false;
+                    isDragging = false;
+                }, { passive: false });
+
+                // 整个右侧容器也可以触发拖动
+                right.addEventListener("touchstart", function (e) {
+                    var touchX = e.touches[0].pageX || e.touches[0].clientX;
+                    var rightRect = right.getBoundingClientRect();
+                    // 只在靠近左侧边缘（滑块区域）时触发
+                    if (touchX - rightRect.left < 40) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        ifBool = true;
+                        touchStartX = touchX;
+                        isDragging = true;
+                    }
+                }, { passive: false });
+
+                right.addEventListener("touchmove", function (e) {
+                    if (ifBool && isDragging) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        handleDrag(e.touches[0].pageX || e.touches[0].clientX);
+                    }
+                }, { passive: false });
+
+                right.addEventListener("touchend", function (e) {
+                    if (ifBool) {
+                        e.stopPropagation();
+                        ifBool = false;
+                        isDragging = false;
+                    }
+                }, { passive: false });
+
+                // 拖动核心逻辑
+                const handleDrag = (currentX) => {
+                    var lineDiv_left = getPosition(tktcontent).left;
+                    var minDiv_left = currentX - lineDiv_left;
+                    if (minDiv_left >= tktcontent.offsetWidth - 15) {
+                        minDiv_left = tktcontent.offsetWidth - 15;
+                    }
+                    var rightwidth;
+                    var leftwidth;
+                    if (($(window).width() - minDiv_left) > ($(window).width() * 0.7 + 37)) {
+                        rightwidth = $(window).width() * 0.7 + 37;
+                        leftwidth = $(window).width() * 0.3 - 53;
+                    } else if (($(window).width() - minDiv_left) < ($(window).width() * 0.3 + 37)) {
+                        rightwidth = $(window).width() * 0.3 + 37;
+                        leftwidth = $(window).width() * 0.7 - 53;
+                    } else {
+                        rightwidth = $(window).width() - minDiv_left;
+                        leftwidth = minDiv_left - 15;
+                    }
+                    right.style.width = rightwidth + "px";
+                    left.style.width = leftwidth + "px";
+                };
+
+                // 防止 window 级别的事件干扰
+                window.addEventListener("touchmove", function (e) {
+                    if (ifBool) {
+                        if (e.cancelable) {
+                            e.preventDefault();
+                        }
+                    }
+                }, { passive: false });
+
+                function getPosition(el) {
+                    var xPos = 0;
+                    var yPos = 0;
+                    while (el) {
+                        if (el.tagName == "BODY") {
+                            var xScroll = el.scrollLeft || document.documentElement.scrollLeft;
+                            var yScroll = el.scrollTop || document.documentElement.scrollTop;
+                            xPos += (el.offsetLeft - xScroll + el.clientLeft);
+                            yPos += (el.offsetTop - yScroll + el.clientTop);
+                        } else {
+                            xPos += (el.offsetLeft - el.scrollLeft + el.clientLeft);
+                            yPos += (el.offsetTop - el.scrollTop + el.clientTop);
+                        }
+                        el = el.offsetParent;
+                    }
+                    return {
+                        left: xPos,
+                        top: yPos
+                    };
+                }
+            };
+
+            return {
+                closeWin,
+                questionList,
+                bigQuestions,
+                selectedId,
+                currentImgIndex,
+                imgList,
+                title,
+                sysType,
+                reload,
+                toggleBook,
+                huakuai,
+                getScorePart,
+                isFullScore,
+                getScoreColor,
+                questionData,
+                getQuestionText,
+                getOption,
+                PostAIBtn,
+                updateClickAreaSelection,
+                scrollImageToSelected,
+                scrollCardToSelected,
+                totalCorrectRate,
+                correctLevel,
+                isReviewed,
+                isBigExpanded,
+                toggleBigExpand,
+                isBigSelected,
+                isBigActive,
+                shouldShowBigScore,
+                isBigScoreFull,
+                getBigScorePart,
+                getBigScoreColor,
+                processMathText
+            };
+        }
+    };
+</script>
+
+</html>

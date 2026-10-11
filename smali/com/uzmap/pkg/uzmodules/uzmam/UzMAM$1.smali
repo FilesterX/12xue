@@ -17,23 +17,22 @@
 # instance fields
 .field final synthetic this$0:Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM;
 
-.field private final synthetic val$moduleContext:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
+.field final synthetic val$moduleContext:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
 
-.field private final synthetic val$ret:Lorg/json/JSONObject;
+.field final synthetic val$ret:Lorg/json/JSONObject;
 
 
 # direct methods
 .method constructor <init>(Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM;Lorg/json/JSONObject;Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;)V
     .locals 0
 
-    .line 1
+    .line 87
     iput-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM$1;->this$0:Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM;
 
     iput-object p2, p0, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM$1;->val$ret:Lorg/json/JSONObject;
 
     iput-object p3, p0, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM$1;->val$moduleContext:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
 
-    .line 87
     invoke-direct {p0}, Lcom/uzmap/pkg/openapi/mam/SmartUpdateListener;-><init>()V
 
     return-void

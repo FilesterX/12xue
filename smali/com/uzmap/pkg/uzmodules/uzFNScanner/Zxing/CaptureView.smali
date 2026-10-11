@@ -11,6 +11,8 @@
 
 
 # instance fields
+.field private camearId:I
+
 .field private handler:Landroid/os/Handler;
 
 .field private interval:I
@@ -45,10 +47,10 @@
 
 
 # direct methods
-.method public constructor <init>(Landroid/content/Context;Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;I)V
+.method public constructor <init>(Landroid/content/Context;Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;II)V
     .locals 1
 
-    .line 60
+    .line 61
     invoke-direct {p0, p1}, Landroid/widget/RelativeLayout;-><init>(Landroid/content/Context;)V
 
     const/16 v0, 0x5a
@@ -61,30 +63,35 @@
     .line 56
     iput v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->interval:I
 
-    .line 238
-    new-instance v0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView$1;
+    const/4 v0, 0x0
 
-    invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView$1;-><init>(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;)V
+    .line 57
+    iput v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->camearId:I
+
+    .line 242
+    new-instance v0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView$2;
+
+    invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView$2;-><init>(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;)V
 
     iput-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->handler:Landroid/os/Handler;
 
-    .line 61
+    .line 62
     iput p4, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->oritation:I
 
-    .line 62
+    .line 63
     iput-object p2, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mUzFNScanner:Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;
 
-    .line 63
+    .line 64
     iput-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mContext:Landroid/content/Context;
 
-    .line 64
+    .line 65
     iput-object p3, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mModuleContext:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
 
     const-string p1, "interval"
 
     const/4 p2, 0x3
 
-    .line 65
+    .line 66
     invoke-virtual {p3, p1, p2}, Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;->optInt(Ljava/lang/String;I)I
 
     move-result p1
@@ -93,19 +100,22 @@
 
     iput p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->interval:I
 
-    .line 66
+    .line 67
+    iput p5, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->camearId:I
+
+    .line 68
     invoke-direct {p0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->init()V
 
-    .line 67
+    .line 69
     invoke-direct {p0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->initView()V
 
     return-void
 .end method
 
-.method static synthetic access$0(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;)Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandlerView;
+.method static synthetic access$000(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;)Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandlerView;
     .locals 0
 
-    .line 45
+    .line 40
     iget-object p0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mHandler:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandlerView;
 
     return-object p0
@@ -114,7 +124,7 @@
 .method private callback(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
     .locals 2
 
-    .line 250
+    .line 254
     new-instance v0, Lorg/json/JSONObject;
 
     invoke-direct {v0}, Lorg/json/JSONObject;-><init>()V
@@ -122,37 +132,37 @@
     :try_start_0
     const-string v1, "imgPath"
 
-    .line 252
+    .line 256
     invoke-virtual {v0, v1, p2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
     if-eqz p3, :cond_0
 
     const-string p2, "albumPath"
 
-    .line 254
+    .line 258
     invoke-virtual {v0, p2, p3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
     :cond_0
     const-string p2, "content"
 
-    .line 255
+    .line 259
     invoke-virtual {v0, p2, p1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
     const-string p1, "eventType"
 
     const-string p2, "success"
 
-    .line 256
+    .line 260
     invoke-virtual {v0, p1, p2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 257
+    .line 261
     iget-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mModuleContext:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
 
     const/4 p2, 0x0
 
     invoke-virtual {p1, v0, p2}, Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;->success(Lorg/json/JSONObject;Z)V
 
-    .line 260
+    .line 264
     iget-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->handler:Landroid/os/Handler;
 
     const/16 p2, 0x3e8
@@ -170,7 +180,7 @@
     :catch_0
     move-exception p1
 
-    .line 262
+    .line 266
     invoke-virtual {p1}, Lorg/json/JSONException;->printStackTrace()V
 
     :goto_0
@@ -180,12 +190,12 @@
 .method private init()V
     .locals 2
 
-    .line 80
+    .line 82
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mContext:Landroid/content/Context;
 
     invoke-static {v0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;->init(Landroid/content/Context;)V
 
-    .line 81
+    .line 83
     new-instance v0, Landroid/view/SurfaceView;
 
     iget-object v1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mContext:Landroid/content/Context;
@@ -196,10 +206,10 @@
 
     const/4 v0, 0x0
 
-    .line 82
+    .line 84
     iput-boolean v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mHasSurface:Z
 
-    .line 83
+    .line 85
     new-instance v0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/InactivityTimer;
 
     iget-object v1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mContext:Landroid/content/Context;
@@ -210,12 +220,12 @@
 
     iput-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mInactivityTimer:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/InactivityTimer;
 
-    .line 84
+    .line 86
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mSurfaceView:Landroid/view/SurfaceView;
 
-    new-instance v1, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView$2;
+    new-instance v1, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView$1;
 
-    invoke-direct {v1, p0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView$2;-><init>(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;)V
+    invoke-direct {v1, p0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView$1;-><init>(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;)V
 
     invoke-virtual {v0, v1}, Landroid/view/SurfaceView;->setOnTouchListener(Landroid/view/View$OnTouchListener;)V
 
@@ -223,11 +233,11 @@
 .end method
 
 .method private initCamera(Landroid/view/SurfaceHolder;Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;)V
-    .locals 4
+    .locals 9
 
     const-string v0, "rect"
 
-    .line 136
+    .line 139
     :try_start_0
     iget-object v1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mContext:Landroid/content/Context;
 
@@ -239,40 +249,44 @@
 
     check-cast v1, Landroid/view/WindowManager;
 
-    .line 137
+    .line 140
     invoke-interface {v1}, Landroid/view/WindowManager;->getDefaultDisplay()Landroid/view/Display;
 
     move-result-object v1
 
-    .line 138
+    .line 141
     iget-object v2, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mModuleContext:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
 
     invoke-virtual {v2, v0}, Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;->isNull(Ljava/lang/String;)Z
 
     move-result v2
 
-    const/4 v3, 0x0
-
     if-eqz v2, :cond_0
 
-    .line 139
+    .line 142
     invoke-static {}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;->get()Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;
 
-    move-result-object v0
+    move-result-object v3
 
     invoke-virtual {v1}, Landroid/view/Display;->getWidth()I
 
-    move-result v2
+    move-result v5
 
     invoke-virtual {v1}, Landroid/view/Display;->getHeight()I
 
-    move-result v1
+    move-result v6
 
-    invoke-virtual {v0, p1, v2, v1, v3}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;->openDriver(Landroid/view/SurfaceHolder;IIZ)V
+    const/4 v7, 0x0
+
+    iget v8, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->camearId:I
+
+    move-object v4, p1
+
+    invoke-virtual/range {v3 .. v8}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;->openDriver(Landroid/view/SurfaceHolder;IIZI)V
 
     goto :goto_0
 
-    .line 141
+    .line 144
     :cond_0
     iget-object v2, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mModuleContext:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
 
@@ -282,7 +296,7 @@
 
     const-string v2, "w"
 
-    .line 142
+    .line 145
     invoke-virtual {v0, v2}, Lorg/json/JSONObject;->isNull(Ljava/lang/String;)Z
 
     move-result v2
@@ -297,24 +311,30 @@
 
     if-eqz v0, :cond_1
 
-    .line 143
+    .line 146
     invoke-static {}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;->get()Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;
 
-    move-result-object v0
+    move-result-object v2
 
     invoke-virtual {v1}, Landroid/view/Display;->getWidth()I
 
-    move-result v2
+    move-result v4
 
     invoke-virtual {v1}, Landroid/view/Display;->getHeight()I
 
-    move-result v1
+    move-result v5
 
-    invoke-virtual {v0, p1, v2, v1, v3}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;->openDriver(Landroid/view/SurfaceHolder;IIZ)V
+    const/4 v6, 0x0
+
+    iget v7, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->camearId:I
+
+    move-object v3, p1
+
+    invoke-virtual/range {v2 .. v7}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;->openDriver(Landroid/view/SurfaceHolder;IIZI)V
 
     goto :goto_0
 
-    .line 145
+    .line 148
     :cond_1
     invoke-static {}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;->get()Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;
 
@@ -326,11 +346,17 @@
 
     invoke-virtual {v1}, Landroid/view/Display;->getHeight()I
 
-    move-result v1
+    move-result v3
 
-    invoke-virtual {v0, p1, v2, v1, v3}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;->openDriver(Landroid/view/SurfaceHolder;IIZ)V
+    const/4 v4, 0x0
 
-    .line 149
+    iget v5, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->camearId:I
+
+    move-object v1, p1
+
+    invoke-virtual/range {v0 .. v5}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;->openDriver(Landroid/view/SurfaceHolder;IIZI)V
+
+    .line 152
     :goto_0
     invoke-static {}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;->get()Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;
 
@@ -343,12 +369,12 @@
     .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_1
     .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_0
 
-    .line 159
+    .line 162
     iget-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mHandler:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandlerView;
 
     if-nez p1, :cond_2
 
-    .line 160
+    .line 163
     new-instance p1, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandlerView;
 
     const/4 p2, 0x0
@@ -360,7 +386,7 @@
     :cond_2
     return-void
 
-    .line 155
+    .line 158
     :catch_0
     invoke-virtual {p2, p0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;->checkOpenCameraCallback(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;)V
 
@@ -369,7 +395,7 @@
     :catch_1
     move-exception p1
 
-    .line 151
+    .line 154
     invoke-virtual {p1}, Ljava/io/IOException;->printStackTrace()V
 
     return-void
@@ -378,61 +404,73 @@
 .method private initSurface()V
     .locals 2
 
-    .line 110
+    .line 111
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mSurfaceView:Landroid/view/SurfaceView;
 
     invoke-virtual {v0}, Landroid/view/SurfaceView;->getHolder()Landroid/view/SurfaceHolder;
 
     move-result-object v0
 
-    .line 111
+    .line 112
     iget-boolean v1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mHasSurface:Z
 
     if-eqz v1, :cond_0
 
-    .line 112
+    .line 113
     iget-object v1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mUzFNScanner:Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;
 
     invoke-direct {p0, v0, v1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->initCamera(Landroid/view/SurfaceHolder;Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;)V
 
     goto :goto_0
 
-    .line 114
+    .line 115
     :cond_0
     invoke-interface {v0, p0}, Landroid/view/SurfaceHolder;->addCallback(Landroid/view/SurfaceHolder$Callback;)V
 
     const/4 v1, 0x3
 
-    .line 115
+    .line 116
     invoke-interface {v0, v1}, Landroid/view/SurfaceHolder;->setType(I)V
 
+    .line 118
     :goto_0
+    iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mSurfaceView:Landroid/view/SurfaceView;
+
+    const/4 v1, 0x1
+
+    invoke-virtual {v0, v1}, Landroid/view/SurfaceView;->setZOrderOnTop(Z)V
+
+    .line 119
+    iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mSurfaceView:Landroid/view/SurfaceView;
+
+    invoke-virtual {v0, v1}, Landroid/view/SurfaceView;->setZOrderMediaOverlay(Z)V
+
     return-void
 .end method
 
 .method private initView()V
     .locals 2
 
-    .line 94
+    .line 95
     new-instance v0, Landroid/widget/RelativeLayout$LayoutParams;
 
     const/4 v1, -0x1
 
     invoke-direct {v0, v1, v1}, Landroid/widget/RelativeLayout$LayoutParams;-><init>(II)V
 
-    .line 98
+    .line 99
     iget-object v1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mSurfaceView:Landroid/view/SurfaceView;
 
     invoke-virtual {v1, v0}, Landroid/view/SurfaceView;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 99
+    .line 100
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mSurfaceView:Landroid/view/SurfaceView;
 
     const/4 v1, 0x0
 
     invoke-virtual {v0, v1}, Landroid/view/SurfaceView;->setBackgroundColor(I)V
 
-    .line 100
+    .line 101
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mSurfaceView:Landroid/view/SurfaceView;
 
     invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->addView(Landroid/view/View;)V
@@ -447,7 +485,7 @@
 
     const-string v0, "ISO-8859-1"
 
-    .line 224
+    .line 228
     :try_start_0
     invoke-static {v0}, Ljava/nio/charset/Charset;->forName(Ljava/lang/String;)Ljava/nio/charset/Charset;
 
@@ -457,14 +495,14 @@
 
     move-result-object v1
 
-    .line 225
+    .line 229
     invoke-virtual {v1, p1}, Ljava/nio/charset/CharsetEncoder;->canEncode(Ljava/lang/CharSequence;)Z
 
     move-result v1
 
     if-eqz v1, :cond_0
 
-    .line 227
+    .line 231
     new-instance v1, Ljava/lang/String;
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
@@ -475,12 +513,12 @@
 
     invoke-direct {v1, p1, v0}, Ljava/lang/String;-><init>([BLjava/lang/String;)V
 
-    .line 229
+    .line 233
     invoke-direct {p0, v1, p2, p3}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->callback(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 
     goto :goto_0
 
-    .line 231
+    .line 235
     :cond_0
     invoke-direct {p0, p1, p2, p3}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->callback(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
     :try_end_0
@@ -491,7 +529,7 @@
     :catch_0
     move-exception p1
 
-    .line 234
+    .line 238
     invoke-virtual {p1}, Ljava/io/UnsupportedEncodingException;->printStackTrace()V
 
     :goto_0
@@ -507,7 +545,7 @@
 .method public getHandler()Landroid/os/Handler;
     .locals 1
 
-    .line 189
+    .line 192
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mHandler:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandlerView;
 
     return-object v0
@@ -516,7 +554,7 @@
 .method public getViewfinderView()Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/view/ViewfinderView;
     .locals 1
 
-    .line 185
+    .line 188
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mViewfinderView:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/view/ViewfinderView;
 
     return-object v0
@@ -525,12 +563,12 @@
 .method public handleDecode(Lcom/google/zxing/Result;Landroid/graphics/Bitmap;)V
     .locals 7
 
-    .line 198
+    .line 201
     iget-object p2, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mBeepUtil:Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;
 
     invoke-virtual {p2}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->playBeepSoundAndVibrate()V
 
-    .line 201
+    .line 204
     invoke-virtual {p1}, Lcom/google/zxing/Result;->getText()Ljava/lang/String;
 
     move-result-object v0
@@ -549,7 +587,7 @@
 
     invoke-static/range {v0 .. v6}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/ScanUtil;->scanResult2img(Ljava/lang/String;Ljava/lang/String;IIZZLandroid/content/Context;)Ljava/lang/String;
 
-    .line 203
+    .line 206
     iget-object p2, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mSavePath:Ljava/lang/String;
 
     invoke-virtual {p0, p2}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->isBlank(Ljava/lang/CharSequence;)Z
@@ -558,7 +596,7 @@
 
     if-nez p2, :cond_0
 
-    .line 204
+    .line 207
     new-instance p2, Ljava/io/File;
 
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mSavePath:Ljava/lang/String;
@@ -574,7 +612,7 @@
     :cond_0
     const/4 p2, 0x0
 
-    .line 206
+    .line 209
     :goto_0
     invoke-virtual {p1}, Lcom/google/zxing/Result;->toString()Ljava/lang/String;
 
@@ -590,16 +628,16 @@
 .method public initParams(Ljava/lang/String;IILjava/lang/String;Z)V
     .locals 0
 
-    .line 72
+    .line 74
     iput-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mSavePath:Ljava/lang/String;
 
-    .line 73
+    .line 75
     iput p2, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mSaveW:I
 
-    .line 74
+    .line 76
     iput p3, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mSaveH:I
 
-    .line 75
+    .line 77
     new-instance p1, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;
 
     iget-object p2, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mContext:Landroid/content/Context;
@@ -608,7 +646,7 @@
 
     iput-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mBeepUtil:Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;
 
-    .line 76
+    .line 78
     iput-boolean p5, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mIsSaveToAlbum:Z
 
     return-void
@@ -619,9 +657,9 @@
 
     const/4 v0, 0x1
 
-    if-eqz p1, :cond_3
+    if-eqz p1, :cond_2
 
-    .line 211
+    .line 215
     invoke-interface {p1}, Ljava/lang/CharSequence;->length()I
 
     move-result v1
@@ -636,12 +674,9 @@
     move v3, v2
 
     :goto_0
-    if-lt v3, v1, :cond_1
+    if-ge v3, v1, :cond_2
 
-    return v0
-
-    .line 214
-    :cond_1
+    .line 218
     invoke-interface {p1, v3}, Ljava/lang/CharSequence;->charAt(I)C
 
     move-result v4
@@ -650,16 +685,16 @@
 
     move-result v4
 
-    if-nez v4, :cond_2
+    if-nez v4, :cond_1
 
     return v2
 
-    :cond_2
+    :cond_1
     add-int/lit8 v3, v3, 0x1
 
     goto :goto_0
 
-    :cond_3
+    :cond_2
     :goto_1
     return v0
 .end method
@@ -667,14 +702,14 @@
 .method public onDestroy()V
     .locals 2
 
-    .line 128
+    .line 131
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->handler:Landroid/os/Handler;
 
     const/16 v1, 0x3e8
 
     invoke-virtual {v0, v1}, Landroid/os/Handler;->removeMessages(I)V
 
-    .line 129
+    .line 132
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mInactivityTimer:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/InactivityTimer;
 
     invoke-virtual {v0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/InactivityTimer;->shutdown()V
@@ -685,20 +720,20 @@
 .method public onPause()V
     .locals 1
 
-    .line 120
+    .line 123
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mHandler:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandlerView;
 
     if-eqz v0, :cond_0
 
-    .line 121
+    .line 124
     invoke-virtual {v0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandlerView;->quitSynchronously()V
 
     const/4 v0, 0x0
 
-    .line 122
+    .line 125
     iput-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mHandler:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandlerView;
 
-    .line 124
+    .line 127
     :cond_0
     invoke-static {}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;->get()Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;
 
@@ -712,10 +747,10 @@
 .method public onResume()V
     .locals 1
 
-    .line 104
+    .line 105
     invoke-direct {p0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->initSurface()V
 
-    .line 105
+    .line 106
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mBeepUtil:Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;
 
     invoke-virtual {v0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->initBeep()V
@@ -732,17 +767,17 @@
 .method public surfaceCreated(Landroid/view/SurfaceHolder;)V
     .locals 1
 
-    .line 172
+    .line 175
     iget-boolean v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mHasSurface:Z
 
     if-nez v0, :cond_0
 
     const/4 v0, 0x1
 
-    .line 173
+    .line 176
     iput-boolean v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mHasSurface:Z
 
-    .line 174
+    .line 177
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mUzFNScanner:Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;
 
     invoke-direct {p0, p1, v0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->initCamera(Landroid/view/SurfaceHolder;Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;)V
@@ -756,7 +791,7 @@
 
     const/4 p1, 0x0
 
-    .line 181
+    .line 184
     iput-boolean p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->mHasSurface:Z
 
     return-void

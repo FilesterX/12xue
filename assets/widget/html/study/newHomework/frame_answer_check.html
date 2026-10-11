@@ -24,6 +24,17 @@
         font-family: MicrosoftYaHei, sans-serif;
     }
 
+    body.nh-silent-ai-check {
+        background: transparent !important;
+        pointer-events: none;
+    }
+
+    body.nh-silent-ai-check .box_2 {
+        visibility: hidden;
+        position: absolute;
+        left: -9999px;
+    }
+
     .box_2 {
         background-color: rgba(255, 255, 255, 1);
         border-radius: 1.2vw;
@@ -116,6 +127,24 @@
         display: none;
     }
 
+    .no-prompt-row {
+        width: 100%;
+        margin-top: 1.2vw;
+        text-align: center;
+        font-size: 1.35vw;
+        color: #666;
+    }
+
+    .no-prompt-row label {
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .no-prompt-row input {
+        vertical-align: middle;
+        margin-right: 0.35em;
+    }
+
     @media (max-width: 600px) {
         .box_2 {
             padding: 4vw 3vw;
@@ -149,17 +178,33 @@
 <body>
     <div class="box_2" id="app" v-cloak>
         <div class="text-wrapper_1">
-            <span class="text_1">主观题AI批阅将消耗</span>
-            <span class="text_2">{{ selectedCount }}</span>
-
-            <span class="paragraph_1">
-                次生成次数，<br />
-                您本月还有
-            </span>
-
-            <span class="text_4">{{ aiCount }}</span>
-            <span class="text_5">{{ tipText }}</span>
-
+            <template v-if="usesPointsBilling">
+                <span class="text_1">主观题AI批阅将要消耗</span>
+                <span class="text_2">{{ totalPointsConsume }}</span>
+                <span class="paragraph_1">点</span>
+                <span class="paragraph_1">
+                    （共 {{ selectedCount }} 题，每题 {{ pointPerUse }} 点）<br />
+                </span>
+                <span>
+                    <span>{{ remainBalanceLead }}</span>
+                    <span class="text_4">{{ aiDisplayValue }}</span>
+                    <span class="text_5">{{ aiRemainLabel }}</span>
+                </span>
+                <span class="text_5">{{ tipText }}</span>
+            </template>
+            <template v-else>
+                <span class="text_1">主观题AI批阅将消耗</span>
+                <span class="text_2">{{ selectedCount }}</span>
+                <span class="paragraph_1">
+                    次生成次数，<br />
+                </span>
+                <span>
+                    <span>{{ remainBalanceLead }}</span>
+                    <span class="text_4">{{ aiDisplayValue }}</span>
+                    <span class="text_5">{{ aiRemainLabel }}</span>
+                </span>
+                <span class="text_5">{{ tipText }}</span>
+            </template>
         </div>
         <div class="box_3">
             <div class="text-wrapper_2" tapmode @click="handleNo">
@@ -170,6 +215,12 @@
                 <span class="text_7">立即批阅</span>
             </div>
         </div>
+        <div class="no-prompt-row" v-if="!autoSkipConfirm">
+            <label>
+                <input type="checkbox" v-model="dontShowAgain" />
+                不再弹出
+            </label>
+        </div>
     </div>
 </body>
 
@@ -178,6 +229,7 @@
 <script type="text/javascript" src="../../../script/12XueApi_Router.js"></script>
 <script type="text/javascript" src="../../../script/vue.global.prod-3.5.18.js"></script>
 <script type="text/javascript" src="../../../script/common.js"></script>
+<script type="text/javascript" src="../../../script/payfeeQuotaHelper.js"></script>
 <script type="text/javascript" src="../../../script/fastclick.js"></script>
 <!-- <script src="https://cdn.staticfile.org/vConsole/3.15.1/vconsole.min.js"></script>
 <script>
@@ -195,49 +247,112 @@
         apiObj.SetAuthToken($api.getStorage('token'));
         api.parseTapmode();
 
+        function storageTruth(v) {
+            return v === true || v === 'true' || v === 1 || v === '1';
+        }
+        var autoSkipConfirm = storageTruth($api.getStorage('ai_subjective_review_no_prompt'));
+        if (autoSkipConfirm) {
+            document.body.classList.add('nh-silent-ai-check');
+        }
+
         app = Vue.createApp({
             data() {
                 const QRUrl = '';
-                const cache = $api.getStorage('aiCheck') || {};
+                const snap = api.pageParam.quotaSnapshot;
+                const cache = (snap && typeof snap === 'object') ? snap : ($api.getStorage('aiCheck') || {});
                 const selectedCount = api.pageParam.selectedCount || 0;
                 const selectedItems = api.pageParam.selectedItems || [];
                 const isDisabled = true; // 初始化为true，接口请求完成前禁用按钮
 
-                // 替换 ?? 为兼容性更好的写法
-                let aiCount = (cache.count !== undefined && cache.count !== null) ? cache.count : 0;
-                // 如果后端返回了disabled状态，使用它
-                const disabledFromServer = (cache.disabled !== undefined && cache.disabled !== null) ? cache.disabled : false;
+                const aiQuota = payfeeQuotaHelper.merge(cache);
+                const disabledFromServer = (cache.disable === true || cache.disabled === true);
 
                 return {
                     QRUrl,
                     selectedCount,
                     selectedItems,
-                    aiCount,
+                    aiQuota,
                     loading: true, // 初始化为true，表示正在加载
                     submitting: false,
                     isDisabled,
-                    disabledFromServer // 后端是否整体禁用该功能
+                    disabledFromServer, // 后端是否整体禁用该功能
+                    dontShowAgain: false,
+                    autoSkipConfirm: autoSkipConfirm
                 };
             },
 
             computed: {
-                // 是否次数不足
-                isInsufficient() {
-                    return this.aiCount <= 0 || this.selectedCount > this.aiCount;
+                aiDisplayValue() {
+                    return payfeeQuotaHelper.displayValue(this.aiQuota);
                 },
-
-                // 提示文本
+                aiRemainLabel() {
+                    var q = payfeeQuotaHelper.merge(this.aiQuota);
+                    /** 校套餐按次扣费：避免「您本月还有1次数」，与口语「还有1次」一致 */
+                    if (q.card_type === 'school') {
+                        return '次';
+                    }
+                    return payfeeQuotaHelper.label(this.aiQuota);
+                },
+                remainBalanceLead() {
+                    return payfeeQuotaHelper.remainBalanceLeadPhrase(this.aiQuota);
+                },
+                /** 按点数扣费：仅 point / points；校套餐只看 count，不与点数文案混用 */
+                usesPointsBilling() {
+                    var q = payfeeQuotaHelper.merge(this.aiQuota);
+                    if (q.card_type === 'present' || q.card_type === 'school') {
+                        return false;
+                    }
+                    return true;
+                },
+                pointPerUse() {
+                    var q = payfeeQuotaHelper.merge(this.aiQuota);
+                    var n = q.point_per_use > 0 ? q.point_per_use : 1;
+                    return n;
+                },
+                totalPointsConsume() {
+                    return this.selectedCount * this.pointPerUse;
+                },
+                isInsufficient() {
+                    var units = Number(payfeeQuotaHelper.availableUnits(this.aiQuota)) || 0;
+                    var n = Number(this.selectedCount) || 0;
+                    // 仅当选题数严格大于可用额度时不足（1 次可用且选 1 题应可批阅）
+                    return n > units;
+                },
                 tipText() {
                     if (this.isInsufficient) {
-                        return "次生成次数，次数不足，无法进行批阅";
+                        if (payfeeQuotaHelper.isSchoolPackageCountZero(this.aiQuota)) {
+                            return '，' + payfeeQuotaHelper.schoolPackageCountZeroShortMsg();
+                        }
+                        return this.usesPointsBilling ? "，点数不足，无法进行批阅" : "，额度不足，无法进行批阅";
                     }
-                    return "次生成次数，是否生成？";
+                    return this.usesPointsBilling ? "，是否确认批阅？" : "，是否生成？";
                 }
             },
 
             methods: {
                 getDisabled() {
                     this.isDisabled = this.loading || this.submitting || this.isInsufficient;
+                },
+
+                maybeSilentConfirm() {
+                    if (!this.autoSkipConfirm) {
+                        return;
+                    }
+                    var self = this;
+                    Vue.nextTick(function () {
+                        if (self.loading || self.submitting) {
+                            return;
+                        }
+                        if (self.disabledFromServer) {
+                            api.closeFrame();
+                            return;
+                        }
+                        if (self.isDisabled) {
+                            api.closeFrame();
+                            return;
+                        }
+                        self.handleYes();
+                    });
                 },
 
                 handleNo() {
@@ -268,8 +383,20 @@
 
                     // 次数不足等前端禁用场景
                     if (this.isInsufficient) {
+                        if (payfeeQuotaHelper.isSchoolPackageCountZero(this.aiQuota)) {
+                            api.sendEvent({
+                                name: 'ai_check_confirm',
+                                extra: { confirmed: false }
+                            });
+                            api.closeFrame({ name: 'frame_answer_check' });
+                            api.openFrame({
+                                name: 'frame-number-exhausted',
+                                url: '../frame-number-exhausted.html',
+                            });
+                            return;
+                        }
                         api.toast({
-                            msg: '没有足够的AI批阅次数了哦~',
+                            msg: this.usesPointsBilling ? '没有足够的AI批阅点数了哦~' : '没有足够的AI批阅次数了哦~',
                             duration: 2000,
                             location: 'bottom'
                         });
@@ -288,11 +415,19 @@
                     this.getDisabled();
 
                     try {
-                        const aiAnalysis = $api.getStorage('aiCheck') || { count: 0 };
+                        // 与弹窗展示一致，避免 aiCheck 缓存滞后导致「剩余 1 次却判额度不足」
+                        let aiAnalysis = payfeeQuotaHelper.merge(this.aiQuota);
 
-                        if (this.selectedCount > (aiAnalysis.count || 0)) {
+                        var unitsAvail = Number(payfeeQuotaHelper.availableUnits(aiAnalysis)) || 0;
+                        var needN = Number(this.selectedCount) || 0;
+                        if (needN > unitsAvail) {
+                            var q0 = payfeeQuotaHelper.merge(aiAnalysis);
+                            var shortSchool2 = payfeeQuotaHelper.isSchoolPackageCountZero(q0)
+                                ? payfeeQuotaHelper.schoolPackageCountZeroShortMsg()
+                                : '';
+                            var needPoints = (q0.card_type === 'point' || q0.card_type === 'points');
                             api.toast({
-                                msg: '没有足够的AI批阅次数了哦~',
+                                msg: shortSchool2 || (needPoints ? '没有足够的AI批阅点数了哦~' : '没有足够的AI批阅次数了哦~'),
                                 duration: 2000,
                                 location: 'bottom'
                             });
@@ -312,7 +447,7 @@
                             let requestBody = {
                                 schoolid: $api.getStorage('schoolid'),
                                 type: 'ai_subjective_review',
-                                count: 1,
+                                count: payfeeQuotaHelper.operationCount(aiAnalysis),
                                 resource_id: item.sys_id,
                                 card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null
                             };
@@ -338,26 +473,28 @@
                                     );
                             });
 
-                            // 每次成功后更新次数
-                            aiAnalysis.count -= 1;
-                            this.aiCount = aiAnalysis.count;
+                            Object.assign(aiAnalysis, payfeeQuotaHelper.consumeOne(aiAnalysis));
+                            this.aiQuota = payfeeQuotaHelper.merge(aiAnalysis);
                         }
 
-                        // 循环结束后更新存储
-                        this.aiCount = aiAnalysis.count;
-                        $api.setStorage('aiCheck', aiAnalysis);
+                        this.aiQuota = payfeeQuotaHelper.merge(aiAnalysis);
+                        $api.setStorage('aiCheck', this.aiQuota);
 
                         console.log('ai批阅最后一次接口结果', lastRet); // 修改：打印记录下来的变量
 
                         api.sendEvent({
                             name: 'update_ai_count',
-                            extra: { count: aiAnalysis.count }
+                            extra: { quota: this.aiQuota }
                         });
 
                         api.sendEvent({
                             name: 'ai_check_confirm',
                             extra: { confirmed: true }
                         });
+
+                        if (this.dontShowAgain) {
+                            $api.setStorage('ai_subjective_review_no_prompt', true);
+                        }
 
                         api.closeFrame();
 
@@ -369,6 +506,9 @@
                             duration: 2000,
                             location: 'bottom'
                         });
+                        if (this.autoSkipConfirm) {
+                            api.closeFrame();
+                        }
 
                     } finally {
                         this.submitting = false;
@@ -390,10 +530,11 @@
 
                         if (ret && ret.ret === 0) {
                             console.log('获取AI批阅次数接口返回', JSON.stringify(ret), JSON.stringify(err));
-                            if (ret.data.disabled) {
+                            if (ret.data.disable === true || ret.data.disabled === true) {
                                 // 标记为被禁用，按钮置灰，点击时弹框并拦截
                                 this.disabledFromServer = true;
-                                $api.setStorage('aiCheck', ret.data);
+                                this.aiQuota = payfeeQuotaHelper.merge(ret.data);
+                                $api.setStorage('aiCheck', this.aiQuota);
                                 api.sendEvent({
                                     name: 'update_ai_disabled',
                                     extra: {
@@ -401,17 +542,43 @@
                                     }
                                 });
                             } else {
-                                const count = ret.data.count || 0;
-                                this.aiCount = count;
-                                $api.setStorage('aiCheck', ret.data);
+                                var merged = payfeeQuotaHelper.merge(ret.data);
+                                var snap = api.pageParam.quotaSnapshot;
+                                var snapQ = (snap && typeof snap === 'object') ? payfeeQuotaHelper.merge(snap) : null;
+                                var storeQ = payfeeQuotaHelper.merge($api.getStorage('aiCheck') || {});
+                                if (snapQ && payfeeQuotaHelper.isSchoolPackageCountZero(snapQ)) {
+                                    this.aiQuota = snapQ;
+                                } else if (payfeeQuotaHelper.isSchoolPackageCountZero(storeQ)) {
+                                    this.aiQuota = storeQ;
+                                } else {
+                                    this.aiQuota = merged;
+                                }
+                                $api.setStorage('aiCheck', this.aiQuota);
+                                if (payfeeQuotaHelper.isSchoolPackageCountZero(this.aiQuota)) {
+                                    this.loading = false;
+                                    this.getDisabled();
+                                    api.sendEvent({
+                                        name: 'ai_check_confirm',
+                                        extra: { confirmed: false }
+                                    });
+                                    api.closeFrame({
+                                        name: 'frame_answer_check'
+                                    });
+                                    api.openFrame({
+                                        name: 'frame-number-exhausted',
+                                        url: '../frame-number-exhausted.html',
+                                    });
+                                    return;
+                                }
                             }
                         } else {
-                            this.aiCount = 0;
-                            $api.setStorage('aiCheck', { count: 0 });
+                            this.aiQuota = payfeeQuotaHelper.merge({ count: 0 });
+                            $api.setStorage('aiCheck', this.aiQuota);
                         }
 
                         this.loading = false;
                         this.getDisabled();
+                        this.maybeSilentConfirm();
                     }
                 );
 

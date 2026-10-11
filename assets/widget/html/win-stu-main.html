@@ -30,12 +30,13 @@
             background: url("../image/stu_main_background.jpg");
             background-size: 100% 100%;
         }
+
     </style>
 </head>
 
 <body>
 <div id="main">
-    <div id="header" v-if="loaded"
+    <div id="header"
          style="display: grid; grid-template-columns: auto 1fr repeat(3, auto); width: 100%; padding: calc(40 * var(--hrem)) calc(60 * var(--wrem)); align-items: center; box-sizing: border-box;">
         <div style="display: flex; flex-direction: row; align-items: center;">
             <div @click.stop="openFrame('线上会员')" style="display: flex; position: relative;">
@@ -90,12 +91,14 @@
              alt="扫码">
     </div>
 </div>
+
 </body>
 
 </html>
 <script type="text/javascript" src="../script/api.js"></script>
 <script type="text/javascript" src="../script/12XueApi_SDK.js"></script>
 <script type="text/javascript" src="../script/12XueApi_Router.js"></script>
+<script type="text/javascript" src="../script/md5.min.js"></script>
 <script type="text/javascript" src="../script/login/login.js"></script>
 <script type="text/javascript" src="../script/common.js"></script>
 <script type="text/javascript" src="../script/fastclick.js"></script>
@@ -116,13 +119,12 @@
     // $api.setStorage('test', 1)
     // $api.clearStorage()
     // console.log($api.getStorage('test'));
-    const {createApp, ref, onBeforeMount, computed} = Vue
+    const {createApp, ref, onBeforeMount, onMounted, computed} = Vue
 
     apiready = async function () {
         app = createApp({
             setup() {
-                const loaded = ref(false)
-                const comboData = ref({})
+                const comboData = ref({"data":{"level":"nomal"}})
                 const userData = ref({
                     avatarUrl: '',
                     name: $api.getStorage('realname'),
@@ -163,6 +165,51 @@
                         'width': window.innerWidth + 'px',
                         'height': window.innerHeight + 'px',
                     })
+                })
+
+                onMounted(async () => {
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                    header = $('#header')[0];
+                    headerPos = $api.offset(header);
+                    body_h = $api.getStorage('padHeight');
+
+                    api.openFrameGroup({
+                        name: 'win-stu-main-group',
+                        scrollEnabled: false,
+                        preload: 0,
+                        rect: {
+                            x: 0,
+                            y: headerPos.h,
+                            w: 'auto',
+                            h: body_h - headerPos.h
+                        },
+                        frames: [{
+                            name: 'frame-stu-home-pad',
+                            url: 'frame-stu-home-pad.html',
+                            bounces: false
+                        }, {
+                            name: 'frame-message-home.html',
+                            url: 'message/frame-message-home.html',
+                            bounces: false,
+                        }, {
+                            name: 'frame-extracurricularInterestResearchStation',
+                            url: './stuMain/frame-extracurricularInterestResearchStation.html',
+                            pageParam: {
+                                header: {
+                                    h: headerPos.h,
+                                }
+                            }
+                        }
+                            , {
+                                name: 'frame-about',
+                                url: './stuMain/frame-about.html',
+                                bounces: false,
+                                vScrollBarEnabled: false
+                            }]
+                    })
+
+                    // 打开个性化学习
+                    openFrame(1)
                 })
 
                 function openFrame(index) {
@@ -303,7 +350,6 @@
                 }
 
                 return {
-                    loaded,
                     comboData,
                     userData,
                     avatarStyle,
@@ -315,6 +361,7 @@
             }
         }).mount('#main')
 
+        // frameGroup 是原生层，调试面板也必须使用独立 frame 才能显示在其上方。
         getNofiNum();
         //强制横屏
         api.setScreenOrientation({
@@ -374,6 +421,7 @@
             });
 
             getRenewCheck();
+            autoLoginOnViewAppear();
 
         });
 
@@ -382,9 +430,8 @@
             name: 'UnlockScreen'
         }, function (ret, err) {
             if ($api.getStorage('isLogin') == 'true') {
-                //判断token是否即将过期，然后刷新 86400
-                if (parseInt($api.getStorage('expires_in')) + 43200 < parseInt(new Date().getTime() / 1000)) {
-                    refreshToken();
+                if (needDailyReLogin()) {
+                    checkDailyReLogin();
                 } else {
                     simulateLogin();
                 }
@@ -413,8 +460,25 @@
 
         });
 
+        api.addEventListener({
+            name: 'resume'
+        }, function (ret, err) {
+            autoLoginOnViewAppear();
+        });
+        api.addEventListener({
+            name: 'dailyLoginRequestFinished'
+        }, function (ret, err) {
+            dailyReLoginInFlight = false;
+        });
+        api.addEventListener({
+            name: 'online'
+        }, function (ret, err) {
+            setTimeout(checkDailyReLogin, 3000);
+        });
+
 
         loginSuccessEvent();
+        scheduleDailyReLoginAtMidnight();
         getmsg();
         api.addEventListener({
             name: 'refreshMessageCount'
@@ -435,14 +499,6 @@
             name: 'shuaxin-frame_scannerView'
         }, function (ret, err) {
             GetPracticeMicroclassinfo(hwid, videoData.sxcid, 'jiesuo');
-        });
-
-        //获取线上会员套餐详情
-
-        api.addEventListener({
-            name: 'upgrade-updateComboData'
-        }, function () {
-            app.comboData = JSON.parse($api.getStorage('comboData'));
         });
 
         $api.setStorage('upgradeQRCode', '1');
@@ -539,50 +595,6 @@
             alert('套餐获取失败')
         }
 
-        app.loaded = true
-
-        await app.$nextTick();
-        header = $('#header')[0];
-        headerPos = $api.offset(header);
-        body_h = $api.getStorage('padHeight');
-
-        api.openFrameGroup({
-            name: 'win-stu-main-group',
-            scrollEnabled: false,
-            preload: 0,
-            rect: {
-                x: 0,
-                y: headerPos.h,
-                w: 'auto',
-                h: body_h - headerPos.h
-            },
-            frames: [{
-                name: 'frame-stu-home-pad',
-                url: 'frame-stu-home-pad.html',
-                bounces: false
-            }, {
-                name: 'frame-message-home.html',
-                url: 'message/frame-message-home.html',
-                bounces: false,
-            }, {
-                name: 'frame-extracurricularInterestResearchStation',
-                url: './stuMain/frame-extracurricularInterestResearchStation.html',
-                pageParam: {
-                    header: {
-                        h: headerPos.h,
-                    }
-                }
-            }
-                , {
-                    name: 'frame-about',
-                    url: './stuMain/frame-about.html',
-                    bounces: false,
-                    vScrollBarEnabled: false
-                }]
-        })
-
-        // 打开个性化学习
-        app.openFrame(1)
     };
 
     var times = 0;
@@ -763,6 +775,71 @@
             bounces: false,
             vScrollBarEnabled: false
         });
+    }
+
+    // 今天尚未通过账号/密码登录（手动或自动），才需要首页补登一次
+    function needDailyReLogin() {
+        if (String($api.getStorage('isLogin')) !== 'true') {
+            return false;
+        }
+        var account = $api.getStorage('account');
+        var psw = $api.getStorage('psw');
+        if (!account || !psw) {
+            return false;
+        }
+        return $api.getStorage('lastCredentialLoginDate') !== getTodayDateStr();
+    }
+
+    var dailyReLoginInFlight = false;
+    var dailyReLoginTimer = null;
+
+    // 用户今天未手动/自动登录时，用本地账号密码静默重登一次
+    function autoLoginOnViewAppear() {
+        var isLogin = String($api.getStorage('isLogin'));
+        var account = $api.getStorage('account');
+        var password = $api.getStorage('psw');
+        var connectionType = String(api.connectionType || '').toLowerCase();
+
+        if (dailyReLoginInFlight) {
+            return;
+        }
+
+        if (!needDailyReLogin() || connectionType === 'none') {
+            return;
+        }
+
+        dailyReLoginInFlight = true;
+        PostUserlogin(account, password, 'autoLogin');
+    }
+
+    function checkDailyReLogin() {
+        if (dailyReLoginInFlight) {
+            return;
+        }
+        var isLogin = String($api.getStorage('isLogin'));
+        var account = $api.getStorage('account');
+        var password = $api.getStorage('psw');
+        var lastLoginDate = $api.getStorage('lastCredentialLoginDate');
+        var today = getTodayDateStr();
+        if (isLogin !== 'true' || !account || !password || lastLoginDate === today) {
+            return;
+        }
+        dailyReLoginInFlight = true;
+        PostUserlogin(account, password, 'autoLogin');
+    }
+
+    function scheduleDailyReLoginAtMidnight() {
+        if (dailyReLoginTimer) {
+            clearTimeout(dailyReLoginTimer);
+            dailyReLoginTimer = null;
+        }
+        var now = new Date();
+        var nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+        var delay = nextMidnight.getTime() - now.getTime() + 1000;
+        dailyReLoginTimer = setTimeout(function () {
+            checkDailyReLogin();
+            scheduleDailyReLoginAtMidnight();
+        }, delay);
     }
 
     //刷新token

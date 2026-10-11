@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>点数确认</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.6);
+            font-family: MicrosoftYaHei, sans-serif;
+        }
+        .box_2 {
+            background-color: #fff;
+            border-radius: 1.2vw;
+            width: 45%;
+            max-width: 38vw;
+            padding: 3vw 2.2vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .text-wrapper_1 {
+            width: 100%;
+            text-align: center;
+            line-height: 1.8;
+            margin-bottom: 3vw;
+            font-size: 1.8vw;
+            color: #333;
+        }
+        .text_2 { color: #4bc7c7; font-weight: 700; }
+        .text_4 { color: #f82a1a; font-weight: 700; }
+        .text_5 { color: #333; }
+        .box_3 {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        .text-wrapper_2 {
+            border-radius: 3vw;
+            height: 4.5vw;
+            border: 0.2vw solid #4bc7c7;
+            width: 14vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 2.5vw;
+            color: #4bc7c7;
+            font-size: 1.8vw;
+        }
+        .text-wrapper_3 {
+            background-color: #4bc7c7;
+            border-radius: 3vw;
+            height: 4.5vw;
+            width: 14vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-size: 1.8vw;
+        }
+        .text-wrapper_3.disabled {
+            background-color: #ccc;
+            border-color: #ccc;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        .no-prompt-row {
+            width: 100%;
+            margin-top: 1.8vw;
+            text-align: center;
+            font-size: 1.35vw;
+            color: #666;
+        }
+        .no-prompt-row label {
+            cursor: pointer;
+            user-select: none;
+        }
+        .no-prompt-row input {
+            vertical-align: middle;
+            margin-right: 0.35em;
+        }
+        /* 通知按钮样式 */
+        .notify-parent-row {
+            width: 100%;
+            margin-top: 1.8vw;
+            text-align: center;
+            font-size: 1.35vw;
+            color: #666;
+        }
+        .notify-btn {
+            padding: 0.8vw 2.5vw;
+            background-color: #1759EA;
+            color: #fff;
+            border: none;
+            border-radius: 3vw;
+            font-size: 1.4vw;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .notify-btn:hover {
+            background-color: #1448c0;
+        }
+        .notify-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .notify-btn.loading::after {
+            content: '';
+            display: inline-block;
+            width: 1.2vw;
+            height: 1.2vw;
+            margin-left: 0.5vw;
+            border: 0.15vw solid #fff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="box_2">
+        <div class="text-wrapper_1" id="msg"></div>
+        <div class="box_3">
+            <div class="text-wrapper_2" tapmode id="btnNo">取消</div>
+            <div class="text-wrapper_3" tapmode id="btnYes">继续</div>
+        </div>
+        <div class="no-prompt-row" id="noPromptRow">
+            <label><input type="checkbox" id="noPromptAgain" /> 不再弹出</label>
+        </div>
+        <div class="notify-parent-row" id="notifyParentRow" style="display: none;">
+            <button class="notify-btn" id="notifyParentBtn" onclick="notifyParent()">通知家长</button>
+        </div>
+    </div>
+    <script type="text/javascript" src="../../../script/api.js"></script>
+    <script type="text/javascript" src="../../../script/12XueApi_SDK.js"></script>
+    <script type="text/javascript" src="../../../script/12XueApi_Router.js"></script>
+    <script type="text/javascript">
+        var notifyParentStorageKey = 'notifyParentJpush.lastDate';
+        var apiObj;
+
+        function getTodayDateKey() {
+            var d = new Date();
+            var m = d.getMonth() + 1;
+            var day = d.getDate();
+            return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+        }
+
+        function hasBoundParent() {
+            return new Promise(function (resolve) {
+                apiObj.SetAuthToken($api.getStorage('token'));
+                apiObj.Get(UrlRouter.GetStudentAllparents, {
+                    values: {
+                        cuid: $api.getStorage('uid')
+                    }
+                }, function (ret) {
+                    if (!(ret && ret.ret === 0 && Array.isArray(ret.data))) {
+                        resolve(false);
+                        return;
+                    }
+                    var hasVerifiedParent = ret.data.some(function (item) {
+                        return Number(item && item.is_verify) === 1;
+                    });
+                    resolve(hasVerifiedParent);
+                });
+            });
+        }
+
+        async function notifyParent() {
+            var btn = document.getElementById('notifyParentBtn');
+            btn.disabled = true;
+            btn.classList.add('loading');
+            btn.textContent = '通知中...';
+
+            var canNotify = await hasBoundParent();
+            if (!canNotify) {
+                btn.disabled = false;
+                btn.classList.remove('loading');
+                btn.textContent = '通知家长';
+                api.toast({ msg: '暂无绑定家长,请家长绑定后再通知', location: 'middle' });
+                return;
+            }
+            if ($api.getStorage(notifyParentStorageKey) === getTodayDateKey()) {
+                btn.disabled = false;
+                btn.classList.remove('loading');
+                btn.textContent = '通知家长';
+                api.toast({ msg: '今日已通知过家长', location: 'middle' });
+                return;
+            }
+            var token = $api.getStorage('token');
+            apiObj.SetAuthToken(token);
+            apiObj.Post(UrlRouter.PostJpushDiagnosisunlock, {
+                values: {
+                    Source: source,
+                    Version: version,
+                    Token: token
+                }
+            }, function (ret, err) {
+                btn.disabled = false;
+                btn.classList.remove('loading');
+                btn.textContent = '通知家长';
+                if (ret && ret.ret === 0) {
+                    $api.setStorage(notifyParentStorageKey, getTodayDateKey());
+                    api.toast({ msg: '已通知家长', location: 'middle' });
+                } else {
+                    api.toast({ msg: (ret && ret.msg) || '通知失败', location: 'middle' });
+                    console.log('diagnosis-unlock error:', err);
+                }
+            });
+        }
+
+        apiready = function () {
+            apiObj = new GridOpenApi(UrlDomain, source, version);
+            var action = api.pageParam.action;
+            var noPromptScope = api.pageParam && api.pageParam.noPromptScope;
+            var quota = api.pageParam.quota || {};
+            var actionLabel = action === 'ai_push' ? 'AI变式题' : 'AI解析';
+
+            var msg = document.getElementById('msg');
+            var btnYes = document.getElementById('btnYes');
+            var noPromptRow = document.getElementById('noPromptRow');
+            var btnNo = document.getElementById('btnNo');
+
+            // 调用接口获取实时配额
+            var apiObj = new GridOpenApi(UrlDomain, source, version);
+            apiObj.SetAuthToken($api.getStorage('token'));
+            apiObj.Get(UrlRouter.GetPayfeeCountByType, {
+                values: {
+                    uid: $api.getStorage('uid'),
+                    type: 'ai_analysis',
+                    schoolid: $api.getStorage('schoolid')
+                }
+            }, function (ret) {
+                var data;
+                if (ret && ret.ret === 0) {
+                    data = ret.data || {};
+                } else {
+                    data = quota;
+                }
+
+                var card_type = data.card_type || 'point';
+                var present_remain = data.present_remain || 0;
+                var point_remain = data.point_remain || 0;
+                var points_per_use = data.points_per_use || (data.point_per_use) || 1;
+                var count = data.count || 0;
+
+                console.log('card_type:', card_type);
+                console.log('count:', count);
+                console.log('present_remain:', present_remain);
+                console.log('point_remain:', point_remain);
+                console.log('points_per_use:', points_per_use);
+
+                // 缓存最新余额数据供确定时使用
+            var latestQuota = null;
+            if (ret && ret.ret === 0) {
+                latestQuota = {
+                    card_type: data.card_type,
+                    present_remain: data.present_remain,
+                    point_remain: data.point_remain,
+                    points_per_use: data.points_per_use || data.point_per_use || 1,
+                    count: data.count || 0
+                };
+            }
+
+            // 根据 card_type 和余额判断实际扣费方式
+                var hasCount = (card_type === 'present' && present_remain > 0) ||
+                               (card_type === 'school' && count > 0);
+                var hasPoints = point_remain >= points_per_use;
+                var isInsufficient = !hasCount && !hasPoints;
+
+                if (isInsufficient) {
+                    // 次数和点数均不足
+                    btnYes.className = 'text-wrapper_3 disabled';
+                    if (noPromptRow) {
+                        noPromptRow.style.display = 'none';
+                    }
+                    // 显示通知按钮
+                    var notifyParentRow = document.getElementById('notifyParentRow');
+                    var notifyParentBtn = document.getElementById('notifyParentBtn');
+                    if (notifyParentRow && notifyParentBtn) {
+                        // 检查今天是否已通知过
+                        if ($api.getStorage(notifyParentStorageKey) === getTodayDateKey()) {
+                            notifyParentBtn.textContent = '今日已通知';
+                            notifyParentBtn.disabled = true;
+                        }
+                        notifyParentRow.style.display = 'block';
+                    }
+                    msg.innerHTML = '<span class="text_5">' + actionLabel + '本次将消耗 </span>' +
+                        '<span class="text_4">' + points_per_use + '</span><span class="text_5"> 点。<br/></span>' +
+                        '<span class="text_5">次数和点数均不足，无法继续。</span><br/>' +
+                        '<span class="text_5">请提醒家长前往「12xue生活」App 订阅或充值。</span>';
+                } else if (hasCount) {
+                    // 有次数，扣次数
+                    var countVal = card_type === 'present' ? present_remain : count;
+                    var countLabel = card_type === 'present' ? '赠送次数' : '次';
+                    var pointTip = hasPoints
+                        ? ('<br/><span class="text_5">点数余额 </span><span class="text_2">' + point_remain + '</span><span class="text_5"> 点（每次 ' + points_per_use + ' 点）<br/>次数用尽后将自动使用点数')
+                        : ('<br/><span class="text_5">点数不足，次数用尽后将无法继续</span>');
+                    msg.innerHTML = '<span class="text_5">' + actionLabel + '本次将消耗 </span>' +
+                        '<span class="text_2">1</span><span class="text_5"> ' + countLabel + '。<br/></span>' +
+                        '<span class="text_5">您还剩 </span>' +
+                        '<span class="text_2">' + countVal + '</span><span class="text_5"> ' + countLabel + '</span>' +
+                        pointTip +
+                        '<br/><span class="text_5">是否继续？<br/><span style="font-size:0.92em;color:#666;">(若已生成，则不再消耗)</span></span>';
+                } else {
+                    // 无次数，有点数
+                    msg.innerHTML = '<span class="text_5">' + actionLabel + '本次将消耗 </span>' +
+                        '<span class="text_2">' + points_per_use + '</span><span class="text_5"> 点。<br/></span>' +
+                        '<span class="text_5">您还有 </span>' +
+                        '<span class="text_2">' + point_remain + '</span><span class="text_5"> 点，是否继续？<br/><span style="font-size:0.92em;color:#666;">(若已生成，则不再消耗)</span></span>';
+                }
+            });
+
+            btnNo.onclick = function () {
+                api.sendEvent({
+                    name: 'error_notebook_point_confirm',
+                    extra: { confirmed: false }
+                });
+                api.closeFrame({ name: 'frame_error_point_confirm' });
+            };
+            btnYes.onclick = function () {
+                var chk = document.getElementById('noPromptAgain');
+                if (chk && chk.checked) {
+                    var act = (action === 'ai_analysis' || action === 'ai_push') ? action : 'ai_push';
+                    var npKey = (noPromptScope && String(noPromptScope) !== '') ? ('error_notebook_point_no_prompt_' + noPromptScope + '_' + act) : ('error_notebook_point_no_prompt_' + act);
+                    $api.setStorage(npKey, true);
+                }
+                api.sendEvent({
+                    name: 'error_notebook_point_confirm',
+                    extra: {
+                        confirmed: true,
+                        latestQuota: latestQuota
+                    }
+                });
+                api.closeFrame({ name: 'frame_error_point_confirm' });
+            };
+        };
+    </script>
+</body>
+</html>

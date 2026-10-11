@@ -7,8 +7,8 @@ sdkInfo:
   minSdkVersion: 24
   targetSdkVersion: 30
 versionInfo:
-  versionCode: 285
-  versionName: 3.7.2
+  versionCode: 311
+  versionName: 3.9.0
 resourcesInfo:
   packageId: 127
 doNotCompress:
@@ -16,7 +16,6 @@ doNotCompress:
 - gif
 - jpg
 - png
-- so
 - assets/dist/api.min.js.sec
 - assets/dist/avm.min.js.sec
 - assets/widget/html/aiAssistant/old_bak/markdown/fonts/KaTeX_AMS-Regular.woff2
@@ -64,3 +63,5 @@ doNotCompress:
 - assets/widget/script/aiAssistant/markdown/fonts/KaTeX_Size3-Regular.woff2
 - assets/widget/script/aiAssistant/markdown/fonts/KaTeX_Size4-Regular.woff2
 - assets/widget/script/aiAssistant/markdown/fonts/KaTeX_Typewriter-Regular.woff2
+- assets/widget/script/markmap/dist/markmap.bundle.js.LICENSE.txt
+- okhttp3/internal/publicsuffix/publicsuffixes.gz

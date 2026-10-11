@@ -35,7 +35,6 @@
 
     move-result-object v0
 
-    .line 42
     sput-object v0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandlerView;->TAG:Ljava/lang/String;
 
     return-void
@@ -55,7 +54,7 @@
         }
     .end annotation
 
-    .line 53
+    .line 54
     invoke-direct {p0}, Landroid/os/Handler;-><init>()V
 
     .line 55
@@ -64,9 +63,9 @@
     .line 56
     new-instance v0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/DecodeThreadView;
 
-    .line 57
     new-instance v1, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/view/ViewfinderResultPointCallback;
 
+    .line 57
     invoke-virtual {p1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->getViewfinderView()Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/view/ViewfinderView;
 
     move-result-object v2
@@ -75,7 +74,6 @@
 
     invoke-direct {v0, p1, p2, p3, v1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/DecodeThreadView;-><init>(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;Ljava/util/Vector;Ljava/lang/String;Lcom/google/zxing/ResultPointCallback;)V
 
-    .line 56
     iput-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandlerView;->decodeThread:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/DecodeThreadView;
 
     .line 58

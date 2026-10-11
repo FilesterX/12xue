@@ -1,5 +1,6 @@
 .class public Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Lcom/apicloud/third/gif/transforms/Transform;
@@ -17,14 +18,17 @@
 .method public constructor <init>(F)V
     .locals 1
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 2
     new-instance v0, Landroid/graphics/RectF;
 
     invoke-direct {v0}, Landroid/graphics/RectF;-><init>()V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mDstRectF:Landroid/graphics/RectF;
 
+    .line 8
     invoke-direct {p0, p1}, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->setCornerRadiusSafely(F)V
 
     return-void
@@ -35,20 +39,24 @@
 
     const/4 v0, 0x0
 
+    .line 1
     invoke-static {v0, p1}, Ljava/lang/Math;->max(FF)F
 
     move-result p1
 
+    .line 2
     iget v0, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mCornerRadius:F
 
     cmpl-float v0, p1, v0
 
     if-eqz v0, :cond_0
 
+    .line 3
     iput p1, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mCornerRadius:F
 
     const/4 p1, 0x0
 
+    .line 4
     iput-object p1, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mShader:Landroid/graphics/Shader;
 
     :cond_0
@@ -60,6 +68,7 @@
 .method public getBounds()Landroid/graphics/RectF;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mDstRectF:Landroid/graphics/RectF;
 
     return-object v0
@@ -68,6 +77,7 @@
 .method public getCornerRadius()F
     .locals 1
 
+    .line 1
     iget v0, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mCornerRadius:F
 
     return v0
@@ -76,12 +86,14 @@
 .method public onBoundsChange(Landroid/graphics/Rect;)V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mDstRectF:Landroid/graphics/RectF;
 
     invoke-virtual {v0, p1}, Landroid/graphics/RectF;->set(Landroid/graphics/Rect;)V
 
     const/4 p1, 0x0
 
+    .line 2
     iput-object p1, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mShader:Landroid/graphics/Shader;
 
     return-void
@@ -90,6 +102,7 @@
 .method public onDraw(Landroid/graphics/Canvas;Landroid/graphics/Paint;Landroid/graphics/Bitmap;)V
     .locals 3
 
+    .line 1
     iget v0, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mCornerRadius:F
 
     const/4 v1, 0x0
@@ -98,43 +111,45 @@
 
     if-nez v0, :cond_0
 
-    const/4 v0, 0x0
+    .line 2
+    iget-object v0, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mDstRectF:Landroid/graphics/RectF;
 
-    iget-object v1, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mDstRectF:Landroid/graphics/RectF;
+    const/4 v1, 0x0
 
-    invoke-virtual {p1, p3, v0, v1, p2}, Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V
+    invoke-virtual {p1, p3, v1, v0, p2}, Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V
 
     return-void
 
+    .line 5
     :cond_0
     iget-object v0, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mShader:Landroid/graphics/Shader;
 
     if-nez v0, :cond_1
 
+    .line 6
     new-instance v0, Landroid/graphics/BitmapShader;
 
     sget-object v1, Landroid/graphics/Shader$TileMode;->CLAMP:Landroid/graphics/Shader$TileMode;
 
-    sget-object v2, Landroid/graphics/Shader$TileMode;->CLAMP:Landroid/graphics/Shader$TileMode;
-
-    invoke-direct {v0, p3, v1, v2}, Landroid/graphics/BitmapShader;-><init>(Landroid/graphics/Bitmap;Landroid/graphics/Shader$TileMode;Landroid/graphics/Shader$TileMode;)V
+    invoke-direct {v0, p3, v1, v1}, Landroid/graphics/BitmapShader;-><init>(Landroid/graphics/Bitmap;Landroid/graphics/Shader$TileMode;Landroid/graphics/Shader$TileMode;)V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mShader:Landroid/graphics/Shader;
 
+    .line 7
     new-instance v0, Landroid/graphics/Matrix;
 
     invoke-direct {v0}, Landroid/graphics/Matrix;-><init>()V
 
+    .line 8
     iget-object v1, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mDstRectF:Landroid/graphics/RectF;
 
-    iget v1, v1, Landroid/graphics/RectF;->left:F
+    iget v2, v1, Landroid/graphics/RectF;->left:F
 
-    iget-object v2, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mDstRectF:Landroid/graphics/RectF;
+    iget v1, v1, Landroid/graphics/RectF;->top:F
 
-    iget v2, v2, Landroid/graphics/RectF;->top:F
+    invoke-virtual {v0, v2, v1}, Landroid/graphics/Matrix;->setTranslate(FF)V
 
-    invoke-virtual {v0, v1, v2}, Landroid/graphics/Matrix;->setTranslate(FF)V
-
+    .line 9
     iget-object v1, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mDstRectF:Landroid/graphics/RectF;
 
     invoke-virtual {v1}, Landroid/graphics/RectF;->width()F
@@ -165,15 +180,18 @@
 
     invoke-virtual {v0, v1, v2}, Landroid/graphics/Matrix;->preScale(FF)Z
 
+    .line 10
     iget-object p3, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mShader:Landroid/graphics/Shader;
 
     invoke-virtual {p3, v0}, Landroid/graphics/Shader;->setLocalMatrix(Landroid/graphics/Matrix;)V
 
+    .line 12
     :cond_1
     iget-object p3, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mShader:Landroid/graphics/Shader;
 
     invoke-virtual {p2, p3}, Landroid/graphics/Paint;->setShader(Landroid/graphics/Shader;)Landroid/graphics/Shader;
 
+    .line 13
     iget-object p3, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mDstRectF:Landroid/graphics/RectF;
 
     iget v0, p0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->mCornerRadius:F
@@ -186,6 +204,7 @@
 .method public setCornerRadius(F)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->setCornerRadiusSafely(F)V
 
     return-void

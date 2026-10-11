@@ -4,7 +4,7 @@
 
 
 # static fields
-.field public static final VERSION:Ljava/lang/String; = "0.2.8"
+.field public static final VERSION:Ljava/lang/String; = "1.0.0"
 
 
 # direct methods

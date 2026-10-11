@@ -1,5 +1,6 @@
 .class public Lcom/uzmap/pkg/uzkit/request/HttpEventSource;
 .super Lcom/uzmap/pkg/uzkit/request/Request;
+.source "SourceFile"
 
 
 # annotations
@@ -11,9 +12,9 @@
 
 
 # instance fields
-.field private b:Lcom/uzmap/pkg/uzkit/request/Params;
+.field private Q:Lcom/uzmap/pkg/uzkit/request/Params;
 
-.field private d:Lcom/deepe/c/j/e/a/a;
+.field private R:Lcom/deepe/stable/y3/a;
 
 
 # direct methods
@@ -22,6 +23,7 @@
 
     const/4 v0, 0x0
 
+    .line 1
     invoke-direct {p0, v0, p1}, Lcom/uzmap/pkg/uzkit/request/Request;-><init>(ILjava/lang/String;)V
 
     return-void
@@ -32,21 +34,25 @@
 
     const/4 v0, 0x1
 
+    .line 2
     invoke-direct {p0, v0, p1}, Lcom/uzmap/pkg/uzkit/request/Request;-><init>(ILjava/lang/String;)V
 
-    iput-object p2, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->b:Lcom/uzmap/pkg/uzkit/request/Params;
+    .line 3
+    iput-object p2, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->Q:Lcom/uzmap/pkg/uzkit/request/Params;
 
+    .line 4
     invoke-interface {p2}, Lcom/uzmap/pkg/uzkit/request/Params;->getAdditionalHeaders()Ljava/util/Map;
 
     move-result-object p1
 
     if-eqz p1, :cond_0
 
+    .line 5
     invoke-interface {p2}, Lcom/uzmap/pkg/uzkit/request/Params;->getAdditionalHeaders()Ljava/util/Map;
 
     move-result-object p1
 
-    invoke-virtual {p0, p1}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->addHeader(Ljava/util/Map;)V
+    invoke-virtual {p0, p1}, Lcom/uzmap/pkg/uzkit/request/Request;->addHeader(Ljava/util/Map;)V
 
     :cond_0
     return-void
@@ -55,23 +61,25 @@
 .method private checkEntity()V
     .locals 1
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->d:Lcom/deepe/c/j/e/a/a;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->R:Lcom/deepe/stable/y3/a;
 
     if-nez v0, :cond_0
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->b:Lcom/uzmap/pkg/uzkit/request/Params;
+    .line 2
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->Q:Lcom/uzmap/pkg/uzkit/request/Params;
 
-    invoke-interface {v0}, Lcom/uzmap/pkg/uzkit/request/Params;->getHttpEntity()Lcom/deepe/c/j/e/a/a;
+    invoke-interface {v0}, Lcom/uzmap/pkg/uzkit/request/Params;->getHttpEntity()Lcom/deepe/stable/y3/a;
 
     move-result-object v0
 
-    iput-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->d:Lcom/deepe/c/j/e/a/a;
+    iput-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->R:Lcom/deepe/stable/y3/a;
 
     :cond_0
     return-void
 .end method
 
-.method private handleEventStream(Lcom/deepe/c/j/e/g;)V
+.method private handleEventStream(Lcom/deepe/stable/x3/g;)V
     .locals 4
     .annotation system Ldalvik/annotation/Throws;
         value = {
@@ -79,17 +87,20 @@
         }
     .end annotation
 
-    invoke-virtual {p1}, Lcom/deepe/c/j/e/g;->b()Lcom/deepe/c/j/e/a/a;
+    .line 1
+    invoke-virtual {p1}, Lcom/deepe/stable/x3/g;->d()Lcom/deepe/stable/y3/a;
 
     move-result-object v0
 
-    invoke-virtual {v0}, Lcom/deepe/c/j/e/a/a;->a()Ljava/io/InputStream;
+    .line 2
+    invoke-virtual {v0}, Lcom/deepe/stable/y3/a;->c()Ljava/io/InputStream;
 
     move-result-object v1
 
     if-eqz v1, :cond_5
 
-    invoke-virtual {v0}, Lcom/deepe/c/j/e/a/a;->d()Ljava/lang/String;
+    .line 6
+    invoke-virtual {v0}, Lcom/deepe/stable/y3/a;->d()Ljava/lang/String;
 
     move-result-object v0
 
@@ -97,12 +108,14 @@
 
     const-string v2, "gzip"
 
+    .line 7
     invoke-virtual {v2, v0}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
+    .line 8
     new-instance v0, Ljava/util/zip/GZIPInputStream;
 
     const/16 v2, 0x1000
@@ -111,6 +124,7 @@
 
     move-object v1, v0
 
+    .line 10
     :cond_0
     new-instance v0, Ljava/io/BufferedReader;
 
@@ -120,87 +134,98 @@
 
     invoke-direct {v0, v2}, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
 
+    .line 12
     :cond_1
     :goto_0
     :try_start_0
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->isCanceled()Z
+    invoke-virtual {p0}, Lcom/deepe/stable/s3/l;->isCanceled()Z
 
     move-result v2
 
-    if-eqz v2, :cond_2
+    if-nez v2, :cond_4
 
-    goto :goto_1
-
-    :cond_2
+    .line 13
     invoke-direct {p0, v0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->readEvent(Ljava/io/Reader;)Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;
 
     move-result-object v2
 
-    if-nez v2, :cond_3
+    if-nez v2, :cond_2
 
     goto :goto_0
 
-    :cond_3
+    .line 17
+    :cond_2
     invoke-virtual {v2}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->takeEnd()Z
 
     move-result v3
-    :try_end_0
-    .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    if-eqz v3, :cond_4
+    if-eqz v3, :cond_3
 
-    :goto_1
-    invoke-static {v0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->closeQuietly(Ljava/io/Closeable;)V
+    goto :goto_1
 
-    invoke-static {v1}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->closeQuietly(Ljava/io/Closeable;)V
-
-    goto :goto_2
-
-    :cond_4
-    :try_start_1
+    .line 20
+    :cond_3
     invoke-virtual {v2}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->valid()Z
 
     move-result v3
 
     if-eqz v3, :cond_1
 
+    .line 21
     invoke-direct {p0, v2}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->performEventData(Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;)V
-    :try_end_1
-    .catch Ljava/io/IOException; {:try_start_1 .. :try_end_1} :catch_0
-    .catchall {:try_start_1 .. :try_end_1} :catchall_0
+    :try_end_0
+    .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     goto :goto_0
+
+    .line 27
+    :cond_4
+    :goto_1
+    invoke-static {v0}, Lcom/deepe/stable/s3/l;->closeQuietly(Ljava/io/Closeable;)V
+
+    .line 28
+    invoke-static {v1}, Lcom/deepe/stable/s3/l;->closeQuietly(Ljava/io/Closeable;)V
+
+    return-void
 
     :catchall_0
     move-exception p1
 
-    goto :goto_3
+    goto :goto_2
 
     :catch_0
     move-exception v2
 
-    :try_start_2
-    invoke-virtual {p1}, Lcom/deepe/c/j/e/g;->c()I
+    .line 29
+    :try_start_1
+    invoke-virtual {p1}, Lcom/deepe/stable/x3/g;->e()I
 
     move-result p1
 
     invoke-direct {p0, p1, v2}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->performIOException(ILjava/io/IOException;)V
-    :try_end_2
-    .catchall {:try_start_2 .. :try_end_2} :catchall_0
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    goto :goto_1
+    .line 31
+    invoke-static {v0}, Lcom/deepe/stable/s3/l;->closeQuietly(Ljava/io/Closeable;)V
 
-    :goto_2
+    .line 32
+    invoke-static {v1}, Lcom/deepe/stable/s3/l;->closeQuietly(Ljava/io/Closeable;)V
+
     return-void
 
-    :goto_3
-    invoke-static {v0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->closeQuietly(Ljava/io/Closeable;)V
+    .line 33
+    :goto_2
+    invoke-static {v0}, Lcom/deepe/stable/s3/l;->closeQuietly(Ljava/io/Closeable;)V
 
-    invoke-static {v1}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->closeQuietly(Ljava/io/Closeable;)V
+    .line 34
+    invoke-static {v1}, Lcom/deepe/stable/s3/l;->closeQuietly(Ljava/io/Closeable;)V
 
+    .line 35
     throw p1
 
+    .line 36
     :cond_5
     new-instance p1, Ljava/io/IOException;
 
@@ -214,7 +239,8 @@
 .method private performEventData(Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;)V
     .locals 4
 
-    new-instance v0, Lcom/deepe/c/j/e/c;
+    .line 1
+    new-instance v0, Lcom/deepe/stable/x3/c;
 
     iget-object v1, p1, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->a:Ljava/lang/String;
 
@@ -226,9 +252,10 @@
 
     iget p1, p1, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->b:I
 
-    invoke-direct {v0, v1, v2, v3, p1}, Lcom/deepe/c/j/e/c;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)V
+    invoke-direct {v0, v1, v2, v3, p1}, Lcom/deepe/stable/x3/c;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)V
 
-    invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->performEventChunked(Lcom/deepe/c/j/e/c;)V
+    .line 2
+    invoke-virtual {p0, v0}, Lcom/deepe/stable/x3/f;->performEventChunked(Lcom/deepe/stable/x3/c;)V
 
     return-void
 .end method
@@ -236,47 +263,54 @@
 .method private performIOException(ILjava/io/IOException;)V
     .locals 2
 
+    .line 1
     instance-of v0, p2, Ljava/io/EOFException;
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->performEventClose()V
+    .line 2
+    invoke-virtual {p0}, Lcom/deepe/stable/x3/f;->performEventClose()V
 
     return-void
 
+    .line 6
     :cond_0
     instance-of v0, p2, Ljava/net/SocketException;
 
-    if-eqz v0, :cond_4
+    if-eqz v0, :cond_5
 
-    invoke-virtual {p2}, Ljava/io/IOException;->getMessage()Ljava/lang/String;
+    .line 7
+    invoke-virtual {p2}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
 
     move-result-object v0
 
     const/4 v1, 0x0
 
-    if-eqz v0, :cond_3
+    if-eqz v0, :cond_4
 
     const-string p2, "closed"
 
+    .line 9
     invoke-virtual {v0, p2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result p2
 
     if-eqz p2, :cond_1
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->performEventClose()V
+    .line 10
+    invoke-virtual {p0}, Lcom/deepe/stable/x3/f;->performEventClose()V
 
-    goto :goto_0
+    return-void
 
     :cond_1
     const-string p2, "abort"
 
+    .line 11
     invoke-virtual {v0, p2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result p2
 
-    if-nez p2, :cond_2
+    if-nez p2, :cond_3
 
     const-string p2, "reset"
 
@@ -284,35 +318,49 @@
 
     move-result p2
 
-    :cond_2
-    invoke-virtual {p0, p1, v1, v0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->performEventError(IILjava/lang/String;)V
+    if-eqz p2, :cond_2
 
     goto :goto_0
 
+    .line 14
+    :cond_2
+    invoke-virtual {p0, p1, v1, v0}, Lcom/deepe/stable/x3/f;->performEventError(IILjava/lang/String;)V
+
+    return-void
+
+    .line 15
     :cond_3
-    invoke-virtual {p2}, Ljava/io/IOException;->toString()Ljava/lang/String;
+    :goto_0
+    invoke-virtual {p0, p1, v1, v0}, Lcom/deepe/stable/x3/f;->performEventError(IILjava/lang/String;)V
+
+    return-void
+
+    .line 20
+    :cond_4
+    invoke-virtual {p2}, Ljava/lang/Object;->toString()Ljava/lang/String;
 
     move-result-object p2
 
-    invoke-virtual {p0, p1, v1, p2}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->performEventError(IILjava/lang/String;)V
+    invoke-virtual {p0, p1, v1, p2}, Lcom/deepe/stable/x3/f;->performEventError(IILjava/lang/String;)V
 
-    :goto_0
     return-void
 
-    :cond_4
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->performEventClose()V
+    .line 24
+    :cond_5
+    invoke-virtual {p0}, Lcom/deepe/stable/x3/f;->performEventClose()V
 
     return-void
 .end method
 
 .method private readEvent(Ljava/io/Reader;)Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;
-    .locals 6
+    .locals 5
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Ljava/io/IOException;
         }
     .end annotation
 
+    .line 1
     new-instance v0, Ljava/lang/StringBuffer;
 
     invoke-direct {v0}, Ljava/lang/StringBuffer;-><init>()V
@@ -321,6 +369,7 @@
 
     move v2, v1
 
+    .line 5
     :goto_0
     invoke-virtual {p1}, Ljava/io/Reader;->read()I
 
@@ -328,11 +377,12 @@
 
     const/4 v4, -0x1
 
-    const/4 v5, 0x1
-
     if-ne v3, v4, :cond_0
 
-    goto :goto_2
+    .line 21
+    sget-object p1, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->f:Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;
+
+    return-object p1
 
     :cond_0
     const/16 v4, 0xa
@@ -348,145 +398,151 @@
     :cond_1
     move v2, v1
 
-    goto/16 :goto_5
+    goto :goto_4
 
     :cond_2
     :goto_1
-    if-eqz v2, :cond_a
+    if-eqz v2, :cond_9
 
-    move v5, v1
-
-    :goto_2
-    if-eqz v5, :cond_3
-
-    sget-object p1, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->e:Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;
-
-    return-object p1
-
-    :cond_3
+    .line 23
     invoke-virtual {v0}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
 
     move-result-object p1
 
     const-string v0, "\n"
 
+    .line 24
     invoke-virtual {p1, v0}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
 
-    move-result-object v2
+    move-result-object p1
 
-    array-length p1, v2
+    .line 25
+    array-length v0, p1
 
-    if-nez p1, :cond_4
+    if-nez v0, :cond_3
 
     const/4 p1, 0x0
 
     return-object p1
 
-    :cond_4
-    new-instance v4, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;
+    .line 28
+    :cond_3
+    new-instance v0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;
 
-    invoke-direct {v4}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;-><init>()V
+    invoke-direct {v0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;-><init>()V
 
-    :goto_3
-    array-length p1, v2
+    .line 29
+    :goto_2
+    array-length v2, p1
 
-    if-lt v1, p1, :cond_5
+    if-ge v1, v2, :cond_8
 
-    return-object v4
+    .line 30
+    aget-object v2, p1, v1
 
-    :cond_5
-    aget-object p1, v2, v1
+    const-string v3, "data:"
 
-    const-string v0, "data:"
+    .line 31
+    invoke-virtual {v2, v3}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
-    invoke-virtual {p1, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+    move-result v3
 
-    move-result v0
+    if-eqz v3, :cond_4
 
-    if-eqz v0, :cond_6
+    const/4 v3, 0x5
 
-    const/4 v0, 0x5
+    .line 32
+    invoke-virtual {v2, v3}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
-    invoke-virtual {p1, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+    move-result-object v2
 
-    move-result-object p1
-
-    invoke-virtual {v4, p1}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->appendData(Ljava/lang/String;)V
-
-    goto :goto_4
-
-    :cond_6
-    const-string v0, "event:"
-
-    invoke-virtual {p1, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
-
-    move-result v0
-
-    const/4 v3, 0x6
-
-    if-eqz v0, :cond_7
-
-    invoke-virtual {p1, v3}, Ljava/lang/String;->substring(I)Ljava/lang/String;
-
-    move-result-object p1
-
-    iput-object p1, v4, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->a:Ljava/lang/String;
-
-    goto :goto_4
-
-    :cond_7
-    const-string v0, "retry:"
-
-    invoke-virtual {p1, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_8
-
-    invoke-virtual {p1, v3}, Ljava/lang/String;->substring(I)Ljava/lang/String;
-
-    move-result-object p1
-
-    invoke-static {p1}, Lcom/deepe/c/i/e;->c(Ljava/lang/String;)I
-
-    move-result p1
-
-    iput p1, v4, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->b:I
-
-    goto :goto_4
-
-    :cond_8
-    const-string v0, "id:"
-
-    invoke-virtual {p1, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_9
-
-    const/4 v0, 0x3
-
-    invoke-virtual {p1, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
-
-    move-result-object p1
-
-    iput-object p1, v4, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->c:Ljava/lang/String;
-
-    :cond_9
-    :goto_4
-    add-int/lit8 v1, v1, 0x1
+    invoke-virtual {v0, v2}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->appendData(Ljava/lang/String;)V
 
     goto :goto_3
 
-    :cond_a
-    move v2, v5
+    :cond_4
+    const-string v3, "event:"
 
-    :goto_5
+    .line 35
+    invoke-virtual {v2, v3}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v3
+
+    const/4 v4, 0x6
+
+    if-eqz v3, :cond_5
+
+    .line 36
+    invoke-virtual {v2, v4}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v2
+
+    iput-object v2, v0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->a:Ljava/lang/String;
+
+    goto :goto_3
+
+    :cond_5
+    const-string v3, "retry:"
+
+    .line 39
+    invoke-virtual {v2, v3}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_6
+
+    .line 40
+    invoke-virtual {v2, v4}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v2
+
+    .line 41
+    invoke-static {v2}, Lcom/deepe/stable/r3/e;->e(Ljava/lang/String;)I
+
+    move-result v2
+
+    iput v2, v0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->b:I
+
+    goto :goto_3
+
+    :cond_6
+    const-string v3, "id:"
+
+    .line 44
+    invoke-virtual {v2, v3}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_7
+
+    const/4 v3, 0x3
+
+    .line 45
+    invoke-virtual {v2, v3}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v2
+
+    iput-object v2, v0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource$SourceEvent;->c:Ljava/lang/String;
+
+    :cond_7
+    :goto_3
+    add-int/lit8 v1, v1, 0x1
+
+    goto :goto_2
+
+    :cond_8
+    return-object v0
+
+    :cond_9
+    const/4 v2, 0x1
+
+    :goto_4
     int-to-char v3, v3
 
+    .line 46
     invoke-virtual {v0, v3}, Ljava/lang/StringBuffer;->append(C)Ljava/lang/StringBuffer;
 
-    goto/16 :goto_0
+    goto :goto_0
 .end method
 
 
@@ -495,14 +551,16 @@
     .locals 1
     .annotation system Ldalvik/annotation/Throws;
         value = {
-            Lcom/deepe/c/j/a/a;
+            Lcom/deepe/stable/t3/a;
         }
     .end annotation
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->b:Lcom/uzmap/pkg/uzkit/request/Params;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->Q:Lcom/uzmap/pkg/uzkit/request/Params;
 
     if-eqz v0, :cond_0
 
+    .line 2
     invoke-interface {v0}, Lcom/uzmap/pkg/uzkit/request/Params;->contentSafe()Z
 
     move-result v0
@@ -515,43 +573,61 @@
     return v0
 .end method
 
-.method protected deliverResponse(Lcom/deepe/c/j/k;)V
+.method protected deliverResponse(Lcom/deepe/stable/s3/k;)V
     .locals 2
 
     const-string v0, "deliverResponse"
 
-    invoke-static {v0, p1}, Lcom/deepe/c/j/s;->a(Ljava/lang/String;Ljava/lang/Object;)V
+    .line 2
+    invoke-static {v0, p1}, Lcom/deepe/stable/s3/s;->a(Ljava/lang/String;Ljava/lang/Object;)V
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->hasCallback()Z
+    .line 3
+    invoke-virtual {p0}, Lcom/deepe/stable/x3/f;->hasCallback()Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
-    new-instance v0, Lcom/deepe/c/j/e/k;
+    .line 4
+    new-instance v0, Lcom/deepe/stable/x3/k;
 
-    iget v1, p1, Lcom/deepe/c/j/k;->a:I
+    iget v1, p1, Lcom/deepe/stable/s3/k;->a:I
 
-    invoke-direct {v0, v1}, Lcom/deepe/c/j/e/k;-><init>(I)V
+    invoke-direct {v0, v1}, Lcom/deepe/stable/x3/k;-><init>(I)V
 
-    iget-object v1, p1, Lcom/deepe/c/j/k;->c:Ljava/util/Map;
+    .line 5
+    iget-object v1, p1, Lcom/deepe/stable/s3/k;->c:Ljava/util/Map;
 
-    iput-object v1, v0, Lcom/deepe/c/j/e/k;->c:Ljava/util/Map;
+    iput-object v1, v0, Lcom/deepe/stable/x3/k;->e:Ljava/util/Map;
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->getCharset()Ljava/lang/String;
+    .line 6
+    invoke-virtual {p0}, Lcom/deepe/stable/s3/l;->getCharset()Ljava/lang/String;
 
     move-result-object v1
 
-    invoke-virtual {p1, v1}, Lcom/deepe/c/j/k;->a(Ljava/lang/String;)Ljava/lang/String;
+    invoke-virtual {p1, v1}, Lcom/deepe/stable/s3/k;->a(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
 
-    iput-object v1, v0, Lcom/deepe/c/j/e/k;->b:Ljava/lang/String;
+    iput-object v1, v0, Lcom/deepe/stable/x3/k;->d:Ljava/lang/String;
 
-    invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->performFinish(Lcom/deepe/c/j/e/k;)V
+    .line 7
+    invoke-virtual {p0, v0}, Lcom/deepe/stable/x3/f;->performFinish(Lcom/deepe/stable/x3/k;)V
 
+    .line 9
     :cond_0
-    invoke-virtual {p0, p1}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->performNetworkResponse(Lcom/deepe/c/j/k;)V
+    invoke-virtual {p0, p1}, Lcom/deepe/stable/x3/f;->performNetworkResponse(Lcom/deepe/stable/s3/k;)V
+
+    return-void
+.end method
+
+.method protected bridge synthetic deliverResponse(Ljava/lang/Object;)V
+    .locals 0
+
+    .line 1
+    check-cast p1, Lcom/deepe/stable/s3/k;
+
+    invoke-virtual {p0, p1}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->deliverResponse(Lcom/deepe/stable/s3/k;)V
 
     return-void
 .end method
@@ -560,72 +636,75 @@
     .locals 1
     .annotation system Ldalvik/annotation/Throws;
         value = {
-            Lcom/deepe/c/j/a/a;
+            Lcom/deepe/stable/t3/a;
         }
     .end annotation
 
+    .line 1
     invoke-direct {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->checkEntity()V
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->d:Lcom/deepe/c/j/e/a/a;
+    .line 2
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->R:Lcom/deepe/stable/y3/a;
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0}, Lcom/deepe/c/j/e/a/a;->g()[B
+    invoke-virtual {v0}, Lcom/deepe/stable/y3/a;->b()[B
 
     move-result-object v0
 
-    goto :goto_0
+    return-object v0
 
     :cond_0
     const/4 v0, 0x0
 
-    :goto_0
     return-object v0
 .end method
 
 .method public getBodyContentType()Ljava/lang/String;
     .locals 1
 
+    .line 1
     invoke-direct {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->checkEntity()V
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->d:Lcom/deepe/c/j/e/a/a;
+    .line 2
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->R:Lcom/deepe/stable/y3/a;
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0}, Lcom/deepe/c/j/e/a/a;->c()Ljava/lang/String;
+    invoke-virtual {v0}, Lcom/deepe/stable/y3/a;->f()Ljava/lang/String;
 
     move-result-object v0
 
-    goto :goto_0
+    return-object v0
 
     :cond_0
-    invoke-super {p0}, Lcom/uzmap/pkg/uzkit/request/Request;->getBodyContentType()Ljava/lang/String;
+    invoke-super {p0}, Lcom/deepe/stable/s3/l;->getBodyContentType()Ljava/lang/String;
 
     move-result-object v0
 
-    :goto_0
     return-object v0
 .end method
 
 .method public getContentLength()J
     .locals 2
 
+    .line 1
     invoke-direct {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->checkEntity()V
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->d:Lcom/deepe/c/j/e/a/a;
+    .line 2
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->R:Lcom/deepe/stable/y3/a;
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0}, Lcom/deepe/c/j/e/a/a;->f()J
+    invoke-virtual {v0}, Lcom/deepe/stable/y3/a;->e()J
 
     move-result-wide v0
 
-    goto :goto_0
+    return-wide v0
 
     :cond_0
     const-wide/16 v0, 0x0
 
-    :goto_0
     return-wide v0
 .end method
 
@@ -641,7 +720,8 @@
         }
     .end annotation
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->b:Lcom/uzmap/pkg/uzkit/request/Params;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->Q:Lcom/uzmap/pkg/uzkit/request/Params;
 
     if-eqz v0, :cond_0
 
@@ -649,39 +729,41 @@
 
     move-result-object v0
 
-    goto :goto_0
+    return-object v0
 
     :cond_0
-    invoke-super {p0}, Lcom/uzmap/pkg/uzkit/request/Request;->getPostData()Ljava/util/Map;
+    invoke-super {p0}, Lcom/deepe/stable/s3/l;->getPostData()Ljava/util/Map;
 
     move-result-object v0
 
-    :goto_0
     return-object v0
 .end method
 
-.method public getPriority()Lcom/deepe/c/j/l$a;
+.method public getPriority()Lcom/deepe/stable/s3/l$b;
     .locals 1
 
-    sget-object v0, Lcom/deepe/c/j/l$a;->c:Lcom/deepe/c/j/l$a;
+    .line 1
+    sget-object v0, Lcom/deepe/stable/s3/l$b;->f:Lcom/deepe/stable/s3/l$b;
 
     return-object v0
 .end method
 
-.method public handleResponse(Lcom/deepe/c/j/e/g;)Z
-    .locals 5
+.method public handleResponse(Lcom/deepe/stable/x3/g;)Z
+    .locals 4
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Ljava/io/IOException;,
-            Lcom/deepe/c/j/a/g;
+            Lcom/deepe/stable/t3/g;
         }
     .end annotation
 
-    invoke-virtual {p1}, Lcom/deepe/c/j/e/g;->c()I
+    .line 1
+    invoke-virtual {p1}, Lcom/deepe/stable/x3/g;->e()I
 
     move-result v0
 
-    invoke-virtual {p1}, Lcom/deepe/c/j/e/g;->d()Ljava/lang/String;
+    .line 5
+    invoke-virtual {p1}, Lcom/deepe/stable/x3/g;->c()Ljava/lang/String;
 
     move-result-object v1
 
@@ -691,6 +773,7 @@
 
     const-string v3, "text/event-stream"
 
+    .line 6
     invoke-virtual {v1, v3}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
 
     move-result v3
@@ -699,28 +782,32 @@
 
     goto :goto_0
 
+    .line 10
     :cond_0
-    invoke-direct {p0, p1}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->handleEventStream(Lcom/deepe/c/j/e/g;)V
+    invoke-direct {p0, p1}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->handleEventStream(Lcom/deepe/stable/x3/g;)V
 
     return v2
 
+    .line 11
     :cond_1
     :goto_0
-    const/4 p1, 0x0
+    new-instance p1, Ljava/lang/StringBuilder;
 
-    new-instance v3, Ljava/lang/StringBuilder;
+    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v4, "type error. expected content-type to be \'text/event-stream\', actual: "
+    const-string v3, "type error. expected content-type to be \'text/event-stream\', actual: "
 
-    invoke-direct {v3, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    move-result-object v1
+    move-result-object p1
 
-    invoke-virtual {p0, v0, p1, v1}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->performEventError(IILjava/lang/String;)V
+    const/4 v1, 0x0
+
+    invoke-virtual {p0, v0, v1, p1}, Lcom/deepe/stable/x3/f;->performEventError(IILjava/lang/String;)V
 
     return v2
 .end method
@@ -729,13 +816,15 @@
     .locals 1
     .annotation system Ldalvik/annotation/Throws;
         value = {
-            Lcom/deepe/c/j/a/a;
+            Lcom/deepe/stable/t3/a;
         }
     .end annotation
 
+    .line 1
     invoke-direct {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->checkEntity()V
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->d:Lcom/deepe/c/j/e/a/a;
+    .line 2
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->R:Lcom/deepe/stable/y3/a;
 
     if-nez v0, :cond_0
 
@@ -756,17 +845,21 @@
 
     const-string v1, "text/event-stream"
 
-    invoke-virtual {p0, v0, v1}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->addHeader(Ljava/lang/String;Ljava/lang/String;)V
+    .line 1
+    invoke-virtual {p0, v0, v1}, Lcom/uzmap/pkg/uzkit/request/Request;->addHeader(Ljava/lang/String;Ljava/lang/String;)V
 
     const-string v0, "Accept-Encoding"
 
-    invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->removeHeader(Ljava/lang/String;)V
+    .line 2
+    invoke-virtual {p0, v0}, Lcom/deepe/stable/x3/d;->removeHeader(Ljava/lang/String;)V
 
     const/4 v0, 0x0
 
-    invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->setReadTimeout(I)V
+    .line 3
+    invoke-virtual {p0, v0}, Lcom/deepe/stable/x3/d;->setReadTimeout(I)V
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->performEventCreate()V
+    .line 4
+    invoke-virtual {p0}, Lcom/deepe/stable/x3/f;->performEventCreate()V
 
     return-void
 .end method
@@ -774,25 +867,27 @@
 .method public onOpened()V
     .locals 0
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->performEventOpen()V
+    .line 1
+    invoke-virtual {p0}, Lcom/deepe/stable/x3/f;->performEventOpen()V
 
     return-void
 .end method
 
-.method protected parseNetworkResponse(Lcom/deepe/c/j/k;)Lcom/deepe/c/j/o;
+.method protected parseNetworkResponse(Lcom/deepe/stable/s3/k;)Lcom/deepe/stable/s3/o;
     .locals 1
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
-            "Lcom/deepe/c/j/k;",
+            "Lcom/deepe/stable/s3/k;",
             ")",
-            "Lcom/deepe/c/j/o<",
-            "Lcom/deepe/c/j/k;",
+            "Lcom/deepe/stable/s3/o<",
+            "Lcom/deepe/stable/s3/k;",
             ">;"
         }
     .end annotation
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->isCanceled()Z
+    .line 1
+    invoke-virtual {p0}, Lcom/deepe/stable/s3/l;->isCanceled()Z
 
     move-result v0
 
@@ -800,18 +895,20 @@
 
     const/4 v0, 0x0
 
-    invoke-static {p1, v0}, Lcom/deepe/c/j/o;->a(Ljava/lang/Object;Lcom/deepe/c/j/a$a;)Lcom/deepe/c/j/o;
+    .line 2
+    invoke-static {p1, v0}, Lcom/deepe/stable/s3/o;->a(Ljava/lang/Object;Lcom/deepe/stable/s3/a$a;)Lcom/deepe/stable/s3/o;
 
     move-result-object p1
 
     return-object p1
 
+    .line 4
     :cond_0
-    new-instance p1, Lcom/deepe/c/j/a/b;
+    new-instance p1, Lcom/deepe/stable/t3/b;
 
-    invoke-direct {p1}, Lcom/deepe/c/j/a/b;-><init>()V
+    invoke-direct {p1}, Lcom/deepe/stable/t3/b;-><init>()V
 
-    invoke-static {p1}, Lcom/deepe/c/j/o;->a(Lcom/deepe/c/j/r;)Lcom/deepe/c/j/o;
+    invoke-static {p1}, Lcom/deepe/stable/s3/o;->a(Lcom/deepe/stable/s3/r;)Lcom/deepe/stable/s3/o;
 
     move-result-object p1
 
@@ -823,17 +920,20 @@
     .annotation system Ldalvik/annotation/Throws;
         value = {
             Ljava/io/IOException;,
-            Lcom/deepe/c/j/a/a;
+            Lcom/deepe/stable/t3/a;
         }
     .end annotation
 
+    .line 1
     invoke-direct {p0}, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->checkEntity()V
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->d:Lcom/deepe/c/j/e/a/a;
+    .line 2
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpEventSource;->R:Lcom/deepe/stable/y3/a;
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0, p1}, Lcom/deepe/c/j/e/a/a;->a(Ljava/io/OutputStream;)V
+    .line 3
+    invoke-virtual {v0, p1}, Lcom/deepe/stable/y3/a;->a(Ljava/io/OutputStream;)V
 
     :cond_0
     return-void

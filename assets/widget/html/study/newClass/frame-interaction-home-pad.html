@@ -62,8 +62,361 @@
     var connectSuccess; // 连接课堂成功
     var ClassApiObj, ClassApiObjForCloud;
     var connectType;
+    var joinAttemptId = 0;
+    var isManualReconnect = false;
+    var previousClassSnapshot = null;
+    var previousClassRestoreTimer = null;
+    var previousClassRestoreWindow = 30000;
 
     var apiObj = new GridOpenApi(UrlDomain, source, version);
+    function joinDebugLog(step, data) {
+        try {
+            var msg = '[互动课堂加入][' + step + ']';
+            if (typeof data != 'undefined') {
+                msg += ' ' + (typeof data == 'string' ? data : JSON.stringify(data));
+            }
+            console.log(msg);
+        } catch (e) {
+            console.log('[互动课堂加入][' + step + '] 日志输出失败');
+        }
+    }
+    function tokenBrief(token) {
+        if (!token) {
+            return '';
+        }
+        token = String(token);
+        if (token.length <= 10) {
+            return token + '(' + token.length + ')';
+        }
+        return token.substring(0, 6) + '...' + token.substring(token.length - 4) + '(' + token.length + ')';
+    }
+    function getJoinSnapshot() {
+        return {
+            uid: uid,
+            storageUid: $api.getStorage('uid'),
+            classid: classid,
+            tuid: tuid,
+            teachername: teachername,
+            connectionType: api.connectionType,
+            connectType: connectType,
+            connectSuccess: connectSuccess,
+            storageConnectType: $api.getStorage('connectType'),
+            storageConnectSuccess: $api.getStorage('connectSuccess'),
+            storageIp: $api.getStorage('ip'),
+            storageNetIP: $api.getStorage('netIP'),
+            storageInClass: $api.getStorage('inClass'),
+            hasToken: !!$api.getStorage('token'),
+            storageVclassToken: tokenBrief($api.getStorage('vclass_token')),
+            storagePrivateToken: tokenBrief($api.getStorage('private_token'))
+        };
+    }
+    function getVirtualclassSummary(ret) {
+        if (!ret) {
+            return null;
+        }
+        var data = ret.data || {};
+        var proxyNode = data.proxyNode || {};
+        return {
+            ret: ret.ret,
+            msg: ret.msg,
+            hasData: !!ret.data,
+            netIP: proxyNode.netIP,
+            netPort: proxyNode.netPort,
+            vclassToken: tokenBrief(data.vclass_token),
+            privateToken: tokenBrief(data.private_token)
+        };
+    }
+    function showJoinProgress(title, text) {
+        api.showProgress({
+            title: title || '正在加入',
+            text: text || '请稍后',
+            modal: true
+        });
+    }
+    function setJoinInProgress(joining, reason) {
+        $api.setStorage('interactionClassJoining', joining ? '1' : '0');
+        api.sendEvent({
+            name: 'interactionClassJoinState',
+            extra: {
+                joining: !!joining,
+                reason: reason || ''
+            }
+        });
+    }
+    function finishJoinAttempt(attemptId, reason) {
+        if (!attemptId || isCurrentJoinAttempt(attemptId)) {
+            setJoinInProgress(false, reason);
+        }
+    }
+    function getTeacherInfoByClassid(targetClassid) {
+        var classArr = (api.pageParam && api.pageParam.classArr) || [];
+        for (var i = 0; i < classArr.length; i++) {
+            if (classArr[i].bjid == targetClassid) {
+                return {
+                    tuid: classArr[i].tuid,
+                    teachername: classArr[i].realname
+                };
+            }
+        }
+        return {};
+    }
+    function getCurrentClassSnapshot() {
+        if ($api.getStorage('inClass') != '1' || !$api.getStorage('classid')) {
+            return null;
+        }
+        var currentClassid = $api.getStorage('classid');
+        var teacherInfo = getTeacherInfoByClassid(currentClassid);
+        return {
+            classid: currentClassid,
+            tuid: $api.getStorage('classTuid') || tuid || teacherInfo.tuid,
+            teachername: $api.getStorage('classTN') || teachername || teacherInfo.teachername,
+            connectType: $api.getStorage('connectType') || connectType,
+            ip: $api.getStorage('ip'),
+            netIP: $api.getStorage('netIP'),
+            netPort: $api.getStorage('netPort'),
+            vclassToken: $api.getStorage('vclass_token'),
+            privateToken: $api.getStorage('private_token')
+        };
+    }
+    function rememberPreviousClassIfNeeded(nextClassid) {
+        var snapshot = getCurrentClassSnapshot();
+        if (!snapshot || snapshot.classid == nextClassid) {
+            previousClassSnapshot = null;
+            $api.setStorage('interactionClassRestoreWindow', '0');
+            return;
+        }
+        previousClassSnapshot = snapshot;
+        previousClassSnapshot.createdAt = new Date().getTime();
+        joinDebugLog('remember previous class', previousClassSnapshot);
+    }
+    function markPreviousClassRestoreWindow() {
+        if (!previousClassSnapshot) {
+            return;
+        }
+        previousClassSnapshot.successAt = new Date().getTime();
+        $api.setStorage('interactionClassRestoreWindow', '1');
+        if (previousClassRestoreTimer) {
+            clearTimeout(previousClassRestoreTimer);
+        }
+        previousClassRestoreTimer = setTimeout(function () {
+            previousClassSnapshot = null;
+            previousClassRestoreTimer = null;
+            $api.setStorage('interactionClassRestoreWindow', '0');
+        }, previousClassRestoreWindow);
+    }
+    function restorePreviousClass(reason, options) {
+        options = options || {};
+        if (!previousClassSnapshot) {
+            return false;
+        }
+        var now = new Date().getTime();
+        var successAt = previousClassSnapshot.successAt || previousClassSnapshot.createdAt || now;
+        if (now - successAt > previousClassRestoreWindow) {
+            previousClassSnapshot = null;
+            $api.setStorage('interactionClassRestoreWindow', '0');
+            return false;
+        }
+        var snapshot = previousClassSnapshot;
+        previousClassSnapshot = null;
+        if (previousClassRestoreTimer) {
+            clearTimeout(previousClassRestoreTimer);
+            previousClassRestoreTimer = null;
+        }
+        $api.setStorage('interactionClassRestoreWindow', '0');
+        joinDebugLog('restore previous class', {
+            reason: reason,
+            snapshot: snapshot
+        });
+
+        classid = snapshot.classid;
+        tuid = snapshot.tuid;
+        teachername = snapshot.teachername;
+        connectType = snapshot.connectType;
+        connectSuccess = false;
+        $api.setStorage('classid', snapshot.classid);
+        $api.setStorage('classTuid', snapshot.tuid || '');
+        $api.setStorage('classTN', snapshot.teachername || '');
+        $api.setStorage('connectType', snapshot.connectType || '');
+        $api.setStorage('connectSuccess', '1');
+        $api.setStorage('inClass', '1');
+        $api.setStorage('ip', snapshot.ip || '');
+        $api.setStorage('netIP', snapshot.netIP || '');
+        $api.setStorage('netPort', snapshot.netPort || '');
+        $api.setStorage('vclass_token', snapshot.vclassToken || '');
+        $api.setStorage('private_token', snapshot.privateToken || '');
+        if (!options.skipToast) {
+            api.toast({
+                msg: '课堂连接异常，已恢复到原课堂',
+                duration: 2000,
+                location: 'bottom'
+            });
+        }
+        setJoinInProgress(true, 'restore_previous_class');
+        var attemptId = ++joinAttemptId;
+        if (snapshot.connectType == 'Lan') {
+            connectType = 'Lan';
+            connectSuccess = true;
+            ClassApiObj = new GridOpenApi('http://' + snapshot.ip, source, version);
+            $api.setStorage('connectSuccess', '0');
+            $api.text($api.dom('.classname'), $api.getStorage('realname') + '已加入' + (teachername || '') + '老师的局域网课堂');
+            api.sendEvent({
+                name: 'setIp'
+            });
+            finishJoinAttempt(attemptId, 'restore_lan_success');
+            return true;
+        }
+        if (api.connectionType && api.connectionType.toLowerCase() == 'wifi') {
+            connectByLan(attemptId);
+            return true;
+        }
+        if (snapshot.connectType == 'Cloud' && snapshot.tuid) {
+            connectByCloud(attemptId);
+            return true;
+        }
+        finishJoinAttempt(attemptId, 'restore_missing_info');
+        return true;
+    }
+    function clearPreviousClassRestoreWindow(reason) {
+        previousClassSnapshot = null;
+        if (previousClassRestoreTimer) {
+            clearTimeout(previousClassRestoreTimer);
+            previousClassRestoreTimer = null;
+        }
+        $api.setStorage('interactionClassRestoreWindow', '0');
+        joinDebugLog('clear previous class restore window', {
+            reason: reason
+        });
+    }
+    function validateCloudClassActive(attemptId, onActive) {
+        if (!previousClassSnapshot || !isCurrentJoinAttempt(attemptId)) {
+            clearPreviousClassRestoreWindow('no_previous_class_to_validate');
+            if (onActive) {
+                onActive();
+            }
+            return;
+        }
+        var receiveName = 'ReceiveMessage_validate_class_' + attemptId + '_' + new Date().getTime();
+        var checkedByTeacher = false;
+        var validationFinished = false;
+        showJoinProgress('正在检测', '课堂状态');
+
+        function finishValidation(isActive, reason) {
+            if (validationFinished) {
+                return;
+            }
+            validationFinished = true;
+            api.hideProgress();
+            joinDebugLog('validate cloud class finished', {
+                attemptId: attemptId,
+                isActive: isActive,
+                reason: reason,
+                snapshot: getJoinSnapshot()
+            });
+            if (isActive) {
+                clearPreviousClassRestoreWindow(reason);
+                if (onActive) {
+                    onActive();
+                }
+            } else {
+                api.toast({
+                    msg: '课堂状态异常，已回到原课堂',
+                    duration: 2000,
+                    location: 'bottom'
+                });
+                restorePreviousClass(reason, {skipToast: true});
+            }
+        }
+
+        api.addEventListener({
+            name: receiveName
+        }, function (ret, err) {
+            checkedByTeacher = true;
+            var receive = ret && ret.value && ret.value.receive;
+            finishValidation(receive && receive.status == 1, 'teacher_check_result');
+        });
+
+        api.ajax({
+            url: 'http://' + $api.getStorage('netIP') + '/class_check?classid=' + classid + '&uid=' + uid
+                + '&vclass_token=' + $api.getStorage('vclass_token') + '&private_token=' + $api.getStorage('private_token')
+                + '&from=' + receiveName,
+            tag: 'validateCloudClassActive',
+            method: 'get',
+            timeout: 3,
+            dataType: 'json',
+            returnAll: false,
+            cache: false,
+            data: null
+        }, function (ret, err) {
+            if (!isCurrentJoinAttempt(attemptId)) {
+                return;
+            }
+            joinDebugLog('validate cloud class callback', {
+                attemptId: attemptId,
+                ret: ret,
+                err: err,
+                receiveName: receiveName
+            });
+            if (!ret || ret.status != 1) {
+                finishValidation(false, 'class_check_failed');
+                return;
+            }
+            setTimeout(function () {
+                if (!checkedByTeacher) {
+                    finishValidation(false, 'teacher_check_timeout');
+                }
+            }, 5000);
+        });
+    }
+    function notifyManualReconnectResult(success) {
+        if (!isManualReconnect) {
+            return;
+        }
+        api.sendEvent({
+            name: 'manualReconnectClassResult',
+            extra: {
+                success: !!success
+            }
+        });
+        isManualReconnect = false;
+    }
+    function commitCloudClassSuccess(attemptId) {
+        if (!isCurrentJoinAttempt(attemptId)) {
+            return;
+        }
+        api.toast({
+            msg: isManualReconnect ? '已重新连接云端课堂' : '已加入云端课堂',
+            duration: 2000,
+            location: 'bottom'
+        });
+
+        connectType = 'Cloud';
+        $api.setStorage('connectType', 'Cloud');
+
+        $api.setStorage('classTN', teachername);
+        $api.setStorage('classTuid', tuid || '');
+        $api.setStorage('classid', classid);
+        $api.text($api.dom('.classname'), $api.getStorage('realname') + '已加入' + teachername + '老师的云端课堂');
+        connectSuccess = true;
+        $api.setStorage('connectSuccess', '0');//连接课堂成功
+        ClassApiObjForCloud = new GridOpenApi('http://' + $api.getStorage('netIP'), source, version);
+        ClassApiObjForCloud.SetAuthToken($api.getStorage('token'));
+        $api.setStorage('inClass', '1'); //已经进入课堂
+        if ($api.getStorage('deviceModel') == 1) { //联想设备 进入课堂隐藏home recent键
+            api.sendEvent({
+                name: 'HomeAndRecent'
+            });
+        }
+        api.sendEvent({
+            name: 'closeSocket'
+        });
+        setEnterClassMsg();
+        markPreviousClassRestoreWindow();
+        finishJoinAttempt(attemptId, 'cloud_success');
+        notifyManualReconnectResult(true);
+    }
+    function isCurrentJoinAttempt(attemptId) {
+        return attemptId == joinAttemptId;
+    }
     apiready = function () {
         ip = '';
         teachername = '';
@@ -71,17 +424,30 @@
         uid = $api.getStorage('uid');
         connectSuccess = false;
         $api.setStorage('connectSuccess', '1');
+        joinDebugLog('apiready', getJoinSnapshot());
         openClass();//打开班级列表
 
         //选择班级
         api.addEventListener({
             name: 'chooseClassRoom'
         }, function (ret, err) {
+            rememberPreviousClassIfNeeded(ret.value.classid);
             classid = ret.value.classid;
             ip = '';
             teachername = ret.value.teachername;
             tuid = ret.value.tuid;
+            joinDebugLog('chooseClassRoom', {
+                eventValue: ret && ret.value,
+                err: err,
+                snapshot: getJoinSnapshot()
+            });
             ConnectClass();
+        });
+
+        api.addEventListener({
+            name: 'manualReconnectClass'
+        }, function (ret, err) {
+            reconnectCurrentClass(ret && ret.value);
         });
 
         api.addEventListener({ //扫码视频，解锁后回调
@@ -96,13 +462,76 @@
     /**
      * 课堂连接
      */
+    function reconnectCurrentClass(params) {
+        var currentClassid = $api.getStorage('classid');
+        var currentConnectType = (params && params.connectType) || $api.getStorage('connectType') || connectType;
+        var preferLan = !!(params && params.preferLan);
+        joinDebugLog('manualReconnectClass', {
+            params: params,
+            currentClassid: currentClassid,
+            currentConnectType: currentConnectType,
+            preferLan: preferLan,
+            snapshot: getJoinSnapshot()
+        });
+        isManualReconnect = true;
+        setJoinInProgress(true, 'manual_reconnect');
+        if (!currentClassid) {
+            api.toast({
+                msg: '请先加入课堂后再重连',
+                duration: 2000,
+                location: 'bottom'
+            });
+            finishJoinAttempt(null, 'manual_reconnect_no_class');
+            notifyManualReconnectResult(false);
+            return;
+        }
+        if (params && params.tuid) {
+            tuid = params.tuid;
+        }
+        if (params && params.teachername) {
+            teachername = params.teachername;
+        }
+        classid = currentClassid;
+        uid = $api.getStorage('uid');
+        teachername = teachername || $api.getStorage('classTN');
+        connectSuccess = false;
+        $api.setStorage('connectSuccess', '1');
+        var attemptId = ++joinAttemptId;
+        if (preferLan && api.connectionType && api.connectionType.toLowerCase() == 'wifi') {
+            connectByLan(attemptId);
+        } else if (currentConnectType == 'Lan') {
+            connectByLan(attemptId);
+        } else if (currentConnectType == 'Cloud') {
+            if (!tuid) {
+                api.toast({
+                    msg: '课堂信息不完整，请重新加入课堂',
+                    duration: 2000,
+                    location: 'bottom'
+                });
+                finishJoinAttempt(attemptId, 'manual_reconnect_missing_teacher');
+                notifyManualReconnectResult(false);
+                return;
+            }
+            connectByCloud(attemptId);
+        } else {
+            finishJoinAttempt(attemptId, 'manual_reconnect_unknown_type');
+            ConnectClass();
+        }
+    }
+
     function ConnectClass() {
+        var attemptId = ++joinAttemptId;
+        setJoinInProgress(true, 'connect_class');
+        joinDebugLog('ConnectClass', {
+            attemptId: attemptId,
+            snapshot: getJoinSnapshot()
+        });
 
         switch (api.connectionType.toLowerCase()) {
             case 'wifi':
                 connectSuccess = false;
                 $api.setStorage('connectSuccess', '1');
-                connectByLan();
+                connectByLan(attemptId);
 
                 //            api.confirm({
                 //                title: '提示',
@@ -124,12 +553,12 @@
             case '4g':
                 connectSuccess = false;
                 $api.setStorage('connectSuccess', '1');
-                connectByCloud();
+                connectByCloud(attemptId);
                 break;
             case '5g':
                 connectSuccess = false;
                 $api.setStorage('connectSuccess', '1');
-                connectByCloud();
+                connectByCloud(attemptId);
                 break;
             default:
                 //提示并退出
@@ -139,6 +568,7 @@
                     location: 'bottom'
                 });
                 setTimeout(function () {
+                    finishJoinAttempt(attemptId, 'network_error');
                     api.closeWin();
                 }, 1500);
                 break;
@@ -146,12 +576,15 @@
         }
     }
 
-    function connectByLan() {
-        api.showProgress({
-            title: '正在连接局域网课堂',
-            text: '请稍后...',
-            modal: false
+    function connectByLan(attemptId) {
+        joinDebugLog('connectByLan start', {
+            attemptId: attemptId,
+            requestUrl: UrlDomain + UrlRouter.GetStuLesson,
+            uid: uid,
+            classid: classid,
+            snapshot: getJoinSnapshot()
         });
+        showJoinProgress('正在加入', '局域网');
         api.ajax({
             url: UrlDomain + UrlRouter.GetStuLesson,
             method: 'get',
@@ -171,45 +604,72 @@
                 Version: version
             }
         }, function (ret, err) {
+            if (!isCurrentJoinAttempt(attemptId)) {
+                joinDebugLog('GetStuLesson Lan stale callback', {
+                    attemptId: attemptId,
+                    currentAttemptId: joinAttemptId
+                });
+                return;
+            }
+            joinDebugLog('GetStuLesson Lan callback', {
+                attemptId: attemptId,
+                ret: ret ? {ret: ret.ret, ip: ret.ip, msg: ret.msg} : null,
+                err: err,
+                snapshot: getJoinSnapshot()
+            });
             if (ret) {
                 if (ret.ret == 0) {
                     ip = ret.ip;
                     if (ip == '') {
                         api.hideProgress();
+                        finishJoinAttempt(attemptId, 'lan_empty_ip');
                         api.toast({
                             msg: '老师未开启课堂',
                             duration: 2000,
                             location: 'bottom'
                         });
+                        notifyManualReconnectResult(false);
                     } else {
                         ips = ip.split('|');
+                        joinDebugLog('GetStuLesson Lan ipList', {
+                            attemptId: attemptId,
+                            ips: ips,
+                            count: ips.length
+                        });
                         //                        ips = '192.168.183.1:45518|192.168.106.1:45518|169.254.72.149:45518|172.16.42.250:45518'.split('|');
-                        ipIndx = 0;
-                        checkIpList(ipIndx); //检测IP地址
+                        checkIpList(attemptId); //检测IP地址
                     }
                 } else {
                     api.hideProgress();
+                    finishJoinAttempt(attemptId, 'lan_lesson_closed');
                     api.toast({
                         msg: '老师未开启课堂',
                         duration: 2000,
                         location: 'bottom'
                     });
+                    notifyManualReconnectResult(false);
                 }
             } else {
                 api.hideProgress();
+                finishJoinAttempt(attemptId, 'lan_lesson_request_failed');
                 api.confirm({
-                    title: '局域网课堂连接失败',
-                    msg: '请检查网络后重新选择连接方式',
-                    buttons: ["云端课堂", "局域网课堂"]
+                    title: '网络连接异常',
+                    msg: '暂时无法获取课堂连接信息，请检查网络后重试。',
+                    buttons: ["重试"]
                 }, function (ret, err) {
                     connectSuccess = false;
                     $api.setStorage('connectSuccess', '1');
+                    joinDebugLog('connectByLan retry confirm', {
+                        attemptId: attemptId,
+                        buttonIndex: ret && ret.buttonIndex,
+                        snapshot: getJoinSnapshot()
+                    });
                     if (ret.buttonIndex == 1) {
-                        connectByCloud();
-                    } else if (ret.buttonIndex == 2) {
-                        connectByLan();
+                        setJoinInProgress(true, 'lan_retry');
+                        connectByLan(++joinAttemptId);
                     }
                 });
+                notifyManualReconnectResult(false);
                 // api.toast({
                 //     msg: '网络请求失败',
                 //     duration: 2000,
@@ -222,62 +682,147 @@
 
 
     var ips = [];//ip数组
-    var ipIndx;//当前的ip下标
-    function checkIpList(i) {
-        var temIp = ips[i];
-        var url = 'http://' + temIp + "/tchinfo?classid=" + classid;
-        api.ajax({
-            url: url,
-            method: 'get',
-            cache: false,
-            timeout: 5,//设置5秒超时
-            dataType: 'json',
-            returnAll: false
-        }, function (ret, err) {
-            if (ret) {
-                if (ret.status == '1') {
-
-                    api.toast({
-                        msg: '已加入局域网课堂',
-                        duration: 2000,
-                        location: 'bottom'
-                    });
-
-                    api.hideProgress();
-                    teachername = ret.tch_info[0].name;
-                    $api.setStorage('classTN', teachername);
-                    $api.setStorage('classid', classid);
-                    $api.text($api.dom('.classname'), $api.getStorage('realname') + '已加入' + teachername + '老师的课堂');
-                    ip = temIp;
-                    $api.setStorage('ip', ip);
-                    connectSuccess = true;
-                    $api.setStorage('connectSuccess', '0');//连接课堂成功
-                    ClassApiObj = new GridOpenApi('http://' + ip, source, version);
-                    $api.setStorage('inClass', '1'); //已经进入课堂
-                    api.sendEvent({
-                        name: 'setIp'
-                    });
-                    connectType = 'Lan';
-                    $api.setStorage('connectType', 'Lan');
-                    setEnterClassMsg();
-
-                } else {
-                    if (ipIndx == ips.length - 1) {
-                        checkCloud();
-                    } else {
-                        ipIndx++;
-                        checkIpList(ipIndx)
-                    }
-                }
-            } else {
-                if (ipIndx == ips.length - 1) {
-                    checkCloud();
-                } else {
-                    ipIndx++;
-                    checkIpList(ipIndx)
-                }
+    function checkIpList(attemptId) {
+        var probeIps = [];
+        for (var i = 0; i < ips.length; i++) {
+            var itemIp = (ips[i] || '').replace(/^\s+|\s+$/g, '');
+            if (itemIp) {
+                probeIps.push(itemIp);
             }
+        }
+        ips = probeIps;
+        if (ips.length == 0) {
+            joinDebugLog('checkIpList empty ip list', {
+                attemptId: attemptId
+            });
+            fallbackToCloudAfterLanFailed(attemptId, 'empty_ip_list', null);
+            return;
+        }
+
+        var lanProbeDone = false;
+        var pendingCount = ips.length;
+        joinDebugLog('checkIpList parallelStart', {
+            attemptId: attemptId,
+            total: pendingCount,
+            ips: ips
         });
+
+        for (var index = 0; index < ips.length; index++) {
+            (function (currentIndex, temIp) {
+                var url = 'http://' + temIp + "/tchinfo?classid=" + classid;
+                joinDebugLog('checkIpList request', {
+                    attemptId: attemptId,
+                    index: currentIndex,
+                    total: ips.length,
+                    url: url,
+                    classid: classid,
+                    uid: uid
+                });
+                api.ajax({
+                    url: url,
+                    method: 'get',
+                    cache: false,
+                    timeout: 5,//设置5秒超时
+                    dataType: 'json',
+                    returnAll: false
+                }, function (ret, err) {
+                    if (!isCurrentJoinAttempt(attemptId)) {
+                        joinDebugLog('checkIpList stale callback', {
+                            attemptId: attemptId,
+                            currentAttemptId: joinAttemptId,
+                            index: currentIndex,
+                            url: url
+                        });
+                        return;
+                    }
+                    if (lanProbeDone) {
+                        joinDebugLog('checkIpList ignored callback', {
+                            attemptId: attemptId,
+                            index: currentIndex,
+                            url: url
+                        });
+                        return;
+                    }
+                    joinDebugLog('checkIpList callback', {
+                        attemptId: attemptId,
+                        index: currentIndex,
+                        url: url,
+                        ret: ret,
+                        err: err
+                    });
+                    if (ret && ret.status == '1') {
+                        lanProbeDone = true;
+                        joinDebugLog('checkIpList success', {
+                            attemptId: attemptId,
+                            index: currentIndex,
+                            teacherIp: temIp,
+                            teacherInfo: ret.tch_info
+                        });
+
+                        api.toast({
+                            msg: isManualReconnect ? '已重新连接局域网课堂' : '已加入局域网课堂',
+                            duration: 2000,
+                            location: 'bottom'
+                        });
+
+                        api.hideProgress();
+                        teachername = ret.tch_info[0].name;
+                        $api.setStorage('classTN', teachername);
+                        $api.setStorage('classTuid', tuid || '');
+                        $api.setStorage('classid', classid);
+                        $api.text($api.dom('.classname'), $api.getStorage('realname') + '已加入' + teachername + '老师的局域网课堂');
+                        ip = temIp;
+                        $api.setStorage('ip', ip);
+                        connectSuccess = true;
+                        $api.setStorage('connectSuccess', '0');//连接课堂成功
+                        ClassApiObj = new GridOpenApi('http://' + ip, source, version);
+                        $api.setStorage('inClass', '1'); //已经进入课堂
+                        api.sendEvent({
+                            name: 'setIp'
+                        });
+                        connectType = 'Lan';
+                        $api.setStorage('connectType', 'Lan');
+                        setEnterClassMsg();
+                        finishJoinAttempt(attemptId, 'lan_success');
+                        notifyManualReconnectResult(true);
+                    } else {
+                        pendingCount--;
+                        joinDebugLog('checkIpList pending', {
+                            attemptId: attemptId,
+                            index: currentIndex,
+                            pendingCount: pendingCount,
+                            reason: ret ? 'status_not_1' : 'request_failed'
+                        });
+                        if (pendingCount <= 0) {
+                            lanProbeDone = true;
+                            fallbackToCloudAfterLanFailed(attemptId, ret ? 'status_not_1' : 'request_failed', {
+                                ret: ret,
+                                err: err
+                            });
+                        }
+                    }
+                });
+            })(index, ips[index]);
+        }
+    }
+
+    function fallbackToCloudAfterLanFailed(attemptId, reason, detail) {
+        if (!isCurrentJoinAttempt(attemptId)) {
+            joinDebugLog('checkIpList fallbackCloud stale', {
+                attemptId: attemptId,
+                currentAttemptId: joinAttemptId,
+                reason: reason
+            });
+            return;
+        }
+        joinDebugLog('checkIpList fallbackCloud', {
+            attemptId: attemptId,
+            reason: reason,
+            detail: detail,
+            snapshot: getJoinSnapshot()
+        });
+        showJoinProgress('正在切换', '云端');
+        checkCloud(attemptId);
     }
 
 
@@ -300,7 +845,7 @@
                             location: 'bottom'
                         });
                     }
-                });
+                }, null, false);
 
             } else {
                 api.addEventListener({
@@ -422,7 +967,7 @@
                         location: 'bottom'
                     });
                 }
-            });
+            }, null, false);
 
         } else {
             api.addEventListener({
@@ -748,6 +1293,8 @@
     var hwid = '';//需要二次调用 存全局变量
     function scanSuccess(ret) {
         $api.setStorage('scanType', 'class');
+        // 互动课堂首页扫一扫入口，允许答题
+        $api.setStorage('isSaoma', 1);
         var content = ret.content;
         if (content.indexOf('homework') > 0 || content.indexOf('material') > 0 || content.indexOf('videoshow') > 0) {
             var all = content.split('?')[1].split('&');
@@ -1082,12 +1629,18 @@
     /**
      * 云端课堂部分
      */
-    function connectByCloud() {
-        api.showProgress({
-            title: '正在连接云端课堂',
-            text: '请稍后...',
-            modal: false
+    function connectByCloud(attemptId) {
+        if (!attemptId) {
+            attemptId = ++joinAttemptId;
+        }
+        joinDebugLog('connectByCloud start', {
+            attemptId: attemptId,
+            requestUrl: UrlDomain + UrlRouter.GetStuLesson,
+            uid: uid,
+            classid: classid,
+            snapshot: getJoinSnapshot()
         });
+        showJoinProgress('正在加入', '云端');
 
         api.ajax({
             url: UrlDomain + UrlRouter.GetStuLesson,
@@ -1108,40 +1661,76 @@
                 Version: version
             }
         }, function (ret, err) {
+            if (!isCurrentJoinAttempt(attemptId)) {
+                joinDebugLog('GetStuLesson Cloud stale callback', {
+                    attemptId: attemptId,
+                    currentAttemptId: joinAttemptId
+                });
+                return;
+            }
+            joinDebugLog('GetStuLesson Cloud callback', {
+                attemptId: attemptId,
+                ret: ret ? {ret: ret.ret, ip: ret.ip, msg: ret.msg} : null,
+                err: err,
+                snapshot: getJoinSnapshot()
+            });
             if (ret) {
                 if (ret.ret == 0) {
                     ip = ret.ip;
                     if (ip == '') {
                         api.hideProgress();
+                        finishJoinAttempt(attemptId, 'cloud_empty_ip');
                         api.toast({
                             msg: '老师未开启课堂',
                             duration: 2000,
                             location: 'bottom'
                         });
+                        notifyManualReconnectResult(false);
                     } else {
-                        checkCloud(); //获取云端课堂相关信息
+                        checkCloud(attemptId); //获取云端课堂相关信息
                     }
                 } else {
                     api.hideProgress();
+                    finishJoinAttempt(attemptId, 'cloud_lesson_closed');
                     api.toast({
                         msg: '老师未开启课堂',
                         duration: 2000,
                         location: 'bottom'
                     });
+                    notifyManualReconnectResult(false);
                 }
             } else {
                 api.hideProgress();
+                finishJoinAttempt(attemptId, 'cloud_lesson_request_failed');
                 api.toast({
-                    msg: '网络请求失败，请检查网络是否通畅',
+                    msg: '网络请求失败，请检查网络后重试',
                     duration: 2000,
                     location: 'bottom'
                 });
+                notifyManualReconnectResult(false);
             }
         });
     }
 
 
-    function checkCloud() {
+    function checkCloud(attemptId) {
+        if (!attemptId) {
+            attemptId = ++joinAttemptId;
+        }
+        if (!isCurrentJoinAttempt(attemptId)) {
+            joinDebugLog('checkCloud stale start', {
+                attemptId: attemptId,
+                currentAttemptId: joinAttemptId
+            });
+            return;
+        }
+        joinDebugLog('checkCloud start', {
+            attemptId: attemptId,
+            requestUrl: UrlDomain + UrlRouter.GetVirtualclass,
+            tuid: tuid,
+            suid: uid,
+            snapshot: getJoinSnapshot()
+        });
         api.ajax({
             url: UrlDomain + UrlRouter.GetVirtualclass,
             method: 'get',
@@ -1161,35 +1750,70 @@
                 Version: version
             }
         }, function (ret, err) {
+            if (!isCurrentJoinAttempt(attemptId)) {
+                joinDebugLog('checkCloud stale callback', {
+                    attemptId: attemptId,
+                    currentAttemptId: joinAttemptId
+                });
+                return;
+            }
             api.hideProgress();
+            joinDebugLog('checkCloud callback', {
+                attemptId: attemptId,
+                ret: getVirtualclassSummary(ret),
+                err: err,
+                snapshot: getJoinSnapshot()
+            });
             if (ret) {
                 if (ret.ret == 0 && ret.data) {
-                    openCloudClass(ret);
+                    openCloudClass(ret, attemptId);
                 } else {
                     api.toast({
                         msg: '老师未开启课堂',
                         duration: 2000,
                         location: 'bottom'
                     });
+                    finishJoinAttempt(attemptId, 'virtualclass_closed');
+                    notifyManualReconnectResult(false);
                 }
             } else {
                 api.toast({
-                    msg: '连接云课堂失败，请重新连接',
+                    msg: '课堂连接失败，请检查网络后重试',
                     duration: 2000,
                     location: 'bottom'
                 });
+                finishJoinAttempt(attemptId, 'virtualclass_request_failed');
+                notifyManualReconnectResult(false);
             }
         });
     }
 
 
     var vclass;
-    function openCloudClass(ret) {
+    function openCloudClass(ret, attemptId) {
+        if (!isCurrentJoinAttempt(attemptId)) {
+            joinDebugLog('openCloudClass stale start', {
+                attemptId: attemptId,
+                currentAttemptId: joinAttemptId
+            });
+            return;
+        }
         //必须参数
         var vclass_token = ret.data.vclass_token;
         var private_token = ret.data.private_token;
         var netIP = ret.data.proxyNode.netIP;
         var netPort = ret.data.proxyNode.netPort;
+        joinDebugLog('openCloudClass start', {
+            attemptId: attemptId,
+            uid: uid,
+            classid: classid,
+            tuid: tuid,
+            netIP: netIP,
+            netPort: netPort,
+            vclassToken: tokenBrief(vclass_token),
+            privateToken: tokenBrief(private_token),
+            snapshot: getJoinSnapshot()
+        });
 
         $api.setStorage('vclass_token', vclass_token);
         $api.setStorage('private_token', private_token);
@@ -1201,54 +1825,85 @@
 
         //监听加入课堂结果
         vclass.onJoinClass(function (data) {
+            if (!isCurrentJoinAttempt(attemptId)) {
+                joinDebugLog('JoinClassEvent stale callback', {
+                    attemptId: attemptId,
+                    currentAttemptId: joinAttemptId,
+                    data: data
+                });
+                return;
+            }
+            joinDebugLog('JoinClassEvent callback', {
+                attemptId: attemptId,
+                data: data,
+                snapshot: getJoinSnapshot()
+            });
             if (data.status == 1) {
-                api.toast({
-                    msg: '已加入云端课堂',
-                    duration: 2000,
-                    location: 'bottom'
+                joinDebugLog('openCloudClass success', {
+                    attemptId: attemptId,
+                    uid: uid,
+                    classid: classid,
+                    tuid: tuid,
+                    netIP: netIP,
+                    netPort: netPort
                 });
-
-                connectType = 'Cloud';
-                $api.setStorage('connectType', 'Cloud');
-
-                $api.setStorage('classTN', teachername);
-                $api.setStorage('classid', classid);
-                $api.text($api.dom('.classname'), $api.getStorage('realname') + '已加入' + teachername + '老师的课堂');
-                connectSuccess = true;
-                $api.setStorage('connectSuccess', '0');//连接课堂成功
-                ClassApiObjForCloud = new GridOpenApi('http://' + $api.getStorage('netIP'), source, version);
-                ClassApiObjForCloud.SetAuthToken($api.getStorage('token'));
-                $api.setStorage('inClass', '1'); //已经进入课堂
-                if ($api.getStorage('deviceModel') == 1) { //联想设备 进入课堂隐藏home recent键
-                    api.sendEvent({
-                        name: 'HomeAndRecent'
-                    });
-                }
-                api.sendEvent({
-                    name: 'closeSocket'
+                validateCloudClassActive(attemptId, function () {
+                    commitCloudClassSuccess(attemptId);
                 });
-                setEnterClassMsg();
             } else {
+                joinDebugLog('openCloudClass failed', {
+                    attemptId: attemptId,
+                    data: data,
+                    snapshot: getJoinSnapshot()
+                });
                 api.toast({
-                    msg: '加入课堂失败，请重新加入',
+                    msg: '课堂连接失败，请检查网络后重试',
                     duration: 2000,
                     location: 'bottom'
                 });
+                finishJoinAttempt(attemptId, 'join_class_failed');
+                notifyManualReconnectResult(false);
             }
         });
 
         //监听老师发送的消息
         vclass.onTeacherMessage(function (data) {
+            if (!isCurrentJoinAttempt(attemptId)) {
+                joinDebugLog('TeacherMessageEvent stale callback', {
+                    attemptId: attemptId,
+                    currentAttemptId: joinAttemptId
+                });
+                return;
+            }
             ReceiveMessage(data);
         });
 
         //老师掉出课堂
         vclass.on('TeacherLeaveClass', function (data) {
+            if (!isCurrentJoinAttempt(attemptId)) {
+                joinDebugLog('TeacherLeaveClass stale callback', {
+                    attemptId: attemptId,
+                    currentAttemptId: joinAttemptId
+                });
+                return;
+            }
             checkClassState();
         });
 
         //服务器断开
         vclass.on('disconnect', function (data) {
+            if (!isCurrentJoinAttempt(attemptId)) {
+                joinDebugLog('vclass disconnect stale callback', {
+                    attemptId: attemptId,
+                    currentAttemptId: joinAttemptId
+                });
+                return;
+            }
+            joinDebugLog('vclass disconnect', {
+                attemptId: attemptId,
+                data: data,
+                snapshot: getJoinSnapshot()
+            });
             vclass.StuJoinClass();
             $api.setStorage('connectSuccess', '1');
         });
@@ -1286,6 +1941,9 @@
         }, 8000);
         setTimeout(function () {
             if (isUnline) {
+                if (restorePreviousClass('cloud_check_offline')) {
+                    return;
+                }
                 //关闭打分按钮
                 api.sendEvent({
                     name: 'closeScoreBt'
@@ -1438,10 +2096,32 @@
             return;
         }
 
-        api.openWin({
-            name: 'win-aiCompanionLearning',
-            url: '../../aiAssistant/win_aiAssistant_new.html'
-        })
+        // 检查是否被禁用
+        apiObj.Get(UrlRouter.GetPayfeeCountByType, {
+            values: {
+                uid: $api.getStorage('uid'),
+                account: $api.getStorage('uid'),
+                type: 'ai_study',
+                schoolid: $api.getStorage('schoolid'),
+            }
+        }, function(ret, err) {
+            if (ret && ret.ret === 0 && ret.data) {
+                var dis = ret.data.disable === true || ret.data.disabled === true;
+                if (dis) {
+                    api.toast({
+                        msg: ret.data.info || '您已被禁用该功能',
+                        duration: 2000,
+                        location: 'bottom'
+                    });
+                    return;
+                }
+            }
+            // 未禁用，正常打开页面
+            api.openWin({
+                name: 'win-aiCompanionLearning',
+                url: '../../aiAssistant/win_aiAssistant_new.html'
+            });
+        });
     }
 
 

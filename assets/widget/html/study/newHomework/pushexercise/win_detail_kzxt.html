@@ -13,6 +13,10 @@
             width: calc(100% - 340px);
         }
 
+        .nh-hide-payfee-quota-display {
+            display: none !important;
+        }
+
     </style>
 </head>
 <body>
@@ -20,11 +24,16 @@
     <header class="clearfix">
         <div onclick="closeWin();" class="winTitle pull_left">习题推送</div>
     </header>
-    <div style="position: absolute;left: 50%;transform: translateX(-50%);top: 1.5rem;font-size: 1.5rem;color:#999999">
-        本月剩余AI解析次数:&nbsp;<span style="font-weight: bold;"
-                                       :style="{'color': aiAnalysis.count > 0 ? '#4BC7C7': '#F82A1A'}">{{
-            aiAnalysis.count
-        }}</span>
+    <div class="nh-hide-payfee-quota-display" style="position: absolute;left: 50%;transform: translateX(-50%);top: 1.5rem;font-size: 1.5rem;color:#999999">
+        <template v-if="aiAnalysisRemainShowFullQuotaLine">
+            {{ aiAnalysisRemainTitlePrefix }}AI解析<span>{{ aiAnalysisRemainLabel }}</span>:&nbsp;<span style="font-weight: bold;"
+                                           :style="{'color': aiAnalysisRemainColor}">{{
+                aiAnalysisRemainValue
+            }}</span>
+        </template>
+        <template v-else>
+            <span style="font-weight: bold;color:#F82A1A">{{ aiAnalysisRemainCompactCenterText }}</span>
+        </template>
     </div>
     <div class="content" v-if="materialtzxt.length>0">
         <div class="type bg4BC7C7 fontFFF">{{ current + 1 }}/{{ xitinum }}</div>
@@ -45,6 +54,7 @@
 <script type="text/javascript" src="../../../../script/jquery-1.11.3.min.js"></script>
 <script type="text/javascript" src="../../../../script/vue.js"></script>
 <script type="text/javascript" src="../../../../script/common.js"></script>
+<script type="text/javascript" src="../../../../script/payfeeQuotaHelper.js"></script>
 <script type="text/javascript" src="../../../../script/fastclick.js"></script>
 <script type="text/javascript">
     var apiObj = new GridOpenApi(UrlDomain, source, version);
@@ -122,9 +132,32 @@
                         "textSize": 14
                     }]
                 },
-                aiAnalysis: {count: 0},
+                aiAnalysis: { count: 0, card_type: 'points', points_delta: 1, point_remain: 0 },
                 isAbandon: 0,
                 aiAnalysisTsc: ''
+            },
+            computed: {
+                aiAnalysisRemainTitlePrefix: function () {
+                    return payfeeQuotaHelper.remainTitlePrefix(this.aiAnalysis);
+                },
+                aiAnalysisRemainLabel: function () {
+                    return payfeeQuotaHelper.label(this.aiAnalysis);
+                },
+                aiAnalysisRemainValue: function () {
+                    return payfeeQuotaHelper.displayValueWithHint(this.aiAnalysis);
+                },
+                aiAnalysisRemainShowFullQuotaLine: function () {
+                    return payfeeQuotaHelper.hasPositive(this.aiAnalysis) && !payfeeQuotaHelper.isSchoolPackageCountZero(this.aiAnalysis);
+                },
+                aiAnalysisRemainCompactCenterText: function () {
+                    if (payfeeQuotaHelper.hasPositive(this.aiAnalysis) && payfeeQuotaHelper.isSchoolPackageCountZero(this.aiAnalysis)) {
+                        return payfeeQuotaHelper.schoolPackageCountZeroShortMsg();
+                    }
+                    return payfeeQuotaHelper.headerExhaustedBanner(this.aiAnalysis);
+                },
+                aiAnalysisRemainColor: function () {
+                    return payfeeQuotaHelper.hasPositive(this.aiAnalysis) ? '#4BC7C7' : '#F82A1A';
+                }
             },
             mounted: function () {
                 this.$watch('aiAnalysis', () => {
@@ -144,12 +177,12 @@
                         }
                     }, function (ret) {
                         if (ret && ret.ret === 0) {
-                            _this.aiAnalysis = ret.data;
-                            _this.isAbandon = (ret.data && ret.data.disabled === true) ? 1 : 0;
+                            _this.aiAnalysis = payfeeQuotaHelper.merge(ret.data);
+                            _this.isAbandon = (ret.data && (ret.data.disable === true || ret.data.disabled === true)) ? 1 : 0;
                             _this.aiAnalysisTsc = (ret.data && ret.data.info) ? ret.data.info : '';
                         } else {
-                            _this.aiAnalysis = { count: 0 };
-                            _this.isAbandon = (ret && ret.data && ret.data.disabled === true) ? 1 : 0;
+                            _this.aiAnalysis = payfeeQuotaHelper.merge({ count: 0 });
+                            _this.isAbandon = (ret && ret.data && (ret.data.disable === true || ret.data.disabled === true)) ? 1 : 0;
                             _this.aiAnalysisTsc = (ret && ret.data && ret.data.info) ? ret.data.info : '';
                         }
                         if (typeof callback === 'function') {
@@ -539,9 +572,8 @@
     }
 
     function postAiAnalysis() {
-        if(vm.aiAnalysis.count > 0) {
-            vm.aiAnalysis.count -= 1;
-        }
+        var n = payfeeQuotaHelper.consumeOne(vm.aiAnalysis);
+        vm.aiAnalysis = Object.assign({}, vm.aiAnalysis, n);
     }
 </script>
 </html>

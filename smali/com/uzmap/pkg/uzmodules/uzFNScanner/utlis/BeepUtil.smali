@@ -28,7 +28,7 @@
     .line 26
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 105
+    .line 104
     new-instance v0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil$1;
 
     invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil$1;-><init>(Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;)V
@@ -47,7 +47,7 @@
 .method private initBeepSound()V
     .locals 2
 
-    .line 51
+    .line 50
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mBeepPath:Ljava/lang/String;
 
     invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->isBlank(Ljava/lang/CharSequence;)Z
@@ -56,7 +56,7 @@
 
     if-nez v0, :cond_0
 
-    .line 52
+    .line 51
     iget-boolean v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mIsBeep:Z
 
     if-eqz v0, :cond_0
@@ -65,47 +65,47 @@
 
     if-nez v0, :cond_0
 
-    .line 53
+    .line 52
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mContext:Landroid/content/Context;
 
     check-cast v0, Landroid/app/Activity;
 
     const/4 v1, 0x3
 
-    .line 54
+    .line 53
     invoke-virtual {v0, v1}, Landroid/app/Activity;->setVolumeControlStream(I)V
 
-    .line 55
+    .line 54
     new-instance v0, Landroid/media/MediaPlayer;
 
     invoke-direct {v0}, Landroid/media/MediaPlayer;-><init>()V
 
     iput-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mMediaPlayer:Landroid/media/MediaPlayer;
 
-    .line 57
+    .line 56
     :try_start_0
     invoke-direct {p0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->setBeepSource()V
 
-    .line 58
+    .line 57
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mMediaPlayer:Landroid/media/MediaPlayer;
 
     invoke-virtual {v0, v1}, Landroid/media/MediaPlayer;->setAudioStreamType(I)V
 
-    .line 59
+    .line 58
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mMediaPlayer:Landroid/media/MediaPlayer;
 
     iget-object v1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mBeepListener:Landroid/media/MediaPlayer$OnCompletionListener;
 
     invoke-virtual {v0, v1}, Landroid/media/MediaPlayer;->setOnCompletionListener(Landroid/media/MediaPlayer$OnCompletionListener;)V
 
-    .line 60
+    .line 59
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mMediaPlayer:Landroid/media/MediaPlayer;
 
     const v1, 0x3dcccccd    # 0.1f
 
     invoke-virtual {v0, v1, v1}, Landroid/media/MediaPlayer;->setVolume(FF)V
 
-    .line 61
+    .line 60
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mMediaPlayer:Landroid/media/MediaPlayer;
 
     invoke-virtual {v0}, Landroid/media/MediaPlayer;->prepare()V
@@ -117,12 +117,12 @@
     :catch_0
     move-exception v0
 
-    .line 63
+    .line 62
     invoke-virtual {v0}, Ljava/lang/Exception;->printStackTrace()V
 
     const/4 v0, 0x0
 
-    .line 64
+    .line 63
     iput-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mMediaPlayer:Landroid/media/MediaPlayer;
 
     :cond_0
@@ -138,7 +138,7 @@
         }
     .end annotation
 
-    .line 71
+    .line 70
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mBeepPath:Ljava/lang/String;
 
     const-string v1, "?"
@@ -151,7 +151,7 @@
 
     if-le v0, v1, :cond_0
 
-    .line 73
+    .line 72
     iget-object v1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mBeepPath:Ljava/lang/String;
 
     const/4 v2, 0x0
@@ -162,7 +162,7 @@
 
     iput-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mBeepPath:Ljava/lang/String;
 
-    .line 78
+    .line 77
     :cond_0
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mBeepPath:Ljava/lang/String;
 
@@ -174,7 +174,7 @@
 
     if-eqz v0, :cond_2
 
-    .line 79
+    .line 78
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mBeepPath:Ljava/lang/String;
 
     const-string v1, "file://"
@@ -185,7 +185,7 @@
 
     if-eqz v0, :cond_1
 
-    .line 80
+    .line 79
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mBeepPath:Ljava/lang/String;
 
     const/4 v1, 0x7
@@ -196,7 +196,7 @@
 
     iput-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mBeepPath:Ljava/lang/String;
 
-    .line 82
+    .line 81
     :cond_1
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mBeepPath:Ljava/lang/String;
 
@@ -206,7 +206,7 @@
 
     move-result-object v0
 
-    .line 83
+    .line 82
     iget-object v1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mContext:Landroid/content/Context;
 
     invoke-virtual {v1}, Landroid/content/Context;->getAssets()Landroid/content/res/AssetManager;
@@ -217,29 +217,29 @@
 
     move-result-object v0
 
-    .line 84
+    .line 83
     invoke-virtual {v0}, Landroid/content/res/AssetFileDescriptor;->getFileDescriptor()Ljava/io/FileDescriptor;
 
     move-result-object v2
 
-    .line 85
+    .line 84
     invoke-virtual {v0}, Landroid/content/res/AssetFileDescriptor;->getStartOffset()J
 
     move-result-wide v3
 
-    .line 86
+    .line 85
     invoke-virtual {v0}, Landroid/content/res/AssetFileDescriptor;->getLength()J
 
     move-result-wide v5
 
-    .line 87
+    .line 86
     iget-object v1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mMediaPlayer:Landroid/media/MediaPlayer;
 
     invoke-virtual/range {v1 .. v6}, Landroid/media/MediaPlayer;->setDataSource(Ljava/io/FileDescriptor;JJ)V
 
     goto :goto_0
 
-    .line 89
+    .line 88
     :cond_2
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->mMediaPlayer:Landroid/media/MediaPlayer;
 
@@ -271,7 +271,6 @@
 
     move-result-object v0
 
-    .line 33
     check-cast v0, Landroid/media/AudioManager;
 
     .line 35
@@ -300,9 +299,9 @@
 
     const/4 v0, 0x1
 
-    if-eqz p1, :cond_3
+    if-eqz p1, :cond_2
 
-    .line 95
+    .line 94
     invoke-interface {p1}, Ljava/lang/CharSequence;->length()I
 
     move-result v1
@@ -317,12 +316,9 @@
     move v3, v2
 
     :goto_0
-    if-lt v3, v1, :cond_1
+    if-ge v3, v1, :cond_2
 
-    return v0
-
-    .line 98
-    :cond_1
+    .line 97
     invoke-interface {p1, v3}, Ljava/lang/CharSequence;->charAt(I)C
 
     move-result v4
@@ -331,16 +327,16 @@
 
     move-result v4
 
-    if-nez v4, :cond_2
+    if-nez v4, :cond_1
 
     return v2
 
-    :cond_2
+    :cond_1
     add-int/lit8 v3, v3, 0x1
 
     goto :goto_0
 
-    :cond_3
+    :cond_2
     :goto_1
     return v0
 .end method
@@ -366,17 +362,15 @@
 
     const-string v1, "vibrator"
 
-    .line 46
     invoke-virtual {v0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v0
 
-    .line 45
     check-cast v0, Landroid/os/Vibrator;
 
     const-wide/16 v1, 0xc8
 
-    .line 47
+    .line 46
     invoke-virtual {v0, v1, v2}, Landroid/os/Vibrator;->vibrate(J)V
 
     return-void

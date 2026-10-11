@@ -18,10 +18,18 @@
 
     const/16 v0, 0xa
 
-    .line 47
+    .line 48
+    :try_start_0
     invoke-static {p0, v0}, Landroid/util/Base64;->decode(Ljava/lang/String;I)[B
 
     move-result-object p0
+    :try_end_0
+    .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-object p0
+
+    :catch_0
+    const/4 p0, 0x0
 
     return-object p0
 .end method

@@ -17,19 +17,18 @@
 # instance fields
 .field final synthetic this$0:Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM;
 
-.field private final synthetic val$moduleContext:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
+.field final synthetic val$moduleContext:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
 
 
 # direct methods
 .method constructor <init>(Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM;Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;)V
     .locals 0
 
-    .line 1
+    .line 161
     iput-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM$3;->this$0:Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM;
 
     iput-object p2, p0, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM$3;->val$moduleContext:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
 
-    .line 161
     invoke-direct {p0}, Lcom/uzmap/pkg/openapi/mam/UpdateCallback;-><init>()V
 
     return-void

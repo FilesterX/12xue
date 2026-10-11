@@ -31,7 +31,7 @@ function loadMyJoinClass() {
                             h: frameH-5
                         },
                         pageParam: {name: 'pageparam'},
-                        bounces: false
+                        bounces: true
                     });
                 } else {
                     api.openFrame({
@@ -44,7 +44,7 @@ function loadMyJoinClass() {
                             h: frameH - 65
                         },
                         pageParam: {name: ret.data},
-                        bounces: false,
+                        bounces: true,
                         reload: true
                     });
                 }
@@ -147,7 +147,7 @@ function getClassB() {
                                 h: frameH-65
                             },
                             pageParam: {name: 'pageparam'},
-                            bounces: false
+                            bounces: true
                         });
                     }
 

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="format-detection" content="telephone=no"/>
+    <meta name="viewport"
+          content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"/>
+    <title>个人主页</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { width: 100%; height: 100%; overflow: hidden; }
+        body {
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0f1e 0%, #10182f 25%, #1a1040 50%, #0d1b2a 75%, #0a0f1e 100%);
+            background-size: 400% 400%;
+            animation: flowBg 18s ease infinite;
+            color: #e8eef7;
+        }
+        @keyframes flowBg {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 50% 0%; }
+            50% { background-position: 100% 50%; }
+            75% { background-position: 50% 100%; }
+            100% { background-position: 0% 50%; }
+        }
+        /* 背景图层 */
+        #bgImg {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; opacity: 0; transition: opacity .6s ease;
+            filter: blur(2px) brightness(.55); z-index: 0;
+        }
+        .bg-mask {
+            position: fixed; inset: 0; z-index: 1;
+            background: radial-gradient(circle at 50% 30%, rgba(86,219,219,.12), transparent 60%),
+                        linear-gradient(180deg, rgba(10,15,30,.35) 0%, rgba(10,15,30,.82) 55%, rgba(10,15,30,.96) 100%);
+        }
+        /* 返回按钮 */
+        .back-btn {
+            position: fixed; top: 3vh; left: 3vw; z-index: 20;
+            width: 11vw; height: 11vw; max-width: 56px; max-height: 56px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            background: rgba(20,30,50,.55);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid rgba(255,255,255,.22);
+            color: #e8eef7; font-size: 5vw;
+            box-shadow: 0 6px 22px rgba(0,0,0,.35);
+            transition: transform .18s ease;
+        }
+        .back-btn:active { transform: scale(.88); }
+        /* 滚动容器 */
+        .scroll {
+            position: relative; z-index: 10;
+            width: 100%; height: 100%;
+            overflow-y: auto; -webkit-overflow-scrolling: touch;
+            padding: 14vh 5vw 6vh;
+        }
+        /* 顶部：头像 + 姓名 */
+        .hero { display: flex; flex-direction: column; align-items: center; }
+        .avatar-wrap { position: relative; }
+        .avatar {
+            width: 26vw; height: 26vw; max-width: 130px; max-height: 130px;
+            border-radius: 50%;
+            border: 3px solid rgba(86,219,219,.55);
+            box-shadow: 0 8px 30px rgba(0,0,0,.45), 0 0 0 6px rgba(86,219,219,.10);
+            object-fit: cover;
+            background: rgba(255,255,255,.08);
+        }
+        .sex-badge {
+            position: absolute; right: 2px; bottom: 4px;
+            width: 8vw; height: 8vw; max-width: 34px; max-height: 34px;
+            display: none; align-items: center; justify-content: center;
+            border-radius: 50%;
+            background: rgba(15,25,45,.92);
+            border: 2px solid rgba(255,255,255,.28);
+            font-size: 4.2vw;
+        }
+        .name {
+            margin-top: 2.4vh; font-size: 6.2vw; font-weight: 700;
+            letter-spacing: .5px; text-shadow: 0 2px 14px rgba(0,0,0,.5);
+            color: #fff;
+        }
+        .rank-tag {
+            display: none; margin-top: 1.2vh;
+            padding: .5vh 2.6vw; border-radius: 999px;
+            font-size: 3.2vw; font-weight: 600;
+            background: linear-gradient(135deg, rgba(86,219,219,.25), rgba(120,140,255,.25));
+            border: 1px solid rgba(86,219,219,.5);
+            color: #7ee7e7;
+        }
+        /* 毛玻璃卡片 */
+        .card {
+            margin-top: 2.6vh;
+            padding: 2.6vh 4.5vw;
+            border-radius: 18px;
+            background: rgba(20,30,50,.55);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255,255,255,.14);
+            box-shadow: 0 8px 30px rgba(0,0,0,.28);
+        }
+        .card-label {
+            font-size: 3.1vw; color: #7b8ba3; margin-bottom: 1vh;
+            display: flex; align-items: center; gap: 1.4vw;
+        }
+        .card-label i { color: #56dbdb; }
+        .card-value { font-size: 3.8vw; line-height: 1.65; color: #dbe6f5; }
+        .card-value .muted { color: #8b9bb4; font-size: 3.2vw; }
+        /* 统计行 */
+        .stats {
+            display: flex; margin-top: 2.6vh;
+            border-radius: 18px; overflow: hidden;
+            background: rgba(20,30,50,.55);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255,255,255,.14);
+        }
+        .stat {
+            flex: 1; padding: 2.2vh 0; text-align: center;
+            transition: background .2s ease;
+        }
+        .stat:active { background: rgba(86,219,219,.10); }
+        .stat + .stat { border-left: 1px solid rgba(255,255,255,.10); }
+        .stat-num { font-size: 5.4vw; font-weight: 700; color: #7ee7e7; }
+        .stat-txt { font-size: 3vw; color: #8b9bb4; margin-top: .4vh; }
+        /* 关注按钮 */
+        .follow-btn {
+            margin-top: 3.4vh;
+            width: 100%; padding: 2vh 0;
+            border-radius: 999px; border: none;
+            font-size: 4.4vw; font-weight: 700; letter-spacing: 1px;
+            color: #04222a;
+            background: linear-gradient(135deg, #56dbdb, #3ec9c9);
+            box-shadow: 0 8px 26px rgba(86,219,219,.35);
+            transition: transform .16s ease, box-shadow .16s ease;
+            display: flex; align-items: center; justify-content: center; gap: 2vw;
+        }
+        .follow-btn:active { transform: scale(.95); box-shadow: 0 4px 14px rgba(86,219,219,.28); }
+        .follow-btn.following {
+            color: #e8eef7;
+            background: rgba(255,255,255,.10);
+            border: 1px solid rgba(255,255,255,.28);
+            box-shadow: none;
+        }
+        /* 状态提示 */
+        .toast-msg {
+            position: fixed; left: 50%; bottom: 8vh; transform: translateX(-50%) translateY(20px);
+            z-index: 40; padding: 1.4vh 5vw; border-radius: 999px;
+            background: rgba(15,25,45,.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(86,219,219,.35);
+            color: #dbe6f5; font-size: 3.4vw; white-space: nowrap;
+            opacity: 0; pointer-events: none;
+            transition: opacity .25s ease, transform .25s ease;
+        }
+        .toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .empty {
+            text-align: center; padding: 22vh 0; color: #7b8ba3; font-size: 4vw;
+        }
+        .empty i { font-size: 14vw; display: block; margin-bottom: 2vh; opacity: .35; }
+    </style>
+</head>
+<body>
+<img id="bgImg" alt="">
+<div class="bg-mask"></div>
+
+<div class="back-btn" tapmode onclick="closePage()">
+    <i class="fa-solid fa-chevron-left"></i>
+</div>
+
+<div class="scroll" id="scrollArea">
+    <div class="hero">
+        <div class="avatar-wrap">
+            <img id="avatarImg" class="avatar"
+                 src="../../image/default_portrait.png" alt="">
+            <div class="sex-badge" id="sexBadge"></div>
+        </div>
+        <div class="name" id="realname">加载中...</div>
+        <div class="rank-tag" id="rankTag"></div>
+    </div>
+
+    <div class="card" id="schoolCard">
+        <div class="card-label"><i class="fa-solid fa-school"></i> 学校 / 班级</div>
+        <div class="card-value" id="schoolLine"><span class="muted">获取中...</span></div>
+    </div>
+
+    <div class="stats">
+        <div class="stat" tapmode onclick="openFollowList()">
+            <div class="stat-num" id="followNum">0</div>
+            <div class="stat-txt">关注</div>
+        </div>
+        <div class="stat" tapmode onclick="openFansList()">
+            <div class="stat-num" id="fansNum">0</div>
+            <div class="stat-txt">粉丝</div>
+        </div>
+    </div>
+
+    <div class="card" id="sigCard">
+        <div class="card-label"><i class="fa-solid fa-quote-left"></i> 个性签名</div>
+        <div class="card-value" id="sigText"><span class="muted">暂无个性签名</span></div>
+    </div>
+
+    <button class="follow-btn" id="followBtn" style="display:none" tapmode onclick="toggleFollow()">
+        <i class="fa-solid fa-user-plus"></i> <span>关注</span>
+    </button>
+
+    <div class="empty" id="errBox" style="display:none">
+        <i class="fa-regular fa-circle-question"></i>
+        <div id="errText">加载失败</div>
+    </div>
+</div>
+
+<div class="toast-msg" id="toastMsg"></div>
+
+<script type="text/javascript" src="../../script/api.js"></script>
+<script type="text/javascript" src="../../script/12XueApi_SDK.js"></script>
+<script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
+<script type="text/javascript">
+    var apiObj = new GridOpenApi(UrlDomain, source, version);
+    var otheruid = '';
+    var isFollowing = false;
+    var bgApplied = false;
+    var toastTimer = null;
+
+    apiready = function () {
+        otheruid = api.pageParam.otheruid || $api.getStorage('uid');
+        if (!otheruid) { showError('未指定用户'); return; }
+        loadProfile();
+        api.addEventListener({ name: 'reloadNum' }, function () { loadProfile(); });
+    };
+
+    function loadProfile() {
+        apiObj.SetAuthToken($api.getStorage('token'));
+        // 步骤1: 头像
+        apiObj.Get(UrlRouter.GetPortrait, {
+            values: { uid: otheruid, size: 'b' }
+        }, function (ret) {
+            if (ret && ret.ret === 0 && ret.face) setAvatar(ret.face, ret.sex);
+            // 步骤2: 背景
+            apiObj.Get(UrlRouter.GetSpacebackgroung, {
+                values: { uid: otheruid }
+            }, function (r) {
+                if (r && r.ret === 0 && typeof r.data === 'string' && r.data.length > 5) {
+                    var img = document.getElementById('bgImg');
+                    img.src = r.data;
+                    img.style.opacity = 1;
+                    bgApplied = true;
+                }
+                // 步骤3: 空间信息
+                getSpaceInfo();
+            });
+        });
+    }
+
+    function getSpaceInfo() {
+        apiObj.SetAuthToken($api.getStorage('token'));
+        apiObj.Get(UrlRouter.GetDynamicspaceinfo, {
+            values: { otheruid: otheruid }
+        }, function (ret) {
+            if (ret && ret.ret === 0) {
+                renderProfile(ret);
+            } else {
+                showError('用户不存在或信息不可见');
+            }
+        });
+    }
+
+    function setAvatar(url, sex) {
+        if (url) document.getElementById('avatarImg').src = url;
+        var b = document.getElementById('sexBadge');
+        if (sex == 1) {
+            b.style.display = 'flex';
+            b.innerHTML = '<i class="fa-solid fa-mars" style="color:#42a5f5"></i>';
+        } else if (sex == 2) {
+            b.style.display = 'flex';
+            b.innerHTML = '<i class="fa-solid fa-venus" style="color:#ec407a"></i>';
+        }
+    }
+
+    function renderProfile(data) {
+        document.getElementById('errBox').style.display = 'none';
+        if (data.face && !bgApplied) document.getElementById('avatarImg').src = data.face;
+        if (!bgApplied && data.background) {
+            var img = document.getElementById('bgImg');
+            img.src = data.background; img.style.opacity = 1; bgApplied = true;
+        }
+
+        document.getElementById('realname').textContent = data.realname || data.username || '未知用户';
+        if (data.rank) {
+            var rt = document.getElementById('rankTag');
+            rt.style.display = 'inline-block';
+            rt.textContent = data.rank;
+        }
+
+        document.getElementById('schoolLine').innerHTML = buildSchoolHtml(data);
+        document.getElementById('followNum').textContent = data.follownum || 0;
+        document.getElementById('fansNum').textContent = data.fansnum || 0;
+
+        document.getElementById('sigText').innerHTML = data.gxqm
+            ? escapeHtml(data.gxqm)
+            : '<span class="muted">暂无个性签名</span>';
+
+        // 关注按钮：非自己才显示
+        isFollowing = (data.follow === true || data.follow === 1 || data.follow === '1');
+        var myUid = $api.getStorage('uid');
+        if (!myUid || String(otheruid) !== String(myUid)) {
+            document.getElementById('followBtn').style.display = 'flex';
+            updateFollowBtn();
+        }
+    }
+
+    function buildSchoolHtml(d) {
+        var itype = String(d.identitytype || '3');
+        var loc = function (s) {
+            if (!s) return '<span class="muted">暂无学校信息</span>';
+            return '<span class="muted">' +
+                [s.provincecn, s.citycn, s.areacn, s.xxmc].filter(Boolean).join(' ') +
+                '</span>';
+        };
+        if (itype === '4') {
+            var arr = d.school;
+            if (Array.isArray(arr) && arr.length) {
+                var out4 = [];
+                arr.forEach(function (s) {
+                    var xd = (s.xd && s.xd[0]) ? s.xd[0] : '';
+                    out4.push((xd ? xd + ' ' : '') + '<span class="muted">(家长)</span><br>' + loc(s));
+                });
+                return out4.join('<br>');
+            }
+            return '<span class="muted">(家长) 暂无学校信息</span>';
+        }
+        if (itype === '2') {
+            var xk = Array.isArray(d.xkmc) ? d.xkmc.join('、') : (d.xkmc || '');
+            return (xk ? xk + ' ' : '') + '<span class="muted">(老师)</span><br>' + loc(d.school);
+        }
+        var s = d.school;
+        var xd0 = (s && s.xd && s.xd[0]) ? s.xd[0] : '';
+        return (xd0 ? xd0 + ' ' : '') + '<span class="muted">(学生)</span><br>' + loc(s);
+    }
+
+    function updateFollowBtn() {
+        var btn = document.getElementById('followBtn');
+        if (isFollowing) {
+            btn.classList.add('following');
+            btn.innerHTML = '<i class="fa-solid fa-user-check"></i> <span>取消关注</span>';
+        } else {
+            btn.classList.remove('following');
+            btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> <span>关注</span>';
+        }
+    }
+
+    function toggleFollow() {
+        var typeVal = isFollowing ? 0 : 1; // 1=关注, 0=取消关注
+        var btn = document.getElementById('followBtn');
+        btn.style.pointerEvents = 'none';
+        apiObj.SetAuthToken($api.getStorage('token'));
+        apiObj.Put(UrlRouter.FollowUser, {
+            values: { type: typeVal, followuid: otheruid }
+        }, function (ret) {
+            btn.style.pointerEvents = 'auto';
+            if (ret && ret.ret === 0) {
+                var n = parseInt(document.getElementById('followNum').textContent, 10) || 0;
+                if (isFollowing) {
+                    document.getElementById('followNum').textContent = Math.max(0, n - 1);
+                    isFollowing = false;
+                } else {
+                    document.getElementById('followNum').textContent = n + 1;
+                    isFollowing = true;
+                }
+                updateFollowBtn();
+                api.sendEvent({ name: 'reloadNum' });
+                showToast(isFollowing ? '已关注' : '已取消关注');
+            } else {
+                showToast('操作失败: ' + ((ret && ret.msg) || '网络错误'));
+            }
+        });
+    }
+
+    function openFollowList() {
+        if (!otheruid) return;
+        api.openWin({
+            name: 'attention_win',
+            url: '../mine/selfmainview/attention_win.html',
+            pageParam: { otheruid: otheruid, fans: 'no' }
+        });
+    }
+    function openFansList() {
+        if (!otheruid) return;
+        api.openWin({
+            name: 'attention_win',
+            url: '../mine/selfmainview/attention_win.html',
+            pageParam: { otheruid: otheruid, fans: 'yes' }
+        });
+    }
+
+    function showError(msg) {
+        document.getElementById('errText').textContent = msg;
+        document.getElementById('errBox').style.display = 'block';
+    }
+
+    function showToast(msg) {
+        var el = document.getElementById('toastMsg');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
+    }
+
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function closePage() { api.closeWin(); }
+</script>
+</body>
+</html>

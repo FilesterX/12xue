@@ -44,7 +44,7 @@
         }
     .end annotation
 
-    .line 52
+    .line 53
     invoke-direct {p0}, Landroid/os/Handler;-><init>()V
 
     const/4 v0, 0x1
@@ -100,30 +100,13 @@
     move v5, v3
 
     :goto_0
-    if-lt v5, p3, :cond_0
+    if-ge v5, p3, :cond_1
 
-    :goto_1
-    move-object p1, v2
-
-    move v9, p3
-
-    move p3, p2
-
-    move p2, v9
-
-    goto :goto_5
-
-    :cond_0
     move v6, v3
 
-    :goto_2
-    if-lt v6, p2, :cond_1
+    :goto_1
+    if-ge v6, p2, :cond_0
 
-    add-int/lit8 v5, v5, 0x1
-
-    goto :goto_0
-
-    :cond_1
     mul-int v7, v6, p3
 
     add-int/2addr v7, p3
@@ -143,13 +126,29 @@
 
     add-int/lit8 v6, v6, 0x1
 
-    goto :goto_2
+    goto :goto_1
+
+    :cond_0
+    add-int/lit8 v5, v5, 0x1
+
+    goto :goto_0
+
+    :cond_1
+    move-object p1, v2
+
+    move v9, p3
+
+    move p3, p2
+
+    move p2, v9
+
+    goto :goto_4
 
     .line 121
     :cond_2
     sget-boolean v2, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureActivity;->mOrientationFlag:Z
 
-    if-eqz v2, :cond_5
+    if-eqz v2, :cond_4
 
     .line 122
     array-length v2, p1
@@ -158,22 +157,14 @@
 
     move v5, v3
 
-    :goto_3
-    if-lt v5, p3, :cond_3
+    :goto_2
+    if-ge v5, p3, :cond_1
 
-    goto :goto_1
-
-    :cond_3
     move v6, v3
 
-    :goto_4
-    if-lt v6, p2, :cond_4
+    :goto_3
+    if-ge v6, p2, :cond_3
 
-    add-int/lit8 v5, v5, 0x1
-
-    goto :goto_3
-
-    :cond_4
     mul-int v7, v6, p3
 
     add-int/2addr v7, p3
@@ -193,11 +184,16 @@
 
     add-int/lit8 v6, v6, 0x1
 
-    goto :goto_4
+    goto :goto_3
+
+    :cond_3
+    add-int/lit8 v5, v5, 0x1
+
+    goto :goto_2
 
     .line 134
-    :cond_5
-    :goto_5
+    :cond_4
+    :goto_4
     invoke-static {}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;->get()Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/camera/CameraManager;
 
     move-result-object v2
@@ -231,7 +227,7 @@
 
     invoke-virtual {v2}, Lcom/google/zxing/MultiFormatReader;->reset()V
 
-    goto :goto_6
+    goto :goto_5
 
     :catchall_0
     move-exception p1
@@ -251,13 +247,13 @@
 
     const/4 p3, 0x0
 
-    :goto_6
-    if-eqz p3, :cond_6
+    :goto_5
+    if-eqz p3, :cond_5
 
     .line 145
     sget-boolean v2, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;->autoZoom:Z
 
-    if-eqz v2, :cond_6
+    if-eqz v2, :cond_5
 
     .line 146
     invoke-virtual {p3}, Lcom/google/zxing/Result;->getResultPoints()[Lcom/google/zxing/ResultPoint;
@@ -330,11 +326,11 @@
     .line 152
     div-int/lit8 p2, p2, 0x4
 
-    if-ge v2, p2, :cond_6
+    if-ge v2, p2, :cond_5
 
     const/16 p2, 0xa
 
-    if-le v2, p2, :cond_6
+    if-le v2, p2, :cond_5
 
     const-string p1, "fn_zoom"
 
@@ -359,8 +355,8 @@
 
     return-void
 
-    :cond_6
-    if-eqz p3, :cond_7
+    :cond_5
+    if-eqz p3, :cond_6
 
     const-string p2, "fn_decode_succeeded"
 
@@ -379,9 +375,11 @@
 
     new-instance v5, Ljava/lang/StringBuilder;
 
+    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v6, "Found barcode ("
 
-    invoke-direct {v5, v6}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     sub-long/2addr v2, v0
 
@@ -437,9 +435,9 @@
     .line 174
     invoke-virtual {p2}, Landroid/os/Message;->sendToTarget()V
 
-    goto :goto_7
+    goto :goto_6
 
-    :cond_7
+    :cond_6
     const-string p1, "fn_decode_failed"
 
     .line 177
@@ -461,7 +459,7 @@
     .line 181
     invoke-virtual {p1}, Landroid/os/Message;->sendToTarget()V
 
-    :goto_7
+    :goto_6
     return-void
 .end method
 
@@ -509,6 +507,8 @@
 
     .line 75
     iget-object v0, p1, Landroid/os/Message;->obj:Ljava/lang/Object;
+
+    check-cast v0, [B
 
     check-cast v0, [B
 

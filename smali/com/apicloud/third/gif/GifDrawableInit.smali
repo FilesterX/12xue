@@ -1,5 +1,6 @@
 .class public abstract Lcom/apicloud/third/gif/GifDrawableInit;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations
@@ -29,12 +30,15 @@
 .method public constructor <init>()V
     .locals 1
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const/4 v0, 0x1
 
+    .line 6
     iput-boolean v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mIsRenderingTriggeredOnDraw:Z
 
+    .line 7
     new-instance v0, Lcom/apicloud/third/gif/GifOptions;
 
     invoke-direct {v0}, Lcom/apicloud/third/gif/GifOptions;-><init>()V
@@ -54,10 +58,12 @@
         }
     .end annotation
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mInputSource:Lcom/apicloud/third/gif/InputSource;
 
     if-eqz v0, :cond_0
 
+    .line 4
     iget-object v1, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mOldDrawable:Lcom/apicloud/third/gif/GifDrawable;
 
     iget-object v2, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mExecutor:Ljava/util/concurrent/ScheduledThreadPoolExecutor;
@@ -72,6 +78,7 @@
 
     return-object v0
 
+    .line 5
     :cond_0
     new-instance v0, Ljava/lang/NullPointerException;
 
@@ -93,12 +100,14 @@
         }
     .end annotation
 
+    .line 9
     new-instance v0, Lcom/apicloud/third/gif/InputSource$UriSource;
 
     invoke-direct {v0, p1, p2}, Lcom/apicloud/third/gif/InputSource$UriSource;-><init>(Landroid/content/ContentResolver;Landroid/net/Uri;)V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mInputSource:Lcom/apicloud/third/gif/InputSource;
 
+    .line 10
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -116,12 +125,14 @@
         }
     .end annotation
 
+    .line 3
     new-instance v0, Lcom/apicloud/third/gif/InputSource$AssetFileDescriptorSource;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/InputSource$AssetFileDescriptorSource;-><init>(Landroid/content/res/AssetFileDescriptor;)V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mInputSource:Lcom/apicloud/third/gif/InputSource;
 
+    .line 4
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -140,12 +151,14 @@
         }
     .end annotation
 
+    .line 7
     new-instance v0, Lcom/apicloud/third/gif/InputSource$AssetSource;
 
     invoke-direct {v0, p1, p2}, Lcom/apicloud/third/gif/InputSource$AssetSource;-><init>(Landroid/content/res/AssetManager;Ljava/lang/String;)V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mInputSource:Lcom/apicloud/third/gif/InputSource;
 
+    .line 8
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -163,12 +176,14 @@
         }
     .end annotation
 
+    .line 19
     new-instance v0, Lcom/apicloud/third/gif/InputSource$ResourcesSource;
 
     invoke-direct {v0, p1, p2}, Lcom/apicloud/third/gif/InputSource$ResourcesSource;-><init>(Landroid/content/res/Resources;I)V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mInputSource:Lcom/apicloud/third/gif/InputSource;
 
+    .line 20
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -186,12 +201,14 @@
         }
     .end annotation
 
+    .line 11
     new-instance v0, Lcom/apicloud/third/gif/InputSource$FileSource;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/InputSource$FileSource;-><init>(Ljava/io/File;)V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mInputSource:Lcom/apicloud/third/gif/InputSource;
 
+    .line 12
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -209,12 +226,14 @@
         }
     .end annotation
 
+    .line 5
     new-instance v0, Lcom/apicloud/third/gif/InputSource$FileDescriptorSource;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/InputSource$FileDescriptorSource;-><init>(Ljava/io/FileDescriptor;)V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mInputSource:Lcom/apicloud/third/gif/InputSource;
 
+    .line 6
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -232,12 +251,14 @@
         }
     .end annotation
 
+    .line 1
     new-instance v0, Lcom/apicloud/third/gif/InputSource$InputStreamSource;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/InputSource$InputStreamSource;-><init>(Ljava/io/InputStream;)V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mInputSource:Lcom/apicloud/third/gif/InputSource;
 
+    .line 2
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -255,12 +276,14 @@
         }
     .end annotation
 
+    .line 13
     new-instance v0, Lcom/apicloud/third/gif/InputSource$FileSource;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/InputSource$FileSource;-><init>(Ljava/lang/String;)V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mInputSource:Lcom/apicloud/third/gif/InputSource;
 
+    .line 14
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -278,12 +301,14 @@
         }
     .end annotation
 
+    .line 17
     new-instance v0, Lcom/apicloud/third/gif/InputSource$DirectByteBufferSource;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/InputSource$DirectByteBufferSource;-><init>(Ljava/nio/ByteBuffer;)V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mInputSource:Lcom/apicloud/third/gif/InputSource;
 
+    .line 18
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -299,12 +324,14 @@
         }
     .end annotation
 
+    .line 15
     new-instance v0, Lcom/apicloud/third/gif/InputSource$ByteArraySource;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/InputSource$ByteArraySource;-><init>([B)V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mInputSource:Lcom/apicloud/third/gif/InputSource;
 
+    .line 16
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -315,6 +342,7 @@
 .method public getExecutor()Ljava/util/concurrent/ScheduledThreadPoolExecutor;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mExecutor:Ljava/util/concurrent/ScheduledThreadPoolExecutor;
 
     return-object v0
@@ -323,6 +351,7 @@
 .method public getInputSource()Lcom/apicloud/third/gif/InputSource;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mInputSource:Lcom/apicloud/third/gif/InputSource;
 
     return-object v0
@@ -331,6 +360,7 @@
 .method public getOldDrawable()Lcom/apicloud/third/gif/GifDrawable;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mOldDrawable:Lcom/apicloud/third/gif/GifDrawable;
 
     return-object v0
@@ -339,6 +369,7 @@
 .method public getOptions()Lcom/apicloud/third/gif/GifOptions;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mOptions:Lcom/apicloud/third/gif/GifOptions;
 
     return-object v0
@@ -347,6 +378,7 @@
 .method public isRenderingTriggeredOnDraw()Z
     .locals 1
 
+    .line 1
     iget-boolean v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mIsRenderingTriggeredOnDraw:Z
 
     return v0
@@ -362,10 +394,12 @@
         }
     .end annotation
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mOptions:Lcom/apicloud/third/gif/GifOptions;
 
     invoke-virtual {v0, p1}, Lcom/apicloud/third/gif/GifOptions;->setFrom(Lcom/apicloud/third/gif/GifOptions;)V
 
+    .line 2
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -381,8 +415,10 @@
         }
     .end annotation
 
+    .line 1
     iput-boolean p1, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mIsRenderingTriggeredOnDraw:Z
 
+    .line 2
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -398,10 +434,12 @@
         }
     .end annotation
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mOptions:Lcom/apicloud/third/gif/GifOptions;
 
     invoke-virtual {v0, p1}, Lcom/apicloud/third/gif/GifOptions;->setInSampleSize(I)V
 
+    .line 2
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -425,6 +463,7 @@
         }
     .end annotation
 
+    .line 1
     invoke-virtual {p0, p1}, Lcom/apicloud/third/gif/GifDrawableInit;->renderingTriggeredOnDraw(Z)Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -442,8 +481,10 @@
         }
     .end annotation
 
+    .line 1
     iput-object p1, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mExecutor:Ljava/util/concurrent/ScheduledThreadPoolExecutor;
 
+    .line 2
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -459,12 +500,14 @@
         }
     .end annotation
 
+    .line 1
     new-instance v0, Ljava/util/concurrent/ScheduledThreadPoolExecutor;
 
     invoke-direct {v0, p1}, Ljava/util/concurrent/ScheduledThreadPoolExecutor;-><init>(I)V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mExecutor:Ljava/util/concurrent/ScheduledThreadPoolExecutor;
 
+    .line 2
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1
@@ -482,8 +525,10 @@
         }
     .end annotation
 
+    .line 1
     iput-object p1, p0, Lcom/apicloud/third/gif/GifDrawableInit;->mOldDrawable:Lcom/apicloud/third/gif/GifDrawable;
 
+    .line 2
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawableInit;->self()Lcom/apicloud/third/gif/GifDrawableInit;
 
     move-result-object p1

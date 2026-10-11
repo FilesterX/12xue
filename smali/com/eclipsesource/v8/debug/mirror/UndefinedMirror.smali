@@ -1,11 +1,13 @@
 .class public Lcom/eclipsesource/v8/debug/mirror/UndefinedMirror;
 .super Lcom/eclipsesource/v8/debug/mirror/ValueMirror;
+.source "SourceFile"
 
 
 # direct methods
 .method constructor <init>(Lcom/eclipsesource/v8/V8Object;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/debug/mirror/ValueMirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
 
     return-void

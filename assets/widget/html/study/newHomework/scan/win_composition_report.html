@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"/>
+    <meta name="format-detection" content="telephone=no"/>
+    <title>AI作文批阅</title>
+    <link rel="stylesheet" href="../../../../css/publicCss.css">
+    <link rel="stylesheet" href="../../../../css/winDetailCss.css">
+    <style type="text/css">
+        [v-cloak] { display: none; }
+        body { background: #f4f6f9; color: #34445d; }
+        .content1 { height: 100vh; overflow: hidden; }
+        .content { position: fixed; top: 59px; left: 0; width: 100% !important; height: calc(100% - 70px) !important; box-sizing: border-box; overflow: hidden; background: #f4f6f9; }
+        .section-nav { position: sticky; top: 0; z-index: 10; display: flex; margin-bottom: 10px; padding: 9px 8px; overflow-x: auto; background: #fff; border: 1px solid #dbe3ef; border-radius: 6px; -webkit-overflow-scrolling: touch; }
+        .nav-item { min-width: 68px; margin-right: 6px; padding: 7px 10px; color: #526784; font-size: 12px; text-align: center; white-space: nowrap; background: #f2f5f9; border-radius: 4px; }
+        .nav-item.active { color: #fff; background: #4bc7c7; }
+        .report-body { display: flex; height: 100%; padding: 10px; gap: 10px; box-sizing: border-box; }
+        .paper-pane, .report-pane { min-width: 0; height: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; box-sizing: border-box; }
+        .paper-pane { width: 45%; background: #e7e7e4; border: 1px solid #dbe3ef; border-radius: 6px; }
+        .report-pane { width: 55%; padding-right: 2px; }
+        .report-body.without-paper .report-pane { width: 100%; }
+        .report-card { margin-bottom: 10px; padding: 14px; background: #fff; border: 1px solid #dbe3ef; border-radius: 6px; box-sizing: border-box; text-align: left; }
+        .composition-meta { color: #60728e; font-size: 14px; line-height: 23px; }
+        .composition-meta-row { margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; }
+        .composition-meta-row:last-child { margin-bottom: 0; }
+        .composition-meta-row img { display: block; max-width: 100%; height: auto; margin-top: 4px; }
+        .composition-meta-label { color: #526987; font-weight: bold; }
+        .card-title { margin-bottom: 10px; color: #26364f; font-size: 16px; line-height: 22px; font-weight: bold; }
+        .card-subtitle { margin: 12px 0 6px; color: #536a8a; font-size: 14px; line-height: 20px; font-weight: bold; }
+        .muted { color: #70829b; font-size: 13px; line-height: 22px; }
+        .score-head { display: flex; align-items: center; margin-bottom: 8px; }
+        .score-head .card-title { margin: 0; flex: 1; }
+        .score-total { color: #ff9f19; font-size: 15px; font-weight: bold; }
+        .score-summary { margin-bottom: 10px; color: #64758e; font-size: 13px; }
+        .score-grid { display: flex; margin: 8px -4px 12px; }
+        .score-cell { min-width: 0; margin: 0 4px; padding: 9px; border: 1px solid #dbe3ef; border-radius: 6px; flex: 1; }
+        .score-label { color: #70829b; font-size: 12px; }
+        .score-value { margin-top: 5px; color: #34445d; font-size: 20px; line-height: 24px; font-weight: bold; word-break: break-all; }
+        .score-value.level { font-size: 17px; }
+        .detail-row { margin-bottom: 7px; color: #60728e; font-size: 13px; line-height: 21px; }
+        .detail-row strong { color: #526987; }
+        .analysis-item { margin-bottom: 12px; color: #61738e; font-size: 13px; line-height: 22px; }
+        .analysis-item:last-child { margin-bottom: 0; }
+        .analysis-label { color: #4e6687; font-weight: bold; }
+        .sentence { color: #526b90; }
+        .suggestion-item { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #edf0f5; }
+        .suggestion-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+        .suggestion-type { margin-bottom: 7px; color: #3e5779; font-size: 14px; font-weight: bold; }
+        .text-line { margin-bottom: 5px; color: #647793; font-size: 13px; line-height: 21px; word-break: break-word; }
+        .text-line strong { color: #4e6687; }
+        .thinking-card { background: #fff; border-color: #dbe3ef; }
+        .polish-content, .article-text { color: #5d7290; font-size: 13px; line-height: 21px; white-space: pre-wrap; word-break: break-word; }
+        .paper-card { margin: 0; padding: 0; overflow: hidden; background: #e7e7e4; border: 0; border-radius: 0; }
+        .paper-toolbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; min-height: 42px; padding: 0 12px; background: #fff; border-bottom: 1px solid #e7ebf1; }
+        .paper-toolbar-title { min-width: 0; color: #34445d; font-size: 14px; font-weight: bold; flex: 1; }
+        .paper-view-original { padding: 7px 4px 7px 12px; color: #4f78c8; font-size: 13px; line-height: 20px; background: transparent; border: 0; }
+        .paper-page { position: relative; width: 100%; margin: 0 auto; line-height: 0; background: #fff; }
+        .paper-image { display: block; width: 100%; height: auto; cursor: pointer; }
+        .annotation-line { position: absolute; z-index: 2; height: 1px; border-radius: .5px; pointer-events: none; }
+        .annotation-line.good { height: 6px; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6' viewBox='0 0 8 6'%3E%3Cpath d='M0 3 Q2 0 4 3 T8 3' fill='none' stroke='%2311b66b' stroke-width='1'/%3E%3C/svg%3E") repeat-x left center; background-size: 8px 6px; }
+        .annotation-line.bad { background: rgba(239, 51, 64, .7); }
+        .annotation-label { position: absolute; z-index: 3; padding: 2px 7px; color: #fff; font-size: 10px; line-height: 15px; border-radius: 10px; pointer-events: none; }
+        .annotation-label.good { background: rgba(11, 172, 100, .7); }
+        .annotation-label.bad { background: rgba(239, 51, 64, .7); }
+        /* Use a responsive fractional width so the circle remains visible on
+           high-density tablets without becoming a thick ring on smaller ones. */
+        .wrong-word { position: absolute; z-index: 4; box-sizing: border-box; border: clamp(1px, 0.1vw, 1.5px) solid #ef3340; border-radius: 0; pointer-events: none; }
+        .composition-preview { position: fixed; z-index: 1000; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; color: #fff; background: rgba(0, 0, 0, .92); }
+        .preview-toolbar { position: absolute; z-index: 2; top: 0; right: 0; left: 0; display: flex; align-items: center; height: 50px; padding: 0 12px; box-sizing: border-box; background: rgba(0, 0, 0, .55); }
+        .preview-title { min-width: 0; font-size: 14px; text-align: left; flex: 1; }
+        .preview-control { width: 38px; height: 38px; margin-left: 6px; color: #fff; font-size: 22px; line-height: 38px; text-align: center; background: rgba(255, 255, 255, .14); border: 0; border-radius: 4px; }
+        .preview-scale { width: 52px; font-size: 12px; }
+        .preview-canvas { position: absolute; top: 50px; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; }
+        .preview-stage { position: relative; line-height: 0; background: #fff; transform-origin: center center; will-change: transform; }
+        .preview-image { display: block; width: 100%; height: 100%; }
+        .preview-page-button { position: absolute; z-index: 2; top: 50%; width: 42px; height: 52px; margin-top: -26px; color: #fff; font-size: 30px; line-height: 52px; text-align: center; background: rgba(0, 0, 0, .38); border: 0; border-radius: 4px; }
+        .preview-page-button.previous { left: 10px; }
+        .preview-page-button.next { right: 10px; }
+        .empty-text { padding: 50px 12px; color: #999; font-size: 14px; line-height: 22px; text-align: center; }
+        .unavailable { padding: 10px 12px; color: #8a96a8; font-size: 13px; line-height: 21px; background: #fff; border-top: 1px solid #e7ebf1; }
+        @media (max-width: 700px) {
+            .content { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+            .report-body { display: block; height: auto; }
+            .paper-pane, .report-pane { width: 100%; height: auto; overflow: visible; }
+            .paper-pane { margin-bottom: 10px; }
+        }
+    </style>
+</head>
+<body>
+<div class="content1" v-cloak>
+    <header class="clearfix">
+        <div tapmode onclick="vm.closeWin();" class="winTitle pull_left overflow">{{pageTitle}}</div>
+    </header>
+    <div class="content" @scroll="handleContentScroll">
+        <div class="empty-text" v-show="loading">作文加载中...</div>
+        <div class="empty-text" v-show="!loading && errorText" v-text="errorText"></div>
+        <div class="report-body" :class="{'without-paper': !compositionPages.length}" v-show="!loading && !errorText">
+            <div class="paper-pane" v-if="compositionPages.length">
+                <div id="paper" class="report-card paper-card">
+                    <div class="paper-toolbar">
+                        <div class="paper-toolbar-title" v-text="paperTitle"></div>
+                        <button type="button" class="paper-view-original" tapmode @click.stop="openOriginalImage(0)">放大查看</button>
+                    </div>
+                    <div v-for="(page, pageIndex) in compositionPages" :key="page.url || pageIndex">
+                        <div class="paper-page" :style="paperStyle(page)">
+                            <img class="paper-image" :src="page.url" alt="作文原图" @click.stop="openOriginalImage(pageIndex)" @load="onImageLoad(page, $event)" @error="onImageError(page)">
+                            <div class="empty-text" v-if="page.loadError">作文图片加载失败</div>
+                            <span class="annotation-line" v-for="(mark, markIndex) in page.marks" :key="'line-' + pageIndex + '-' + markIndex" :class="mark.type" :style="markLineStyle(mark, page)"></span>
+                            <span class="annotation-label" v-for="(mark, labelIndex) in page.marks" v-show="mark.label" :key="'label-' + pageIndex + '-' + labelIndex" :class="mark.type" :style="markLabelStyle(mark, page)" v-text="mark.label"></span>
+                            <span class="wrong-word" v-for="(wrong, wrongIndex) in page.wrongWords" :key="'wrong-' + pageIndex + '-' + wrongIndex" :style="wrongWordStyle(wrong, page)"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-pane" @scroll="handleContentScroll">
+                <div class="section-nav" v-if="hasReport">
+                <div class="nav-item" :class="{active: activeSection == 'score'}" tapmode @click="scrollToSection('score')">总评</div>
+                <div class="nav-item" :class="{active: activeSection == 'highlight'}" tapmode @click="scrollToSection('highlight')">亮点</div>
+                <div class="nav-item" :class="{active: activeSection == 'suggestion'}" tapmode @click="scrollToSection('suggestion')">建议</div>
+                <div class="nav-item" v-if="hasThinkingSection" :class="{active: activeSection == 'thinking'}" tapmode @click="scrollToSection('thinking')">结构与思考</div>
+                <div class="nav-item" :class="{active: activeSection == 'polish'}" tapmode @click="scrollToSection('polish')">升格</div>
+               <div class="nav-item" :class="{active: activeSection == 'comment'}" tapmode @click="scrollToSection('comment')">批注</div>
+           </div>
+
+            <div id="score" class="report-card" v-if="scoreDetail">
+                <div class="score-head"><div class="card-title" v-text="scoreTitle"></div><div class="score-total">{{scoreDetail['总分']}}/{{scoreDetail['满分']}}分</div></div>
+                <div class="score-summary">得分：{{scoreDetail['总分']}}/{{scoreDetail['满分']}}分</div>
+                <div class="composition-meta" v-if="compositionRequirements || compositionTitle">
+                    <div class="composition-meta-row" v-if="compositionRequirements"><span class="composition-meta-label">作文要求：</span><span v-html="compositionRequirements"></span></div>
+                    <div class="composition-meta-row" v-if="compositionTitle"><span class="composition-meta-label">作文标题：</span><span v-text="compositionTitle"></span></div>
+                </div>
+                <!-- <div class="detail-row"><strong>切题情况：</strong>{{topicRelevance}}</div> -->
+                <div class="score-grid">
+                    <div class="score-cell"><div class="score-label">得分</div><div class="score-value">{{scoreDetail['总分']}}</div></div>
+                    <div class="score-cell"><div class="score-label">满分</div><div class="score-value">{{scoreDetail['满分']}}</div></div>
+                    <div class="score-cell"><div class="score-label">评级</div><div class="score-value level">{{scoreDetail['等第']}}</div></div>
+                </div>
+                <div v-for="group in scoreGroups" :key="group.title">
+                    <div class="card-subtitle" v-text="group.title"></div>
+                    <div class="detail-row" v-for="(item, index) in group.items" :key="group.title + '-' + index"><strong v-if="group.title === '通用评分'">{{item['得分']}}/{{item['总分']}}分 {{item['维度']}}（{{item['等级']}}）</strong><strong v-else>{{item['维度']}}（{{item['等级']}}）</strong>{{item['理由'] ? '：' : ''}}{{item['理由']}}</div>
+                </div>
+                <!-- <div class="card-subtitle" v-if="overallComment">综合评语</div>
+                <div class="detail-row" v-if="overallComment" v-text="overallComment"></div> -->
+            </div>
+
+            <div id="highlight" class="report-card" v-if="highlights.length">
+                <div class="card-title">亮点分析</div>
+                <div class="analysis-item" v-for="(item, index) in highlights" :key="'highlight-' + index"><span class="analysis-label">亮点：</span>{{item.reason}}<span class="sentence" v-if="item.origin_sentence">（原句：{{item.origin_sentence}}）</span></div>
+            </div>
+
+            <div id="suggestion" class="report-card" v-if="suggestions.length || wrongWordItems.length">
+                <div class="card-title">修改建议</div>
+                <div class="suggestion-item" v-for="(item, index) in suggestions" :key="'suggestion-' + index">
+                    <div class="suggestion-type" v-if="item.level1_type || item.level2_type">{{item.level1_type}}<span v-if="item.level1_type && item.level2_type"> / </span>{{item.level2_type}}：</div>
+                    <div class="text-line" v-text="item.reason"></div>
+                    <div class="text-line" v-if="item.origin_sentence"><strong>原句：</strong>{{item.origin_sentence}}</div>
+                    <div class="text-line" v-if="item.new_sentence"><strong>建议改为：</strong>{{item.new_sentence}}</div>
+                    <div class="text-line" v-if="item.merge_sentence"><strong>对比标注：</strong>{{formatMergeSentence(item.merge_sentence)}}</div>
+                </div>
+                <div class="card-subtitle" v-if="wrongWordItems.length">错别字</div>
+                <div class="detail-row" v-for="(item, index) in wrongWordItems" :key="'suggestion-word-' + index"><strong>修改：</strong>{{item.original}} → {{item.correct}}（位置：{{item.start}}-{{item.end}}）</div>
+            </div>
+
+           <div id="thinking" class="report-card thinking-card" v-if="hasThinkingSection">
+               <div class="card-title">结构与思考</div>
+                <template v-if="scoreItems.length">
+                    <div class="detail-row" v-for="(item, index) in scoreItems" :key="'score-item-' + index" style="margin-bottom:12px">
+                        <strong>{{item.level_type || item['等级']}}：{{item.item || item['维度']}}</strong>
+                        <span v-if="item.score || item['得分']">（{{item.score || item['得分']}}）</span>
+                        <span v-if="item.reason || item['理由']">：{{item.reason || item['理由']}}</span>
+                        <div v-if="item.evidence || item['证据']" style="margin-top:6px;padding:6px 10px;background:#f2f5f9;border-radius:4px;color:#61738e;font-size:12px;line-height:1.6">{{item.evidence || item['证据']}}</div>
+                    </div>
+                </template>
+                <template v-else>
+                <div class="card-subtitle" v-if="thinkingOutline">写作提纲</div>
+                <div class="detail-row" v-if="thinkingOutline" v-text="thinkingOutline"></div>
+                <div class="card-subtitle" v-if="thinkingParagraphs.length">段落点评</div>
+                <div class="detail-row" v-for="(item, index) in thinkingParagraphs" :key="'thinking-paragraph-' + index" v-text="thinkingItemText(item)"></div>
+                <div class="card-subtitle" v-if="thinkingQuestions.length">思考问题</div>
+                <div class="detail-row" v-for="(item, index) in thinkingQuestions" :key="'thinking-question-' + index" v-text="thinkingItemText(item)"></div>
+                </template>
+            </div>
+
+            <div id="polish" class="report-card" v-if="polish">
+                <div class="card-title">升格示例</div>
+                <div class="text-line" v-if="polishFirstParagraph"><strong>开头：</strong>{{polishFirstParagraph}}</div>
+                <div class="text-line" v-if="polishLastParagraph"><strong>结尾：</strong>{{polishLastParagraph}}</div>
+                <div class="text-line"><strong>润色标题：</strong>{{polish.title}}</div>
+                <div class="text-line"><strong>润色全文：</strong></div>
+                <div class="polish-content" v-text="polish.content"></div>
+                <div class="text-line" style="margin-top: 10px;"><strong>润色说明：</strong></div>
+                <div class="polish-content" v-text="polish.explain"></div>
+            </div>
+
+            <div id="comment" class="report-card" v-if="comments.length">
+                <div class="card-title" v-text="commentTitle"></div>
+                <div class="analysis-item" v-for="(item, index) in comments" :key="'comment-' + index"><span class="analysis-label">{{commentLabel(item)}}：</span>{{item.commit}}<span class="sentence" v-if="item.origin_sentence">（原文：{{item.origin_sentence}}）</span></div>
+                <div class="analysis-item" v-if="commentTotal"><span class="analysis-label">总评：</span>{{commentTotal}}</div>
+            </div>
+
+                <!-- <div class="unavailable" v-if="missingSections.length">当前无数据：{{missingSections.join('、')}}</div> -->
+            </div>
+        </div>
+    </div>
+
+    <div class="composition-preview" v-if="previewVisible">
+        <div class="preview-toolbar">
+            <div class="preview-title">批阅原图 {{previewPageIndex + 1}}/{{compositionPages.length}}</div>
+            <button type="button" class="preview-control" @click.stop="zoomPreview(-0.5)">−</button>
+            <button type="button" class="preview-control preview-scale" @click.stop="resetPreviewTransform">{{Math.round(previewScale * 100)}}%</button>
+            <button type="button" class="preview-control" @click.stop="zoomPreview(0.5)">+</button>
+            <button type="button" class="preview-control" @click.stop="closeOriginalImage">×</button>
+        </div>
+        <div class="preview-canvas" @wheel.prevent="handlePreviewWheel" @touchstart="handlePreviewTouchStart" @touchmove.prevent="handlePreviewTouchMove" @touchend="handlePreviewTouchEnd" @touchcancel="handlePreviewTouchEnd">
+            <div class="preview-stage" :style="previewStageStyle()" v-if="previewPage">
+                <img class="preview-image" :src="previewPage.url" alt="作文批阅原图">
+                <span class="annotation-line" v-for="(mark, markIndex) in previewPage.marks" :key="'preview-line-' + markIndex" :class="mark.type" :style="markLineStyle(mark, previewPage)"></span>
+                <span class="annotation-label" v-for="(mark, labelIndex) in previewPage.marks" v-show="mark.label" :key="'preview-label-' + labelIndex" :class="mark.type" :style="markLabelStyle(mark, previewPage)" v-text="mark.label"></span>
+                <span class="wrong-word" v-for="(wrong, wrongIndex) in previewPage.wrongWords" :key="'preview-wrong-' + wrongIndex" :style="wrongWordStyle(wrong, previewPage)"></span>
+            </div>
+            <button type="button" class="preview-page-button previous" v-if="previewPageIndex > 0" @click.stop="changePreviewPage(-1)">‹</button>
+            <button type="button" class="preview-page-button next" v-if="previewPageIndex < compositionPages.length - 1" @click.stop="changePreviewPage(1)">›</button>
+        </div>
+    </div>
+</div>
+</body>
+<script type="text/javascript" src="../../../../script/api.js"></script>
+<script type="text/javascript" src="../../../../script/12XueApi_SDK.js"></script>
+<script type="text/javascript" src="../../../../script/12XueApi_Router.js"></script>
+<script type="text/javascript" src="../../../../script/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="../../../../script/vue.js"></script>
+<script type="text/javascript">
+    var apiObj = new GridOpenApi(UrlDomain, source, version);
+    apiObj.SetAuthToken($api.getStorage('token'));
+    var vm;
+
+    apiready = function () {
+        vue();
+        vm.init();
+        api.addEventListener({name: 'keyback'}, function () {
+            if (vm.previewVisible) { vm.closeOriginalImage(); }
+            else { vm.closeWin(); }
+        });
+    };
+
+    function vue() {
+        vm = new Vue({
+            el: '.content1',
+            data: {
+                pageTitle: 'AI作文批阅', realname: '', studentWorkLabel: '的作文', paperTitle: '原文批阅', scoreTitle: '作文总评',
+                statusText: '', loading: true, errorText: '', hasReport: false,
+                activeSection: '', pendingSection: '',
+                resourceId: '', currentClassId: '', currentClassName: '', currentUid: '', preferredClassId: '', preferredUid: '',
+                classList: [], studentList: [], requestVersion: 0,
+                compositionPages: [], compositionRequirements: '', compositionTitle: '', scoreDetail: null, scoreGroups: [], topicRelevance: '', highlights: [], suggestions: [],
+                scoreItems: [], scoreSummary: '', thinkingOutline: '', thinkingParagraphs: [], thinkingQuestions: [], overallComment: '', polish: null, polishFirstParagraph: '', polishLastParagraph: '', comments: [], commentTitle: '原文批注', commentTotal: '', recognizedText: '',
+                wrongWordItems: [], missingSections: [], isSmartWorkDebug: false,
+                previewVisible: false, previewPageIndex: 0, previewPage: null, previewScale: 1, previewX: 0, previewY: 0,
+                previewGesture: {mode: '', lastX: 0, lastY: 0, startDistance: 0, startScale: 1}
+            },
+            methods: {
+                init: function () {
+                    var header = document.querySelector('header');
+                    api.setStatusBarStyle({style: 'light'});
+                    $('.content').css({height: (api.winHeight - $api.offset(header).h) + 'px'});
+                    var pageParam = api.pageParam || {};
+                    this.resourceId = pageParam.resource_id || pageParam.resourceId || pageParam.source_id || pageParam.sourceId || '';
+                    this.currentClassId = pageParam.classid || pageParam.classId || pageParam.class_id || '';
+                    this.currentUid = pageParam.uid || $api.getStorage('uid') || '';
+                    this.realname = pageParam.realname || '我';
+                    this.debugSmartWork('student detail pageParam', pageParam);
+                    if (pageParam.scanData && Number(pageParam.scanData.ret) === 0) {
+                        this.loading = false;
+                        this.handleStudentComposition(pageParam.scanData);
+                    } else {
+                        this.getStudentAiCorrect();
+                    }
+                },
+                getStudentAiCorrect: function () {
+                    var token = $api.getStorage('token');
+                    if (!token) {
+                        this.debugSmartWork('student detail missing token', {});
+                        this.loading = false;
+                        this.errorText = '缺少登录token，请登录后重试';
+                        return;
+                    }
+                    if (!this.resourceId || !this.currentClassId || !this.currentUid) {
+                        this.loading = false;
+                        this.errorText = '缺少作文请求参数';
+                        return;
+                    }
+                    apiObj.SetAuthToken(token);
+                    var requestVersion = ++this.requestVersion;
+                    var params = {values: {resource_id: this.resourceId, classid: this.currentClassId, uid: this.currentUid}};
+                    this.loading = true;
+                    this.errorText = '';
+                    this.resetReport();
+                    this.debugSmartWork('student detail request', {url: UrlRouter.GetCorrectAiList, params: params});
+                    apiObj.Get(UrlRouter.GetCorrectAiList, params, function (ret, err) {
+                        if (requestVersion !== vm.requestVersion) { return; }
+                        vm.debugSmartWork('student detail response', {
+                            ret: ret,
+                            err: err
+                        });
+                        try {
+                            if (ret && Number(ret.ret) === 0) {
+                                vm.handleStudentComposition(ret);
+                            } else {
+                                vm.errorText = (ret && ret.msg) || (err && err.msg) || '作文加载失败';
+                            }
+                        } catch (e) {
+                            vm.debugSmartWork('student detail parse error', {
+                                message: e.message,
+                                stack: e.stack
+                            });
+                            vm.errorText = '作文数据解析失败';
+                        }
+                        vm.loading = false;
+                    });
+                },
+                resetReport: function () {
+                    this.hasReport = false;
+                    this.activeSection = '';
+                    this.compositionPages = [];
+                    this.compositionTitle = '';
+                    this.compositionRequirements = '';
+                    this.scoreDetail = null;
+                    this.scoreGroups = [];
+                    this.topicRelevance = '';
+                    this.highlights = [];
+                    this.suggestions = [];
+                    this.scoreItems = [];
+                    this.scoreSummary = '';
+                    this.thinkingOutline = '';
+                    this.thinkingParagraphs = [];
+                    this.thinkingQuestions = [];
+                    this.overallComment = '';
+                    this.polish = null;
+                    this.comments = [];
+                    this.commentTotal = '';
+                    this.recognizedText = '';
+                    this.wrongWordItems = [];
+                    this.missingSections = [];
+                },
+                handleStudentComposition: function (ret) {
+                    var data = this.getStudentCompositionData(typeof ret.data != 'undefined' ? ret.data : ret);
+                    this.debugSmartWork('student detail selected data', {
+                        keys: data && typeof data === 'object' ? Object.keys(data) : [],
+                        uid: data.uid,
+                        ai_correct_status_text: data.ai_correct_status_text
+                    });
+                    if (this.hasAnswerCardReportFields(data)) {
+                        this.handleAnswerCardCorrectResult(data);
+                        return;
+                    }
+                    if (!this.hasCompositionReportFields(data)) {
+                        this.statusText = data.ai_correct_status_text || '暂无批阅详情';
+                        this.clearCompositionReport();
+                        this.errorText = '暂无作文批阅数据';
+                        return;
+                    }
+                    var ocrText = this.parseJsonValue(data.ocr_text) || {};
+                    var pigai = this.parseJsonValue(data.pigai) || {};
+                    var pangpi = this.parseJsonValue(data.pangpi) || {};
+                    var wrongWords = this.parseJsonValue(data.wrong_words) || {};
+                    var scoreDetail = this.parseJsonValue(pigai.score_detail) || null;
+                    var imageList = this.parseJsonValue(ocrText.img_list) || [];
+                    var commitItems = this.parseJsonValue(pangpi.commit_items) || [];
+                    var highlightItems = this.normalizeHighlightItems(pigai.highlight_items, pigai.highlights);
+                    var suggestionItems = this.normalizeSuggestionItems(pigai.suggestion_items, pigai.suggestions);
+                    var thinkingOutline = this.normalizeOutlineValue(typeof pigai.outline != 'undefined' ? pigai.outline : pigai.outlines);
+                    var thinkingParagraphs = this.normalizeThinkingItems(pigai.paragraphs);
+                    var thinkingQuestions = this.normalizeThinkingItems(typeof pigai.questions != 'undefined' ? pigai.questions : pigai.qusetions);
+                    this.pageTitle = 'AI作文批阅';
+                    this.studentWorkLabel = '的作文';
+                    this.paperTitle = '原文批阅';
+                    this.scoreTitle = '作文总评';
+                    this.statusText = ret.ai_correct_status_text || data.ai_correct_status_text || this.statusText || '批阅完成';
+                    var req = String(pigai.requirements || '')
+                        .replace(/[“”]/g, '"')
+                        .replace(/http:\/\/vod-qiniu\.12xue\.com\//gi, 'https://vod-qiniu.12xue.com/');
+                    if (req && req.indexOf('<') === -1 && /^https?:\/\//i.test(req)) {
+                        req = '<img src="' + req + '">';
+                    }
+                   this.compositionRequirements = req;
+                   this.compositionTitle = pigai.title;
+                    this.scoreDetail = scoreDetail;
+                    this.topicRelevance = pigai.topic_relevance || '';
+                    this.overallComment = pigai.comment || '';
+                    this.highlights = highlightItems;
+                    this.suggestions = suggestionItems;
+                    this.scoreItems = scoreDetail ? this.toArray(scoreDetail.score_items) : [];
+                    this.scoreSummary = scoreDetail ? (scoreDetail['评语概要（教师参考）'] || '') : '';
+                    this.thinkingOutline = thinkingOutline;
+                    this.thinkingParagraphs = thinkingParagraphs;
+                    this.thinkingQuestions = thinkingQuestions;
+                    this.scoreGroups = this.buildScoreGroups(scoreDetail);
+                    this.polishFirstParagraph = this.trimText(pigai.first_p);
+                    this.polishLastParagraph = this.trimText(pigai.last_p);
+                    this.polish = data.runse || (this.polishFirstParagraph || this.polishLastParagraph ? {} : null);
+                    this.comments = this.toArray(commitItems);
+                    this.commentTitle = '原文批注';
+                    this.commentTotal = pangpi.commit_total || '';
+                    this.recognizedText = data.content || data.correct_words || this.buildOcrText(imageList);
+                    this.wrongWordItems = this.buildWrongWordItems(wrongWords);
+                    this.compositionPages = this.buildPages(imageList, commitItems, wrongWords);
+                    this.missingSections = [];
+                    if (!data.materials_push) { this.missingSections.push('推荐素材'); }
+                    if (!data.note) { this.missingSections.push('教师附加备注'); }
+                    this.hasReport = !!(this.compositionPages.length || this.scoreDetail || this.highlights.length
+                        || this.suggestions.length || this.hasThinkingSection || this.polish || this.comments.length
+                        || this.recognizedText || this.wrongWordItems.length);
+                    this.activeSection = this.availableSectionIds()[0] || '';
+                    this.errorText = this.hasReport ? '' : '暂无作文批阅数据';
+                    this.debugSmartWork('student detail parsed summary', {
+                        hasScoreDetail: !!this.scoreDetail,
+                        compositionPageCount: this.compositionPages.length,
+                        highlightCount: this.highlights.length,
+                        suggestionCount: this.suggestions.length,
+                        thinkingOutline: this.thinkingOutline,
+                        thinkingParagraphCount: this.thinkingParagraphs.length,
+                        thinkingQuestionCount: this.thinkingQuestions.length,
+                        commentCount: this.comments.length,
+                        wrongWordCount: this.wrongWordItems.length,
+                        missingSections: this.missingSections
+                    });
+                },
+                hasCompositionReportFields: function (data) {
+                    return !!(data && (data.ocr_text || data.pigai || data.pangpi || data.wrong_words
+                        || data.content || data.correct_words || data.runse || data.materials_push || data.note));
+                },
+                hasAnswerCardReportFields: function (data) {
+                    var result = data ? this.parseJsonValue(data.correct_result) : null;
+                    return !!(result && this.toArray(result.questions).length);
+                },
+                clearCompositionReport: function () {
+                    this.scoreDetail = null;
+                    this.topicRelevance = '';
+                    this.overallComment = '';
+                    this.highlights = [];
+                    this.suggestions = [];
+                    this.scoreItems = [];
+                    this.scoreSummary = '';
+                    this.thinkingOutline = '';
+                    this.thinkingParagraphs = [];
+                    this.thinkingQuestions = [];
+                    this.scoreGroups = [];
+                    this.polish = null;
+                    this.comments = [];
+                    this.commentTitle = '原文批注';
+                    this.commentTotal = '';
+                    this.recognizedText = '';
+                    this.wrongWordItems = [];
+                    this.compositionPages = [];
+                    this.compositionRequirements = '';
+                    this.compositionTitle = '';
+                    this.missingSections = [];
+                    this.hasReport = false;
+                },
+                handleAnswerCardCorrectResult: function (data) {
+                    var result = this.parseJsonValue(data.correct_result) || {};
+                    var questions = this.toArray(result.questions);
+                    var questionItems = this.buildAnswerCardQuestionItems(questions);
+                    var summary = this.buildAnswerCardSummary(data, result, questionItems);
+                    this.pageTitle = 'AI作业批阅';
+                    this.studentWorkLabel = '的作业';
+                    this.paperTitle = '学生原卷';
+                    this.scoreTitle = '作业总评';
+                    this.statusText = data.ai_correct_status_text || '批阅完成';
+                    this.scoreDetail = {
+                        '总分': summary.score,
+                        '满分': summary.total,
+                        '等第': summary.level
+                    };
+                    this.topicRelevance = summary.rateText;
+                    this.overallComment = summary.comment;
+                    this.highlights = [];
+                    this.suggestions = [];
+                    this.scoreItems = [];
+                    this.scoreSummary = '';
+                    this.thinkingOutline = '';
+                    this.thinkingParagraphs = [];
+                    this.thinkingQuestions = [];
+                    this.scoreGroups = questionItems.length ? [{
+                        title: '题目得分',
+                        items: questionItems
+                    }] : [];
+                    this.polish = null;
+                    this.comments = this.buildQuestionComments(questionItems);
+                    this.commentTitle = '题目批阅';
+                    this.commentTotal = summary.totalText;
+                    this.recognizedText = '';
+                    this.wrongWordItems = [];
+                    this.compositionPages = this.buildAnswerCardPages(data, questions, questionItems);
+                    this.missingSections = [];
+                    this.hasReport = !!(this.compositionPages.length || this.scoreDetail || this.scoreGroups.length || this.comments.length);
+                    this.activeSection = this.availableSectionIds()[0] || '';
+                    this.errorText = this.hasReport ? '' : '暂无作文批阅数据';
+                    this.debugSmartWork('student detail parsed answer card summary', {
+                        questionCount: questionItems.length,
+                        compositionPageCount: this.compositionPages.length,
+                        score: summary.score,
+                        total: summary.total,
+                        rateText: summary.rateText
+                    });
+                },
+                buildAnswerCardQuestionItems: function (questions) {
+                    var items = [];
+                    for (var i = 0; i < questions.length; i++) {
+                        var question = questions[i] || {};
+                        var reviewItems = this.collectAnswerCardReviewItems(question);
+                        if (!reviewItems.length) {
+                            reviewItems = [this.buildQuestionFallbackReview(question, i)];
+                        }
+                        for (var r = 0; r < reviewItems.length; r++) {
+                            var review = reviewItems[r] || {};
+                            var no = review.question_no || question.sort || (i + 1);
+                            var score = this.getNumberValue(review.question_get_score);
+                            var total = this.getNumberValue(review.question_score);
+                            var info = this.parseJsonValue(question.info) || {};
+                            if (total === null) { total = this.getNumberValue(info.score); }
+                            if (score === null && review.question_result === 'correct' && total !== null) { score = total; }
+                            if (score === null) { score = 0; }
+                            if (total === null) { total = 0; }
+                            var resultText = this.getQuestionResultText(review.question_result, review.question_status);
+                            var answerText = this.buildAnswerText(review, question, info);
+                            var comment = review.review_comment || question.answer_card_info || '';
+                            var reason = (score || total ? this.formatScoreValue(score) + '/' + this.formatScoreValue(total) + '分' : '暂无分数');
+                            if (answerText) { reason += '，' + answerText; }
+                            if (comment) { reason += '，' + comment; }
+                            items.push({
+                                '维度': '第' + no + '题',
+                                '等级': resultText,
+                                '理由': reason,
+                                '得分': score,
+                                '总分': total,
+                                questionNo: String(no),
+                                result: review.question_result || '',
+                                status: review.question_status || '',
+                                studentAnswer: review.student_answer || '',
+                                correctAnswer: review.correct_answer || info.da || this.extractCorrectAnswer(question.da),
+                                reviewComment: comment,
+                                imgIndex: this.getNumberValue(review.img_index),
+                                bboxPixel: review.question_bbox_pixel || review.handwriting_bbox_pixel || null
+                            });
+                        }
+                    }
+                    items.sort(function (a, b) { return Number(a.questionNo) - Number(b.questionNo); });
+                    return items;
+                },
+                collectAnswerCardReviewItems: function (question) {
+                    var result = [];
+                    var review = this.parseJsonValue(question.answer_card_review) || {};
+                    review = this.parseJsonValue(review.review) || review;
+                    var groups = this.toArray(review.questions);
+                    for (var i = 0; i < groups.length; i++) {
+                        var data = this.toArray(groups[i].data);
+                        for (var d = 0; d < data.length; d++) {
+                            result.push(data[d]);
+                        }
+                    }
+                    return result;
+                },
+                buildQuestionFallbackReview: function (question, index) {
+                    return {
+                        question_no: question.sort || (index + 1),
+                        question_result: question.answer_card_status == 1 ? 'reviewed' : '',
+                        question_status: question.answer_card_status == 1 ? 'answered' : '',
+                        review_comment: question.answer_card_info || ''
+                    };
+                },
+                buildAnswerCardSummary: function (data, result, questionItems) {
+                    var score = 0;
+                    var total = 0;
+                    var correctCount = 0;
+                    for (var i = 0; i < questionItems.length; i++) {
+                        score += Number(questionItems[i]['得分']) || 0;
+                        total += Number(questionItems[i]['总分']) || 0;
+                        if (questionItems[i].result === 'correct') { correctCount++; }
+                    }
+                    if (!total && questionItems.length) {
+                        total = questionItems.length;
+                        score = correctCount;
+                    }
+                    var rate = this.getNumberValue(result.total_correct_rate);
+                    if (rate === null && total) { rate = Math.round(score / total * 1000) / 10; }
+                    var rateText = rate !== null ? '正确率：' + this.formatScoreValue(rate) + '%' : '';
+                    if (data.answer_count || questionItems.length) {
+                        rateText += (rateText ? '，' : '') + '已批阅：' + (data.answer_count || questionItems.length) + '题';
+                    }
+                    return {
+                        score: this.formatScoreValue(score),
+                        total: this.formatScoreValue(total),
+                        level: result.correct_level || data.correct_level || '-',
+                        comment: result.correct_comment || '',
+                        rateText: rateText,
+                        totalText: result.correct_comment || (rateText ? rateText : '')
+                    };
+                },
+                buildQuestionComments: function (questionItems) {
+                    var comments = [];
+                    for (var i = 0; i < questionItems.length; i++) {
+                        var item = questionItems[i];
+                        var text = item['维度'] + '：' + item['得分'] + '/' + item['总分'] + '分';
+                        if (item.studentAnswer) { text += '，学生答案：' + item.studentAnswer; }
+                        if (item.correctAnswer) { text += '，正确答案：' + item.correctAnswer; }
+                        if (item.reviewComment) { text += '，' + item.reviewComment; }
+                        comments.push({
+                            good_or_bad: item.result === 'correct' ? 'good' : 'bad',
+                            label: item.result === 'correct' ? '正确' : '需关注',
+                            commit: text,
+                            origin_sentence: ''
+                        });
+                    }
+                    return comments;
+                },
+                buildAnswerCardPages: function (data, questions, questionItems) {
+                    var urls = this.toArray(data.student_imgs);
+                    var pages = [];
+                    var urlMap = {};
+                    for (var i = 0; i < urls.length; i++) {
+                        if (urls[i]) {
+                            urlMap[urls[i]] = pages.length;
+                            pages.push({url: urls[i], width: 1, height: 1, marks: [], wrongWords: [], loadError: false});
+                        }
+                    }
+                    for (var q = 0; q < questions.length; q++) {
+                        var mappings = this.toArray(questions[q].question_position_mappings);
+                        for (var m = 0; m < mappings.length; m++) {
+                            var mapping = mappings[m] || {};
+                            var url = mapping.source_image || '';
+                            if (url && typeof urlMap[url] == 'undefined') {
+                                urlMap[url] = pages.length;
+                                pages.push({url: url, width: 1, height: 1, marks: [], wrongWords: [], loadError: false});
+                            }
+                            var pageIndex = typeof urlMap[url] != 'undefined' ? urlMap[url] : Number(mapping.image_index);
+                            if (pages[pageIndex] && mapping.source_size) {
+                                pages[pageIndex].width = Number(mapping.source_size.width) || pages[pageIndex].width;
+                                pages[pageIndex].height = Number(mapping.source_size.height) || pages[pageIndex].height;
+                            }
+                        }
+                    }
+                    for (var itemIndex = 0; itemIndex < questionItems.length; itemIndex++) {
+                        this.addAnswerCardMark(pages, questionItems[itemIndex]);
+                    }
+                    return pages;
+                },
+                addAnswerCardMark: function (pages, item) {
+                    var bbox = item.bboxPixel;
+                    var pageIndex = item.imgIndex;
+                    if (pageIndex === null || typeof pageIndex == 'undefined') { pageIndex = 0; }
+                    if (!bbox || bbox.length < 4 || !pages[pageIndex]) { return; }
+                    pages[pageIndex].marks.push({
+                        x: Number(bbox[0]) || 0,
+                        y: Number(bbox[1]) || 0,
+                        right: Number(bbox[2]) || 0,
+                        height: Math.max(1, (Number(bbox[3]) || 0) - (Number(bbox[1]) || 0)),
+                        type: item.result === 'correct' ? 'good' : 'bad',
+                        label: item['维度']
+                    });
+                },
+                buildAnswerText: function (review, question, info) {
+                    var parts = [];
+                    var studentAnswer = review.student_answer || '';
+                    var correctAnswer = review.correct_answer || info.da || this.extractCorrectAnswer(question.da);
+                    if (studentAnswer) { parts.push('学生答案：' + studentAnswer); }
+                    if (correctAnswer) { parts.push('正确答案：' + correctAnswer); }
+                    return parts.join('，');
+                },
+                extractCorrectAnswer: function (value) {
+                    if (!value) { return ''; }
+                    return String(value).replace(/^该题正确答案[:：]?/, '').replace(/[。\.]\s*$/, '');
+                },
+                getQuestionResultText: function (result, status) {
+                    if (result === 'correct') { return '正确'; }
+                    if (result === 'wrong' || result === 'incorrect') { return '错误'; }
+                    if (result === 'part_correct' || result === 'partial_correct') { return '部分正确'; }
+                    if (status === 'unanswered') { return '未作答'; }
+                    if (status === 'answered') { return '已作答'; }
+                    return '已批阅';
+                },
+                getNumberValue: function (value) {
+                    if (value === '' || value === null || typeof value == 'undefined') { return null; }
+                    var number = Number(value);
+                    return isNaN(number) ? null : number;
+                },
+                formatScoreValue: function (value) {
+                    var number = Number(value);
+                    if (isNaN(number)) { return value || 0; }
+                    return Math.round(number * 10) / 10;
+                },
+                getStudentCompositionData: function (value) {
+                    var data = this.parseJsonValue(value);
+                    data = this.unwrapStudentCompositionData(data);
+                    var list;
+                    if (this.isArray(data)) {
+                        list = data;
+                    } else if (data && this.isArray(data.data)) {
+                        list = data.data;
+                    } else if (data && this.isArray(data.list)) {
+                        list = data.list;
+                    } else if (data && this.isArray(data.rows)) {
+                        list = data.rows;
+                    }
+                    if (list && list.length) {
+                        var uid = String(this.currentUid || (api.pageParam && api.pageParam.uid) || '');
+                        for (var i = 0; i < list.length; i++) {
+                            if (String(list[i].uid || '') == uid) {
+                                return this.parseJsonValue(list[i]) || {};
+                            }
+                        }
+                        return this.parseJsonValue(list[0]) || {};
+                    }
+                    return data || {};
+                },
+                unwrapStudentCompositionData: function (data) {
+                    var parsed = this.parseJsonValue(data);
+                    for (var i = 0; i < 3; i++) {
+                        if (parsed && !this.isArray(parsed) && typeof parsed === 'object') {
+                            if (parsed.ocr_text || parsed.pigai || parsed.pangpi || parsed.wrong_words || parsed.ai_correct_status_text) {
+                                return parsed;
+                            }
+                            if (parsed.correct_result && this.toArray((this.parseJsonValue(parsed.correct_result) || {}).questions).length) {
+                                return parsed;
+                            }
+                            if (typeof parsed.data != 'undefined') {
+                                parsed = this.parseJsonValue(parsed.data);
+                                continue;
+                            }
+                            if (typeof parsed.info != 'undefined') {
+                                parsed = this.parseJsonValue(parsed.info);
+                                continue;
+                            }
+                        }
+                        break;
+                    }
+                    return parsed;
+                },
+                buildPages: function (imageList, commitItems, wrongWords) {
+                    var pages = [];
+                    imageList = this.toArray(imageList);
+                    var pageTextLengths = [];
+                    for (var p = 0; p < imageList.length; p++) {
+                        var pageData = this.parseJsonValue(imageList[p]) || {};
+                        // 批注 position 按 OCR 字符位置计算，不包含前端拼接的换行符。
+                        pageTextLengths[p] = pageData.url ? this.buildOcrText([pageData], '').length : 0;
+                    }
+                    for (var i = 0; i < imageList.length; i++) {
+                        var imageData = this.parseJsonValue(imageList[i]) || {};
+                        var page = {url: imageData.url || '', width: Number(imageData.width) || 1, height: Number(imageData.height) || 1, marks: [], wrongWords: [], loadError: false};
+                        for (var c = 0; c < commitItems.length; c++) {
+                            if (this.getOcrPageIndexByPosition(commitItems[c].position, pageTextLengths) !== i) { continue; }
+                            var segments = [];
+                            this.collectLineSegments(commitItems[c].line, segments);
+                            for (var s = 0; s < segments.length; s++) {
+                                var segment = segments[s];
+                                page.marks.push({
+                                    x: Number(segment[0]) || 0, y: Number(segment[1]) || 0, height: Number(segment[2]) || 0,
+                                    right: Number(segment[3]) || 0, type: commitItems[c].good_or_bad == 'good' ? 'good' : 'bad',
+                                    label: s === 0 ? (commitItems[c].good_or_bad == 'good' ? '亮点' : '建议') : ''
+                                });
+                            }
+                        }
+                        var wrongKeys = wrongWords && typeof wrongWords === 'object' ? Object.keys(wrongWords) : [];
+                        for (var w = 0; w < wrongKeys.length; w++) {
+                            var wrong = wrongWords[wrongKeys[w]];
+                            var box = wrong && wrong[5];
+                            if (box && box.length >= 5 && Number(box[0]) === i) {
+                                page.wrongWords.push({x: Number(box[1]) || 0, y: Number(box[2]) || 0, width: Number(box[3]) || 0, height: Number(box[4]) || 0});
+                            }
+                        }
+                        if (page.url) { pages.push(page); }
+                    }
+                    return pages;
+                },
+                collectLineSegments: function (value, result) {
+                    if (!value || Object.prototype.toString.call(value) !== '[object Array]') { return; }
+                    if (value.length >= 6 && typeof value[0] === 'number') { result.push(value); return; }
+                    for (var i = 0; i < value.length; i++) { this.collectLineSegments(value[i], result); }
+                },
+                buildScoreGroups: function (scoreDetail) {
+                    if (!scoreDetail) { return []; }
+                    var groups = [];
+                    var names = ['通用评分', '基础等级评分', '发展等级评分'];
+                    for (var i = 0; i < names.length; i++) {
+                        var items = this.toArray(scoreDetail[names[i]]);
+                        if (items.length) { groups.push({title: names[i], items: items}); }
+                    }
+                    return groups;
+                },
+                buildWrongWordItems: function (wrongWords) {
+                    var result = [];
+                    var keys = wrongWords && typeof wrongWords === 'object' ? Object.keys(wrongWords) : [];
+                    keys.sort(function (a, b) { return Number(a) - Number(b); });
+                    for (var i = 0; i < keys.length; i++) {
+                        var item = wrongWords[keys[i]];
+                        if (item && item.length >= 5) {
+                            var previous = result.length ? result[result.length - 1] : null;
+                            if (previous && Number(previous.end) === Number(item[1])) {
+                                previous.end = item[2];
+                                previous.original += item[3];
+                                previous.correct += item[4];
+                            } else {
+                                result.push({start: item[1], end: item[2], original: item[3], correct: item[4]});
+                            }
+                        }
+                    }
+                    return result;
+                },
+                buildOcrText: function (imageList, lineSeparator) {
+                    var lines = [];
+                    lineSeparator = lineSeparator === undefined ? '\n' : lineSeparator;
+                    imageList = this.toArray(imageList);
+                    for (var i = 0; i < imageList.length; i++) {
+                        var columns = this.toArray(imageList[i].columns);
+                        for (var c = 0; c < columns.length; c++) {
+                            var columnLines = this.toArray(columns[c].column);
+                            for (var l = 0; l < columnLines.length; l++) {
+                                var text = '';
+                                for (var n = 0; n < columnLines[l].length; n++) { text += columnLines[l][n][0]; }
+                                lines.push(text);
+                            }
+                        }
+                    }
+                    return lines.join(lineSeparator);
+                },
+                getOcrPageIndexByPosition: function (position, pageTextLengths) {
+                    var value = Number(position);
+                    if (isNaN(value) || value < 0) { return -1; }
+                    var offset = 0;
+                    for (var i = 0; i < pageTextLengths.length; i++) {
+                        var length = Number(pageTextLengths[i]) || 0;
+                        if (length > 0 && value >= offset && value < offset + length) { return i; }
+                        offset += length;
+                    }
+                    return -1;
+                },
+                parseJsonValue: function (value) {
+                    var parsed = value;
+                    for (var i = 0; i < 3 && typeof parsed === 'string'; i++) { try { parsed = JSON.parse(parsed); } catch (e) { break; } }
+                    return parsed;
+                },
+                normalizeHighlightItems: function (primaryValue, fallbackValue) {
+                    return this.normalizeFeedbackItems(primaryValue, fallbackValue, 'highlight');
+                },
+                normalizeSuggestionItems: function (primaryValue, fallbackValue) {
+                    return this.normalizeFeedbackItems(primaryValue, fallbackValue, 'suggestion');
+                },
+                normalizeFeedbackItems: function (primaryValue, fallbackValue, type) {
+                    var primary = this.normalizeFeedbackValue(primaryValue, type);
+                    if (primary.length) { return primary; }
+                    return this.normalizeFeedbackValue(fallbackValue, type);
+                },
+                normalizeFeedbackValue: function (value, type) {
+                    var parsed = this.parseJsonValue(value);
+                    var list = this.toArray(parsed);
+                    if (list.length) { return list; }
+                    if (parsed && !this.isArray(parsed) && typeof parsed === 'object') { return [parsed]; }
+                    var text = typeof parsed === 'string' ? parsed : (typeof value === 'string' ? value : '');
+                    text = this.trimText(text);
+                    if (!text) { return []; }
+                    var lines = this.splitPlainTextItems(text);
+                    var result = [];
+                    for (var i = 0; i < lines.length; i++) {
+                        result.push(type === 'highlight'
+                            ? {reason: lines[i], origin_sentence: ''}
+                            : {level1_type: '', level2_type: '', reason: lines[i], origin_sentence: '', new_sentence: '', merge_sentence: ''});
+                    }
+                    return result;
+                },
+                splitPlainTextItems: function (text) {
+                    var normalized = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+                    var lines = normalized.split('\n');
+                    var result = [];
+                    for (var i = 0; i < lines.length; i++) {
+                        var line = this.trimText(lines[i]);
+                        if (line) { result.push(line); }
+                    }
+                    return result.length ? result : [this.trimText(text)];
+                },
+                normalizeTextValue: function (value) {
+                    var parsed = this.parseJsonValue(value);
+                    if (typeof parsed === 'string') { return this.trimText(parsed); }
+                    if (parsed && !this.isArray(parsed) && typeof parsed === 'object') {
+                        return this.trimText(parsed.text || parsed.content || parsed.reason || parsed.name || parsed.title || '');
+                    }
+                    return this.trimText(value);
+                },
+                normalizeOutlineValue: function (value) {
+                    var parsed = this.parseJsonValue(value);
+                    if (this.isArray(parsed)) {
+                        var parts = [];
+                        for (var i = 0; i < parsed.length; i++) {
+                            var line = this.thinkingItemText(parsed[i]);
+                            if (line) { parts.push(line); }
+                        }
+                        return parts.join('\n');
+                    }
+                    if (parsed && !this.isArray(parsed) && typeof parsed === 'object') {
+                        var lines = [];
+                        var title = this.trimText(parsed.title || parsed.name || parsed.label || '');
+                        var content = this.trimText(parsed.content || parsed.text || parsed.reason || parsed.comment || parsed.desc || parsed.description || parsed.outline || '');
+                        if (title && content) { lines.push(title + '：' + content); }
+                        else if (title || content) { lines.push(title || content); }
+                        var children = this.normalizeThinkingItems(parsed.items || parsed.list || parsed.children || parsed.data);
+                        for (var c = 0; c < children.length; c++) {
+                            var childText = this.thinkingItemText(children[c]);
+                            if (childText) { lines.push(childText); }
+                        }
+                        return lines.join('\n');
+                    }
+                    return this.normalizeTextValue(value);
+                },
+                normalizeThinkingItems: function (value) {
+                    var parsed = this.parseJsonValue(value);
+                    var list = this.toArray(parsed);
+                    if (list.length) { return list; }
+                    if (parsed && !this.isArray(parsed) && typeof parsed === 'object') { return [parsed]; }
+                    var text = this.normalizeTextValue(value);
+                    if (!text) { return []; }
+                    var lines = this.splitPlainTextItems(text);
+                    var result = [];
+                    for (var i = 0; i < lines.length; i++) {
+                        result.push({text: lines[i]});
+                    }
+                    return result;
+                },
+                thinkingItemText: function (item) {
+                    if (typeof item === 'string') { return this.trimText(item); }
+                    if (!item || typeof item !== 'object') { return ''; }
+                    var title = this.trimText(item.title || item.name || item.label || item.outline || '');
+                    var content = this.trimText(item.content || item.text || item.reason || item.comment || item.desc || item.description || item.question || '');
+                    if (title && content) { return title + '：' + content; }
+                    return title || content || this.trimText(JSON.stringify(item));
+                },
+                trimText: function (value) {
+                    return String(value || '').replace(/^\s+|\s+$/g, '');
+                },
+                isArray: function (value) {
+                    return Object.prototype.toString.call(value) === '[object Array]';
+                },
+                toArray: function (value) { return Object.prototype.toString.call(value) === '[object Array]' ? value : []; },
+                scoreItemDescription: function (item) {
+                    if (item['理由']) { return item['理由']; }
+                    if (item['得分'] !== undefined && item['总分'] !== undefined) { return item['得分'] + '/' + item['总分'] + '分'; }
+                    return '';
+                },
+                formatMergeSentence: function (value) { return (value || '').replace(/\{#([^#]*)#\}/g, '[$1]').replace(/\{@([^@]*)@\}/g, ' → $1'); },
+                availableSectionIds: function () {
+                    var sections = [];
+                    if (this.scoreDetail) { sections.push('score'); }
+                    if (this.highlights.length) { sections.push('highlight'); }
+                    if (this.suggestions.length) { sections.push('suggestion'); }
+                    if (this.hasThinkingSection) { sections.push('thinking'); }
+                    if (this.polish) { sections.push('polish'); }
+                   if (this.comments.length) { sections.push('comment'); }
+                   return sections;
+                },
+                scrollToSection: function (id) {
+                    if (this.availableSectionIds().indexOf(id) === -1) { return; }
+                    this.pendingSection = id;
+                    this.activeSection = id;
+                    this.$nextTick(function () {
+                        var target = document.getElementById(id);
+                        var content = document.documentElement.clientWidth <= 700 ? document.querySelector('.content') : document.querySelector('.report-pane');
+                        if (target && content) {
+                            content.scrollTop = Math.max(0, vm.elementTopInContent(target, content) - 62);
+                            vm.activeSection = id;
+                            vm.$nextTick(function () { vm.ensureActiveNavVisible(); });
+                        }
+                        setTimeout(function () {
+                            if (vm.pendingSection === id) { vm.pendingSection = ''; }
+                        }, 100);
+                    });
+                },
+                handleContentScroll: function (event) {
+                    var content = event && event.target ? event.target : document.querySelector('.report-pane');
+                    if (!content) { return; }
+                    if (this.pendingSection) {
+                        this.activeSection = this.pendingSection;
+                        return;
+                    }
+                    var sectionIds = this.availableSectionIds();
+                    var current = sectionIds.length ? sectionIds[0] : '';
+                    var checkTop = content.scrollTop + 62;
+                    for (var i = 0; i < sectionIds.length; i++) {
+                        var section = document.getElementById(sectionIds[i]);
+                        if (section && this.elementTopInContent(section, content) <= checkTop) { current = sectionIds[i]; }
+                    }
+                    if (current !== this.activeSection) {
+                        this.activeSection = current;
+                        this.$nextTick(function () { vm.ensureActiveNavVisible(); });
+                    }
+                },
+                ensureActiveNavVisible: function () {
+                    if (!this.activeSection) { return; }
+                    var nav = document.querySelector('.section-nav');
+                    var active = nav ? nav.querySelector('.nav-item.active') : null;
+                    if (!nav || !active) { return; }
+                    var left = active.offsetLeft;
+                    var right = left + active.offsetWidth;
+                    if (left < nav.scrollLeft) { nav.scrollLeft = left - 8; }
+                    else if (right > nav.scrollLeft + nav.clientWidth) { nav.scrollLeft = right - nav.clientWidth + 8; }
+                },
+                elementTopInContent: function (element, content) {
+                    var elementRect = element.getBoundingClientRect();
+                    var contentRect = content.getBoundingClientRect();
+                    return elementRect.top - contentRect.top + content.scrollTop;
+                },
+                paperStyle: function (page) {
+                    return page.width > 1 ? {maxWidth: page.width + 'px'} : {maxWidth: '100%'};
+                },
+                markLineStyle: function (mark, page) {
+                    var width = Math.max(10, mark.right - mark.x);
+                    return {left: (mark.x / page.width * 100) + '%', top: ((mark.y + mark.height + 2) / page.height * 100) + '%', width: (width / page.width * 100) + '%'};
+                },
+                markLabelStyle: function (mark, page) {
+                    return {
+                        left: ((mark.right + 4) / page.width * 100) + '%',
+                        top: (Math.max(0, mark.y - 14) / page.height * 100) + '%'
+                    };
+                },
+                wrongWordStyle: function (wrong, page) {
+                    return {left: (wrong.x / page.width * 100) + '%', top: (wrong.y / page.height * 100) + '%', width: (wrong.width / page.width * 100) + '%', height: (wrong.height / page.height * 100) + '%'};
+                },
+                onImageLoad: function (page, event) {
+                    page.loadError = false;
+                    var image = event && event.target ? event.target : null;
+                    if (image && image.naturalWidth && image.naturalHeight && (!page.width || page.width <= 1)) {
+                        page.width = image.naturalWidth;
+                        page.height = image.naturalHeight;
+                    }
+                },
+                openOriginalImage: function (pageIndex) {
+                    var index = Math.max(0, Math.min(Number(pageIndex) || 0, this.compositionPages.length - 1));
+                    if (!this.compositionPages[index] || !this.compositionPages[index].url) { return; }
+                    this.previewPageIndex = index;
+                    this.previewPage = this.compositionPages[index];
+                    this.resetPreviewTransform();
+                    this.previewVisible = true;
+                },
+                closeOriginalImage: function () {
+                    this.previewVisible = false;
+                    this.previewPage = null;
+                    this.resetPreviewTransform();
+                },
+                changePreviewPage: function (step) {
+                    var index = this.previewPageIndex + step;
+                    if (index < 0 || index >= this.compositionPages.length) { return; }
+                    this.previewPageIndex = index;
+                    this.previewPage = this.compositionPages[index];
+                    this.resetPreviewTransform();
+                },
+                resetPreviewTransform: function () {
+                    this.previewScale = 1;
+                    this.previewX = 0;
+                    this.previewY = 0;
+                    this.previewGesture.mode = '';
+                },
+                zoomPreview: function (change) {
+                    this.previewScale = Math.max(1, Math.min(4, this.previewScale + change));
+                    if (this.previewScale === 1) {
+                        this.previewX = 0;
+                        this.previewY = 0;
+                    }
+                },
+                previewStageStyle: function () {
+                    if (!this.previewPage) { return {}; }
+                    var pageWidth = Math.max(1, Number(this.previewPage.width) || 1);
+                    var pageHeight = Math.max(1, Number(this.previewPage.height) || 1);
+                    var availableWidth = Math.max(100, window.innerWidth - 32);
+                    var availableHeight = Math.max(100, window.innerHeight - 82);
+                    var fitScale = Math.min(availableWidth / pageWidth, availableHeight / pageHeight);
+                    return {
+                        width: (pageWidth * fitScale) + 'px',
+                        height: (pageHeight * fitScale) + 'px',
+                        transform: 'translate3d(' + this.previewX + 'px,' + this.previewY + 'px,0) scale(' + this.previewScale + ')'
+                    };
+                },
+                handlePreviewWheel: function (event) {
+                    this.zoomPreview(event.deltaY < 0 ? 0.25 : -0.25);
+                },
+                previewTouchDistance: function (touches) {
+                    var x = touches[0].clientX - touches[1].clientX;
+                    var y = touches[0].clientY - touches[1].clientY;
+                    return Math.sqrt(x * x + y * y);
+                },
+                handlePreviewTouchStart: function (event) {
+                    if (event.touches.length >= 2) {
+                        this.previewGesture.mode = 'pinch';
+                        this.previewGesture.startDistance = this.previewTouchDistance(event.touches);
+                        this.previewGesture.startScale = this.previewScale;
+                    } else if (event.touches.length === 1) {
+                        this.previewGesture.mode = 'drag';
+                        this.previewGesture.lastX = event.touches[0].clientX;
+                        this.previewGesture.lastY = event.touches[0].clientY;
+                    }
+                },
+                handlePreviewTouchMove: function (event) {
+                    if (event.touches.length >= 2 && this.previewGesture.startDistance > 0) {
+                        var scale = this.previewGesture.startScale * this.previewTouchDistance(event.touches) / this.previewGesture.startDistance;
+                        this.previewScale = Math.max(1, Math.min(4, scale));
+                        if (this.previewScale === 1) { this.previewX = 0; this.previewY = 0; }
+                    } else if (event.touches.length === 1 && this.previewGesture.mode === 'drag' && this.previewScale > 1) {
+                        var touch = event.touches[0];
+                        this.previewX += touch.clientX - this.previewGesture.lastX;
+                        this.previewY += touch.clientY - this.previewGesture.lastY;
+                        this.previewGesture.lastX = touch.clientX;
+                        this.previewGesture.lastY = touch.clientY;
+                    }
+                },
+                handlePreviewTouchEnd: function (event) {
+                    if (event.touches && event.touches.length === 1) {
+                        this.previewGesture.mode = 'drag';
+                        this.previewGesture.lastX = event.touches[0].clientX;
+                        this.previewGesture.lastY = event.touches[0].clientY;
+                    } else {
+                        this.previewGesture.mode = '';
+                    }
+                },
+                onImageError: function (page) { page.loadError = true; this.debugSmartWork('student detail image load error', {url: page.url}); },
+                commentLabel: function (item) {
+                    if (item.label) { return item.label; }
+                    return item.good_or_bad == 'good' ? '亮点' : '建议';
+                },
+                debugSmartWork: function (label, data) {
+                    if (!this.isSmartWorkDebug) {
+                        return;
+                    }
+                    try {
+                        console.log('[smartwork-debug][student-detail] ' + label + ': ' + JSON.stringify(data));
+                    } catch (e) {
+                        console.log('[smartwork-debug][student-detail] ' + label + ': stringify failed');
+                        console.log(data);
+                    }
+                },
+                closeWin: function () { api.closeWin(); }
+            },
+            computed: {
+               hasThinkingSection: function () {
+                    return !!(this.scoreItems.length || this.thinkingOutline || this.thinkingParagraphs.length || this.thinkingQuestions.length);
+                }
+            }
+        });
+    }
+</script>
+</html>

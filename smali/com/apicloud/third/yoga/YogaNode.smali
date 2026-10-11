@@ -1,5 +1,9 @@
 .class public abstract Lcom/apicloud/third/yoga/YogaNode;
 .super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lcom/apicloud/third/yoga/YogaProps;
 
 
 # annotations
@@ -14,6 +18,7 @@
 .method public constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -54,6 +59,9 @@
 .method public abstract getBorder(Lcom/apicloud/third/yoga/YogaEdge;)F
 .end method
 
+.method public abstract getBoxSizing()Lcom/apicloud/third/yoga/YogaBoxSizing;
+.end method
+
 .method public abstract getChildAt(I)Lcom/apicloud/third/yoga/YogaNode;
 .end method
 
@@ -79,6 +87,9 @@
 .end method
 
 .method public abstract getFlexShrink()F
+.end method
+
+.method public abstract getGap(Lcom/apicloud/third/yoga/YogaGutter;)F
 .end method
 
 .method public abstract getHeight()Lcom/apicloud/third/yoga/YogaValue;
@@ -176,9 +187,6 @@
 .method public abstract markLayoutSeen()V
 .end method
 
-.method public abstract print()V
-.end method
-
 .method public abstract removeChildAt(I)Lcom/apicloud/third/yoga/YogaNode;
 .end method
 
@@ -194,6 +202,9 @@
 .method public abstract setAlignSelf(Lcom/apicloud/third/yoga/YogaAlign;)V
 .end method
 
+.method public abstract setAlwaysFormsContainingBlock(Z)V
+.end method
+
 .method public abstract setAspectRatio(F)V
 .end method
 
@@ -201,6 +212,9 @@
 .end method
 
 .method public abstract setBorder(Lcom/apicloud/third/yoga/YogaEdge;F)V
+.end method
+
+.method public abstract setBoxSizing(Lcom/apicloud/third/yoga/YogaBoxSizing;)V
 .end method
 
 .method public abstract setData(Ljava/lang/Object;)V
@@ -231,6 +245,12 @@
 .end method
 
 .method public abstract setFlexShrink(F)V
+.end method
+
+.method public abstract setGap(Lcom/apicloud/third/yoga/YogaGutter;F)V
+.end method
+
+.method public abstract setGapPercent(Lcom/apicloud/third/yoga/YogaGutter;F)V
 .end method
 
 .method public abstract setHeight(F)V
@@ -294,6 +314,9 @@
 .end method
 
 .method public abstract setPosition(Lcom/apicloud/third/yoga/YogaEdge;F)V
+.end method
+
+.method public abstract setPositionAuto(Lcom/apicloud/third/yoga/YogaEdge;)V
 .end method
 
 .method public abstract setPositionPercent(Lcom/apicloud/third/yoga/YogaEdge;F)V

@@ -6,7 +6,7 @@
 # static fields
 .field public static final UTF_8:Ljava/lang/String; = "utf-8"
 
-.field public static final VERSION:Ljava/lang/String; = "7.3.11"
+.field public static final VERSION:Ljava/lang/String; = "8.5.1"
 
 
 # direct methods

@@ -23,6 +23,7 @@ function Http() {
     //消息体信息获取方法(ret.body)，状态码获取方法((api.systemType=='ios'?ret.info.statusCode:ret.statusCode))
     Http.prototype.__returnAll = false;
 }
+
 /**
  * 简单的http post请求
  * @param {Object} requesturl    api接口的url
@@ -32,16 +33,16 @@ function Http() {
  */
 Http.prototype.Post = function (requesturl, postdata, callback, header) {
     //参数验证
-    if ('undefined' == typeof(postdata) || postdata == null) {
+    if ('undefined' == typeof (postdata) || postdata == null) {
         postdata = {};
     }
-    if ('undefined' == typeof(requesturl) || requesturl == null) {
+    if ('undefined' == typeof (requesturl) || requesturl == null) {
         requesturl = "";
     }
-    if ('undefined' == typeof(header) || header == null) {
+    if ('undefined' == typeof (header) || header == null) {
         header = {};
     }
-    if ('undefined' == typeof(callback) || callback == null) {
+    if ('undefined' == typeof (callback) || callback == null) {
         callback = null;
     }
     api.ajax({
@@ -71,22 +72,22 @@ Http.prototype.Post = function (requesturl, postdata, callback, header) {
  */
 Http.prototype.Put = function (requesturl, putdata, callback, header) {
     //参数验证
-    if ('undefined' == typeof(putdata) || putdata == null) {
+    if ('undefined' == typeof (putdata) || putdata == null) {
         putdata = {};
     }
-    if ('undefined' == typeof(requesturl) || requesturl == null) {
+    if ('undefined' == typeof (requesturl) || requesturl == null) {
         requesturl = "";
     }
-    if ('undefined' == typeof(header) || header == null) {
+    if ('undefined' == typeof (header) || header == null) {
         header = {};
     }
-    if ('undefined' == typeof(callback) || callback == null) {
+    if ('undefined' == typeof (callback) || callback == null) {
         callback = null;
     }
     api.ajax({
         url: requesturl,
         method: 'put',
-        encode:'false',
+        encode: 'false',
         data: putdata,
         headers: header,
         charset: this.__charset,
@@ -108,19 +109,19 @@ Http.prototype.Put = function (requesturl, putdata, callback, header) {
  * @param {Object} header
  */
 Http.prototype.Get = function (requesturl, getdata, callback, header, tag, cache) {
-    if ('undefined' == typeof(requesturl) || requesturl == null) {
+    if ('undefined' == typeof (requesturl) || requesturl == null) {
         requesturl = "";
     }
-    if ('undefined' == typeof(header) || header == null) {
+    if ('undefined' == typeof (header) || header == null) {
         header = {};
     }
-    if ('undefined' == typeof(callback) || callback == null) {
+    if ('undefined' == typeof (callback) || callback == null) {
         callback = null;
     }
-    if ('undefined' == typeof(tag) || tag == null) {
+    if ('undefined' == typeof (tag) || tag == null) {
         tag = null;
     }
-    if ('undefined' == typeof(cache) || cache == null) {
+    if ('undefined' == typeof (cache) || cache == null) {
         cache = null;
     }
 
@@ -141,7 +142,7 @@ Http.prototype.Get = function (requesturl, getdata, callback, header, tag, cache
         data: getdata,
         tag: tag
     }, function (ret, err) {
-        if (callback != null)callback(ret, err);
+        if (callback != null) callback(ret, err);
     });
 };
 
@@ -153,13 +154,13 @@ Http.prototype.Get = function (requesturl, getdata, callback, header, tag, cache
  * @param {Object} header
  */
 Http.prototype.Delete = function (requesturl, deletedata, callback, header) {
-    if ('undefined' == typeof(requesturl) || requesturl == null) {
+    if ('undefined' == typeof (requesturl) || requesturl == null) {
         requesturl = "";
     }
-    if ('undefined' == typeof(header) || header == null) {
+    if ('undefined' == typeof (header) || header == null) {
         header = {};
     }
-    if ('undefined' == typeof(callback) || callback == null) {
+    if ('undefined' == typeof (callback) || callback == null) {
         callback = null;
     }
     api.ajax({
@@ -173,7 +174,7 @@ Http.prototype.Delete = function (requesturl, deletedata, callback, header) {
         cache: this.__cache,
         data: deletedata
     }, function (ret, err) {
-        if (callback != null)callback(ret, err);
+        if (callback != null) callback(ret, err);
     });
 };
 
@@ -196,13 +197,13 @@ Http.prototype.CancleAjax = function (tag) {
  * @param {Object} version  版本
  */
 function GridOpenApi(domain, source, version) {
-    if ('undefined' == typeof(domain) || domain == null) {
+    if ('undefined' == typeof (domain) || domain == null) {
         domain = '';
     }
-    if ('undefined' == typeof(source) || source == null) {
+    if ('undefined' == typeof (source) || source == null) {
         source = '';
     }
-    if ('undefined' == typeof(version) || version == null) {
+    if ('undefined' == typeof (version) || version == null) {
         version = '';
     }
     //access token
@@ -244,7 +245,7 @@ GridOpenApi.prototype.Auth = function (username, password, client_id, client_sec
             'client_secret': client_secret
         }
     }, function (ret, err) {
-        if ('undefined' != typeof(callback) && callback != null) {
+        if ('undefined' != typeof (callback) && callback != null) {
             //save access toen
             if (ret && ret.ret == 0) {
                 outerObj.__access_token = ret.access_token;
@@ -272,7 +273,7 @@ GridOpenApi.prototype.AuthHeader = function () {
         Source: this.__source,
         Version: this.__version
     };
-    for (var i in this.__header){
+    for (var i in this.__header) {
         header[i] = this.__header[i];
     }
     return header;
@@ -311,8 +312,9 @@ GridOpenApi.prototype.CancleAjax = function (tag) {
  * @param getdata
  * @param {Object} callback   回调
  * @param {Object} tag   标示用于取消
+ * @param cache
  */
-GridOpenApi.prototype.Get = function (url, getdata, callback, tag, cache) {
+GridOpenApi.prototype.Get = function (url, getdata, callback, tag = null, cache) {
     this.__access_token = $api.getStorage('token');
     var outerObj = this;
     var requestUrl = this.__domain + url;
@@ -367,7 +369,6 @@ GridOpenApi.prototype.Put = function (url, params, callback, tag) {
 };
 
 
-
 function checkPermission(perNames) {
     if (api.systemType == 'ios') {
         return true;
@@ -389,7 +390,7 @@ function checkPermission(perNames) {
             title: '提醒',
             msg: '为了可以使用扫码识别等功能需要获取 ' + str + "权限\n是否前往设置？",
             buttons: ['去设置', '取消']
-        }, function(ret, err) {
+        }, function (ret, err) {
             if (1 == ret.buttonIndex) {
                 api.requestPermission({
                     list: unList,
@@ -402,7 +403,6 @@ function checkPermission(perNames) {
     }
     return true;
 }
-
 
 
 function getPerName(perName) {

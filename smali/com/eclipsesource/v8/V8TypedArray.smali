@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/V8TypedArray;
 .super Lcom/eclipsesource/v8/V8Array;
+.source "SourceFile"
 
 
 # annotations
@@ -14,6 +15,7 @@
 .method private constructor <init>(Lcom/eclipsesource/v8/V8;)V
     .locals 0
 
+    .line 2
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8Array;-><init>(Lcom/eclipsesource/v8/V8;)V
 
     return-void
@@ -22,6 +24,7 @@
 .method public constructor <init>(Lcom/eclipsesource/v8/V8;Lcom/eclipsesource/v8/V8ArrayBuffer;III)V
     .locals 1
 
+    .line 1
     new-instance v0, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;
 
     invoke-direct {v0, p2, p4, p5, p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;-><init>(Lcom/eclipsesource/v8/V8ArrayBuffer;III)V
@@ -34,8 +37,10 @@
 .method private checkArrayProperties(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8TypedArray;->checkOffset(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)V
 
+    .line 2
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8TypedArray;->checkSize(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)V
 
     return-void
@@ -44,11 +49,12 @@
 .method private checkOffset(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)V
     .locals 3
 
-    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$2(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    .line 1
+    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$200(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v0
 
-    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$0(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$000(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v1
 
@@ -62,16 +68,19 @@
 
     return-void
 
+    .line 2
     :cond_0
     new-instance v0, Ljava/lang/IllegalStateException;
 
     new-instance v1, Ljava/lang/StringBuilder;
 
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v2, "RangeError: Start offset of Int32Array must be a multiple of "
 
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$0(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$000(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result p1
 
@@ -93,7 +102,8 @@
 .method private checkSize(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)V
     .locals 3
 
-    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$3(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    .line 1
+    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$300(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v0
 
@@ -101,11 +111,12 @@
 
     if-ltz v0, :cond_1
 
-    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$3(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    .line 4
+    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$300(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v0
 
-    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$0(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$000(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v2
 
@@ -115,13 +126,14 @@
 
     mul-int/2addr v0, v2
 
-    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$2(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$200(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v2
 
     add-int/2addr v0, v2
 
-    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$1(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
+    .line 5
+    invoke-static {p1}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$100(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
 
     move-result-object p1
 
@@ -133,6 +145,7 @@
 
     return-void
 
+    .line 6
     :cond_0
     new-instance p1, Ljava/lang/IllegalStateException;
 
@@ -140,6 +153,7 @@
 
     throw p1
 
+    .line 7
     :cond_1
     new-instance p1, Ljava/lang/IllegalStateException;
 
@@ -149,9 +163,10 @@
 .end method
 
 .method private createTypedArray(JLcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)J
-    .locals 7
+    .locals 9
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$0(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    .line 1
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$000(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v0
 
@@ -169,15 +184,18 @@
 
     packed-switch v0, :pswitch_data_0
 
+    .line 21
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
     new-instance p2, Ljava/lang/StringBuilder;
 
+    invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v0, "Cannot create a typed array of type "
 
-    invoke-direct {p2, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$0(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$000(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result p3
 
@@ -195,45 +213,47 @@
 
     throw p1
 
+    .line 22
     :pswitch_0
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8TypedArray;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v2, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$1(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$100(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
 
-    move-result-object v1
+    move-result-object v0
 
-    iget-wide v3, v1, Lcom/eclipsesource/v8/V8ArrayBuffer;->objectHandle:J
+    iget-wide v5, v0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$2(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$200(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
-    move-result v5
+    move-result v7
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$3(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$300(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
-    move-result v6
+    move-result v8
 
-    move-wide v1, p1
+    move-wide v3, p1
 
-    invoke-virtual/range {v0 .. v6}, Lcom/eclipsesource/v8/V8;->initNewV8Float32Array(JJII)J
+    invoke-virtual/range {v2 .. v8}, Lcom/eclipsesource/v8/V8;->initNewV8Float32Array(JJII)J
 
     move-result-wide p1
 
     return-wide p1
 
+    .line 26
     :pswitch_1
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8TypedArray;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$1(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$100(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
 
     move-result-object v1
 
-    iget-wide v3, v1, Lcom/eclipsesource/v8/V8ArrayBuffer;->objectHandle:J
+    iget-wide v3, v1, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$2(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$200(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v5
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$3(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$300(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v6
 
@@ -245,20 +265,21 @@
 
     return-wide p1
 
+    .line 30
     :pswitch_2
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8TypedArray;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$1(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$100(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
 
     move-result-object v1
 
-    iget-wide v3, v1, Lcom/eclipsesource/v8/V8ArrayBuffer;->objectHandle:J
+    iget-wide v3, v1, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$2(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$200(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v5
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$3(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$300(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v6
 
@@ -270,20 +291,21 @@
 
     return-wide p1
 
+    .line 31
     :pswitch_3
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8TypedArray;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$1(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$100(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
 
     move-result-object v1
 
-    iget-wide v3, v1, Lcom/eclipsesource/v8/V8ArrayBuffer;->objectHandle:J
+    iget-wide v3, v1, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$2(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$200(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v5
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$3(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$300(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v6
 
@@ -295,20 +317,21 @@
 
     return-wide p1
 
+    .line 41
     :pswitch_4
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8TypedArray;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$1(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$100(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
 
     move-result-object v1
 
-    iget-wide v3, v1, Lcom/eclipsesource/v8/V8ArrayBuffer;->objectHandle:J
+    iget-wide v3, v1, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$2(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$200(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v5
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$3(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$300(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v6
 
@@ -320,20 +343,21 @@
 
     return-wide p1
 
+    .line 42
     :pswitch_5
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8TypedArray;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$1(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$100(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
 
     move-result-object v1
 
-    iget-wide v3, v1, Lcom/eclipsesource/v8/V8ArrayBuffer;->objectHandle:J
+    iget-wide v3, v1, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$2(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$200(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v5
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$3(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$300(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v6
 
@@ -345,20 +369,21 @@
 
     return-wide p1
 
+    .line 44
     :cond_0
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8TypedArray;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$1(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$100(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
 
     move-result-object v1
 
-    iget-wide v3, v1, Lcom/eclipsesource/v8/V8ArrayBuffer;->objectHandle:J
+    iget-wide v3, v1, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$2(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$200(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v5
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$3(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$300(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v6
 
@@ -370,20 +395,21 @@
 
     return-wide p1
 
+    .line 45
     :cond_1
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8TypedArray;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$1(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$100(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
 
     move-result-object v1
 
-    iget-wide v3, v1, Lcom/eclipsesource/v8/V8ArrayBuffer;->objectHandle:J
+    iget-wide v3, v1, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$2(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$200(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v5
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$3(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$300(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v6
 
@@ -395,20 +421,21 @@
 
     return-wide p1
 
+    .line 53
     :cond_2
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8TypedArray;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$1(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$100(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)Lcom/eclipsesource/v8/V8ArrayBuffer;
 
     move-result-object v1
 
-    iget-wide v3, v1, Lcom/eclipsesource/v8/V8ArrayBuffer;->objectHandle:J
+    iget-wide v3, v1, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$2(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$200(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v5
 
-    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$3(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
+    invoke-static {p3}, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;->access$300(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)I
 
     move-result v6
 
@@ -419,8 +446,6 @@
     move-result-wide p1
 
     return-wide p1
-
-    nop
 
     :pswitch_data_0
     .packed-switch 0xb
@@ -450,13 +475,16 @@
 
     packed-switch p0, :pswitch_data_0
 
+    .line 1
     new-instance v0, Ljava/lang/IllegalArgumentException;
 
     new-instance v1, Ljava/lang/StringBuilder;
 
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v2, "Cannot create a typed array of type "
 
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-static {p0}, Lcom/eclipsesource/v8/V8Value;->getStringRepresentation(I)Ljava/lang/String;
 
@@ -490,6 +518,8 @@
 
     return p0
 
+    nop
+
     :pswitch_data_0
     .packed-switch 0xb
         :pswitch_1
@@ -506,15 +536,18 @@
 .method protected createTwin()Lcom/eclipsesource/v8/V8Value;
     .locals 2
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8TypedArray;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8TypedArray;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     new-instance v0, Lcom/eclipsesource/v8/V8TypedArray;
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8TypedArray;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-direct {v0, v1}, Lcom/eclipsesource/v8/V8TypedArray;-><init>(Lcom/eclipsesource/v8/V8;)V
 
@@ -522,15 +555,18 @@
 .end method
 
 .method public get(I)Ljava/lang/Object;
-    .locals 4
+    .locals 2
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8TypedArray;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8TypedArray;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8TypedArray;->getType()I
+    .line 3
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Array;->getType()I
 
     move-result v0
 
@@ -552,6 +588,7 @@
 
     return-object p1
 
+    .line 6
     :pswitch_0
     invoke-super {p0, p1}, Lcom/eclipsesource/v8/V8Array;->get(I)Ljava/lang/Object;
 
@@ -569,9 +606,8 @@
 
     return-object p1
 
+    .line 18
     :pswitch_1
-    const-wide/16 v0, -0x1
-
     invoke-super {p0, p1}, Lcom/eclipsesource/v8/V8Array;->get(I)Ljava/lang/Object;
 
     move-result-object p1
@@ -580,9 +616,7 @@
 
     invoke-virtual {p1}, Ljava/lang/Number;->longValue()J
 
-    move-result-wide v2
-
-    and-long/2addr v0, v2
+    move-result-wide v0
 
     invoke-static {v0, v1}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
 
@@ -590,9 +624,8 @@
 
     return-object p1
 
+    .line 19
     :pswitch_2
-    const v0, 0xffff
-
     invoke-super {p0, p1}, Lcom/eclipsesource/v8/V8Array;->get(I)Ljava/lang/Object;
 
     move-result-object p1
@@ -603,6 +636,8 @@
 
     move-result p1
 
+    const v0, 0xffff
+
     and-int/2addr p1, v0
 
     invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -611,6 +646,7 @@
 
     return-object p1
 
+    .line 20
     :pswitch_3
     invoke-super {p0, p1}, Lcom/eclipsesource/v8/V8Array;->get(I)Ljava/lang/Object;
 
@@ -628,6 +664,7 @@
 
     return-object p1
 
+    .line 28
     :pswitch_4
     invoke-super {p0, p1}, Lcom/eclipsesource/v8/V8Array;->get(I)Ljava/lang/Object;
 
@@ -649,6 +686,7 @@
 
     return-object p1
 
+    .line 30
     :pswitch_5
     invoke-super {p0, p1}, Lcom/eclipsesource/v8/V8Array;->get(I)Ljava/lang/Object;
 
@@ -670,6 +708,7 @@
 
     return-object p1
 
+    .line 31
     :cond_0
     invoke-super {p0, p1}, Lcom/eclipsesource/v8/V8Array;->get(I)Ljava/lang/Object;
 
@@ -687,6 +726,7 @@
 
     return-object p1
 
+    .line 32
     :cond_1
     invoke-super {p0, p1}, Lcom/eclipsesource/v8/V8Array;->get(I)Ljava/lang/Object;
 
@@ -694,14 +734,13 @@
 
     return-object p1
 
+    .line 34
     :cond_2
     invoke-super {p0, p1}, Lcom/eclipsesource/v8/V8Array;->get(I)Ljava/lang/Object;
 
     move-result-object p1
 
     return-object p1
-
-    nop
 
     :pswitch_data_0
     .packed-switch 0xb
@@ -719,7 +758,8 @@
 
     const-string v0, "buffer"
 
-    invoke-virtual {p0, v0}, Lcom/eclipsesource/v8/V8TypedArray;->get(Ljava/lang/String;)Ljava/lang/Object;
+    .line 1
+    invoke-virtual {p0, v0}, Lcom/eclipsesource/v8/V8Object;->get(Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v0
 
@@ -731,30 +771,37 @@
 .method protected initialize(JLjava/lang/Object;)V
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8TypedArray;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
     if-nez p3, :cond_0
 
+    .line 3
     invoke-super {p0, p1, p2, p3}, Lcom/eclipsesource/v8/V8Array;->initialize(JLjava/lang/Object;)V
 
     return-void
 
+    .line 6
     :cond_0
     check-cast p3, Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;
 
+    .line 7
     invoke-direct {p0, p3}, Lcom/eclipsesource/v8/V8TypedArray;->checkArrayProperties(Lcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)V
 
+    .line 8
     invoke-direct {p0, p1, p2, p3}, Lcom/eclipsesource/v8/V8TypedArray;->createTypedArray(JLcom/eclipsesource/v8/V8TypedArray$V8ArrayData;)J
 
     move-result-wide p1
 
     const/4 p3, 0x0
 
-    iput-boolean p3, p0, Lcom/eclipsesource/v8/V8TypedArray;->released:Z
+    .line 9
+    iput-boolean p3, p0, Lcom/eclipsesource/v8/V8Value;->released:Z
 
-    invoke-virtual {p0, p1, p2}, Lcom/eclipsesource/v8/V8TypedArray;->addObjectReference(J)V
+    .line 10
+    invoke-virtual {p0, p1, p2}, Lcom/eclipsesource/v8/V8Value;->addObjectReference(J)V
 
     return-void
 .end method

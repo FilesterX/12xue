@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>点数确认</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.6);
+            font-family: MicrosoftYaHei, sans-serif;
+        }
+        .box_2 {
+            background-color: #fff;
+            border-radius: 1.2vw;
+            width: 45%;
+            max-width: 38vw;
+            padding: 3vw 2.2vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .text-wrapper_1 {
+            width: 100%;
+            text-align: center;
+            line-height: 1.8;
+            margin-bottom: 3vw;
+            font-size: 1.8vw;
+            color: #333;
+        }
+        .text_2 { color: #4bc7c7; font-weight: 700; }
+        /** 与 newHomework/frame_answer_check 主观题扣费提示一致 */
+        .text_4 { color: #f82a1a; font-weight: 700; }
+        .text_5 { color: #333; }
+        .box_3 {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        .text-wrapper_2 {
+            border-radius: 3vw;
+            height: 4.5vw;
+            border: 0.2vw solid #4bc7c7;
+            width: 14vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 2.5vw;
+            color: #4bc7c7;
+            font-size: 1.8vw;
+        }
+        .text-wrapper_3 {
+            background-color: #4bc7c7;
+            border-radius: 3vw;
+            height: 4.5vw;
+            width: 14vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-size: 1.8vw;
+        }
+        .text-wrapper_3.disabled {
+            background-color: #ccc;
+            border-color: #ccc;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        .no-prompt-row {
+            width: 100%;
+            margin-top: 1.8vw;
+            text-align: center;
+            font-size: 1.35vw;
+            color: #666;
+        }
+        .no-prompt-row label {
+            cursor: pointer;
+            user-select: none;
+        }
+        .no-prompt-row input {
+            vertical-align: middle;
+            margin-right: 0.35em;
+        }
+    </style>
+</head>
+<body>
+    <div class="box_2">
+        <div class="text-wrapper_1" id="msg"></div>
+        <div class="box_3">
+            <div class="text-wrapper_2" tapmode id="btnNo">取消</div>
+            <div class="text-wrapper_3" tapmode id="btnYes">继续</div>
+        </div>
+        <div class="no-prompt-row" id="noPromptRow">
+            <label><input type="checkbox" id="noPromptAgain" /> 不再弹出</label>
+        </div>
+    </div>
+    <script type="text/javascript" src="../../../script/api.js"></script>
+    <script type="text/javascript" src="../../../script/payfeeQuotaHelper.js"></script>
+    <script type="text/javascript">
+        apiready = function () {
+            var action = api.pageParam.action;
+            var noPromptScope = api.pageParam.noPromptScope;
+            var quota = api.pageParam.quota || {};
+            var q = payfeeQuotaHelper.merge(quota);
+            var isPoint = (q.card_type === 'point' || q.card_type === 'points');
+            var pointPerUse = q.point_per_use > 0 ? q.point_per_use : 1;
+            var once = isPoint ? pointPerUse : 1;
+            var onceUnit = isPoint ? '点' : '次';
+            var actionLabel = action === 'ai_push' ? 'AI变式题' : (action === 'mindmap' ? '思维导图' : 'AI解析');
+            var lead = payfeeQuotaHelper.remainBalanceLeadPhrase(quota);
+            var rem = payfeeQuotaHelper.displayValue(quota);
+            var lbl = payfeeQuotaHelper.label(quota);
+            var insufficient = !payfeeQuotaHelper.hasPositive(quota);
+
+            var tip = insufficient
+                ? (isPoint ? '，点数不足，无法继续。' : '，次数不足，无法继续。')
+                : '，是否继续？<br/><span style="font-size:0.92em;color:#666;">(若已生成，则不再消耗)</span>';
+
+            var html = '<span class="text_5">' + actionLabel + '本次将消耗 </span>' +
+                '<span class="text_2">' + once + '</span><span class="text_5"> ' + onceUnit + '。<br/></span>' +
+                '<span class="text_5">' + lead + '</span>' +
+                '<span class="text_4">' + rem + '</span>' +
+                '<span class="text_5">' + lbl + '</span>' +
+                '<span class="text_5">' + tip + '</span>';
+            document.getElementById('msg').innerHTML = html;
+
+            var btnYes = document.getElementById('btnYes');
+            var noPromptRow = document.getElementById('noPromptRow');
+            if (insufficient) {
+                btnYes.className = 'text-wrapper_3 disabled';
+                if (noPromptRow) {
+                    noPromptRow.style.display = 'none';
+                }
+            }
+
+            document.getElementById('btnNo').onclick = function () {
+                api.sendEvent({
+                    name: 'error_notebook_point_confirm',
+                    extra: { confirmed: false }
+                });
+                api.closeFrame({ name: 'frame_error_point_confirm' });
+            };
+            btnYes.onclick = function () {
+                if (insufficient) {
+                    return;
+                }
+                var chk = document.getElementById('noPromptAgain');
+                if (chk && chk.checked) {
+                    var act = (action === 'ai_analysis' || action === 'ai_push') ? action : 'ai_push';
+                    var npKey = (noPromptScope && String(noPromptScope) !== '') ? ('error_notebook_point_no_prompt_' + noPromptScope + '_' + act) : ('error_notebook_point_no_prompt_' + act);
+                    $api.setStorage(npKey, true);
+                }
+                api.sendEvent({
+                    name: 'error_notebook_point_confirm',
+                    extra: { confirmed: true }
+                });
+                api.closeFrame({ name: 'frame_error_point_confirm' });
+            };
+        };
+    </script>
+</body>
+</html>

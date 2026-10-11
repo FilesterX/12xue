@@ -10,6 +10,7 @@
     <link rel="stylesheet" type="text/css" href="../../css/aui.2.0.css" />
     <link rel="stylesheet" type="text/css" href="../../css/api.2.0.css" />
     <link rel="stylesheet" type="text/css" href="../../css/aui-pull-refresh.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         body {
             background: #fff
@@ -583,7 +584,7 @@
         .smallitem1 {
             float: left;
             width: 50%;
-            height: 50%;
+            height: 33.3333%;
             display: inline-block;
         }
 
@@ -617,6 +618,7 @@
 
                 <div class="list aui-clearfix" v-if="listindex == 5">
                     <div class="list aui-clearfix">
+                        <!-- 第一行：隐私政策、用户协议 -->
                         <div class="smallitem1" style="padding: 0 5px 5px 0;">
                             <div class="smallitem2" tapmode onclick="openNext('yszc')">
                                 <div class="smallitem3">隐私政策</div>
@@ -627,6 +629,13 @@
                                 <div class="smallitem3">用户协议</div>
                             </div>
                         </div>
+                        <!-- 第二行：未成年人保护规则（独占一行） -->
+                        <div class="smallitem1" style="width: 100%; padding: 5px 0 5px 0;">
+                            <div class="smallitem2" tapmode onclick="openNext('minorProtection')">
+                                <div class="smallitem3">未成年人保护规则</div>
+                            </div>
+                        </div>
+                        <!-- 第三行：帐号注销、常见问题 -->
                         <div class="smallitem1" style="padding: 5px 5px 0 0;">
                             <div class="smallitem2" tapmode onclick="openNext('zhzx')">
                                 <div class="smallitem3">帐号注销</div>
@@ -694,10 +703,20 @@
                     <img class="personal" src="../../image/stuHomePad/personalzi2.png">
                 </div>
             </li>
+            <!-- 控制面板磁贴（左下角空位） -->
+            <li id="12" style="position: absolute; left: 0; top: 83.25%; width: 22.22%; height: 16.75%; padding: 5px;"
+                tapmode onclick="vm.openFrame(this)">
+                <div class="list"
+                    style="background: linear-gradient(135deg, rgba(175,122,243,0.92), rgba(124,92,224,0.92)); border-radius: 1vw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4vh; box-shadow: 0 0.5vh 2vh rgba(124,92,224,0.35);">
+                    <i class="fa-solid fa-wrench" style="font-size: 2.4vw; color: #fff;"></i>
+                    <span style="font-size: 1vw; color: #fff; font-weight: 600; letter-spacing: 0.1vw;">控制面板</span>
+                </div>
+            </li>
         </ul>
     </div>
 </body>
 <script type="text/javascript" src="../../script/api.js"></script>
+<script type="text/javascript" src="../../script/login-log-store.js"></script>
 <script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
 <script type="text/javascript" src="../../script/12XueApi_SDK.js"></script>
 <script type="text/javascript" src="../../script/jquery-1.11.3.min.js"></script>
@@ -973,8 +992,8 @@
                             vm.exit();
                             break;
                         case '11'://我的家长
-                            //1033144472591206313  学校id   按学校关闭这个功能  永铭中学
-                            if ($api.getStorage('schoolid') == '1033144472591206313') {
+                            //1033144472591206313  学校id   按学校关闭这个功能  永铭中学/青岛长江初中
+                            if ($api.getStorage('schoolid') == '1033144472591206313'||$api.getStorage('schoolid') == '1033144479114437070') {
                                 api.toast({
                                     msg: '该功能已关闭'
                                 })
@@ -984,6 +1003,13 @@
                                 name: 'win-person-partent',
                                 url: '../personPad/win-person-partent.html',
                                 pageParam: { name: 'pageparamname' }
+                            });
+                            break;
+                        case '12'://控制面板
+                            api.openWin({
+                                name: 'win-control-pad',
+                                url: 'win-control-pad.html',
+                                pageParam: {}
                             });
                             break;
                     }
@@ -1043,6 +1069,16 @@
                         }, function (ret, err) {
                             if (ret) {
                                 if (ret.buttonIndex == 2) {
+                                    var logoutAccount = $api.getStorage('account') ||
+                                        $api.getStorage('username') ||
+                                        $api.getStorage('user') || '未知账号';
+                                    var logoutLogResult = LoginLogStore.append(
+                                        logoutAccount,
+                                        LoginLogStore.EVENT.LOGOUT
+                                    );
+                                    if (!logoutLogResult.ok) {
+                                        console.log('记录退出日志失败：' + logoutLogResult.error);
+                                    }
 
                                     //领创  发送广播
                                     if ($api.getStorage('deviceModel') == 1) {
@@ -1279,6 +1315,13 @@
                 api.openWin({
                     name: 'win-user-agreement',
                     url: '../win-user-agreement.html',
+                    pageParam: {}
+                });
+                break;
+            case 'minorProtection':
+                api.openWin({
+                    name: 'win-minor-protection',
+                    url: '../login/privacyNotice/win-minor-protection.html',
                     pageParam: {}
                 });
                 break;

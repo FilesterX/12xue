@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/V8Object;
 .super Lcom/eclipsesource/v8/V8Value;
+.source "SourceFile"
 
 
 # annotations
@@ -14,6 +15,7 @@
 .method protected constructor <init>()V
     .locals 0
 
+    .line 6
     invoke-direct {p0}, Lcom/eclipsesource/v8/V8Value;-><init>()V
 
     return-void
@@ -24,6 +26,7 @@
 
     const/4 v0, 0x0
 
+    .line 1
     invoke-direct {p0, p1, v0}, Lcom/eclipsesource/v8/V8Object;-><init>(Lcom/eclipsesource/v8/V8;Ljava/lang/Object;)V
 
     return-void
@@ -32,21 +35,24 @@
 .method protected constructor <init>(Lcom/eclipsesource/v8/V8;Ljava/lang/Object;)V
     .locals 2
 
+    .line 2
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8Value;-><init>(Lcom/eclipsesource/v8/V8;)V
 
     if-eqz p1, :cond_0
 
-    iget-object p1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object p1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {p1}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    iget-object p1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 5
+    iget-object p1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {p1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v0
 
-    invoke-virtual {p0, v0, v1, p2}, Lcom/eclipsesource/v8/V8Object;->initialize(JLjava/lang/Object;)V
+    invoke-virtual {p0, v0, v1, p2}, Lcom/eclipsesource/v8/V8Value;->initialize(JLjava/lang/Object;)V
 
     :cond_0
     return-void
@@ -59,6 +65,7 @@
 
     return-void
 
+    .line 1
     :cond_0
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -74,21 +81,22 @@
 .method public add(Ljava/lang/String;D)Lcom/eclipsesource/v8/V8Object;
     .locals 9
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 7
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 8
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 9
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v6, p1
 
@@ -102,21 +110,22 @@
 .method public add(Ljava/lang/String;I)Lcom/eclipsesource/v8/V8Object;
     .locals 8
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 3
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v6, p1
 
@@ -134,34 +143,37 @@
 
     move-object/from16 v1, p2
 
-    iget-object v2, v0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 18
+    iget-object v2, v0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v2}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual/range {p0 .. p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 19
+    invoke-virtual/range {p0 .. p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v2, v0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 20
+    iget-object v2, v0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v2, v1}, Lcom/eclipsesource/v8/V8;->checkRuntime(Lcom/eclipsesource/v8/V8Value;)V
 
     if-nez v1, :cond_0
 
-    iget-object v3, v0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 22
+    iget-object v3, v0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v1, v0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v3}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v4
 
-    iget-wide v6, v0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v6, v0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object/from16 v8, p1
 
     invoke-virtual/range {v3 .. v8}, Lcom/eclipsesource/v8/V8;->addNull(JJLjava/lang/String;)V
 
-    goto :goto_0
+    return-object v0
 
+    .line 23
     :cond_0
     invoke-static {}, Lcom/eclipsesource/v8/V8;->getUndefined()Lcom/eclipsesource/v8/V8Value;
 
@@ -173,32 +185,30 @@
 
     if-eqz v2, :cond_1
 
-    iget-object v3, v0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 24
+    iget-object v3, v0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v1, v0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v3}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v4
 
-    iget-wide v6, v0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v6, v0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object/from16 v8, p1
 
     invoke-virtual/range {v3 .. v8}, Lcom/eclipsesource/v8/V8;->addUndefined(JJLjava/lang/String;)V
 
-    goto :goto_0
+    return-object v0
 
+    .line 26
     :cond_1
-    iget-object v8, v0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v8, v0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v2, v0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v8}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v9
 
-    iget-wide v11, v0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v11, v0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     invoke-virtual/range {p2 .. p2}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
@@ -208,37 +218,38 @@
 
     invoke-virtual/range {v8 .. v15}, Lcom/eclipsesource/v8/V8;->addObject(JJLjava/lang/String;J)V
 
-    :goto_0
     return-object v0
 .end method
 
 .method public add(Ljava/lang/String;Ljava/lang/String;)Lcom/eclipsesource/v8/V8Object;
     .locals 13
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 10
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 11
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
     if-nez p2, :cond_0
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 13
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object p2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v6, p1
 
     invoke-virtual/range {v1 .. v6}, Lcom/eclipsesource/v8/V8;->addNull(JJLjava/lang/String;)V
 
-    goto :goto_0
+    return-object p0
 
+    .line 14
     :cond_0
     invoke-static {}, Lcom/eclipsesource/v8/V8;->getUndefined()Lcom/eclipsesource/v8/V8Value;
 
@@ -250,32 +261,30 @@
 
     if-eqz v0, :cond_1
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 15
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object p2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v6, p1
 
     invoke-virtual/range {v1 .. v6}, Lcom/eclipsesource/v8/V8;->addUndefined(JJLjava/lang/String;)V
 
-    goto :goto_0
+    return-object p0
 
+    .line 17
     :cond_1
-    iget-object v6, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v6, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v6}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v7
 
-    iget-wide v9, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v9, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v11, p1
 
@@ -283,28 +292,28 @@
 
     invoke-virtual/range {v6 .. v12}, Lcom/eclipsesource/v8/V8;->add(JJLjava/lang/String;Ljava/lang/String;)V
 
-    :goto_0
     return-object p0
 .end method
 
 .method public add(Ljava/lang/String;Z)Lcom/eclipsesource/v8/V8Object;
     .locals 8
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 6
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v6, p1
 
@@ -318,21 +327,22 @@
 .method public addNull(Ljava/lang/String;)Lcom/eclipsesource/v8/V8Object;
     .locals 7
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 3
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v6, p1
 
@@ -344,21 +354,22 @@
 .method public addUndefined(Ljava/lang/String;)Lcom/eclipsesource/v8/V8Object;
     .locals 7
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 3
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v6, p1
 
@@ -370,23 +381,25 @@
 .method public contains(Ljava/lang/String;)Z
     .locals 7
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8Object;->checkKey(Ljava/lang/String;)V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v6, p1
 
@@ -400,9 +413,10 @@
 .method protected createTwin()Lcom/eclipsesource/v8/V8Value;
     .locals 2
 
+    .line 1
     new-instance v0, Lcom/eclipsesource/v8/V8Object;
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-direct {v0, v1}, Lcom/eclipsesource/v8/V8Object;-><init>(Lcom/eclipsesource/v8/V8;)V
 
@@ -412,13 +426,16 @@
 .method public executeArrayFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Lcom/eclipsesource/v8/V8Array;
     .locals 11
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 3
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0, p2}, Lcom/eclipsesource/v8/V8;->checkRuntime(Lcom/eclipsesource/v8/V8Value;)V
 
@@ -428,25 +445,25 @@
 
     goto :goto_0
 
+    .line 4
     :cond_0
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Array;->getHandle()J
+    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v0
 
     :goto_0
     move-wide v9, v0
 
-    iget-object v2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 5
+    iget-object v2, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object p2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v3
 
-    const/4 v5, 0x5
+    iget-wide v6, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
-    iget-wide v6, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    const/4 v5, 0x5
 
     move-object v8, p1
 
@@ -454,14 +471,17 @@
 
     move-result-object p1
 
+    .line 6
     instance-of p2, p1, Lcom/eclipsesource/v8/V8Array;
 
     if-eqz p2, :cond_1
 
+    .line 7
     check-cast p1, Lcom/eclipsesource/v8/V8Array;
 
     return-object p1
 
+    .line 9
     :cond_1
     new-instance p1, Lcom/eclipsesource/v8/V8ResultUndefined;
 
@@ -473,13 +493,16 @@
 .method public executeBooleanFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Z
     .locals 10
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 3
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0, p2}, Lcom/eclipsesource/v8/V8;->checkRuntime(Lcom/eclipsesource/v8/V8Value;)V
 
@@ -489,23 +512,23 @@
 
     goto :goto_0
 
+    .line 4
     :cond_0
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Array;->getHandle()J
+    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v0
 
     :goto_0
     move-wide v8, v0
 
-    iget-object v2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 5
+    iget-object v2, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object p2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v3
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->getHandle()J
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v5
 
@@ -521,13 +544,16 @@
 .method public executeDoubleFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)D
     .locals 10
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 3
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0, p2}, Lcom/eclipsesource/v8/V8;->checkRuntime(Lcom/eclipsesource/v8/V8Value;)V
 
@@ -537,23 +563,23 @@
 
     goto :goto_0
 
+    .line 4
     :cond_0
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Array;->getHandle()J
+    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v0
 
     :goto_0
     move-wide v8, v0
 
-    iget-object v2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 5
+    iget-object v2, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object p2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v3
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->getHandle()J
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v5
 
@@ -569,13 +595,16 @@
 .method public executeFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Ljava/lang/Object;
     .locals 11
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 3
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0, p2}, Lcom/eclipsesource/v8/V8;->checkRuntime(Lcom/eclipsesource/v8/V8Value;)V
 
@@ -585,25 +614,25 @@
 
     goto :goto_0
 
+    .line 4
     :cond_0
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Array;->getHandle()J
+    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v0
 
     :goto_0
     move-wide v9, v0
 
-    iget-object v2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 5
+    iget-object v2, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object p2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v3
 
-    const/4 v5, 0x0
+    iget-wide v6, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
-    iget-wide v6, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    const/4 v5, 0x0
 
     move-object v8, p1
 
@@ -617,13 +646,16 @@
 .method public executeIntegerFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)I
     .locals 10
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 3
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0, p2}, Lcom/eclipsesource/v8/V8;->checkRuntime(Lcom/eclipsesource/v8/V8Value;)V
 
@@ -633,23 +665,23 @@
 
     goto :goto_0
 
+    .line 4
     :cond_0
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Array;->getHandle()J
+    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v0
 
     :goto_0
     move-wide v8, v0
 
-    iget-object v2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 5
+    iget-object v2, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object p2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v3
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->getHandle()J
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v5
 
@@ -667,6 +699,7 @@
 
     const/4 v0, 0x0
 
+    .line 1
     invoke-virtual {p0, p1, v0}, Lcom/eclipsesource/v8/V8Object;->executeFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Ljava/lang/Object;
 
     move-result-object p1
@@ -681,84 +714,85 @@
 
     const/4 p2, 0x0
 
+    .line 2
     invoke-virtual {p0, p1, p2}, Lcom/eclipsesource/v8/V8Object;->executeFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Ljava/lang/Object;
 
     move-result-object p1
 
     return-object p1
 
+    .line 4
     :cond_0
     new-instance v0, Lcom/eclipsesource/v8/V8Array;
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getRuntime()Lcom/eclipsesource/v8/V8;
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8Value;->getRuntime()Lcom/eclipsesource/v8/V8;
 
     move-result-object v1
 
     invoke-direct {v0, v1}, Lcom/eclipsesource/v8/V8Array;-><init>(Lcom/eclipsesource/v8/V8;)V
 
+    .line 6
     :try_start_0
     array-length v1, p2
 
     const/4 v2, 0x0
 
     :goto_0
-    if-lt v2, v1, :cond_1
+    if-ge v2, v1, :cond_9
 
-    invoke-virtual {p0, p1, v0}, Lcom/eclipsesource/v8/V8Object;->executeFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Ljava/lang/Object;
-
-    move-result-object p1
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->close()V
-
-    return-object p1
-
-    :cond_1
-    :try_start_1
     aget-object v3, p2, v2
 
-    if-nez v3, :cond_2
+    if-nez v3, :cond_1
 
+    .line 8
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->pushNull()Lcom/eclipsesource/v8/V8Array;
 
-    goto :goto_2
+    goto :goto_1
 
-    :cond_2
+    .line 9
+    :cond_1
     instance-of v4, v3, Lcom/eclipsesource/v8/V8Value;
 
-    if-eqz v4, :cond_3
+    if-eqz v4, :cond_2
 
+    .line 10
     check-cast v3, Lcom/eclipsesource/v8/V8Value;
 
     invoke-virtual {v0, v3}, Lcom/eclipsesource/v8/V8Array;->push(Lcom/eclipsesource/v8/V8Value;)Lcom/eclipsesource/v8/V8Array;
 
-    goto :goto_2
+    goto :goto_1
 
-    :cond_3
+    .line 11
+    :cond_2
     instance-of v4, v3, Ljava/lang/Integer;
 
-    if-eqz v4, :cond_4
+    if-eqz v4, :cond_3
 
-    :goto_1
+    .line 12
     invoke-virtual {v0, v3}, Lcom/eclipsesource/v8/V8Array;->push(Ljava/lang/Object;)Lcom/eclipsesource/v8/V8Array;
-
-    goto :goto_2
-
-    :cond_4
-    instance-of v4, v3, Ljava/lang/Double;
-
-    if-eqz v4, :cond_5
 
     goto :goto_1
 
-    :cond_5
+    .line 13
+    :cond_3
+    instance-of v4, v3, Ljava/lang/Double;
+
+    if-eqz v4, :cond_4
+
+    .line 14
+    invoke-virtual {v0, v3}, Lcom/eclipsesource/v8/V8Array;->push(Ljava/lang/Object;)Lcom/eclipsesource/v8/V8Array;
+
+    goto :goto_1
+
+    .line 15
+    :cond_4
     instance-of v4, v3, Ljava/lang/Long;
 
-    if-eqz v4, :cond_6
+    if-eqz v4, :cond_5
 
+    .line 16
     check-cast v3, Ljava/lang/Long;
 
     invoke-virtual {v3}, Ljava/lang/Long;->doubleValue()D
@@ -767,13 +801,15 @@
 
     invoke-virtual {v0, v3, v4}, Lcom/eclipsesource/v8/V8Array;->push(D)Lcom/eclipsesource/v8/V8Array;
 
-    goto :goto_2
+    goto :goto_1
 
-    :cond_6
+    .line 17
+    :cond_5
     instance-of v4, v3, Ljava/lang/Float;
 
-    if-eqz v4, :cond_7
+    if-eqz v4, :cond_6
 
+    .line 18
     check-cast v3, Ljava/lang/Float;
 
     invoke-virtual {v3}, Ljava/lang/Float;->floatValue()F
@@ -784,37 +820,46 @@
 
     invoke-virtual {v0, v3, v4}, Lcom/eclipsesource/v8/V8Array;->push(D)Lcom/eclipsesource/v8/V8Array;
 
-    goto :goto_2
+    goto :goto_1
 
-    :cond_7
+    .line 19
+    :cond_6
     instance-of v4, v3, Ljava/lang/Boolean;
 
-    if-eqz v4, :cond_8
+    if-eqz v4, :cond_7
+
+    .line 20
+    invoke-virtual {v0, v3}, Lcom/eclipsesource/v8/V8Array;->push(Ljava/lang/Object;)Lcom/eclipsesource/v8/V8Array;
 
     goto :goto_1
 
-    :cond_8
+    .line 21
+    :cond_7
     instance-of v4, v3, Ljava/lang/String;
 
-    if-eqz v4, :cond_9
+    if-eqz v4, :cond_8
 
+    .line 22
     check-cast v3, Ljava/lang/String;
 
     invoke-virtual {v0, v3}, Lcom/eclipsesource/v8/V8Array;->push(Ljava/lang/String;)Lcom/eclipsesource/v8/V8Array;
 
-    :goto_2
+    :goto_1
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_0
 
-    :cond_9
+    .line 24
+    :cond_8
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
     new-instance p2, Ljava/lang/StringBuilder;
 
+    invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v1, "Unsupported Object of type: "
 
-    invoke-direct {p2, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v3}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
@@ -829,27 +874,43 @@
     invoke-direct {p1, p2}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
 
     throw p1
-    :try_end_1
-    .catchall {:try_start_1 .. :try_end_1} :catchall_0
+
+    .line 27
+    :cond_9
+    invoke-virtual {p0, p1, v0}, Lcom/eclipsesource/v8/V8Object;->executeFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Ljava/lang/Object;
+
+    move-result-object p1
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    .line 29
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
+
+    return-object p1
 
     :catchall_0
     move-exception p1
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 30
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
+    .line 31
     throw p1
 .end method
 
 .method public executeObjectFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Lcom/eclipsesource/v8/V8Object;
     .locals 11
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 3
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0, p2}, Lcom/eclipsesource/v8/V8;->checkRuntime(Lcom/eclipsesource/v8/V8Value;)V
 
@@ -859,25 +920,25 @@
 
     goto :goto_0
 
+    .line 4
     :cond_0
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Array;->getHandle()J
+    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v0
 
     :goto_0
     move-wide v9, v0
 
-    iget-object v2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 5
+    iget-object v2, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object p2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v3
 
-    const/4 v5, 0x6
+    iget-wide v6, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
-    iget-wide v6, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    const/4 v5, 0x6
 
     move-object v8, p1
 
@@ -885,14 +946,17 @@
 
     move-result-object p1
 
+    .line 6
     instance-of p2, p1, Lcom/eclipsesource/v8/V8Object;
 
     if-eqz p2, :cond_1
 
+    .line 7
     check-cast p1, Lcom/eclipsesource/v8/V8Object;
 
     return-object p1
 
+    .line 9
     :cond_1
     new-instance p1, Lcom/eclipsesource/v8/V8ResultUndefined;
 
@@ -904,13 +968,16 @@
 .method public executeStringFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Ljava/lang/String;
     .locals 10
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 3
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0, p2}, Lcom/eclipsesource/v8/V8;->checkRuntime(Lcom/eclipsesource/v8/V8Value;)V
 
@@ -920,23 +987,23 @@
 
     goto :goto_0
 
+    .line 4
     :cond_0
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Array;->getHandle()J
+    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v0
 
     :goto_0
     move-wide v8, v0
 
-    iget-object v2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 5
+    iget-object v2, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object p2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v3
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->getHandle()J
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v5
 
@@ -952,13 +1019,16 @@
 .method public executeVoidFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)V
     .locals 10
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 3
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0, p2}, Lcom/eclipsesource/v8/V8;->checkRuntime(Lcom/eclipsesource/v8/V8Value;)V
 
@@ -968,23 +1038,23 @@
 
     goto :goto_0
 
+    .line 4
     :cond_0
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Array;->getHandle()J
+    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v0
 
     :goto_0
     move-wide v8, v0
 
-    iget-object v2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 5
+    iget-object v2, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object p2, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v3
 
-    iget-wide v5, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v5, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v7, p1
 
@@ -996,23 +1066,25 @@
 .method public get(Ljava/lang/String;)Ljava/lang/Object;
     .locals 8
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8Object;->checkKey(Ljava/lang/String;)V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v5, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v5, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     const/4 v4, 0x6
 
@@ -1028,23 +1100,25 @@
 .method public getArray(Ljava/lang/String;)Lcom/eclipsesource/v8/V8Array;
     .locals 8
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8Object;->checkKey(Ljava/lang/String;)V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v5, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v5, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     const/4 v4, 0x5
 
@@ -1056,12 +1130,14 @@
 
     if-eqz p1, :cond_1
 
+    .line 5
     instance-of v0, p1, Lcom/eclipsesource/v8/V8Array;
 
     if-eqz v0, :cond_0
 
     goto :goto_0
 
+    .line 8
     :cond_0
     new-instance p1, Lcom/eclipsesource/v8/V8ResultUndefined;
 
@@ -1069,6 +1145,7 @@
 
     throw p1
 
+    .line 9
     :cond_1
     :goto_0
     check-cast p1, Lcom/eclipsesource/v8/V8Array;
@@ -1079,23 +1156,25 @@
 .method public getBoolean(Ljava/lang/String;)Z
     .locals 7
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8Object;->checkKey(Ljava/lang/String;)V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v6, p1
 
@@ -1109,23 +1188,25 @@
 .method public getDouble(Ljava/lang/String;)D
     .locals 7
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8Object;->checkKey(Ljava/lang/String;)V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v6, p1
 
@@ -1139,23 +1220,25 @@
 .method public getInteger(Ljava/lang/String;)I
     .locals 7
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8Object;->checkKey(Ljava/lang/String;)V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v6, p1
 
@@ -1169,21 +1252,22 @@
 .method public getKeys()[Ljava/lang/String;
     .locals 5
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 3
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v1
 
-    iget-wide v3, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v3, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     invoke-virtual {v0, v1, v2, v3, v4}, Lcom/eclipsesource/v8/V8;->getKeys(JJ)[Ljava/lang/String;
 
@@ -1195,23 +1279,25 @@
 .method public getObject(Ljava/lang/String;)Lcom/eclipsesource/v8/V8Object;
     .locals 8
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8Object;->checkKey(Ljava/lang/String;)V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v5, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v5, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     const/4 v4, 0x6
 
@@ -1223,12 +1309,14 @@
 
     if-eqz p1, :cond_1
 
+    .line 5
     instance-of v0, p1, Lcom/eclipsesource/v8/V8Object;
 
     if-eqz v0, :cond_0
 
     goto :goto_0
 
+    .line 8
     :cond_0
     new-instance p1, Lcom/eclipsesource/v8/V8ResultUndefined;
 
@@ -1236,6 +1324,7 @@
 
     throw p1
 
+    .line 9
     :cond_1
     :goto_0
     check-cast p1, Lcom/eclipsesource/v8/V8Object;
@@ -1246,23 +1335,25 @@
 .method public getString(Ljava/lang/String;)Ljava/lang/String;
     .locals 7
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8Object;->checkKey(Ljava/lang/String;)V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v6, p1
 
@@ -1276,23 +1367,25 @@
 .method public getType(Ljava/lang/String;)I
     .locals 7
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8Object;->checkKey(Ljava/lang/String;)V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v6, p1
 
@@ -1306,15 +1399,18 @@
 .method public registerJavaMethod(Lcom/eclipsesource/v8/JavaCallback;Ljava/lang/String;)Lcom/eclipsesource/v8/V8Object;
     .locals 3
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 3
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->getHandle()J
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v1
 
@@ -1326,15 +1422,18 @@
 .method public registerJavaMethod(Lcom/eclipsesource/v8/JavaVoidCallback;Ljava/lang/String;)Lcom/eclipsesource/v8/V8Object;
     .locals 3
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 6
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->getHandle()J
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v1
 
@@ -1370,6 +1469,7 @@
 
     move-object v4, p4
 
+    .line 7
     invoke-virtual/range {v0 .. v5}, Lcom/eclipsesource/v8/V8Object;->registerJavaMethod(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Class;Z)Lcom/eclipsesource/v8/V8Object;
 
     move-result-object p1
@@ -1392,12 +1492,15 @@
         }
     .end annotation
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 8
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 9
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 11
     :try_start_0
     invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
@@ -1409,11 +1512,13 @@
 
     const/4 p2, 0x1
 
+    .line 12
     invoke-virtual {v3, p2}, Ljava/lang/reflect/Method;->setAccessible(Z)V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 13
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->getHandle()J
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v4
 
@@ -1433,6 +1538,7 @@
     :catch_0
     move-exception p1
 
+    .line 17
     new-instance p2, Ljava/lang/IllegalStateException;
 
     invoke-direct {p2, p1}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/Throwable;)V
@@ -1442,6 +1548,7 @@
     :catch_1
     move-exception p1
 
+    .line 18
     new-instance p2, Ljava/lang/IllegalStateException;
 
     invoke-direct {p2, p1}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/Throwable;)V
@@ -1452,23 +1559,24 @@
 .method public setPrototype(Lcom/eclipsesource/v8/V8Object;)Lcom/eclipsesource/v8/V8Object;
     .locals 8
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 3
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v2
 
-    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Object;->objectHandle:J
+    iget-wide v4, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
-    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Object;->getHandle()J
+    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v6
 
@@ -1480,15 +1588,16 @@
 .method public toString()Ljava/lang/String;
     .locals 5
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->isReleased()Z
+    .line 1
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->isReleased()Z
 
     move-result v0
 
     if-nez v0, :cond_1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->isReleased()Z
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->isReleased()Z
 
     move-result v0
 
@@ -1496,20 +1605,20 @@
 
     goto :goto_0
 
+    .line 4
     :cond_0
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
+    .line 5
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8Object;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v1
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->getHandle()J
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->getHandle()J
 
     move-result-wide v3
 
@@ -1529,6 +1638,7 @@
 .method public twin()Lcom/eclipsesource/v8/V8Object;
     .locals 1
 
+    .line 2
     invoke-super {p0}, Lcom/eclipsesource/v8/V8Value;->twin()Lcom/eclipsesource/v8/V8Value;
 
     move-result-object v0
@@ -1541,6 +1651,7 @@
 .method public bridge synthetic twin()Lcom/eclipsesource/v8/V8Value;
     .locals 1
 
+    .line 1
     invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Object;->twin()Lcom/eclipsesource/v8/V8Object;
 
     move-result-object v0

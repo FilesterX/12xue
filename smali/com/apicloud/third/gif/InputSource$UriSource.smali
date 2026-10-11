@@ -1,5 +1,6 @@
 .class public final Lcom/apicloud/third/gif/InputSource$UriSource;
 .super Lcom/apicloud/third/gif/InputSource;
+.source "SourceFile"
 
 
 # annotations
@@ -25,10 +26,13 @@
 
     const/4 v0, 0x0
 
-    invoke-direct {p0, v0}, Lcom/apicloud/third/gif/InputSource;-><init>(Lcom/apicloud/third/gif/InputSource;)V
+    .line 1
+    invoke-direct {p0, v0}, Lcom/apicloud/third/gif/InputSource;-><init>(Lcom/apicloud/third/gif/InputSource$1;)V
 
+    .line 2
     iput-object p1, p0, Lcom/apicloud/third/gif/InputSource$UriSource;->mContentResolver:Landroid/content/ContentResolver;
 
+    .line 3
     iput-object p2, p0, Lcom/apicloud/third/gif/InputSource$UriSource;->mUri:Landroid/net/Uri;
 
     return-void
@@ -44,6 +48,7 @@
         }
     .end annotation
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/InputSource$UriSource;->mContentResolver:Landroid/content/ContentResolver;
 
     iget-object v1, p0, Lcom/apicloud/third/gif/InputSource$UriSource;->mUri:Landroid/net/Uri;

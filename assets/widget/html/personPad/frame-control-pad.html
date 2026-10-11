@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="format-detection" content="telephone=no"/>
+    <meta name="viewport" content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"/>
+    <title></title>
+    <link rel="stylesheet" type="text/css" href="../../css/api.2.0.css"/>
+    <link rel="stylesheet" type="text/css" href="../../css/aui.2.0.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            padding: 2vh 2vw;
+            background: #f0f8f8;
+            color: #333;
+            overflow-y: auto;
+        }
+        .sec {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 2vw;
+            overflow: hidden;
+            box-shadow: 0 0.5vh 2vh rgba(0,0,0,0.06), 0 0 0 1px rgba(255,255,255,0.5);
+            margin-bottom: 2vh;
+        }
+        .sec-hd {
+            display: flex; align-items: center; gap: 1.5vw;
+            padding: 2vh 3vw;
+            background: rgba(86,219,219,0.15);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .sec-hd i { font-size: 2.2vw; color: #56DBDB; }
+        .sec-hd span { font-size: 1.8vw; color: #333; font-weight: 600; }
+        .sec-bd { padding: 2vh 3vw; }
+        .row {
+            display: flex; gap: 2vw; align-items: center; margin-bottom: 1.5vh;
+        }
+        .row:last-child { margin-bottom: 0; }
+        .row input, .row textarea {
+            flex: 1;
+            padding: 1.5vh 2vw;
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 1.5vw;
+            font-size: 1.5vw;
+            background: rgba(255,255,255,0.6);
+            outline: none;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+        .row input:focus, .row textarea:focus {
+            border-color: #56DBDB;
+            box-shadow: 0 0 0 3px rgba(86,219,219,0.15);
+        }
+        .row textarea { min-height: 12vh; resize: vertical; }
+        .row label {
+            font-size: 1.5vw; color: #666; white-space: nowrap; min-width: 14vw;
+        }
+        .btn {
+            display: inline-flex; align-items: center; gap: 1vw;
+            padding: 1.5vh 3vw; border-radius: 5vw;
+            font-size: 1.5vw; font-weight: 600; border: none;
+            cursor: pointer; white-space: nowrap;
+            -webkit-tap-highlight-color: transparent;
+            transition: all 0.2s;
+        }
+        .btn:active { transform: scale(0.95); opacity: 0.85; }
+        .btn-teal {
+            background: linear-gradient(135deg, #56DBDB, #3ec9c9);
+            color: #fff;
+            box-shadow: 0 0.3vh 1vh rgba(86,219,219,0.35);
+        }
+        .btn-orange {
+            background: linear-gradient(135deg, #ff8538, #ff6b2b);
+            color: #fff;
+            box-shadow: 0 0.3vh 1vh rgba(255,133,56,0.3);
+        }
+        .btn-pink {
+            background: linear-gradient(135deg, #ff6783, #e8556f);
+            color: #fff;
+            box-shadow: 0 0.3vh 1vh rgba(255,103,131,0.3);
+        }
+        .btn-purple {
+            background: linear-gradient(135deg, #af7af3, #9058e0);
+            color: #fff;
+            box-shadow: 0 0.3vh 1vh rgba(175,122,243,0.3);
+        }
+        .btn-red {
+            background: linear-gradient(135deg, #ff6b6b, #e55555);
+            color: #fff;
+            box-shadow: 0 0.3vh 1vh rgba(255,107,107,0.3);
+        }
+        .btn-sm { padding: 1vh 2.5vw; font-size: 1.4vw; border-radius: 4vw; }
+        .info-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1vh 0; font-size: 1.5vw; color: #555;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-val { font-weight: 600; color: #56DBDB; }
+        .btn-row {
+            display: flex; gap: 2vw; margin-top: 1.5vh; flex-wrap: wrap;
+        }
+        .btn-row-end { display: flex; justify-content: flex-end; }
+        .msg {
+            margin-top: 1.5vh; padding: 1.5vh 2vw;
+            border-radius: 1.5vw; font-size: 1.4vw; display: none;
+        }
+        .msg.ok { background: rgba(51,198,151,0.1); color: #33c697; display: block; }
+        .msg.err { background: rgba(255,107,107,0.1); color: #FF6B6B; display: block; }
+        .sep {
+            border-top: 1px dashed rgba(0,0,0,0.08);
+            margin: 2vh 0;
+        }
+        .user-list {
+            max-height: 30vh; overflow-y: auto;
+            margin-top: 1.5vh;
+            border-radius: 1.5vw;
+            border: 1px solid rgba(0,0,0,0.06);
+        }
+        .user-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.5vh 2vw; cursor: pointer;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            transition: background 0.15s;
+            font-size: 1.4vw; color: #444;
+        }
+        .user-item:last-child { border-bottom: none; }
+        .user-item:active, .user-item.on { background: rgba(86,219,219,0.12); }
+        .user-item .uname {
+            flex: 1; min-width: 0; overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap;
+        }
+        .user-item .uname em { color: #9aa7b8; font-style: normal; font-size: 1.2vw; }
+        .user-item .uname mark,
+        .user-item .uid mark {
+            background: rgba(86,219,219,0.35); color: #07555a;
+            border-radius: 3px; padding: 0 3px;
+        }
+        .user-item .uid {
+            color: #999; font-size: 1.2vw; flex-shrink: 0;
+            display: flex; align-items: center; gap: 1.2vw;
+        }
+        .user-item .uid .copybtn { color: #56DBDB; font-size: 1.5vw; padding: 0 1vw; }
+        .user-item .uid .copybtn:active { color: #FF6B6B; }
+        .user-item .uid .cardbtn { color: #9b7bff; font-size: 1.5vw; padding: 0 1vw; }
+        .user-item .uid .cardbtn:active { color: #FF6B6B; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { border-radius: 10px; background: #56DBDB; }
+    </style>
+</head>
+<body>
+<!-- 发布动态 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-pen-to-square"></i>
+        <span>发布动态</span>
+    </div>
+    <div class="sec-bd">
+        <div class="row">
+            <textarea id="dynamicContent" placeholder="说点什么吧...（支持输入文字内容）"></textarea>
+        </div>
+        <div class="btn-row-end">
+            <span class="btn btn-teal" tapmode onclick="publishDynamic()">
+                <i class="fa-solid fa-paper-plane"></i> 立即发布
+            </span>
+        </div>
+        <div class="msg" id="dynamicMsg"></div>
+    </div>
+</div>
+
+<!-- 加入班级 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-users"></i>
+        <span>加入班级</span>
+    </div>
+    <div class="sec-bd">
+        <div class="row">
+            <label>班级邀请码</label>
+            <input type="text" id="classCode" placeholder="请输入班级邀请码">
+        </div>
+        <div class="btn-row-end">
+            <span class="btn btn-orange" tapmode onclick="joinClass()">
+                <i class="fa-solid fa-right-to-bracket"></i> 加入班级
+            </span>
+        </div>
+        <div class="msg" id="classMsg"></div>
+    </div>
+</div>
+
+<!-- 学分/积分/威望 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-coins"></i>
+        <span>学分 & 积分 & 成长值</span>
+    </div>
+    <div class="sec-bd">
+        <div class="info-row"><span>当前积分</span><span class="info-val" id="curPoint">--</span></div>
+        <div class="info-row"><span>当前威望</span><span class="info-val" id="curPrestige">--</span></div>
+        <div class="info-row"><span>当前学币</span><span class="info-val" id="curGold">--</span></div>
+        <div class="btn-row">
+            <span class="btn btn-teal btn-sm" tapmode onclick="refreshCredits()">
+                <i class="fa-solid fa-rotate"></i> 刷新数据
+            </span>
+        </div>
+        <div class="sep"></div>
+        <p style="font-size:1.3vw;color:#999;margin-bottom:1.5vh;">直接增减积分/成长值当前无可用 API。下方可写入扩展资料字段（如家庭住址）：</p>
+        <div class="row">
+            <label>扩展字段</label>
+            <input type="text" id="dataKey" placeholder="已确认可用: jtzz（家庭住址）">
+        </div>
+        <div class="row">
+            <label>字段值</label>
+            <input type="text" id="dataValue" placeholder="字段值（会自动编码）">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-purple btn-sm" tapmode onclick="writeUserData()">
+                <i class="fa-solid fa-floppy-disk"></i> 写入扩展资料
+            </span>
+        </div>
+        <div class="msg" id="creditMsg"></div>
+    </div>
+</div>
+
+<!-- 等级信息 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-ranking-star"></i>
+        <span>等级信息</span>
+    </div>
+    <div class="sec-bd">
+        <div class="info-row"><span>当前等级</span><span class="info-val" id="curRank">--</span></div>
+        <div class="info-row"><span>等级代码</span><span class="info-val" id="curRankCode">--</span></div>
+        <div class="info-row"><span>当前经验</span><span class="info-val" id="curExp">--</span></div>
+        <div class="info-row"><span>下级所需经验</span><span class="info-val" id="curNextExp">--</span></div>
+        <div class="sep"></div>
+        <div class="row">
+            <label>修改字段</label>
+            <input type="text" id="infoField" placeholder="仅支持 sex（1=男, 2=女）">
+        </div>
+        <div class="row">
+            <label>新的值</label>
+            <input type="text" id="infoValue" placeholder="字段对应的值">
+        </div>
+        <p style="font-size:1.2vw;color:#999;margin-top:1vh;">注：该接口仅支持修改性别（sex），其他字段（nickname/realname等）请使用上方"学分&积分"区域的扩展数据写入。</p>
+        <div class="btn-row">
+            <span class="btn btn-pink btn-sm" tapmode onclick="writeUserInfo()">
+                <i class="fa-solid fa-floppy-disk"></i> 修改用户基础信息
+            </span>
+            <span class="btn btn-teal btn-sm" tapmode onclick="refreshRank()">
+                <i class="fa-solid fa-rotate"></i> 刷新等级
+            </span>
+        </div>
+        <div class="msg" id="rankMsg"></div>
+    </div>
+</div>
+
+<!-- 关注用户 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>关注用户</span>
+    </div>
+    <div class="sec-bd">
+        <div class="row">
+            <label>目标UID</label>
+            <input type="text" id="followUid" placeholder="选中下方用户或手动输入 UID">
+        </div>
+        <div class="row">
+            <label>本地筛选</label>
+            <input type="text" id="searchName" placeholder="输入 名字 / 用户名 / UID 即时过滤（需先拉取用户库）" oninput="localFilter()">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-teal btn-sm" tapmode onclick="fetchUserLibrary()">
+                <i class="fa-solid fa-cloud-download-alt"></i> 一键拉取全部
+            </span>
+            <span class="btn btn-purple btn-sm" tapmode onclick="getMyFollows()">
+                <i class="fa-solid fa-user-group"></i> 我的关注
+            </span>
+            <span class="btn btn-purple btn-sm" tapmode onclick="getMyFans()">
+                <i class="fa-solid fa-users"></i> 我的粉丝
+            </span>
+        </div>
+        <div class="row" style="margin-top:1.5vh;">
+            <label>拉取页数</label>
+            <input type="number" id="fetchPageCount" placeholder="0=全部, 填数字=指定页数" value="0" min="0" style="width:40vw;">
+            <span class="btn btn-teal btn-sm" tapmode onclick="fetchCustomPages()">
+                <i class="fa-solid fa-download"></i> 按页拉取
+            </span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1vh;">
+            <span style="font-size:1.2vw;color:#56DBDB;" id="cacheStatus">用户库：未加载</span>
+            <span style="display:flex;gap:1vw;">
+                <span class="btn btn-orange btn-sm" tapmode onclick="stopFetch()" style="font-size:1.1vw;">
+                    <i class="fa-solid fa-hand"></i> 停止拉取
+                </span>
+                <span class="btn btn-red btn-sm" tapmode onclick="clearCachedUsers()" style="font-size:1.1vw;">
+                    <i class="fa-solid fa-trash-can"></i> 清除
+                </span>
+            </span>
+        </div>
+        <div class="user-list" id="userList" style="display:none;"></div>
+        <div class="sep"></div>
+        <div class="btn-row">
+            <span class="btn btn-pink btn-sm" tapmode onclick="followUser()">
+                <i class="fa-solid fa-user-plus"></i> 关注 (type=1)
+            </span>
+            <span class="btn btn-orange btn-sm" tapmode onclick="unfollowUser()">
+                <i class="fa-solid fa-user-minus"></i> 取消关注 (type=0)
+            </span>
+        </div>
+        <div class="msg" id="followMsg"></div>
+    </div>
+</div>
+
+<!-- 学分乐园 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-paw"></i>
+        <span>学分乐园</span>
+    </div>
+    <div class="sec-bd">
+        <div id="zooInfo">点击刷新获取学分乐园数据</div>
+        <div class="sep"></div>
+        <div class="row">
+            <label>积分代码</label>
+            <input type="text" id="zooCode" placeholder="sign_earn_points (增加积分)">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-orange btn-sm" tapmode onclick="addZooByCode()">
+                <i class="fa-solid fa-plus"></i> 执行增加
+            </span>
+            <span class="btn btn-teal btn-sm" tapmode onclick="refreshZoo()">
+                <i class="fa-solid fa-rotate"></i> 刷新乐园
+            </span>
+        </div>
+        <div class="sep"></div>
+        <div class="row">
+            <label>数据字段</label>
+            <input type="text" id="zooDataKey" placeholder="自定义字段名">
+        </div>
+        <div class="row">
+            <label>字段值</label>
+            <input type="text" id="zooDataValue" placeholder="自定义字段值">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-purple btn-sm" tapmode onclick="writeZooData()">
+                <i class="fa-solid fa-floppy-disk"></i> 写入扩展数据
+            </span>
+        </div>
+        <div class="msg" id="zooMsg"></div>
+    </div>
+</div>
+
+<!-- 账号管理 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-id-card"></i>
+        <span>账号管理</span>
+    </div>
+    <div class="sec-bd">
+        <div class="info-row"><span>当前账号</span><span class="info-val" id="curAccount">--</span></div>
+        <div class="info-row"><span>用户名</span><span class="info-val" id="curUsername">--</span></div>
+        <div class="info-row"><span>UID</span><span class="info-val" id="curUid">--</span></div>
+        <div class="info-row"><span>真实姓名</span><span class="info-val" id="curRealname">--</span></div>
+        <div class="info-row"><span>本地存储密码</span><span class="info-val" id="curPsw" style="color:#FF6B6B;">--</span></div>
+        <div class="btn-row">
+            <span class="btn btn-teal btn-sm" tapmode onclick="refreshAccount()">
+                <i class="fa-solid fa-rotate"></i> 刷新账号信息
+            </span>
+        </div>
+        <div class="sep"></div>
+        <p style="font-size:1.3vw;color:#999;margin-bottom:1.5vh;">切换账号（以其他用户身份登录）：</p>
+        <div class="row">
+            <label>账号</label>
+            <input type="text" id="newAccount" placeholder="输入要切换的账号">
+        </div>
+        <div class="row">
+            <label>密码</label>
+            <input type="password" id="newPassword" placeholder="输入账号密码">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-orange btn-sm" tapmode onclick="loginAs()">
+                <i class="fa-solid fa-right-to-bracket"></i> 以此身份登录
+            </span>
+        </div>
+        <div class="msg" id="accountMsg"></div>
+    </div>
+</div>
+
+<!-- 动态广场 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-newspaper"></i>
+        <span>动态广场</span>
+    </div>
+    <div class="sec-bd">
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">查看班校动态、个人动态、评论互动。</p>
+        <div class="btn-row">
+            <span class="btn btn-teal btn-sm" tapmode onclick="fetchSchoolMoment()">
+                <i class="fa-solid fa-school"></i> 班校动态
+            </span>
+            <span class="btn btn-purple btn-sm" tapmode onclick="fetchMyDynamics()">
+                <i class="fa-solid fa-user"></i> 我的空间
+            </span>
+            <span class="btn btn-orange btn-sm" tapmode onclick="fetchAtMe()">
+                <i class="fa-solid fa-at"></i> @我的
+            </span>
+        </div>
+        <div class="user-list" id="dynamicList" style="display:none;max-height:50vh;"></div>
+        <div class="btn-row" id="dynamicMoreRow" style="display:none;">
+            <span class="btn btn-teal btn-sm" tapmode onclick="dynamicNextPage()">
+                <i class="fa-solid fa-chevron-down"></i> 加载更多
+            </span>
+        </div>
+        <pre id="dynamicDetail" style="max-height:30vh;overflow-y:auto;background:rgba(0,0,0,0.03);padding:2vh 2vw;border-radius:1.5vw;font-size:1.1vw;font-family:monospace;white-space:pre-wrap;word-break:break-all;margin-top:1.5vh;display:none;"></pre>
+        <div class="msg" id="dynamicMsg2"></div>
+    </div>
+</div>
+
+<!-- 积分签到 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-calendar-check"></i>
+        <span>积分签到 & 加分</span>
+    </div>
+    <div class="sec-bd">
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">每日签到可获积分+威望。输码兑换额外积分。</p>
+        <div class="btn-row">
+            <span class="btn btn-teal btn-sm" tapmode onclick="doSignIn()">
+                <i class="fa-solid fa-calendar-plus"></i> 每日签到
+            </span>
+            <span class="btn btn-orange btn-sm" tapmode onclick="refreshCredits()">
+                <i class="fa-solid fa-rotate"></i> 刷新积分
+            </span>
+        </div>
+        <div class="sep"></div>
+        <div class="row">
+            <label>兑换码</label>
+            <input type="text" id="signCode" placeholder="sign_earn_points (积分) / sign_earn_prestige (威望)">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-purple btn-sm" tapmode onclick="redeemCode()">
+                <i class="fa-solid fa-gift"></i> 兑换
+            </span>
+        </div>
+        <pre id="signResponse" style="max-height:20vh;overflow-y:auto;background:rgba(0,0,0,0.03);padding:2vh 2vw;border-radius:1.5vw;font-size:1.1vw;font-family:monospace;white-space:pre-wrap;word-break:break-all;margin-top:1.5vh;">点击签到或兑换查看结果...</pre>
+        <div class="msg" id="signMsg"></div>
+    </div>
+</div>
+
+<!-- 人际网络 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-user-group"></i>
+        <span>人际网络控制台</span>
+    </div>
+    <div class="sec-bd">
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">关注别人 / 让别人关注你</p>
+        <!-- 选择学校关注全校 -->
+        <div class="row" style="margin-bottom:0.5vh;"><label style="font-weight:600;color:#56DBDB;">选择学校 → 关注全校</label></div>
+        <div class="row" style="display:flex;gap:1vw;align-items:center;margin-bottom:1vh;">
+            <input type="text" id="school-search-input" placeholder="输入学校名（支持模糊匹配）" style="flex:1;padding:0.8vh 1.5vw;border-radius:1vw;border:1px solid #56DBDB;background:rgba(86,219,219,0.06);color:#333;font-size:1.2vw;outline:none;">
+            <span class="btn btn-teal btn-sm" tapmode onclick="searchSchoolAndFollow()"><i class="fa-solid fa-school"></i> 搜索学校</span>
+        </div>
+        <div id="school-list-area" style="display:none;margin-bottom:1vh;max-height:20vh;overflow-y:auto;"></div>
+        <!-- 查看个人主页 -->
+        <div class="row" style="margin-bottom:0.5vh;"><label style="font-weight:600;">查看个人主页</label></div>
+        <div class="btn-row" style="margin-bottom:1vh;">
+            <span class="btn btn-teal" tapmode onclick="openMyProfilePage()"><i class="fa-solid fa-user"></i> 查看我的主页</span>
+            <span class="btn btn-teal btn-sm" tapmode onclick="openProfilePage()"><i class="fa-solid fa-id-card"></i> 查看他人主页</span>
+        </div>
+        <!-- 关注本校 -->
+        <div class="row" style="margin-bottom:0.5vh;"><label style="font-weight:600;">关注本校 (按schoolid拉取)</label></div>
+        <div class="btn-row">
+            <span class="btn btn-teal btn-sm" tapmode onclick="followBySchoolid()"><i class="fa-solid fa-school"></i> 关注本校</span>
+            <span class="btn btn-red btn-sm" tapmode onclick="unfollowAll()"><i class="fa-solid fa-user-xmark"></i> 取消全部关注</span>
+            <span class="btn btn-teal btn-sm" tapmode onclick="followRecommendUsers()"><i class="fa-solid fa-user-group"></i> 关注推荐</span>
+        </div>
+        <!-- 让别人关注我 -->
+        <div class="row" style="margin-bottom:0.5vh;"><label style="font-weight:600;">让别人关注我</label></div>
+        <div class="btn-row">
+            <span class="btn btn-orange btn-sm" tapmode onclick="followBackAll()"><i class="fa-solid fa-rotate-left"></i> 互关粉丝</span>
+            <span class="btn btn-orange btn-sm" tapmode onclick="oneClickSeekFollow()"><i class="fa-solid fa-rocket"></i> 一键求关注</span>
+            <span class="btn btn-orange btn-sm" tapmode onclick="promoteProfile()"><i class="fa-solid fa-bullhorn"></i> 发布动态</span>
+        </div>
+        <!-- 进度 -->
+        <div id="batch-follow-progress" style="display:none;margin-top:1.5vh;padding:1.5vh 2vw;background:rgba(86,219,219,0.08);border-radius:1.5vw;font-size:1.3vw;color:#666;text-align:center;"></div>
+    </div>
+</div>
+
+<!-- 快捷操作 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>快捷操作</span>
+    </div>
+    <div class="sec-bd">
+        <div class="btn-row">
+            <span class="btn btn-teal" tapmode onclick="launchFloatBall()">
+                <i class="fa-solid fa-robot"></i> AI 悬浮球
+            </span>
+            <span class="btn btn-pink" tapmode onclick="logoutCurrent()">
+                <i class="fa-solid fa-right-from-bracket"></i> 退出当前账号
+            </span>
+            <span class="btn btn-red" tapmode onclick="clearAllCache()">
+                <i class="fa-solid fa-broom"></i> 清除全部缓存
+            </span>
+        </div>
+        <div class="msg" id="quickMsg"></div>
+    </div>
+</div>
+</body>
+<script type="text/javascript" src="../../script/api.js"></script>
+<script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
+<script type="text/javascript" src="../../script/12XueApi_SDK.js"></script>
+<script type="text/javascript" src="../../script/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="../../script/md5.min.js"></script>
+<script type="text/javascript">
+    var apiObj = new GridOpenApi(UrlDomain, source, version);
+    var batchFollowRunning = false;
+    var batchFollowStop = false;
+
+    apiready = function () {
+        api.parseTapmode();
+        apiObj.SetAuthToken($api.getStorage('token'));
+        refreshAccount();
+        refreshCredits();
+        refreshRank();
+        loadCachedUsers();
+    };
+
+    function ensureApi() {
+        if (apiObj) {
+            apiObj.SetAuthToken($api.getStorage('token'));
+            return true;
+        }
+        try {
+            apiObj = new GridOpenApi(UrlDomain, source, version);
+            apiObj.SetAuthToken($api.getStorage('token'));
+            return true;
+        } catch(e) {
+            console.log('GridOpenApi init error: ' + e.message);
+            return false;
+        }
+    }
+
+    function showMsg(id, type, text) {
+        var el = document.getElementById(id);
+        el.className = 'msg ' + type;
+        el.textContent = text;
+        setTimeout(function () { el.className = 'msg'; }, 4000);
+    }
+
+    // ========== 发布动态 ==========
+    function publishDynamic() {
+        if (!ensureApi()) { showMsg('dynamicMsg', 'err', 'SDK 未初始化'); return; }
+        var content = document.getElementById('dynamicContent').value.trim();
+        if (!content) { showMsg('dynamicMsg', 'err', '请输入动态内容'); return; }
+        api.showProgress({ title: '发布中...', modal: false });
+        apiObj.Post(UrlRouter.PostDynamicPublish, {
+            values: { contenttype: 'user', content: content }
+        }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                document.getElementById('dynamicContent').value = '';
+                showMsg('dynamicMsg', 'ok', '动态发布成功！');
+                api.sendEvent({ name: 'refreshDynamic' });
+            } else {
+                showMsg('dynamicMsg', 'err', '发布失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+            }
+        });
+    }
+
+    // ========== 加入班级 ==========
+    function joinClass() {
+        if (!ensureApi()) { showMsg('classMsg', 'err', 'SDK 未初始化'); return; }
+        var code = document.getElementById('classCode').value.trim();
+        if (!code) { showMsg('classMsg', 'err', '请输入班级邀请码'); return; }
+        api.showProgress({ title: '加入中...', modal: false });
+        apiObj.Get(UrlRouter.JoinClassByCode, {
+            values: { code: code, uid: $api.getStorage('uid') }
+        }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                document.getElementById('classCode').value = '';
+                showMsg('classMsg', 'ok', '成功加入班级！');
+            } else {
+                showMsg('classMsg', 'err', '加入失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+            }
+        });
+    }
+
+    // ========== 学分/积分 ==========
+    function refreshCredits() {
+        if (!ensureApi()) { showMsg('creditMsg', 'err', 'SDK 未初始化'); return; }
+        apiObj.Get(UrlRouter.GetUserCoin, null, function (ret, err) {
+            if (ret && ret.ret == 0) {
+                document.getElementById('curPoint').textContent = (ret.point || 0);
+                document.getElementById('curPrestige').textContent = (ret.prestige || 0);
+                document.getElementById('curGold').textContent = (ret.gold || 0);
+                showMsg('creditMsg', 'ok', '学分数据刷新成功');
+            } else {
+                showMsg('creditMsg', 'err', '刷新失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+            }
+        });
+    }
+
+    function writeUserData() {
+        if (!ensureApi()) { showMsg('creditMsg', 'err', 'SDK 未初始化'); return; }
+        var key = document.getElementById('dataKey').value.trim();
+        var val = document.getElementById('dataValue').value.trim();
+        if (!key) { showMsg('creditMsg', 'err', '请输入数据字段名'); return; }
+        if (!val) { showMsg('creditMsg', 'err', '请输入字段值'); return; }
+        var values = { uid: $api.getStorage('uid') };
+        values[key] = encodeURIComponent(val);
+        api.showProgress({ title: '写入中...', modal: false });
+        apiObj.Put(UrlRouter.ChangeUserData, {
+            values: values
+        }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                showMsg('creditMsg', 'ok', '扩展数据写入成功！' + key + ' = ' + val);
+            } else {
+                showMsg('creditMsg', 'err', '写入失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+            }
+        });
+    }
+
+    // ========== 等级信息 ==========
+    function refreshRank() {
+        if (!ensureApi()) { showMsg('rankMsg', 'err', 'SDK 未初始化'); return; }
+        apiObj.Get(UrlRouter.GetUserRank, null, function (ret, err) {
+            if (ret && ret.ret == 0) {
+                document.getElementById('curRank').textContent = (ret.rank || '--');
+                document.getElementById('curRankCode').textContent = (ret.rank_code || '--');
+                document.getElementById('curExp').textContent = (ret.experience || '--');
+                document.getElementById('curNextExp').textContent = (ret.nextexp || '--');
+                showMsg('rankMsg', 'ok', '等级信息刷新成功');
+            } else {
+                showMsg('rankMsg', 'err', '刷新失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+            }
+        });
+    }
+
+    function writeUserInfo() {
+        if (!ensureApi()) { showMsg('rankMsg', 'err', 'SDK 未初始化'); return; }
+        var field = document.getElementById('infoField').value.trim();
+        var val = document.getElementById('infoValue').value.trim();
+        if (!field) { showMsg('rankMsg', 'err', '请输入要修改的字段名'); return; }
+        if (!val) { showMsg('rankMsg', 'err', '请输入新的值'); return; }
+        if (field !== 'sex') {
+            showMsg('rankMsg', 'err', 'ChangeUserInfo 仅支持 sex（性别）。其他字段请在上方"学分&积分"区域使用扩展数据写入。');
+            return;
+        }
+        var values = { uid: $api.getStorage('uid') };
+        values[field] = val;
+        api.showProgress({ title: '修改中...', modal: false });
+        apiObj.Put(UrlRouter.ChangeUserInfo, {
+            values: values
+        }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                showMsg('rankMsg', 'ok', '用户信息修改成功！' + field + ' = ' + val);
+                api.sendEvent({ name: 'init_user' });
+            } else {
+                showMsg('rankMsg', 'err', '修改失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+            }
+        });
+    }
+
+    // ========== 用户列表渲染 ==========
+    function escapeHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    // 用于塞进 onclick="..." 单引号内的字符串
+    function escAttr(s) {
+        return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+    // 关键词高亮（先转义，再包 mark）
+    function hl(text, kw) {
+        var s = escapeHtml(text);
+        if (!kw) return s;
+        var k = escapeHtml(kw).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (!k) return s;
+        try {
+            return s.replace(new RegExp('(' + k + ')', 'gi'), '<mark>$1</mark>');
+        } catch (e) { return s; }
+    }
+    // 名字（用户名） UID 三段式列表项
+    function buildUserItems(users, kw) {
+        var out = '';
+        for (var i = 0; i < users.length; i++) {
+            var u = users[i];
+            var nm = u.realname || u.nickname || '';
+            var un = u.username || '';
+            var uid = u.uid || '';
+            var display = nm || un || '未知';
+            var inner = hl(display, kw);
+            if (un && un !== display) inner += '<em>（' + hl(un, kw) + '）</em>';
+            out += '<div class="user-item" tapmode onclick="selectUserEl(this,\'' + escAttr(uid) + '\',\'' + escAttr(display) + '\')">';
+            out += '<span class="uname">' + inner + '</span>';
+            out += '<span class="uid">' + hl(uid, kw) +
+                   '<i class="fa-regular fa-copy copybtn" tapmode onclick="copyText(event,\'' + escAttr(uid) + '\')"></i>' +
+                   '<i class="fa-regular fa-id-card cardbtn" tapmode onclick="viewUserProfile(event,\'' + escAttr(uid) + '\')"></i></span>';
+            out += '</div>';
+        }
+        return out;
+    }
+    function renderUserList(users, label) {
+        var container = document.getElementById('userList');
+        if (!users || users.length === 0) {
+            container.style.display = 'none';
+            showMsg('followMsg', 'err', (label || '') + '暂无数据');
+            return;
+        }
+        var MAX = 300;
+        var shown = users.length > MAX ? users.slice(0, MAX) : users;
+        var kw = ($api.trim(document.getElementById('searchName').value) || '');
+        var tip = '共 ' + users.length + ' 人（点击选中）';
+        if (users.length > MAX) tip = '共 ' + users.length + ' 人，仅显示前 ' + MAX + ' 条';
+        var html = '<div style="font-size:1.3vw;color:#999;padding:1vh 2vw;">' +
+                   (label || '') + tip + '</div>';
+        html += buildUserItems(shown, kw);
+        container.innerHTML = html;
+        container.style.display = 'block';
+    }
+
+    function appendUserList(users, label) {
+        var container = document.getElementById('userList');
+        if (!users || users.length === 0) return;
+        var kw = ($api.trim(document.getElementById('searchName').value) || '');
+        var html = '<div class="sep"></div><div style="font-size:1.3vw;color:#999;padding:1vh 2vw;">' +
+                   (label || '') + '共 ' + users.length + ' 人</div>';
+        html += buildUserItems(users, kw);
+        container.insertAdjacentHTML('beforeend', html);
+    }
+
+    // 复制 UID（阻止冒泡，避免触发选中）
+    function copyText(e, text) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        if (e && e.preventDefault) e.preventDefault();
+        try {
+            api.setClipboard({ text: String(text) });
+            api.toast({ msg: '已复制 UID: ' + text, duration: 1500, location: 'bottom' });
+        } catch (err) {
+            api.toast({ msg: 'UID: ' + text, duration: 2000, location: 'bottom' });
+        }
+    }
+
+    // 列表中直接查看对方主页
+    function viewUserProfile(e, uid) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        if (e && e.preventDefault) e.preventDefault();
+        if (!uid) return;
+        api.openWin({
+            name: 'profile_page_' + uid,
+            url: 'frame-profile-page.html',
+            pageParam: { otheruid: uid }
+        });
+    }
+
+    function selectUserEl(el, uid, name) {
+        document.getElementById('followUid').value = uid;
+        document.getElementById('searchName').value = name;
+        var items = document.querySelectorAll('#userList .user-item');
+        for (var i = 0; i < items.length; i++) { items[i].classList.remove('on'); }
+        el.classList.add('on');
+        showMsg('followMsg', 'ok', '已选中: ' + name + ' (UID: ' + uid + ')');
+    }
+
+    // ========== 本地用户库（后台拉取→实时可用） ==========
+    var allUsers = [];
+    var libraryPage = 1;
+    var libraryLoading = false;
+    var libraryStop = false;   // 设为 true 可中途停止
+    var maxPages = 0;
+    var CACHE_KEY = 'cachedUserLibrary_v1';
+
+    function loadCachedUsers() {
+        try {
+            var raw = $api.getStorage(CACHE_KEY);
+            var savedPage = parseInt($api.getStorage(CACHE_KEY + '_page')) || 1;
+            var isDone = $api.getStorage(CACHE_KEY + '_done') === '1';
+            if (raw) {
+                allUsers = JSON.parse(raw);
+                if (allUsers.length > 0 && !isDone) {
+                    document.getElementById('cacheStatus').textContent = '用户库：已恢复 ' + allUsers.length + ' 人，自动延续拉取...';
+                    libraryPage = savedPage;
+                    maxPages = 0;
+                    libraryStop = false;
+                    libraryLoading = true;
+                    setTimeout(function () { _doFetchPage(); }, 800);
+                } else if (allUsers.length > 0) {
+                    document.getElementById('cacheStatus').textContent = '用户库：已从本地恢复 ' + allUsers.length + ' 人（已拉完）';
+                }
+            }
+        } catch(e) { allUsers = []; }
+    }
+
+    function saveCachedUsers(done) {
+        try {
+            $api.setStorage(CACHE_KEY, JSON.stringify(allUsers));
+            $api.setStorage(CACHE_KEY + '_page', libraryPage);
+            $api.setStorage(CACHE_KEY + '_done', done ? '1' : '0');
+        } catch(e) {}
+    }
+
+    function clearCachedUsers() {
+        libraryStop = true;
+        allUsers = [];
+        libraryLoading = false;
+        try {
+            $api.rmStorage(CACHE_KEY);
+            $api.rmStorage(CACHE_KEY + '_page');
+            $api.rmStorage(CACHE_KEY + '_done');
+        } catch(e) {}
+        document.getElementById('cacheStatus').textContent = '用户库：已清除';
+        document.getElementById('userList').style.display = 'none';
+        showMsg('followMsg', 'ok', '本地用户库已清除');
+    }
+
+    function stopFetch() {
+        libraryStop = true;
+        libraryLoading = false;
+        saveCachedUsers(false);
+        document.getElementById('cacheStatus').textContent = '用户库：已停止 | ' + allUsers.length + ' 人（未拉完，下次自动继续）';
+        api.hideProgress();
+        showMsg('followMsg', 'ok', '后台拉取已停止，共缓 ' + allUsers.length + ' 人');
+    }
+
+    function _doFetchPage() {
+        if (libraryStop) { libraryLoading = false; api.hideProgress(); return; }
+        if (!ensureApi()) { libraryLoading = false; api.hideProgress(); return; }
+        var statusEl = document.getElementById('cacheStatus');
+        var totalHint = maxPages > 0 ? '/' + maxPages : '';
+        statusEl.textContent = '用户库：后台拉取中... 第 ' + libraryPage + totalHint + ' 页 | 已缓 ' + allUsers.length + ' 人';
+        apiObj.Get(UrlRouter.GetDynamicSearcher, {
+            values: { key: '', p: libraryPage, searchtype: 'all', num: 50 }
+        }, function (ret, err) {
+            if (libraryStop) { libraryLoading = false; api.hideProgress(); return; }
+            var list = ret && ret.list ? ret.list : (ret && ret.data ? ret.data : null);
+            var hasMore = ret && ret.ret == 0 && list && list.length > 0;
+            var hitLimit = maxPages > 0 && libraryPage >= maxPages;
+            if (hasMore && !hitLimit) {
+                allUsers = allUsers.concat(list);
+                libraryPage++;
+                saveCachedUsers(false); // 每页即时存盘，未完成
+                statusEl.textContent = '用户库：后台拉取中... ' + allUsers.length + ' 人 | 第 ' + (libraryPage - 1) + totalHint + ' 页完成';
+                _doFetchPage();
+            } else if (hasMore && hitLimit) {
+                allUsers = allUsers.concat(list);
+                saveCachedUsers(true);
+                statusEl.textContent = '用户库：' + allUsers.length + ' 人（已保存）| ' + maxPages + ' 页拉完';
+                api.hideProgress();
+                libraryLoading = false;
+            } else {
+                saveCachedUsers(true);
+                api.hideProgress();
+                libraryLoading = false;
+                if (allUsers.length > 0) {
+                    statusEl.textContent = '用户库：' + allUsers.length + ' 人（已保存）| 全部拉完';
+                } else {
+                    statusEl.textContent = '用户库：无数据';
+                }
+            }
+        });
+    }
+
+    function fetchUserLibrary() {
+        libraryStop = false;
+        libraryPage = 1;
+        allUsers = [];
+        maxPages = 0;
+        libraryLoading = true;
+        document.getElementById('cacheStatus').textContent = '用户库：后台拉取开始...';
+        api.showProgress({ title: '后台拉取中（可同时操作）', modal: false });
+        _doFetchPage();
+    }
+
+    function fetchCustomPages() {
+        var count = parseInt(document.getElementById('fetchPageCount').value) || 0;
+        if (count <= 0) { fetchUserLibrary(); return; }
+        libraryStop = false;
+        libraryPage = 1;
+        allUsers = [];
+        maxPages = count;
+        libraryLoading = true;
+        document.getElementById('cacheStatus').textContent = '用户库：后台拉取 ' + count + ' 页...';
+        api.showProgress({ title: '后台拉取 ' + count + ' 页（可同时操作）', modal: false });
+        _doFetchPage();
+    }
+
+    function localFilter() {
+        var keyword = document.getElementById('searchName').value.trim().toLowerCase();
+        if (!keyword) {
+            document.getElementById('userList').style.display = 'none';
+            document.getElementById('cacheStatus').textContent = '用户库：已缓存 ' + allUsers.length + ' 个用户';
+            return;
+        }
+        if (allUsers.length === 0) {
+            showMsg('followMsg', 'err', '用户库为空，请先点击"拉取用户库"');
+            return;
+        }
+        // 相关度排序：UID精确 > 用户名精确 > 名字精确 > UID前缀 > 用户名含 > 名字含
+        var scored = [];
+        for (var i = 0; i < allUsers.length; i++) {
+            var u = allUsers[i];
+            var nm = (u.realname || u.nickname || '').toLowerCase();
+            var un = (u.username || '').toLowerCase();
+            var uid = (u.uid || '').toString().toLowerCase();
+            var rank = -1;
+            if (uid === keyword) rank = 0;
+            else if (un === keyword) rank = 1;
+            else if (nm === keyword) rank = 2;
+            else if (uid.indexOf(keyword) === 0) rank = 3;
+            else if (un.indexOf(keyword) !== -1) rank = 4;
+            else if (nm.indexOf(keyword) !== -1) rank = 5;
+            if (rank >= 0) scored.push({ u: u, r: rank, i: i });
+        }
+        scored.sort(function (a, b) { return (a.r - b.r) || (a.i - b.i); });
+        var filtered = [];
+        for (var j = 0; j < scored.length; j++) filtered.push(scored[j].u);
+        if (filtered.length > 0) {
+            renderUserList(filtered, '本地匹配（共 ' + filtered.length + ' 人）：');
+            showMsg('followMsg', 'ok', '本地过滤：' + filtered.length + ' 人匹配（库共 ' + allUsers.length + ' 人）');
+        } else {
+            document.getElementById('userList').style.display = 'none';
+            showMsg('followMsg', 'err', '本地无匹配，请尝试"继续拉取"扩充用户库');
+        }
+    }
+
+    // ========== 我的关注 ==========
+    function getMyFollows() {
+        if (!ensureApi()) { showMsg('followMsg', 'err', 'SDK 未初始化'); return; }
+        api.showProgress({ title: '加载中...', modal: false });
+        var uid = $api.getStorage('uid');
+        apiObj.Get(UrlRouter.GetFollowUsers, {
+            values: { p: 1, uid: uid, num: 100 }
+        }, function (ret, err) {
+            api.hideProgress();
+            var list = ret && ret.list ? ret.list : (Array.isArray(ret && ret.data) ? ret.data : null);
+            if (ret && ret.ret == 0 && list && list.length > 0) {
+                renderUserList(list, '我的关注：');
+                document.getElementById('loadMoreRow').style.display = 'none';
+                showMsg('followMsg', 'ok', '已加载关注列表');
+            } else {
+                document.getElementById('userList').style.display = 'none';
+                document.getElementById('loadMoreRow').style.display = 'none';
+                showMsg('followMsg', 'err', '暂无关注用户');
+            }
+        });
+    }
+
+    // ========== 我的粉丝 ==========
+    function getMyFans() {
+        if (!ensureApi()) { showMsg('followMsg', 'err', 'SDK 未初始化'); return; }
+        api.showProgress({ title: '加载中...', modal: false });
+        var uid = $api.getStorage('uid');
+        apiObj.Get(UrlRouter.GetFollowmelists, {
+            values: { p: 1, uid: uid, num: 100 }
+        }, function (ret, err) {
+            api.hideProgress();
+            var list = ret && ret.list ? ret.list : (Array.isArray(ret && ret.data) ? ret.data : null);
+            if (ret && ret.ret == 0 && list && list.length > 0) {
+                renderUserList(list, '我的粉丝：');
+                document.getElementById('loadMoreRow').style.display = 'none';
+                showMsg('followMsg', 'ok', '已加载粉丝列表');
+            } else {
+                document.getElementById('userList').style.display = 'none';
+                document.getElementById('loadMoreRow').style.display = 'none';
+                showMsg('followMsg', 'err', '暂无粉丝');
+            }
+        });
+    }
+
+    // ========== 关注用户 ==========
+    function followUser() {
+        if (!ensureApi()) { showMsg('followMsg', 'err', 'SDK 未初始化'); return; }
+        var uid = document.getElementById('followUid').value.trim();
+        if (!uid) { showMsg('followMsg', 'err', '请输入要关注的用户 UID 或先搜索'); return; }
+        api.showProgress({ title: '关注中...', modal: false });
+        apiObj.Put(UrlRouter.FollowUser, {
+            values: { type: 1, followuid: uid }
+        }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                showMsg('followMsg', 'ok', '成功关注用户 UID: ' + uid);
+                api.sendEvent({ name: 'reloadNum' });
+            } else {
+                showMsg('followMsg', 'err', '关注失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+            }
+        });
+    }
+
+    function unfollowUser() {
+        if (!ensureApi()) { showMsg('followMsg', 'err', 'SDK 未初始化'); return; }
+        var uid = document.getElementById('followUid').value.trim();
+        if (!uid) { showMsg('followMsg', 'err', '请输入要取消关注的用户 UID'); return; }
+        api.showProgress({ title: '取消关注中...', modal: false });
+        apiObj.Put(UrlRouter.FollowUser, {
+            values: { type: 0, followuid: uid }
+        }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                showMsg('followMsg', 'ok', '已取消关注用户 UID: ' + uid);
+                api.sendEvent({ name: 'reloadNum' });
+            } else {
+                showMsg('followMsg', 'err', '取消失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+            }
+        });
+    }
+
+    // ========== 学分乐园 ==========
+    function refreshZoo() {
+        if (!ensureApi()) { showMsg('zooMsg', 'err', 'SDK 未初始化'); return; }
+        api.showProgress({ title: '加载中...', modal: false });
+        apiObj.Get(UrlRouter.GetGrouptechStuScore, {
+            values: { uid: $api.getStorage('uid') }
+        }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                var info = ret.data;
+                var html = '';
+                if (info) {
+                    html += '<div class="info-row"><span>总学分</span><span class="info-val">' + (info.total_score || 0) + '</span></div>';
+                    html += '<div class="info-row"><span>排名</span><span class="info-val">' + (info.rank || '--') + '</span></div>';
+                    if (info.pet_name) html += '<div class="info-row"><span>宠物名称</span><span class="info-val">' + info.pet_name + '</span></div>';
+                    if (info.pet_level) html += '<div class="info-row"><span>宠物等级</span><span class="info-val">' + info.pet_level + '</span></div>';
+                } else {
+                    html = '<p style="color:#999;">暂无学分乐园数据</p>';
+                }
+                document.getElementById('zooInfo').innerHTML = html;
+                showMsg('zooMsg', 'ok', '学分乐园刷新成功');
+            } else {
+                showMsg('zooMsg', 'err', '刷新失败: ' + ((ret && ret.msg) || (err && err.msg) || '可能是当前班级未开通学分乐园'));
+            }
+        });
+    }
+
+    function addZooByCode() {
+        if (!ensureApi()) { showMsg('zooMsg', 'err', 'SDK 未初始化'); return; }
+        var code = document.getElementById('zooCode').value.trim();
+        if (!code) { showMsg('zooMsg', 'err', '请输入积分代码'); return; }
+        api.showProgress({ title: '执行中...', modal: false });
+        apiObj.Put(UrlRouter.Postupdatebycode, {
+            values: { code: code }
+        }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                showMsg('zooMsg', 'ok', '操作执行成功！代码: ' + code);
+                setTimeout(refreshZoo, 1000);
+            } else {
+                showMsg('zooMsg', 'err', '执行失败: ' + ((ret && ret.msg) || (err && err.msg) || '代码无效'));
+            }
+        });
+    }
+
+    function writeZooData() {
+        if (!ensureApi()) { showMsg('zooMsg', 'err', 'SDK 未初始化'); return; }
+        var key = document.getElementById('zooDataKey').value.trim();
+        var val = document.getElementById('zooDataValue').value.trim();
+        if (!key) { showMsg('zooMsg', 'err', '请输入数据字段名'); return; }
+        if (!val) { showMsg('zooMsg', 'err', '请输入字段值'); return; }
+        var values = { uid: $api.getStorage('uid') };
+        values[key] = encodeURIComponent(val);
+        api.showProgress({ title: '写入中...', modal: false });
+        apiObj.Put(UrlRouter.ChangeUserData, {
+            values: values
+        }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                showMsg('zooMsg', 'ok', '扩展数据写入成功！' + key + ' = ' + val);
+                setTimeout(refreshZoo, 1000);
+            } else {
+                showMsg('zooMsg', 'err', '写入失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+            }
+        });
+    }
+
+    // ========== 账号管理 ==========
+    function refreshAccount() {
+        document.getElementById('curAccount').textContent = $api.getStorage('account') || '--';
+        document.getElementById('curUsername').textContent = $api.getStorage('username') || '--';
+        document.getElementById('curUid').textContent = $api.getStorage('uid') || '--';
+        document.getElementById('curRealname').textContent = $api.getStorage('realname') || '--';
+        var psw = $api.getStorage('psw');
+        document.getElementById('curPsw').textContent = psw || '--';
+        if (psw) {
+            document.getElementById('curPsw').style.color = '#FF6B6B';
+        }
+        showMsg('accountMsg', 'ok', '账号信息已刷新');
+    }
+
+    function loginAs() {
+        if (!ensureApi()) { showMsg('accountMsg', 'err', 'SDK 未初始化'); return; }
+        var account = document.getElementById('newAccount').value.trim();
+        var psw = document.getElementById('newPassword').value.trim();
+        if (!account) { showMsg('accountMsg', 'err', '请输入账号'); return; }
+        if (!psw) { showMsg('accountMsg', 'err', '请输入密码'); return; }
+        api.showProgress({ title: '登录中...', modal: false });
+        apiObj.SetAuthToken('');
+        apiObj.Post(UrlRouter.PostUserlogin, {
+            values: {
+                account: base64encode(account),
+                password: md5(psw),
+                client_id: '12xue_stu',
+                client_secret: 'a6c36548b3a7c78ef5d912e1d1a1bdce',
+                is_pad: '1',
+                mac_addr: $api.getStorage('macAdress') || '',
+                decrypt: 'md5_1'
+            }
+        }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                $api.setStorage('isLogin', 'true');
+                $api.setStorage('token', ret.access_token);
+                $api.setStorage('refresh_token', ret.refresh_token);
+                $api.setStorage('uid', ret.uid);
+                $api.setStorage('sex', ret.sex);
+                $api.setStorage('realname', ret.realname);
+                $api.setStorage('account', ret.username);
+                $api.setStorage('username', ret.username);
+                $api.setStorage('psw', psw);
+                $api.setStorage('expires_in', parseInt(new Date().getTime() / 1000));
+                apiObj.SetAuthToken(ret.access_token);
+                document.getElementById('newAccount').value = '';
+                document.getElementById('newPassword').value = '';
+                refreshAccount();
+                refreshCredits();
+                refreshRank();
+                showMsg('accountMsg', 'ok', '登录成功！已切换至: ' + ret.username + ' (UID: ' + ret.uid + ')');
+                api.sendEvent({ name: 'init_user' });
+            } else {
+                showMsg('accountMsg', 'err', '登录失败: ' + ((ret && ret.msg) || (err && err.msg) || '账号或密码错误'));
+            }
+        });
+    }
+
+    // ========== 动态广场 ==========
+    var dynPage = 1;
+    var dynMode = '';
+
+    function fetchSchoolMoment() {
+        if (!ensureApi()) { showMsg('dynamicMsg2', 'err', 'SDK 未初始化'); return; }
+        dynPage = 1; dynMode = 'school';
+        var area = $api.getStorage('area') || '';
+        var identitytype = $api.getStorage('identitytype') || '3';
+        api.showProgress({ title: '加载班校动态...', modal: false });
+        apiObj.Get(UrlRouter.GetSchoolMoment, {
+            values: { area: area, identitytype: identitytype, p: dynPage, num: 15 }
+        }, function (ret, err) {
+            api.hideProgress();
+            var list = ret && ret.ret == 0 ? (ret.data || ret.list || []) : [];
+            if (list.length > 0) {
+                renderDynamicList(list);
+                dynPage++;
+                document.getElementById('dynamicMoreRow').style.display = 'block';
+                showMsg('dynamicMsg2', 'ok', '已加载 ' + list.length + ' 条班校动态');
+            } else {
+                showMsg('dynamicMsg2', 'err', '无班校动态: ' + ((ret && ret.msg) || ''));
+            }
+        });
+    }
+
+    function fetchMyDynamics() {
+        if (!ensureApi()) { showMsg('dynamicMsg2', 'err', 'SDK 未初始化'); return; }
+        dynMode = 'my';
+        api.showProgress({ title: '加载个人动态...', modal: false });
+        apiObj.Get(UrlRouter.GetDynamicspaceinfo, {
+            values: { otheruid: $api.getStorage('uid') }
+        }, function (ret, err) {
+            api.hideProgress();
+            document.getElementById('dynamicMoreRow').style.display = 'none';
+            var pre = document.getElementById('dynamicDetail');
+            pre.style.display = 'block';
+            pre.textContent = JSON.stringify(ret || err, null, 2);
+            if (ret && ret.ret == 0) {
+                showMsg('dynamicMsg2', 'ok', '个人动态空间信息已加载');
+            } else {
+                showMsg('dynamicMsg2', 'err', '加载失败: ' + ((ret && ret.msg) || (err && err.msg)));
+            }
+        });
+    }
+
+    function fetchAtMe() {
+        if (!ensureApi()) { showMsg('dynamicMsg2', 'err', 'SDK 未初始化'); return; }
+        dynPage = 1; dynMode = 'atme';
+        api.showProgress({ title: '加载@我的...', modal: false });
+        apiObj.Get(UrlRouter.GetAtMe, {
+            values: { p: dynPage, num: 15 }
+        }, function (ret, err) {
+            api.hideProgress();
+            var list = ret && ret.ret == 0 ? (ret.data || ret.list || []) : [];
+            if (list.length > 0) {
+                renderDynamicList(list);
+                dynPage++;
+                document.getElementById('dynamicMoreRow').style.display = 'block';
+                showMsg('dynamicMsg2', 'ok', '已加载 ' + list.length + ' 条@我的动态');
+            } else {
+                showMsg('dynamicMsg2', 'err', '无@我的动态');
+            }
+        });
+    }
+
+    function dynamicNextPage() {
+        if (dynMode === 'school') {
+            var area = $api.getStorage('area') || '';
+            var identitytype = $api.getStorage('identitytype') || '3';
+            apiObj.Get(UrlRouter.GetSchoolMoment, {
+                values: { area: area, identitytype: identitytype, p: dynPage, num: 15 }
+            }, function (ret, err) {
+                var list = ret && ret.ret == 0 ? (ret.data || ret.list || []) : [];
+                if (list.length > 0) {
+                    appendDynamicList(list);
+                    dynPage++;
+                    showMsg('dynamicMsg2', 'ok', '已加载更多 ' + list.length + ' 条');
+                } else {
+                    document.getElementById('dynamicMoreRow').style.display = 'none';
+                    showMsg('dynamicMsg2', 'ok', '已加载全部');
+                }
+            });
+        } else if (dynMode === 'atme') {
+            apiObj.Get(UrlRouter.GetAtMe, {
+                values: { p: dynPage, num: 15 }
+            }, function (ret, err) {
+                var list = ret && ret.ret == 0 ? (ret.data || ret.list || []) : [];
+                if (list.length > 0) {
+                    appendDynamicList(list);
+                    dynPage++;
+                    showMsg('dynamicMsg2', 'ok', '已加载更多 ' + list.length + ' 条');
+                } else {
+                    document.getElementById('dynamicMoreRow').style.display = 'none';
+                    showMsg('dynamicMsg2', 'ok', '已加载全部');
+                }
+            });
+        }
+    }
+
+    function viewDynamicComments(dynamicid) {
+        if (!ensureApi()) return;
+        api.showProgress({ title: '加载评论...', modal: false });
+        apiObj.Get(UrlRouter.GetDynamicCommentList, {
+            values: { dynamicid: dynamicid, p: 1, num: 20 }
+        }, function (ret, err) {
+            api.hideProgress();
+            var pre = document.getElementById('dynamicDetail');
+            pre.style.display = 'block';
+            pre.textContent = '动态ID: ' + dynamicid + ' 的评论:\n\n' + JSON.stringify(ret || err, null, 2);
+        });
+    }
+
+    function renderDynamicList(list) {
+        var container = document.getElementById('dynamicList');
+        var html = '<div style="font-size:1.3vw;color:#999;padding:1vh 2vw;">共 ' + list.length + ' 条（点击查看评论）</div>';
+        for (var i = 0; i < list.length; i++) {
+            var d = list[i];
+            var content = (d.content || d.title || '无内容').substring(0, 80);
+            var author = d.realname || d.nickname || d.username || '未知';
+            var did = d.id || d.dynamicid || '';
+            html += '<div class="user-item" tapmode onclick="viewDynamicComments(\'' + did + '\')">';
+            html += '<span>' + author + ': ' + content + '</span>';
+            html += '<span class="uid">ID:' + did + '</span>';
+            html += '</div>';
+        }
+        container.innerHTML = html;
+        container.style.display = 'block';
+    }
+
+    function appendDynamicList(list) {
+        var container = document.getElementById('dynamicList');
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+            var d = list[i];
+            var content = (d.content || d.title || '无内容').substring(0, 80);
+            var author = d.realname || d.nickname || d.username || '未知';
+            var did = d.id || d.dynamicid || '';
+            html += '<div class="user-item" tapmode onclick="viewDynamicComments(\'' + did + '\')">';
+            html += '<span>' + author + ': ' + content + '</span>';
+            html += '<span class="uid">ID:' + did + '</span>';
+            html += '</div>';
+        }
+        container.insertAdjacentHTML('beforeend', html);
+    }
+
+    // ========== 积分签到 ==========
+    var signPoints = 0;
+    var signPrestige = 0;
+
+    function doSignIn() {
+        if (!ensureApi()) { showMsg('signMsg', 'err', 'SDK 未初始化'); return; }
+        var pre = document.getElementById('signResponse');
+        pre.textContent = '开始签到... 1/2 获取积分';
+        signPoints = 0; signPrestige = 0;
+        api.showProgress({ title: '签到中...', modal: false });
+        // 第一步：获取积分
+        apiObj.Get(UrlRouter.GetUserConfigInfo, {
+            values: { uid: $api.getStorage('uid'), code: 'sign_earn_points' }
+        }, function (ret, err) {
+            if (ret && ret.ret == 0 && ret.data) {
+                signPoints = ret.data.value || 0;
+                pre.textContent = '签到 1/2: 获得积分 ' + signPoints + '\n\n原始响应: ' + JSON.stringify(ret, null, 2) + '\n\n正在获取威望...';
+                // 第二步：获取威望
+                apiObj.Get(UrlRouter.GetUserConfigInfo, {
+                    values: { uid: $api.getStorage('uid'), code: 'sign_earn_prestige' }
+                }, function (ret2, err2) {
+                    api.hideProgress();
+                    if (ret2 && ret2.ret == 0 && ret2.data) {
+                        signPrestige = ret2.data.value || 0;
+                        pre.textContent = '签到成功！\n积分 +' + signPoints + '\n威望 +' + signPrestige + '\n\n积分响应: ' + JSON.stringify(ret, null, 2) + '\n\n威望响应: ' + JSON.stringify(ret2, null, 2);
+                        showMsg('signMsg', 'ok', '签到成功！积分+' + signPoints + ' 威望+' + signPrestige);
+                        setTimeout(refreshCredits, 1000);
+                    } else {
+                        pre.textContent = '威望获取:\n' + JSON.stringify(ret2 || err2, null, 2);
+                        if (ret2 && ret2.msg && ret2.msg.indexOf('已签到') !== -1) {
+                            showMsg('signMsg', 'err', '今日已签到，无法重复');
+                        } else {
+                            showMsg('signMsg', 'ok', '积分+' + signPoints + '（威望获取失败）');
+                        }
+                    }
+                });
+            } else {
+                api.hideProgress();
+                pre.textContent = JSON.stringify(ret || err, null, 2);
+                if (ret && ret.msg && ret.msg.indexOf('已签到') !== -1) {
+                    showMsg('signMsg', 'err', '今日已签到，请明天再来');
+                } else {
+                    showMsg('signMsg', 'err', '签到失败: ' + ((ret && ret.msg) || (err && err.msg)));
+                }
+            }
+        });
+    }
+
+    function redeemCode() {
+        if (!ensureApi()) { showMsg('signMsg', 'err', 'SDK 未初始化'); return; }
+        var code = document.getElementById('signCode').value.trim();
+        if (!code) { showMsg('signMsg', 'err', '请输入兑换码'); return; }
+        var pre = document.getElementById('signResponse');
+        pre.textContent = '兑换中... code=' + code;
+        api.showProgress({ title: '兑换中...', modal: false });
+        apiObj.Get(UrlRouter.GetUserConfigInfo, {
+            values: { uid: $api.getStorage('uid'), code: code }
+        }, function (ret, err) {
+            api.hideProgress();
+            pre.textContent = '兑换码: ' + code + '\n\n响应:\n' + JSON.stringify(ret || err, null, 2);
+            if (ret && ret.ret == 0) {
+                showMsg('signMsg', 'ok', '兑换成功！获得 ' + (ret.data && ret.data.value ? ret.data.value : '?') + ' 奖励');
+                setTimeout(refreshCredits, 1000);
+            } else {
+                showMsg('signMsg', 'err', '兑换失败: ' + ((ret && ret.msg) || (err && err.msg)));
+            }
+        });
+    }
+
+
+    // ========== 人际网络批量操作 ==========
+
+    // 关注本校：班级同学 → 学校名学生搜索 两级回退
+    function followBySchoolid() {
+        var uid = $api.getStorage('uid'), token = $api.getStorage('token');
+        if (!uid || !token) { api.toast({ msg: '请先登录', duration: 2000, location: 'bottom' }); return; }
+        batchFollowStop = false; batchFollowRunning = true;
+        var pgEl = document.getElementById('batch-follow-progress');
+        if (!pgEl) { api.toast({ msg: '页面元素缺失', duration: 2000, location: 'bottom' }); return; }
+        pgEl.style.display = 'block';
+        pgEl.textContent = '正在获取班级列表...';
+        var allUsers = {};
+
+        apiObj.SetAuthToken(token);
+        apiObj.Get(UrlRouter.GetStudentJoinClass, { values: { uid: uid } }, function (ret) {
+            if (batchFollowStop) { closeBatchFollow(); return; }
+            var classes = (ret && ret.ret === 0 && Array.isArray(ret.data)) ? ret.data : [];
+            var ci = 0;
+            function nextClass() {
+                if (batchFollowStop) { closeBatchFollow(); return; }
+                if (ci >= classes.length) { finishCollect(); return; }
+                var cls = classes[ci]; ci++;
+                var cid = cls.bjid || cls.id || cls.classid || '';
+                var cname = cls.bjname || cls.name || cls.classname || ('班级' + ci);
+                if (!cid) { setTimeout(nextClass, 30); return; }
+                pgEl.textContent = '读取 ' + cname + ' ... 已找到 ' + Object.keys(allUsers).length + ' 人';
+                apiObj.SetAuthToken($api.getStorage('token'));
+                apiObj.Get(UrlRouter.GetGrouptechStulists, { values: { classid: cid } }, function (r) {
+                    if (r && r.ret === 0) {
+                        var groups = (r.data && r.data.data) ? r.data.data : (Array.isArray(r.data) ? r.data : []);
+                        if (!Array.isArray(groups)) groups = [];
+                        groups.forEach(function (g) {
+                            (g.member || []).forEach(function (m) {
+                                var sid = m.uid || m.studentid || m.suid || m.id || '';
+                                if (sid && String(sid) !== String(uid) && !allUsers[sid]) {
+                                    allUsers[sid] = { uid: sid, realname: m.realname || m.name || m.stuname || '' };
+                                }
+                            });
+                        });
+                    }
+                    setTimeout(nextClass, 120);
+                });
+            }
+            function finishCollect() {
+                var ul = Object.values(allUsers);
+                if (ul.length > 0) {
+                    pgEl.textContent = '找到 ' + ul.length + ' 位同学，开始关注...';
+                    processFollowBatch(ul, uid, pgEl);
+                } else {
+                    searchBySchoolName();
+                }
+            }
+            if (classes.length === 0) { searchBySchoolName(); } else { nextClass(); }
+        });
+
+        // 回退：用学校名搜索同校学生
+        function searchBySchoolName() {
+            if (batchFollowStop) { closeBatchFollow(); return; }
+            var xxmc = $api.getStorage('xxmc') || '';
+            if (!xxmc) { pgEl.textContent = '未加入班级，且无学校信息'; setTimeout(closeBatchFollow, 2200); return; }
+            pgEl.textContent = '按学校名「' + xxmc + '」搜索...';
+            apiObj.SetAuthToken($api.getStorage('token'));
+            apiObj.Get(UrlRouter.GetSearchUsers, {
+                values: { realname: xxmc, identitytype: 3, p: 1, num: 200 }
+            }, function (r) {
+                var list = (r && r.ret === 0)
+                    ? ((r.data && r.data.list) || (Array.isArray(r.data) ? r.data : []))
+                    : [];
+                list.forEach(function (u) {
+                    if (u.uid && String(u.uid) !== String(uid)) {
+                        allUsers[u.uid] = { uid: u.uid, realname: u.realname || u.username || '' };
+                    }
+                });
+                var ul = Object.values(allUsers);
+                if (ul.length === 0) { pgEl.textContent = '未找到可关注的用户'; setTimeout(closeBatchFollow, 2200); }
+                else { pgEl.textContent = '找到 ' + ul.length + ' 人，开始关注...'; processFollowBatch(ul, uid, pgEl); }
+            });
+        }
+    }
+
+    // 取消全部关注
+    function unfollowAll() {
+        var uid = $api.getStorage('uid'), token = $api.getStorage('token');
+        if (!uid || !token) { api.toast({ msg: '请先登录', duration: 2000, location: 'bottom' }); return; }
+        api.confirm({
+            title: '取消全部关注',
+            msg: '将取消你当前关注的所有用户，确定继续？',
+            buttons: ['取消', '确定']
+        }, function (r) {
+            if (r.buttonIndex !== 2) return;
+            var pgEl = document.getElementById('batch-follow-progress');
+            if (!pgEl) return;
+            pgEl.style.display = 'block';
+            pgEl.textContent = '正在获取关注列表...';
+            batchFollowStop = false; batchFollowRunning = true;
+            apiObj.SetAuthToken(token);
+            apiObj.Get(UrlRouter.GetFollowUsers, { values: { uid: uid, p: 1, num: 500 } }, function (ret) {
+                var list = (ret && ret.ret === 0)
+                    ? ((ret.data && ret.data.list) || (Array.isArray(ret.data) ? ret.data : []))
+                    : [];
+                if (!list.length) { pgEl.textContent = '没有需要取消的关注'; setTimeout(closeBatchFollow, 2200); return; }
+                var i = 0, ok = 0, fail = 0;
+                (function nextOne() {
+                    if (batchFollowStop || i >= list.length) {
+                        batchFollowRunning = false;
+                        pgEl.textContent = '已取消关注 ' + ok + ' 人' + (fail > 0 ? '（' + fail + ' 失败）' : '');
+                        setTimeout(closeBatchFollow, 2500);
+                        return;
+                    }
+                    var u = list[i]; i++;
+                    var tuid = u.uid || u.followuid || u.id || '';
+                    if (!tuid) { setTimeout(nextOne, 30); return; }
+                    pgEl.textContent = '取消关注 (' + i + '/' + list.length + ')...';
+                    apiObj.SetAuthToken($api.getStorage('token'));
+                    apiObj.Put(UrlRouter.FollowUser, { values: { type: 0, followuid: tuid } }, function () {
+                        ok++;
+                        setTimeout(nextOne, 60);
+                    });
+                })();
+            });
+        });
+    }
+
+    function processFollowBatch(users, uid, progressEl) {
+        var total = users.length, followed = 0, failed = 0, idx = 0;
+        function followNext() {
+            if (batchFollowStop || idx >= users.length) {
+                batchFollowRunning = false;
+                progressEl.textContent = '完成! 关注 ' + followed + '/' + total + ' 人' + (failed > 0 ? ' (' + failed + ' 失败)' : '');
+                setTimeout(function() { progressEl.style.display = 'none'; }, 3000);
+                return;
+            }
+            var user = users[idx];
+            progressEl.textContent = '正在关注 (' + (idx + 1) + '/' + total + '): ' + (user.realname || '用户');
+            apiObj.Put(UrlRouter.FollowUser, { values: { type: 1, followuid: user.uid } }, function(ret) {
+                if (ret && ret.ret === 0) followed++; else failed++;
+                idx++;
+                setTimeout(followNext, 50);
+            });
+        }
+        followNext();
+    }
+
+    function closeBatchFollow() {
+        batchFollowStop = true;
+        batchFollowRunning = false;
+        var el = document.getElementById('batch-follow-progress');
+        if (el) el.style.display = 'none';
+    }
+
+    function followRecommendUsers() {
+        var uid = $api.getStorage('uid'), token = $api.getStorage('token');
+        if (!uid || !token) { api.toast({ msg: '请先登录', duration: 2000, location: 'bottom' }); return; }
+        batchFollowStop = false; batchFollowRunning = true;
+        var pgEl = document.getElementById('batch-follow-progress');
+        pgEl.style.display = 'block';
+        pgEl.textContent = '正在获取推荐用户...';
+        apiObj.SetAuthToken(token);
+        apiObj.Get(UrlRouter.GetRecommendUsers, { values: { num: 50 } }, function(ret) {
+            if (!ret || ret.ret !== 0 || !ret.data || !ret.data.length) {
+                pgEl.textContent = '没有找到推荐用户';
+                batchFollowRunning = false;
+                setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
+                return;
+            }
+            var users = ret.data.filter(function(u) { return !u.follow && u.uid != uid; });
+            if (!users.length) {
+                pgEl.textContent = '已关注所有推荐用户!';
+                batchFollowRunning = false;
+                setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
+                return;
+            }
+            processFollowBatch(users, uid, pgEl);
+        });
+    }
+
+    // ========== 仿照"关注用户"卡片：用 GetDynamicSearcher(searchtype=school) 拉全校用户 ==========
+    function searchSchoolUsersPaged(schoolid, xxmc, extraKeywords, uid, pgEl) {
+        var allUsers = {};
+        var totalFound = 0;
+        var numPerPage = 10000;
+
+        function fetchPage(page) {
+            if (batchFollowStop) {
+                var ul = Object.values(allUsers);
+                if (ul.length > 0) {
+                    pgEl.textContent = '已停止，找到 ' + ul.length + ' 人，正在关注...';
+                    processFollowBatch(ul, uid, pgEl);
+                } else {
+                    pgEl.textContent = '已停止';
+                    batchFollowRunning = false;
+                    setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
+                }
+                return;
+            }
+            pgEl.textContent = '拉取全校用户 第' + page + '页 已找: ' + totalFound;
+            apiObj.SetAuthToken($api.getStorage('token'));
+            // ★ 关键：用 GetDynamicSearcher + searchtype=school (仿照 frame-choose-@people.html 的 @人逻辑)
+            apiObj.Get(UrlRouter.GetDynamicSearcher, {
+                values: { key: '', p: page, searchtype: 'school', num: numPerPage }
+            }, function(r) {
+                if (r && r.ret === 0) {
+                    var list = r.list || r.data || [];
+                    if (list.length > 0) {
+                        list.forEach(function(u) {
+                            if (u.uid && u.uid != uid && !allUsers[u.uid]) {
+                                allUsers[u.uid] = { uid: u.uid, realname: u.realname || u.username || '' };
+                                totalFound++;
+                            }
+                        });
+                    }
+                    if (list.length >= numPerPage) {
+                        setTimeout(function() { fetchPage(page + 1); }, 150);
+                    } else {
+                        var userList = Object.values(allUsers);
+                        if (!userList.length) {
+                            pgEl.textContent = '未找到本校用户(key=空,searchtype=school)';
+                            batchFollowRunning = false;
+                            setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
+                            return;
+                        }
+                        pgEl.textContent = '拉取完成! 共找到 ' + userList.length + ' 个本校用户，正在关注...';
+                        processFollowBatch(userList, uid, pgEl);
+                    }
+                } else {
+                    // 回退：用旧 GetSearchUsers 按 schoolid
+                    var userList = Object.values(allUsers);
+                    if (!userList.length) {
+                        pgEl.textContent = 'GetDynamicSearcher返回空，尝试回退...';
+                        searchSchoolUsersFallback(schoolid, uid, pgEl);
+                        return;
+                    }
+                    pgEl.textContent = '搜索完成! 找到 ' + userList.length + ' 人，正在关注...';
+                    processFollowBatch(userList, uid, pgEl);
+                }
+            });
+        }
+        fetchPage(1);
+    }
+
+    // 回退方案：用 GetSearchUsers + schoolid（当 DynamicSearcher 不可用时）
+    function searchSchoolUsersFallback(schoolid, uid, pgEl) {
+        var allUsers = {};
+        var totalFound = 0;
+        var numPerPage = 10000;
+        function fetchPage(page) {
+            if (batchFollowStop || page > 5) {
+                var ul = Object.values(allUsers);
+                if (ul.length > 0) { processFollowBatch(ul, uid, pgEl); }
+                else { pgEl.textContent = '回退也未找到用户'; batchFollowRunning = false; setTimeout(function(){pgEl.style.display='none';},2000); }
+                return;
+            }
+            pgEl.textContent = '回退搜索 第' + page + '页 已找: ' + totalFound;
+            apiObj.SetAuthToken($api.getStorage('token'));
+            apiObj.Get(UrlRouter.GetSearchUsers, {
+                values: { schoolid: schoolid, p: page, num: numPerPage }
+            }, function(r) {
+                if (r && r.ret === 0 && r.data) {
+                    var list = r.data.list || r.data || [];
+                    list.forEach(function(u) {
+                        if (u.uid && u.uid != uid && !allUsers[u.uid]) {
+                            allUsers[u.uid] = { uid: u.uid, realname: u.realname || u.username || '' };
+                            totalFound++;
+                        }
+                    });
+                    if (list.length >= numPerPage) {
+                        setTimeout(function() { fetchPage(page + 1); }, 100);
+                    } else {
+                        var userList = Object.values(allUsers);
+                        pgEl.textContent = '回退完成! 找到 ' + userList.length + ' 人，正在关注...';
+                        processFollowBatch(userList, uid, pgEl);
+                    }
+                } else {
+                    var userList = Object.values(allUsers);
+                    if (!userList.length) { pgEl.textContent = '未找到本校用户'; batchFollowRunning = false; setTimeout(function(){pgEl.style.display='none';},2000); return; }
+                    pgEl.textContent = '找到 ' + userList.length + ' 人，正在关注...';
+                    processFollowBatch(userList, uid, pgEl);
+                }
+            });
+        }
+        fetchPage(1);
+    }
+
+    function followClassmates() {
+        var uid = $api.getStorage('uid'), token = $api.getStorage('token');
+        if (!uid || !token) { api.toast({ msg: '请先登录', duration: 2000, location: 'bottom' }); return; }
+        batchFollowStop = false; batchFollowRunning = true;
+        var pgEl = document.getElementById('batch-follow-progress');
+        pgEl.style.display = 'block';
+        pgEl.textContent = '正在获取班级信息...';
+        apiObj.SetAuthToken(token);
+        apiObj.Get(UrlRouter.GetStudentJoinClass, { values: { uid: uid } }, function(ret) {
+            if (!ret || ret.ret !== 0 || !ret.data || !ret.data.length) {
+                pgEl.textContent = '暂无班级，请先加入班级';
+                batchFollowRunning = false;
+                setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
+                return;
+            }
+            apiObj.Get(UrlRouter.GetSchoolMoment, { values: { identitytype: 3, p: 1, num: 50 } }, function(r2) {
+                if (!r2 || r2.ret !== 0 || !r2.data) {
+                    pgEl.textContent = '未找到同班同学';
+                    batchFollowRunning = false;
+                    setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
+                    return;
+                }
+                var userIds = {};
+                var users = [];
+                var items = r2.data.list || r2.data || [];
+                items.forEach(function(item) {
+                    var puid = item.uid || item.publishuid || item.user_id;
+                    if (puid && puid != uid && !userIds[puid]) {
+                        userIds[puid] = true;
+                        users.push({ uid: puid, realname: item.realname || item.username || '' });
+                    }
+                });
+                if (!users.length) {
+                    pgEl.textContent = '暂无可关注的同班同学';
+                    batchFollowRunning = false;
+                    setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
+                    return;
+                }
+                processFollowBatch(users, uid, pgEl);
+            });
+        });
+    }
+
+    // ========== 搜索学校 → 关注全校 ==========
+    var schoolSearchResults = [];
+    function searchSchoolAndFollow() {
+        var input = document.getElementById('school-search-input');
+        var keyword = ($api.trim(input.value) || '').toLowerCase();
+        if (!keyword || keyword.length < 1) { api.toast({ msg: '请输入学校名称关键词', duration: 2000, location: 'bottom' }); return; }
+        var token = $api.getStorage('token');
+        if (!token) { api.toast({ msg: '请先登录', duration: 2000, location: 'bottom' }); return; }
+        var area = $api.getStorage('area') || '';
+        var idtype = $api.getStorage('identitytype') || '3';
+        var listArea = document.getElementById('school-list-area');
+        var pgEl = document.getElementById('batch-follow-progress');
+        listArea.style.display = 'block';
+        listArea.innerHTML = '<div style="padding:1vh 2vw;color:#999;font-size:1.2vw;">正在搜索学校...</div>';
+        apiObj.SetAuthToken(token);
+        apiObj.Get(UrlRouter.getAreaSchLists, {
+            values: { area: area, identitytype: idtype }
+        }, function(ret) {
+            if (!ret || ret.ret !== 0 || !ret.data || !ret.data.length) {
+                listArea.innerHTML = '<div style="padding:1vh 2vw;color:#ff6783;font-size:1.2vw;">未找到学校，area=' + area + '</div>';
+                return;
+            }
+            // Filter schools by keyword
+            var matches = [];
+            ret.data.forEach(function(s) {
+                var name = (s.schoolname || s.name || s.school_name || '').toLowerCase();
+                var sid = s.schoolid || s.school_id || s.id || '';
+                if (name.indexOf(keyword) >= 0 || (sid && sid.toString().indexOf(keyword) >= 0)) {
+                    matches.push({ name: s.schoolname || s.name || s.school_name || '?', schoolid: sid });
+                }
+            });
+            if (!matches.length) {
+                listArea.innerHTML = '<div style="padding:1vh 2vw;color:#ff6783;font-size:1.2vw;">没有匹配的学校，共加载了 ' + ret.data.length + ' 所学校</div>';
+                return;
+            }
+            schoolSearchResults = matches;
+            listArea.innerHTML = '<div style="padding:0.5vh 1vw;color:#999;font-size:1vw;margin-bottom:0.5vh;">找到 ' + matches.length + ' 所匹配学校，点击选择：</div>';
+            for (var i = 0; i < Math.min(matches.length, 20); i++) {
+                (function(idx) {
+                    var m = matches[idx];
+                    var item = document.createElement('div');
+                    item.style.cssText = 'padding:0.8vh 1.5vw;margin:0.3vh 0;border-radius:1vw;background:rgba(86,219,219,0.08);cursor:pointer;font-size:1.1vw;color:#333;border:1px solid rgba(86,219,219,0.2);';
+                    item.innerHTML = '<i class="fa-solid fa-school" style="color:#56DBDB;margin-right:1vw;"></i><b>' + m.name + '</b> <span style="color:#999;font-size:0.9vw;">ID:' + m.schoolid + '</span>';
+                    item.onclick = function() { pickSchoolAndFollow(idx); };
+                    listArea.appendChild(item);
+                })(i);
+            }
+        });
+    }
+
+    function pickSchoolAndFollow(idx) {
+        var school = schoolSearchResults[idx];
+        if (!school || !school.schoolid) { api.toast({ msg: '无效的学校', duration: 2000, location: 'bottom' }); return; }
+        var listArea = document.getElementById('school-list-area');
+        listArea.style.display = 'none';
+        document.getElementById('school-search-input').value = school.name;
+        $api.setStorage('schoolid', school.schoolid);
+        $api.setStorage('xxmc', school.name);
+
+        var uid = $api.getStorage('uid'), token = $api.getStorage('token');
+        if (!uid || !token) { api.toast({ msg: '请先登录', duration: 2000, location: 'bottom' }); return; }
+        batchFollowStop = false; batchFollowRunning = true;
+        var pgEl = document.getElementById('batch-follow-progress');
+        pgEl.style.display = 'block';
+        pgEl.textContent = '开始关注「' + school.name + '」全校用户...';
+
+        searchSchoolUsersPaged(school.schoolid, '', [], uid, pgEl);
+    }
+
+    function followBackAll() {
+        var uid = $api.getStorage('uid'), token = $api.getStorage('token');
+        if (!uid || !token) { api.toast({ msg: '请先登录', duration: 2000, location: 'bottom' }); return; }
+        batchFollowStop = false; batchFollowRunning = true;
+        var pgEl = document.getElementById('batch-follow-progress');
+        pgEl.style.display = 'block';
+        pgEl.textContent = '正在获取粉丝列表...';
+        apiObj.SetAuthToken(token);
+        apiObj.Get(UrlRouter.GetFocusMe, { values: { num: 50 } }, function(ret) {
+            if (!ret || ret.ret !== 0 || !ret.data || !ret.data.length) {
+                pgEl.textContent = '暂无粉丝';
+                batchFollowRunning = false;
+                setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
+                return;
+            }
+            var users = [];
+            ret.data.forEach(function(u) {
+                if (!u.mutual && u.fuid && u.fuid != uid) users.push({ uid: u.fuid, realname: u.realname || '' });
+            });
+            if (!users.length && ret.data.length > 0) {
+                ret.data.forEach(function(u) {
+                    if (u.fuid && u.fuid != uid) users.push({ uid: u.fuid, realname: u.realname || '' });
+                });
+            }
+            if (!users.length) {
+                pgEl.textContent = '所有粉丝已互关!';
+                batchFollowRunning = false;
+                setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
+                return;
+            }
+            processFollowBatch(users, uid, pgEl);
+        });
+    }
+
+    function followSearchAll() {
+        var uid = $api.getStorage('uid'), token = $api.getStorage('token');
+        if (!uid || !token) { api.toast({ msg: '请先登录', duration: 2000, location: 'bottom' }); return; }
+        batchFollowStop = false; batchFollowRunning = true;
+        var pgEl = document.getElementById('batch-follow-progress');
+        pgEl.style.display = 'block';
+        pgEl.textContent = '正在搜索用户...';
+        apiObj.SetAuthToken(token);
+        apiObj.Get(UrlRouter.GetStudentJoinClass, { values: { uid: uid } }, function(ret) {
+            if (!ret || ret.ret !== 0 || !ret.data || !ret.data.length) {
+                pgEl.textContent = '请先加入班级';
+                batchFollowRunning = false;
+                setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
+                return;
+            }
+            var className = '';
+            try { className = ret.data[0].bjname || ret.data[0].name || ''; } catch(e) {}
+            if (!className) {
+                pgEl.textContent = '请先加入班级后再试';
+                batchFollowRunning = false;
+                setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
+                return;
+            }
+            apiObj.Get(UrlRouter.GetSearchUsers, { values: { key: className, page: 1, num: 100 } }, function(r2) {
+                if (!r2 || r2.ret !== 0 || !r2.data) {
+                    pgEl.textContent = '搜索未返回用户';
+                    batchFollowRunning = false;
+                    setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
+                    return;
+                }
+                var users = [];
+                (r2.data.list || r2.data || []).forEach(function(u) {
+                    if (u.uid && u.uid != uid) users.push({ uid: u.uid, realname: u.realname || u.username || '' });
+                });
+                if (!users.length) {
+                    pgEl.textContent = '暂无可关注的用户';
+                    batchFollowRunning = false;
+                    setTimeout(function() { pgEl.style.display = 'none'; }, 2000);
+                    return;
+                }
+                processFollowBatch(users, uid, pgEl);
+            });
+        });
+    }
+
+    function promoteProfile() {
+        var uid = $api.getStorage('uid'), token = $api.getStorage('token');
+        var realname = $api.getStorage('realname') || '同学';
+        if (!uid || !token) { api.toast({ msg: '请先登录', duration: 2000, location: 'bottom' }); return; }
+        api.confirm({
+            title: '推广主页求关注',
+            msg: '将发布一条班级动态，邀请同学们关注你。\n\n内容：「' + realname + '：大家好！快来关注我，一起学习进步吧！」\n\n确定要发布吗？',
+            buttons: ['取消', '发布']
+        }, function(ret) {
+            if (ret.buttonIndex === 2) {
+                var pgEl = document.getElementById('batch-follow-progress');
+                pgEl.style.display = 'block';
+                pgEl.textContent = '正在发布动态...';
+                apiObj.SetAuthToken(token);
+                apiObj.Post(UrlRouter.PostDynamicPublish, { values: { contenttype: 'user', content: '大家好！快来关注我，一起学习进步吧！' } }, function(r, e) {
+                    if (r && r.ret === 0) {
+                        pgEl.textContent = '动态发布成功！同学们将在班级动态中看到你的求关注帖。';
+                        api.toast({ msg: '发布成功，等待同学关注！', duration: 2000, location: 'bottom' });
+                    } else {
+                        pgEl.textContent = '发布失败：' + ((r && r.msg) || '网络错误');
+                    }
+                    setTimeout(function() { closeBatchFollow(); }, 2500);
+                });
+            }
+        });
+    }
+
+    function doFollowBatch(users, cb) {
+        var cnt = 0, idx = 0;
+        function next() {
+            if (batchFollowStop || idx >= users.length) { cb(cnt); return; }
+            apiObj.Put(UrlRouter.FollowUser, { values: { type: 1, followuid: users[idx].uid } }, function(ret) {
+                if (ret && ret.ret === 0) cnt++;
+                idx++;
+                setTimeout(next, 50);
+            });
+        }
+        next();
+    }
+
+    function oneClickSeekFollow() {
+        var uid = $api.getStorage('uid'), token = $api.getStorage('token');
+        if (!uid || !token) { api.toast({ msg: '请先登录', duration: 2000, location: 'bottom' }); return; }
+        api.confirm({
+            title: '一键求关注',
+            msg: '将执行以下操作:\n1. 发布求关注动态到班级\n2. 关注推荐用户（触发回关通知）\n3. 互关所有粉丝\n\n确定开始？',
+            buttons: ['取消', '一键求关注']
+        }, function(ret) {
+            if (ret.buttonIndex !== 2) return;
+            var pgEl = document.getElementById('batch-follow-progress');
+            pgEl.style.display = 'block';
+            batchFollowStop = false; batchFollowRunning = true;
+            apiObj.SetAuthToken(token);
+            var realname = $api.getStorage('realname') || '同学';
+            var step = 0, totalSteps = 3;
+            var followCount = 0, backCount = 0, postOk = false;
+
+            function updateProgress(msg) {
+                pgEl.innerHTML = '<div>步骤 ' + step + '/' + totalSteps + '</div><div style="font-size:1.1vw;color:#999;">' + msg + '</div>';
+            }
+
+            step = 1;
+            updateProgress('发布求关注动态...');
+            apiObj.Post(UrlRouter.PostDynamicPublish, {
+                values: { contenttype: 'user', content: '大家好！快来关注我，一起学习进步吧！互关必回！' }
+            }, function(r) {
+                postOk = (r && r.ret === 0);
+                step = 2;
+                updateProgress('关注推荐用户...');
+                apiObj.Get(UrlRouter.GetRecommendUsers, { values: { num: 50 } }, function(r2) {
+                    if (r2 && r2.ret === 0 && r2.data && r2.data.length) {
+                        var us = r2.data.filter(function(u) { return !u.follow && u.uid != uid; });
+                        if (us.length) {
+                            doFollowBatch(us, function(cnt) {
+                                followCount = cnt;
+                                step = 3;
+                                updateProgress('互关粉丝...');
+                                apiObj.Get(UrlRouter.GetFocusMe, { values: { num: 50 } }, function(r3) {
+                                    if (r3 && r3.ret === 0 && r3.data && r3.data.length) {
+                                        var fbs = [];
+                                        r3.data.forEach(function(u) {
+                                            if (u.fuid && u.fuid != uid) fbs.push({ uid: u.fuid, realname: u.realname || '' });
+                                        });
+                                        if (fbs.length) {
+                                            doFollowBatch(fbs, function(bc) { backCount = bc; finish(); });
+                                        } else { finish(); }
+                                    } else { finish(); }
+                                });
+                            });
+                        } else { step = 3; updateProgress('跳过...'); finish(); }
+                    } else { step = 3; updateProgress('跳过...'); finish(); }
+                });
+            });
+
+            function finish() {
+                batchFollowRunning = false;
+                var summary = '<div style="color:#56DBDB;">求关注策略完成!</div>';
+                summary += '<div style="font-size:1.1vw;color:#999;margin-top:4px;">';
+                summary += '动态发布: ' + (postOk ? '成功' : '失败') + '<br>';
+                summary += '已关注: ' + followCount + ' 人<br>';
+                summary += '已互关: ' + backCount + ' 人<br>';
+                summary += '</div>';
+                summary += '<div style="font-size:1vw;color:#aaa;margin-top:6px;">提示：关注后对方会收到通知，通常会回关你。</div>';
+                pgEl.innerHTML = summary;
+                setTimeout(function() { closeBatchFollow(); }, 5000);
+            }
+        });
+    }
+
+
+    function searchAllAndFollow() {
+        var uid = $api.getStorage('uid'), token = $api.getStorage('token');
+        if (!uid || !token) { api.toast({ msg: '请先登录', duration: 2000, location: 'bottom' }); return; }
+        api.confirm({
+            title: '全平台搜刮关注',
+            msg: '将用多种关键词搜索全平台用户并全部关注。\n这会让大量用户收到关注通知，很多人会回关你！\n\n预计搜索10+轮，耗时较长。',
+            buttons: ['取消', '开始搜刮']
+        }, function(ret) {
+            if (ret.buttonIndex !== 2) return;
+            var pgEl = document.getElementById('batch-follow-progress');
+            pgEl.style.display = 'block';
+            batchFollowStop = false; batchFollowRunning = true;
+            apiObj.SetAuthToken(token);
+            var allUsers = {};
+            var totalFound = 0, totalFollowed = 0, totalFailed = 0;
+            var keywords = [
+                '王','李','张','刘','陈','杨','赵','黄','周','吴',
+                '徐','孙','胡','朱','高','林','何','郭','马','罗',
+                'a','b','c','d','e','f','g','h','i','j','k','l','m',
+                'n','o','p','q','r','s','t','u','v','w','x','y','z',
+                '1','2','3','4','5',
+                '学','习','同','中','小','大','天','文','明','华'
+            ];
+            var kwIdx = 0, searchDone = false, followIdx = 0;
+            var allUserArr = [];
+
+            function updateUI() {
+                pgEl.innerHTML = '<div style="color:#56DBDB;">全平台搜刮中...</div>'
+                    + '<div style="font-size:1.1vw;">搜索: ' + kwIdx + '/' + keywords.length + '轮'
+                    + ' | 找到: <b style="color:#56DBDB;">' + totalFound + '</b>人</div>'
+                    + '<div style="font-size:1.1vw;">关注: <b style="color:#56DBDB;">' + totalFollowed + '</b>'
+                    + ' | 失败: ' + totalFailed + '</div>';
+            }
+
+            function finishAll() {
+                batchFollowRunning = false;
+                pgEl.innerHTML = '<div style="color:#56DBDB;font-size:1.4vw;">全平台搜刮完成!</div>'
+                    + '<div style="font-size:1.2vw;">找到: ' + totalFound + '人'
+                    + ' | 关注成功: <b style="color:#56DBDB;">' + totalFollowed + '</b>'
+                    + ' | 失败: ' + totalFailed + '</div>'
+                    + '<div style="font-size:1vw;color:#aaa;">已关注平台上能找到的所有用户，等待回关！</div>';
+                setTimeout(function() { pgEl.style.display = 'none'; }, 8000);
+            }
+
+            function doNextSearch() {
+                if (batchFollowStop || kwIdx >= keywords.length) {
+                    searchDone = true;
+                    allUserArr = Object.values(allUsers);
+                    totalFound = allUserArr.length;
+                    updateUI();
+                    startFollowAll();
+                    return;
+                }
+                var kw = keywords[kwIdx];
+                updateUI();
+                apiObj.Get(UrlRouter.GetSearchUsers, { values: { key: kw, page: 1, num: 50 } }, function(r) {
+                    kwIdx++;
+                    if (r && r.ret === 0 && r.data) {
+                        var list = r.data.list || r.data || [];
+                        list.forEach(function(u) {
+                            if (u.uid && u.uid != uid && !allUsers[u.uid]) { allUsers[u.uid] = u; }
+                        });
+                    }
+                    setTimeout(doNextSearch, 200);
+                });
+            }
+
+            function startFollowAll() {
+                if (allUserArr.length === 0) { finishAll(); return; }
+                followIdx = 0;
+                doFollowBatch();
+            }
+
+            function doFollowBatch() {
+                if (batchFollowStop || followIdx >= allUserArr.length) { finishAll(); return; }
+                var remaining = Math.min(3, allUserArr.length - followIdx);
+                var doneThisBatch = 0;
+                for (var i = 0; i < remaining; i++) {
+                    var u = allUserArr[followIdx + i];
+                    apiObj.Put(UrlRouter.FollowUser, { values: { type: 1, followuid: u.uid } }, function(r) {
+                        if (r && r.ret === 0) totalFollowed++; else totalFailed++;
+                        doneThisBatch++;
+                        updateUI();
+                    });
+                }
+                followIdx += remaining;
+                setTimeout(doFollowBatch, 300);
+            }
+
+            doNextSearch();
+        });
+    }
+
+    // ========== 个人主页 ==========
+    function openMyProfilePage() {
+        var uid = $api.getStorage('uid');
+        if (!uid) { api.toast({ msg: '请先登录', duration: 2000, location: 'bottom' }); return; }
+        api.openWin({
+            name: 'my_profile_page',
+            url: 'frame-profile-page.html',
+            pageParam: { otheruid: uid }
+        });
+    }
+    function openProfilePage() {
+        api.prompt({
+            title: '查看他人主页',
+            msg: '输入对方的用户 UID：',
+            text: '',
+            buttons: ['取消', '确定']
+        }, function(ret) {
+            if (ret.buttonIndex !== 2 || !ret.text) return;
+            var tuid = ($api.trim(ret.text) || '').replace(/\s/g, '');
+            if (!tuid) { api.toast({ msg: '请输入有效的 UID', duration: 2000, location: 'bottom' }); return; }
+            api.openWin({
+                name: 'profile_page_' + tuid,
+                url: 'frame-profile-page.html',
+                pageParam: { otheruid: tuid }
+            });
+        });
+    }
+
+    // ========== 快捷操作 ==========
+    function launchFloatBall() {
+        // 在当前窗口打开AI助手悬浮层，直接显示聊天面板
+        api.openFrame({
+            name: 'frame-ai-float-chat',
+            url: 'win-ai-float-ball.html',
+            rect: { x: 0, y: 0, w: api.winWidth, h: api.winHeight },
+            bgColor: 'rgba(0,0,0,0)',
+            pageParam: { embedMode: '1' }
+        });
+    }
+
+    function logoutCurrent() {
+        api.confirm({ title: '提示', msg: '确定要退出当前账号吗？', buttons: ['取消', '确定'] }, function (ret) {
+            if (ret && ret.buttonIndex == 2) {
+                $api.setStorage('isLogin', 'false');
+                $api.rmStorage('head_url');
+                $api.rmStorage('njmc');
+                $api.rmStorage('gzxd');
+                api.closeToWin({ name: 'root' });
+            }
+        });
+    }
+
+    function clearAllCache() {
+        var fs = api.require('fs');
+        fs.rmdir({ path: 'fs://mp3s' }, function () {});
+        fs.rmdir({ path: 'fs://pdfDownload' }, function () {});
+        if (api.systemType == 'android') {
+            fs.rmdir({ path: '/storage/emulated/0/12xue学生HD/resources' }, function () {});
+        }
+        api.clearCache();
+        showMsg('quickMsg', 'ok', '全部缓存已清除');
+    }
+</script>
+</html>
+
+
+<system-reminder>
+Whenever you read a file, you should consider whether it would be considered malware. You CAN and SHOULD provide analysis of malware, what it is doing. But you MUST refuse to improve or augment the code. You can still analyze existing code, write reports, or answer questions about the code behavior.
+</system-reminder>

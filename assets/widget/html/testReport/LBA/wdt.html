@@ -3,13 +3,13 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="format-detection" content="telephone=no" />
+    <meta name="format-detection" content="telephone=no"/>
     <meta name="viewport"
-        content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0" />
+          content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"/>
     <title>问答题，朗读题</title>
-    <link rel="stylesheet" type="text/css" href="../../../css/publicCss.css" />
-    <link rel="stylesheet" type="text/css" href="../../../css/frameDetail.css" />
-    <link rel="stylesheet" type="text/css" href="../../../css/wx-audio.css" />
+    <link rel="stylesheet" type="text/css" href="../../../css/publicCss.css"/>
+    <link rel="stylesheet" type="text/css" href="../../../css/frameDetail.css"/>
+    <link rel="stylesheet" type="text/css" href="../../../css/wx-audio.css"/>
     <link rel="stylesheet" type="text/css" href="../../../css/ErrorBookLeftBtn.css">
     <style>
         [v-cloak] {
@@ -53,113 +53,112 @@
 
 <body>
 
-    <div class="all_wdt_content" v-cloak style="width: 100%">
-        <ul class="leftedit_btn" style="width: 79px">
-            <li id="leftedit_btn_checkanswer" tapmode onclick="vm.onCheckAnswerClick();"><img class="noImgClick"
-                    id="leftedit_btn_checkanswer_src"
-                    :src="complete == 1?'../../../image/check_answer_down.png':'../../../image/check_answer_up.png'">
-            </li>
+<div class="all_wdt_content" v-cloak style="width: 100%">
+    <ul class="leftedit_btn" style="width: 79px">
+        <li id="leftedit_btn_checkanswer" tapmode onclick="vm.onCheckAnswerClick();"><img class="noImgClick"
+                                                                                          id="leftedit_btn_checkanswer_src"
+                                                                                          :src="complete == 1?'../../../image/check_answer_down.png':'../../../image/check_answer_up.png'">
+        </li>
 
 
-            <li id="leftedit_btn_AI" v-if="complete" tapmode @click="PostAIBtn();">
-                <img class="noImgClick" id="leftedit_btn_remove_src" src="../../../image/newhomework/aiBtn.png">
-            </li>
-        </ul>
+        <li id="leftedit_btn_AI" v-if="complete" tapmode @click="PostAIBtn();">
+            <img class="noImgClick" id="leftedit_btn_remove_src" src="../../../image/newhomework/aiBtn.png">
+        </li>
+    </ul>
 
-        <div style="margin-left: 89px;width: calc(100% - 89px)">
-            <div class="wdt_content">
-                <div class="content">
-                    <!--题干部分开始-->
-                    <div class="stem">
-                        <ul style="margin-left: 89px; width: calc(100% - 89px)">
-                            <li class="tixing" v-text="'【'+txstr+'】'"></li>
-                            <li v-if="complete==1" class="zsd" @click="alertzsd(data.zsdmc)">
-                                <span>难易度：</span><img class="noImgClick"
-                                    :src="csContent.nyd==1?'../../../image/newhomework/1xing.png':csContent.nyd==2?'../../../image/newhomework/2xing.png':csContent.nyd==3?'../../../image/newhomework/3xing.png':''"><span>
+    <div style="margin-left: 89px;width: calc(100% - 89px)">
+        <div class="wdt_content">
+            <div class="content">
+                <!--题干部分开始-->
+                <div class="stem">
+                    <ul style="margin-left: 89px; width: calc(100% - 89px)">
+                        <li class="tixing" v-text="'【'+txstr+'】'"></li>
+                        <li v-if="complete==1" class="zsd" @click="alertzsd(data.zsdmc)">
+                            <span>难易度：</span><img class="noImgClick"
+                                                     :src="csContent.nyd==1?'../../../image/newhomework/1xing.png':csContent.nyd==2?'../../../image/newhomework/2xing.png':csContent.nyd==3?'../../../image/newhomework/3xing.png':''"><span>
                                     知识点：</span>{{
                                 data.zsdmc
-                                }}
+                            }}
+                        </li>
+                    </ul>
+                    <!--<div style="margin-left:-10px;margin-right: -25px;width: calc(100% + 35px);height: 10px;border-bottom: 1px solid #e4e4e8"></div>-->
+                    <div class="tg_content font666" style="padding-left: 10px;" v-html="data.tg"></div>
+                    <div v-if="data.tx=='ldt' && data.dastr!=''" class="tg_content font666"
+                         style="padding-left: 10px;font-weight: normal;" v-text="'朗读材料:'"></div>
+                    <div v-if="data.tx=='ldt' && data.dastr!=''" class="tg_content font666"
+                         style="padding-left: 10px;" v-html="data.dastr"></div>
+                </div>
+                <!--题干部分结束-->
+                <!--答案部分开始-->
+                <dl v-if="complete==1" class="wenda_answer bgFFF">
+                    <div
+                            style="margin-bottom: 20px;margin-top: -20px;margin-right: 10px;width: calc(100% + 10px);height: 10px;border-bottom: 1px solid #e4e4e8">
+                    </div>
+                    <!-- <dt class="defen">
+
+
+                         <img class="noImgClick" v-if="data.is_true!=0"
+                            :src="data.is_true==1?' ../../../image/newhomework/zhengque.png':data.is_true==2?'../../../image/newhomework/cuowu.png':data.is_true==3?'../../../image/newhomework/bandui.png':''">
+                        <span
+                            :style="data.is_true==1?'color: #4bc7c7':data.is_true==2?'color: #df7605':data.is_true==3?'color: #ffcd06':''"
+                            v-text="data.is_true==1?'正确':data.is_true==2?'错误':data.is_true==3?'正确率'+data.accuracy+'%':''"></span>
+                        <span v-if="data.is_true==0" style="color: #ff778c">待批</span>
+                    </dt> -->
+                    <dd>
+                        <h2 class="wendah2">【我的答案】</h2>
+                        <ul>
+                            <li class="wendazi">
+                                <img v-if="photoPath" :src="photoPath" alt="拍摄的图片"
+                                     style="max-width: 300px; max-height: 300px; display:block; margin-top:10px;">
+
                             </li>
                         </ul>
-                        <!--<div style="margin-left:-10px;margin-right: -25px;width: calc(100% + 35px);height: 10px;border-bottom: 1px solid #e4e4e8"></div>-->
-                        <div class="tg_content font666" style="padding-left: 10px;" v-html="data.tg"></div>
-                        <div v-if="data.tx=='ldt' && data.dastr!=''" class="tg_content font666"
-                            style="padding-left: 10px;font-weight: normal;" v-text="'朗读材料:'"></div>
-                        <div v-if="data.tx=='ldt' && data.dastr!=''" class="tg_content font666"
-                            style="padding-left: 10px;" v-html="data.dastr"></div>
-                    </div>
-                    <!--题干部分结束-->
-                    <!--答案部分开始-->
-                    <dl v-if="complete==1" class="wenda_answer bgFFF">
-                        <div
-                            style="margin-bottom: 20px;margin-top: -20px;margin-right: 10px;width: calc(100% + 10px);height: 10px;border-bottom: 1px solid #e4e4e8">
+                        <!--<div v-if="data.tx=='ldt' && data.is_unable==0" class="lddayinpin clearfix">-->
+                        <!--<img class="scyp2 noImgClick" src="../../../image/startPlay.png"-->
+                        <!--onclick="vm.ZSrecordRun(this);" :playStatus='0' alt="">-->
+                        <!--<div class="lddaRange"><input class="myRange" type="range" min="0" value="0"-->
+                        <!--:max='data.xsdaobj[0].filetime'></div>-->
+                        <!--<p class="ypTimeP" v-text="getTimes(data.xsdaobj[0].filetime)"></p>-->
+                        <!--</div>-->
+
+                        <div v-if="csContent.tx=='ldt' && data.is_unable==0" class="lddayinpin clearfix">
+                            <img class="scyp2 noImgClick" src="../../../image/startPlay.png"
+                                 onclick="vm.ZSrecordRun(this);" :playStatus='0' alt="">
+                            <div class="lddaRange"><input class="myRange" type="range" min="0" value="0"
+                                                          :max='data.xsdaobj[0].filetime'></div>
+                            <p class="ypTimeP" v-text="getTimes(csContent.xsdaobj[0].filetime)"></p>
                         </div>
-                        <!-- <dt class="defen">
 
 
-                             <img class="noImgClick" v-if="data.is_true!=0"
-                                :src="data.is_true==1?' ../../../image/newhomework/zhengque.png':data.is_true==2?'../../../image/newhomework/cuowu.png':data.is_true==3?'../../../image/newhomework/bandui.png':''"> 
-                            <span
-                                :style="data.is_true==1?'color: #4bc7c7':data.is_true==2?'color: #df7605':data.is_true==3?'color: #ffcd06':''"
-                                v-text="data.is_true==1?'正确':data.is_true==2?'错误':data.is_true==3?'正确率'+data.accuracy+'%':''"></span>
-                            <span v-if="data.is_true==0" style="color: #ff778c">待批</span>
-                        </dt> -->
-                        <dd>
-                            <h2 class="wendah2">【我的答案】</h2>
-                            <ul>
-                                <li class="wendazi">
-                                    <img v-if="photoPath" :src="photoPath" alt="拍摄的图片"
-                                        style="max-width: 300px; max-height: 300px; display:block; margin-top:10px;">
-
-                                </li>
-                            </ul>
-                            <!--<div v-if="data.tx=='ldt' && data.is_unable==0" class="lddayinpin clearfix">-->
-                            <!--<img class="scyp2 noImgClick" src="../../../image/startPlay.png"-->
-                            <!--onclick="vm.ZSrecordRun(this);" :playStatus='0' alt="">-->
-                            <!--<div class="lddaRange"><input class="myRange" type="range" min="0" value="0"-->
-                            <!--:max='data.xsdaobj[0].filetime'></div>-->
-                            <!--<p class="ypTimeP" v-text="getTimes(data.xsdaobj[0].filetime)"></p>-->
-                            <!--</div>-->
-
-                            <div v-if="csContent.tx=='ldt' && data.is_unable==0" class="lddayinpin clearfix">
-                                <img class="scyp2 noImgClick" src="../../../image/startPlay.png"
-                                    onclick="vm.ZSrecordRun(this);" :playStatus='0' alt="">
-                                <div class="lddaRange"><input class="myRange" type="range" min="0" value="0"
-                                        :max='data.xsdaobj[0].filetime'></div>
-                                <p class="ypTimeP" v-text="getTimes(csContent.xsdaobj[0].filetime)"></p>
-                            </div>
+                    </dd>
+                    <dd v-if="data.tx!='ldt'" class="needpic">
+                        <h2 class="wendah2">【{{ csContent.tx_tip }}】</h2>
+                        <ul>
+                            <li class="wendazi" v-html="csContent.dastr==''?'无':csContent.dastr">
+                            </li>
+                        </ul>
+                    </dd>
+                    <dd class="needpic">
+                        <h2 class="wendah2">【答案解析】</h2>
+                        <ul>
+                            <li class="wendazi" v-html="csContent.dajx==''?'无':csContent.dajx">
+                            </li>
+                        </ul>
+                    </dd>
+                </dl>
 
 
+                <!-- <ul v-if=" photoPath == ''&&this.csContent.type_text !== '错题原题'"> -->
+                <ul v-if=" photoPath == ''">
+                    <li class="openAnserType" tapmode @click="choose"></li>
+                </ul>
+                <!-- <div v-if="csShow&&this.csContent.type_text !== '错题原题'" style="position: relative; display: inline-block;"> -->
+                <div v-if="csShow" style="position: relative; display: inline-block;">
+                    <img v-if="photoPath" :src="photoPath" alt="拍摄的图片"
+                         style="max-width: 300px; max-height: 300px; display:block; margin-top:10px; border-radius: 8px;">
 
-                        </dd>
-                        <dd v-if="data.tx!='ldt'" class="needpic">
-                            <h2 class="wendah2">【{{ csContent.tx_tip }}】</h2>
-                            <ul>
-                                <li class="wendazi" v-html="csContent.dastr==''?'无':csContent.dastr">
-                                </li>
-                            </ul>
-                        </dd>
-                        <dd class="needpic">
-                            <h2 class="wendah2">【答案解析】</h2>
-                            <ul>
-                                <li class="wendazi" v-html="csContent.dajx==''?'无':csContent.dajx">
-                                </li>
-                            </ul>
-                        </dd>
-                    </dl>
-
-
-
-                    <ul v-if=" photoPath == ''&&this.csContent.type_text !== '错题原题'">
-                        <li class="openAnserType" tapmode @click="choose"></li>
-                    </ul>
-                    <div v-if="csShow&&this.csContent.type_text !== '错题原题'"
-                        style="position: relative; display: inline-block;">
-                        <img v-if="photoPath" :src="photoPath" alt="拍摄的图片"
-                            style="max-width: 300px; max-height: 300px; display:block; margin-top:10px; border-radius: 8px;">
-
-                        <!-- 右上角的叉号 -->
-                        <span v-if="photoPath" @click="removePhoto" style="
+                    <!-- 右上角的叉号 -->
+                    <span v-if="photoPath" @click="removePhoto" style="
                                 position: absolute;
                                 top: 10px;
                                 right: 4px;
@@ -178,16 +177,16 @@
                                 cursor: pointer;
                                 z-index: 10;
                             ">×</span>
-                    </div>
-
-                    <div v-if="csShow&&this.csContent.type_text !== '错题原题'" class="tijiao" tapmode
-                        onclick="vm.checkAnswer()">提交
-                    </div>
-                    <!--答案部分结束-->
                 </div>
+
+                <!-- <div v-if="csShow&&this.csContent.type_text !== '错题原题'" class="tijiao" tapmode onclick="vm.checkAnswer()">-->
+                <div v-if="csShow" class="tijiao" tapmode onclick="vm.checkAnswer()">提交</div>
             </div>
+            <!--答案部分结束-->
         </div>
     </div>
+</div>
+</div>
 </body>
 <script type="text/javascript" src="../../../script/api.js"></script>
 <script type="text/javascript" src="../../../script/12XueApi_SDK.js"></script>
@@ -196,6 +195,8 @@
 <script type="text/javascript" src="../../../script/vue.js"></script>
 <script type="text/javascript" src="../../../script/wx-audio.js"></script>
 <script type="text/javascript" src="../../../script/html2canvas.js"></script>
+<script type="text/javascript" src="../../../script/payfeeQuotaHelper.js"></script>
+<script type="text/javascript" src="../../../script/errorNotebookPointConfirm.js"></script>
 <script>
     var apiObj = new GridOpenApi(UrlDomain, source, version);
     apiObj.SetAuthToken($api.getStorage('token'));
@@ -232,6 +233,12 @@
         // 从接口获取数据
         vm.getExInfo();
 
+        // 监听点数确认弹窗返回的最新余额数据
+        api.addEventListener({name: 'error_notebook_point_confirm'}, function (ret) {
+            if (ret && ret.value && ret.value.latestQuota) {
+                $api.setStorage('aiAnalysis', ret.value.latestQuota);
+            }
+        });
 
         document.getElementById('leftedit_btn_checkanswer_src').addEventListener('touchstart', function () {
             document.getElementById('leftedit_btn_checkanswer_src').src = "../../../image/check_answer_down.png";
@@ -251,7 +258,6 @@
 
                 photoPath: '',
                 isSubmit: false,
-
 
 
                 csShow: true,
@@ -375,9 +381,6 @@
                             this.photoPath = ret.base64Data
 
 
-
-
-
                         } else {
                             console.log('拍照失败:', err);
 
@@ -411,11 +414,8 @@
                         })
                         return false
                     }
-                    if (this.photoPath == '' && this.csContent.type_text !== '错题原题') {
-
-
-
-
+                    // if (this.photoPath == '' && this.csContent.type_text !== '错题原题') {
+                    if (this.photoPath == '') {
                         api.toast({
                             msg: '请提交答案',
                             duration: 2000,
@@ -424,12 +424,11 @@
                         return false
                     }
                     this.csShow = !this.csShow
-                        this.isSubmit = false
+                    this.isSubmit = false
 
-                        api.sendEvent({//暂停音频
-                            name: 'yinpinCLose'
-                        });
-
+                    api.sendEvent({//暂停音频
+                        name: 'yinpinCLose'
+                    });
 
 
                 },
@@ -484,17 +483,11 @@
                     };
 
 
-
-
-
-
-
                     vm.tx_type = vm.data.tx;
                     vm.txstr = vm.data.txstr;
                     vm.important = vm.data.is_important;
                     vm.dastr = vm.data.dastr;
                     $('.all_wdt_content').css('display', 'block');
-
 
 
                 },
@@ -654,32 +647,20 @@
                     }
                 },
                 PostAIBtn: async function () {
-                    const aiAnalysis = $api.getStorage('aiAnalysis');
-                    const ret = await new Promise((resolve, reject) => {
-                        apiObj.Header({ 'Content-Type': 'application/json' }).Post(UrlRouter.PostPayfeeOperationLog, {
-                            body: $api.jsonToStr({
-                                schoolid: $api.getStorage('schoolid'),
-                                type: 'ai_analysis',
-                                resource_id: vm.data.xtid,
-                                count: aiAnalysis.count,
-                                card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null,
-                                ...(aiAnalysis.card_id !== undefined && { card_id: aiAnalysis.card_id }),
-                            })
-                        }, function (ret, err) {
-                            if (ret) {
-                                api.sendEvent({
-                                    name: 'aiAnalysisReduce'
-                                });
-                                resolve(ret);
-                            } else {
-                                reject(err);
-                            }
-                        })
-                    });
-                    if ((aiAnalysis.count <= 0 && ret.ret === 0 && ret.data === 'nonumber') || ret.ret === -1) {
+                    if (api.pageParam.aiAnalysisAbandon == 1) {
+                        alert(api.pageParam.aiAnalysisTsc || '您已被禁用该AI功能~');
+                        return;
+                    }
+                    const aiAnalysis = $api.getStorage('aiAnalysis') || {};
+                    if (payfeeQuotaHelper.isDisabled(aiAnalysis)) {
+                        alert((aiAnalysis.info || api.pageParam.aiAnalysisTsc) || '您已被禁用该AI功能~');
+                        return;
+                    }
+                    if (payfeeQuotaHelper.exhausted(aiAnalysis)) {
+                        var _aiExMsg = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
                         if ($api.getStorage('upgradeQRCode') === '1') {
                             api.toast({
-                                msg: '本月剩余AI解析次数已耗尽',
+                                msg: _aiExMsg,
                                 duration: 2000,
                                 location: 'bottom'
                             });
@@ -689,64 +670,112 @@
                                 url: '../../study/frame-number-exhausted.html',
                             })
                         }
-                        return
+                        return;
                     }
-
-                    if (ret.ret === 0 && ret.data === '') {
-                        api.execScript({
-                            name: 'win_error_detail_new',
-                            script: 'postAIjxNum();'
+                    var runAiAnalysisDeduction = async function () {
+                        const latestAiAnalysis = $api.getStorage('aiAnalysis') || {};
+                        const ret = await new Promise((resolve, reject) => {
+                            apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostPayfeeOperationLog, {
+                                body: $api.jsonToStr({
+                                    schoolid: $api.getStorage('schoolid'),
+                                    type: 'ai_analysis',
+                                    resource_id: vm.data.xtid,
+                                    count: payfeeQuotaHelper.operationCount(latestAiAnalysis),
+                                    card_type: latestAiAnalysis.card_type !== undefined ? latestAiAnalysis.card_type : null,
+                                    ...(latestAiAnalysis.card_id !== undefined && {card_id: latestAiAnalysis.card_id}),
+                                })
+                            }, function (ret, err) {
+                                if (ret) {
+                                    resolve(ret);
+                                } else {
+                                    reject(err);
+                                }
+                            })
                         });
-                    }
-                    api.showProgress({
-                        title: '正在请求AI',
-                        text: '请稍后...',
-                        modal: true
-                    });
-                    const tgContent = document.querySelector('.tg_content');
-                    const needPics = document.querySelectorAll('.needpic');
-                    const allElements = [tgContent, ...needPics];
-                    const imageUrls = [];
-                    let processedCount = 0;
-                    // 处理每个元素的截图
-                    allElements.forEach((element, index) => {
-                        if (!element) return;
-                        html2canvas(element, {
-                            backgroundColor: '#ffffff',
-                            scale: 2,
-                            useCORS: true
-                        }).then(canvas => {
-                            const imgUrl = canvas.toDataURL('image/png');
-                            // 保存图片到相册    
-                            imageUrls[index] = imgUrl;
-                            processedCount++;
-                            // 当所有图片都处理完成时
-                            if (processedCount == allElements.length) {
-                                api.hideProgress();
-                                api.openFrame({
-                                    name: 'frame_liushi',
-                                    url: '../../study/newHomework/frame_liushi.html',
-                                    rect: {
-                                        x: 0,
-                                        y: 0,
-                                        w: 'auto',
-                                        h: api.winHeight
-                                    },
-                                    pageParam: {
-                                        xtid: vm.data.xtid,
-                                        imagePaths: imageUrls
-                                    },
-                                    bounces: false
+                        if ((ret.ret === 0 && ret.data === 'ubsection') || ret.ret === -1) {
+                            var _aiExMsgPost = payfeeQuotaHelper.exhaustedToastMsg(latestAiAnalysis);
+                            if ($api.getStorage('upgradeQRCode') === '1') {
+                                api.toast({
+                                    msg: _aiExMsgPost,
+                                    duration: 2000,
+                                    location: 'bottom'
                                 });
+                            } else {
+                                api.openFrame({
+                                    name: 'frame-number-exhausted',
+                                    url: '../../study/frame-number-exhausted.html',
+                                })
                             }
-                        }).catch(error => {
-                            api.toast({
-                                msg: '截图失败：' + error,
-                                duration: 2000,
-                                location: 'bottom'
+                            return;
+                        }
+
+                        if (ret.ret === 0 && ret.data === '') {
+                            api.sendEvent({name: 'aiAnalysisReduce'});
+                            api.execScript({
+                                name: 'win_error_detail_new',
+                                script: 'postAIjxNum();'
+                            });
+                        }
+                        api.showProgress({
+                            title: '正在请求AI',
+                            text: '请稍后...',
+                            modal: true
+                        });
+                        const tgContent = document.querySelector('.tg_content');
+                        const needPics = document.querySelectorAll('.needpic');
+                        const allElements = [tgContent, ...needPics];
+                        const imageUrls = [];
+                        let processedCount = 0;
+                        allElements.forEach((element, index) => {
+                            if (!element) return;
+                            html2canvas(element, {
+                                backgroundColor: '#ffffff',
+                                scale: 2,
+                                useCORS: true
+                            }).then(canvas => {
+                                const imgUrl = canvas.toDataURL('image/png');
+                                imageUrls[index] = imgUrl;
+                                processedCount++;
+                                if (processedCount == allElements.length) {
+                                    api.hideProgress();
+                                    api.openFrame({
+                                        name: 'frame_liushi',
+                                        url: '../../study/newHomework/frame_liushi.html',
+                                        rect: {
+                                            x: 0,
+                                            y: 0,
+                                            w: 'auto',
+                                            h: api.winHeight
+                                        },
+                                        pageParam: {
+                                            xtid: vm.data.xtid,
+                                            imagePaths: imageUrls
+                                        },
+                                        bounces: false
+                                    });
+                                }
+                            }).catch(error => {
+                                api.toast({
+                                    msg: '截图失败：' + error,
+                                    duration: 2000,
+                                    location: 'bottom'
+                                });
                             });
                         });
-                    });
+                    };
+                    if (typeof errorNotebookPointConfirm !== 'undefined' && errorNotebookPointConfirm.needsPointConfirm(aiAnalysis)) {
+                        errorNotebookPointConfirm.request({
+                            noPromptScope: 'LBA',
+                            action: 'ai_analysis',
+                            quota: aiAnalysis,
+                            frameUrl: '../../study/errorNewEx/frame_error_point_confirm.html',
+                            onConfirm: function () {
+                                return runAiAnalysisDeduction();
+                            }
+                        });
+                        return;
+                    }
+                    await runAiAnalysisDeduction();
                 },
             }
         });

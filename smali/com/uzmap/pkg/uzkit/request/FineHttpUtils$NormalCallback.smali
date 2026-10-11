@@ -1,5 +1,6 @@
 .class Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;
 .super Lcom/uzmap/pkg/uzkit/request/RequestCallback;
+.source "SourceFile"
 
 
 # annotations
@@ -23,10 +24,13 @@
 .method public constructor <init>(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Lcom/uzmap/pkg/uzkit/request/RequestCallback;-><init>()V
 
+    .line 2
     iput-object p2, p0, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->b:Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;
 
+    .line 3
     iput-object p1, p0, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->a:Lcom/uzmap/pkg/uzkit/request/Request;
 
     return-void
@@ -37,6 +41,7 @@
 .method final activeObserver()Z
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->b:Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;
 
     if-eqz v0, :cond_0
@@ -58,12 +63,14 @@
 .method public onEventSourceClose()V
     .locals 1
 
+    .line 1
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->activeObserver()Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
+    .line 2
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->b:Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;
 
     check-cast v0, Lcom/uzmap/pkg/uzkit/request/HttpObserver;
@@ -77,12 +84,14 @@
 .method public onEventSourceCreate()V
     .locals 1
 
+    .line 1
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->activeObserver()Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
+    .line 2
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->b:Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;
 
     check-cast v0, Lcom/uzmap/pkg/uzkit/request/HttpObserver;
@@ -96,12 +105,14 @@
 .method public onEventSourceData(Lcom/uzmap/pkg/uzkit/request/ChunkData;)V
     .locals 1
 
+    .line 1
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->activeObserver()Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
+    .line 2
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->b:Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;
 
     check-cast v0, Lcom/uzmap/pkg/uzkit/request/HttpObserver;
@@ -115,12 +126,14 @@
 .method public onEventSourceError(IILjava/lang/String;)V
     .locals 1
 
+    .line 1
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->activeObserver()Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
+    .line 2
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->b:Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;
 
     check-cast v0, Lcom/uzmap/pkg/uzkit/request/HttpObserver;
@@ -134,12 +147,14 @@
 .method public onEventSourceOpen()V
     .locals 1
 
+    .line 1
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->activeObserver()Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
+    .line 2
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->b:Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;
 
     check-cast v0, Lcom/uzmap/pkg/uzkit/request/HttpObserver;
@@ -153,11 +168,12 @@
 .method public onFinish(Lcom/uzmap/pkg/uzkit/request/HttpResult;)V
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->a:Lcom/uzmap/pkg/uzkit/request/Request;
 
     iget-object v1, p0, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils$NormalCallback;->b:Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;
 
-    invoke-static {v0, p1, v1}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils;->access$0(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/request/HttpResult;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)V
+    invoke-static {v0, p1, v1}, Lcom/uzmap/pkg/uzkit/request/FineHttpUtils;->access$000(Lcom/uzmap/pkg/uzkit/request/Request;Lcom/uzmap/pkg/uzkit/request/HttpResult;Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;)V
 
     return-void
 .end method

@@ -101,18 +101,31 @@
             data:{
                 classArr: api.pageParam.classArr,
                 teacherName : $api.getStorage('classTN'),
-                classid : $api.getStorage('classbjid')
+                classid : $api.getStorage('classid')
             },
             methods:{
                 classClick:function (bjid, tuid, teachername) {
-                    api.sendEvent({
-                        name: 'chooseClassRoom',
-                        extra: {classid: bjid, tuid: tuid, teachername: teachername}
-                    });
+                    if ($api.getStorage('inClass') == '1' && bjid == $api.getStorage('classid')) {
+                        api.sendEvent({
+                            name: 'reconnectSelectedClass',
+                            extra: {classid: bjid, tuid: tuid, teachername: teachername}
+                        });
+                    } else {
+                        api.sendEvent({
+                            name: 'chooseClassRoom',
+                            extra: {classid: bjid, tuid: tuid, teachername: teachername}
+                        });
+                    }
                     closeFrame();
                 }
             }
         })
+
+        api.addEventListener({
+            name: 'keyback'
+        }, function (ret, err) {
+            closeFrame();
+        });
 
     };
 

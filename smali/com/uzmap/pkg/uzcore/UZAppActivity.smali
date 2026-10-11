@@ -1,142 +1,185 @@
 .class public abstract Lcom/uzmap/pkg/uzcore/UZAppActivity;
 .super Landroid/app/Activity;
+.source "SourceFile"
 
 
 # annotations
 .annotation system Ldalvik/annotation/MemberClasses;
     value = {
-        Lcom/uzmap/pkg/uzcore/UZAppActivity$a;,
-        Lcom/uzmap/pkg/uzcore/UZAppActivity$b;,
-        Lcom/uzmap/pkg/uzcore/UZAppActivity$c;,
-        Lcom/uzmap/pkg/uzcore/UZAppActivity$d;
+        Lcom/uzmap/pkg/uzcore/UZAppActivity$i;,
+        Lcom/uzmap/pkg/uzcore/UZAppActivity$k;,
+        Lcom/uzmap/pkg/uzcore/UZAppActivity$l;,
+        Lcom/uzmap/pkg/uzcore/UZAppActivity$j;
     }
 .end annotation
 
 
 # instance fields
-.field private a:Z
+.field private d:Z
 
-.field private b:Lcom/uzmap/pkg/uzcore/h/t;
+.field private e:Lcom/deepe/stable/d5/u;
 
-.field private c:Lcom/uzmap/pkg/uzcore/e;
+.field private f:Lcom/uzmap/pkg/uzcore/b;
 
-.field private d:Lcom/uzmap/pkg/uzcore/UZAppActivity$b;
+.field private g:Lcom/uzmap/pkg/uzcore/UZAppActivity$j;
 
-.field private e:Lcom/uzmap/pkg/uzcore/f/e;
+.field private h:Lcom/deepe/stable/b5/e;
 
-.field private f:Z
+.field private i:Z
 
-.field private g:Z
+.field private j:Z
 
-.field private h:I
+.field private k:I
 
-.field private i:I
+.field private l:I
 
-.field private j:I
+.field private m:I
 
-.field private k:Z
+.field private n:Z
 
-.field private l:Lcom/deepe/b/d;
+.field private o:Lcom/deepe/stable/u2/d;
 
-.field private m:Lcom/uzmap/pkg/uzcore/UZAppActivity$c;
+.field private p:Lcom/uzmap/pkg/uzcore/UZAppActivity$k;
 
-.field private n:Lcom/uzmap/pkg/uzcore/b/e;
+.field private q:Lcom/deepe/stable/w4/e;
 
-.field private o:Ljava/lang/Runnable;
+.field private r:Ljava/lang/Runnable;
 
-.field private p:Ljava/lang/Runnable;
+.field private s:Ljava/lang/Runnable;
 
 
 # direct methods
 .method public constructor <init>()V
     .locals 2
 
+    .line 1
     invoke-direct {p0}, Landroid/app/Activity;-><init>()V
 
     const/4 v0, 0x0
 
-    iput-boolean v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->a:Z
+    .line 2
+    iput-boolean v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->d:Z
 
-    iput v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->h:I
+    .line 9
+    iput v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->k:I
 
     const/4 v1, -0x1
 
-    iput v1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->i:I
+    .line 10
+    iput v1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->l:I
 
-    iput v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->j:I
+    .line 11
+    iput v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->m:I
 
-    new-instance v0, Lcom/uzmap/pkg/uzcore/UZAppActivity$1;
+    .line 514
+    new-instance v0, Lcom/uzmap/pkg/uzcore/UZAppActivity$f;
 
-    invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$1;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
+    invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$f;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
 
-    iput-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->n:Lcom/uzmap/pkg/uzcore/b/e;
+    iput-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->q:Lcom/deepe/stable/w4/e;
 
-    new-instance v0, Lcom/uzmap/pkg/uzcore/UZAppActivity$2;
+    .line 537
+    new-instance v0, Lcom/uzmap/pkg/uzcore/UZAppActivity$g;
 
-    invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$2;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
+    invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$g;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
 
-    iput-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->o:Ljava/lang/Runnable;
+    iput-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->r:Ljava/lang/Runnable;
 
-    new-instance v0, Lcom/uzmap/pkg/uzcore/UZAppActivity$3;
+    .line 546
+    new-instance v0, Lcom/uzmap/pkg/uzcore/UZAppActivity$h;
 
-    invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$3;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
+    invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$h;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
 
-    iput-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->p:Ljava/lang/Runnable;
-
-    return-void
-.end method
-
-.method static synthetic access$0(Lcom/uzmap/pkg/uzcore/UZAppActivity;ZLcom/uzmap/pkg/uzcore/b/d;Ljava/lang/String;)V
-    .locals 0
-
-    invoke-direct {p0, p1, p2, p3}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->initializeEngine(ZLcom/uzmap/pkg/uzcore/b/d;Ljava/lang/String;)V
+    iput-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->s:Ljava/lang/Runnable;
 
     return-void
 .end method
 
-.method static synthetic access$1(Lcom/uzmap/pkg/uzcore/UZAppActivity;)Lcom/uzmap/pkg/uzcore/e;
+.method static synthetic access$1000(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
     .locals 0
 
-    iget-object p0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 1
+    invoke-direct {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->askForFinish()V
+
+    return-void
+.end method
+
+.method static synthetic access$1100(Lcom/uzmap/pkg/uzcore/UZAppActivity;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0, p1, p2, p3}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->warnAndForceFinish(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method static synthetic access$1200(Lcom/uzmap/pkg/uzcore/UZAppActivity;Ljava/lang/String;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0, p1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->rebootApp(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method static synthetic access$1300(Lcom/uzmap/pkg/uzcore/UZAppActivity;)Lcom/deepe/stable/d5/u;
+    .locals 0
+
+    .line 1
+    iget-object p0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->e:Lcom/deepe/stable/d5/u;
 
     return-object p0
 .end method
 
-.method static synthetic access$10(Lcom/uzmap/pkg/uzcore/UZAppActivity;Landroid/content/Intent;Ljava/lang/String;)V
+.method static synthetic access$1400(Lcom/uzmap/pkg/uzcore/UZAppActivity;Z)V
     .locals 0
 
+    .line 1
+    invoke-direct {p0, p1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->showLaunchView(Z)V
+
+    return-void
+.end method
+
+.method static synthetic access$1500(Lcom/uzmap/pkg/uzcore/UZAppActivity;Landroid/content/Intent;Ljava/lang/String;)V
+    .locals 0
+
+    .line 1
     invoke-direct {p0, p1, p2}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->handlderIntent(Landroid/content/Intent;Ljava/lang/String;)V
 
     return-void
 .end method
 
-.method static synthetic access$11(Lcom/uzmap/pkg/uzcore/UZAppActivity;)Z
+.method static synthetic access$1600(Lcom/uzmap/pkg/uzcore/UZAppActivity;)Z
     .locals 0
 
-    iget-boolean p0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Z
+    .line 1
+    iget-boolean p0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->i:Z
 
     return p0
 .end method
 
-.method static synthetic access$12(Lcom/uzmap/pkg/uzcore/UZAppActivity;ZI)V
+.method static synthetic access$1700(Lcom/uzmap/pkg/uzcore/UZAppActivity;ZI)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1, p2}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->appidle(ZI)V
 
     return-void
 .end method
 
-.method static synthetic access$13(Lcom/uzmap/pkg/uzcore/UZAppActivity;)Lcom/uzmap/pkg/uzcore/b/e;
+.method static synthetic access$1800(Lcom/uzmap/pkg/uzcore/UZAppActivity;)Lcom/deepe/stable/w4/e;
     .locals 0
 
-    iget-object p0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->n:Lcom/uzmap/pkg/uzcore/b/e;
+    .line 1
+    iget-object p0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->q:Lcom/deepe/stable/w4/e;
 
     return-object p0
 .end method
 
-.method static synthetic access$14(Lcom/uzmap/pkg/uzcore/UZAppActivity;Ljava/lang/Object;)Z
+.method static synthetic access$200(Lcom/uzmap/pkg/uzcore/UZAppActivity;Ljava/lang/Object;)Z
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->onLaunchViewClick(Ljava/lang/Object;)Z
 
     move-result p0
@@ -144,66 +187,47 @@
     return p0
 .end method
 
-.method static synthetic access$2(Lcom/uzmap/pkg/uzcore/UZAppActivity;)Ljava/lang/Runnable;
+.method static synthetic access$500(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
     .locals 0
 
-    iget-object p0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->p:Ljava/lang/Runnable;
-
-    return-object p0
-.end method
-
-.method static synthetic access$3(Lcom/uzmap/pkg/uzcore/UZAppActivity;ZLcom/uzmap/pkg/uzcore/c;)V
-    .locals 0
-
-    invoke-direct {p0, p1, p2}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->removeLaunchView(ZLcom/uzmap/pkg/uzcore/c;)V
-
-    return-void
-.end method
-
-.method static synthetic access$4(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
-    .locals 0
-
+    .line 1
     invoke-direct {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->finishNow()V
 
     return-void
 .end method
 
-.method static synthetic access$5(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
+.method static synthetic access$600(Lcom/uzmap/pkg/uzcore/UZAppActivity;)Lcom/uzmap/pkg/uzcore/b;
     .locals 0
 
-    invoke-direct {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->askForFinish()V
-
-    return-void
-.end method
-
-.method static synthetic access$6(Lcom/uzmap/pkg/uzcore/UZAppActivity;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-    .locals 0
-
-    invoke-direct {p0, p1, p2, p3}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->warnAndForceFinish(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-
-    return-void
-.end method
-
-.method static synthetic access$7(Lcom/uzmap/pkg/uzcore/UZAppActivity;Ljava/lang/String;)V
-    .locals 0
-
-    invoke-direct {p0, p1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->rebootApp(Ljava/lang/String;)V
-
-    return-void
-.end method
-
-.method static synthetic access$8(Lcom/uzmap/pkg/uzcore/UZAppActivity;)Lcom/uzmap/pkg/uzcore/h/t;
-    .locals 0
-
-    iget-object p0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->b:Lcom/uzmap/pkg/uzcore/h/t;
+    .line 1
+    iget-object p0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
     return-object p0
 .end method
 
-.method static synthetic access$9(Lcom/uzmap/pkg/uzcore/UZAppActivity;Z)V
+.method static synthetic access$700(Lcom/uzmap/pkg/uzcore/UZAppActivity;ZLcom/deepe/stable/w4/d;Ljava/lang/String;)V
     .locals 0
 
-    invoke-direct {p0, p1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->showLaunchView(Z)V
+    .line 1
+    invoke-direct {p0, p1, p2, p3}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->initializeEngine(ZLcom/deepe/stable/w4/d;Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method static synthetic access$800(Lcom/uzmap/pkg/uzcore/UZAppActivity;)Ljava/lang/Runnable;
+    .locals 0
+
+    .line 1
+    iget-object p0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->s:Ljava/lang/Runnable;
+
+    return-object p0
+.end method
+
+.method static synthetic access$900(Lcom/uzmap/pkg/uzcore/UZAppActivity;ZLcom/deepe/stable/u4/b;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0, p1, p2}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->removeLaunchView(ZLcom/deepe/stable/u4/b;)V
 
     return-void
 .end method
@@ -215,44 +239,49 @@
 
     if-lez p2, :cond_0
 
-    iput p2, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->h:I
+    .line 1
+    iput p2, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->k:I
 
+    .line 3
     :cond_0
-    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->o:Ljava/lang/Runnable;
+    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->r:Ljava/lang/Runnable;
 
-    invoke-static {p1}, Lcom/deepe/c/c;->c(Ljava/lang/Runnable;)V
+    invoke-static {p1}, Lcom/deepe/stable/c3/c;->b(Ljava/lang/Runnable;)V
 
-    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->o:Ljava/lang/Runnable;
+    .line 4
+    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->r:Ljava/lang/Runnable;
 
-    iget p2, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->h:I
+    iget p2, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->k:I
 
     int-to-long v0, p2
 
-    invoke-static {p1, v0, v1}, Lcom/deepe/c/c;->a(Ljava/lang/Runnable;J)Z
+    invoke-static {p1, v0, v1}, Lcom/deepe/stable/c3/c;->a(Ljava/lang/Runnable;J)Z
 
-    goto :goto_0
+    return-void
 
+    .line 6
     :cond_1
-    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->o:Ljava/lang/Runnable;
+    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->r:Ljava/lang/Runnable;
 
-    invoke-static {p1}, Lcom/deepe/c/c;->c(Ljava/lang/Runnable;)V
+    invoke-static {p1}, Lcom/deepe/stable/c3/c;->b(Ljava/lang/Runnable;)V
 
     const/4 p1, 0x0
 
-    iput p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->h:I
+    .line 7
+    iput p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->k:I
 
-    :goto_0
     return-void
 .end method
 
 .method private final askForFinish()V
     .locals 1
 
-    new-instance v0, Lcom/uzmap/pkg/uzcore/UZAppActivity$5;
+    .line 1
+    new-instance v0, Lcom/uzmap/pkg/uzcore/UZAppActivity$b;
 
-    invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$5;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
+    invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$b;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
 
-    invoke-static {p0, v0}, Lcom/uzmap/pkg/uzcore/external/c;->a(Landroid/content/Context;Lcom/uzmap/pkg/uzcore/external/c$c;)V
+    invoke-static {p0, v0}, Lcom/deepe/stable/x4/c;->a(Landroid/content/Context;Lcom/deepe/stable/x4/c$a0;)V
 
     return-void
 .end method
@@ -260,19 +289,24 @@
 .method private final cleanEngine(Z)V
     .locals 1
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/e;->l()V
+    .line 2
+    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/b;->b()V
 
+    .line 4
     :cond_0
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->b:Lcom/uzmap/pkg/uzcore/h/t;
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->e:Lcom/deepe/stable/d5/u;
 
     if-eqz v0, :cond_1
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/h/t;->removeAllViews()V
+    .line 5
+    invoke-virtual {v0}, Landroid/view/ViewGroup;->removeAllViews()V
 
+    .line 7
     :cond_1
     invoke-static {}, Lcom/uzmap/pkg/openapi/APIEventCenter;->get()Lcom/uzmap/pkg/openapi/APIEventCenter;
 
@@ -280,12 +314,15 @@
 
     invoke-virtual {v0, p0}, Lcom/uzmap/pkg/openapi/APIEventCenter;->removeAllHtml5EventListener(Landroid/content/Context;)V
 
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/g/a;->a()V
+    .line 8
+    invoke-static {}, Lcom/deepe/stable/c5/a;->a()V
 
-    invoke-static {p0}, Lcom/uzmap/pkg/uzcore/external/i;->a(Landroid/app/Activity;)V
+    .line 9
+    invoke-static {p0}, Lcom/deepe/stable/x4/h;->b(Landroid/app/Activity;)V
 
     if-nez p1, :cond_3
 
+    .line 10
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->isFromNativeSDK()Z
 
     move-result v0
@@ -297,13 +334,15 @@
     :cond_2
     const/4 p1, 0x1
 
-    iput-boolean p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->a:Z
+    .line 17
+    iput-boolean p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->d:Z
 
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/d;->a()Lcom/uzmap/pkg/uzcore/d;
+    .line 18
+    invoke-static {}, Lcom/deepe/stable/u4/c;->g()Lcom/deepe/stable/u4/c;
 
     move-result-object p1
 
-    invoke-virtual {p1}, Lcom/uzmap/pkg/uzcore/d;->p()V
+    invoke-virtual {p1}, Lcom/deepe/stable/u4/c;->s()V
 
     return-void
 
@@ -311,20 +350,22 @@
     :goto_0
     if-eqz p1, :cond_4
 
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/d;->a()Lcom/uzmap/pkg/uzcore/d;
+    .line 19
+    invoke-static {}, Lcom/deepe/stable/u4/c;->g()Lcom/deepe/stable/u4/c;
 
     move-result-object p1
 
-    invoke-virtual {p1}, Lcom/uzmap/pkg/uzcore/d;->d()V
+    invoke-virtual {p1}, Lcom/deepe/stable/u4/c;->x()V
 
+    .line 21
     :cond_4
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/d;->a()Lcom/uzmap/pkg/uzcore/d;
+    invoke-static {}, Lcom/deepe/stable/u4/c;->g()Lcom/deepe/stable/u4/c;
 
     move-result-object p1
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->m:Lcom/uzmap/pkg/uzcore/UZAppActivity$c;
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->p:Lcom/uzmap/pkg/uzcore/UZAppActivity$k;
 
-    invoke-virtual {p1, v0}, Lcom/uzmap/pkg/uzcore/d;->c(Lcom/uzmap/pkg/uzcore/ac;)V
+    invoke-virtual {p1, v0}, Lcom/deepe/stable/u4/c;->b(Lcom/deepe/stable/u4/q;)V
 
     return-void
 .end method
@@ -332,7 +373,8 @@
 .method private final dispatchKeyBackPress(Z)Z
     .locals 3
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
     const/4 v1, 0x1
 
@@ -340,10 +382,11 @@
 
     return v1
 
+    .line 4
     :cond_0
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->d:Lcom/uzmap/pkg/uzcore/UZAppActivity$b;
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->g:Lcom/uzmap/pkg/uzcore/UZAppActivity$j;
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$b;->requestHideCustomView()Z
+    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$j;->requestHideCustomView()Z
 
     move-result v0
 
@@ -351,8 +394,9 @@
 
     return v1
 
+    .line 7
     :cond_1
-    invoke-static {}, Lcom/deepe/c/k/h;->c()Z
+    invoke-static {}, Lcom/deepe/stable/z3/h;->b()Z
 
     move-result v0
 
@@ -360,27 +404,28 @@
 
     return v1
 
+    .line 10
     :cond_2
-    sget-object v0, Lcom/uzmap/pkg/uzcore/p$a;->a:Lcom/uzmap/pkg/uzcore/p$a;
+    sget-object v0, Lcom/uzmap/pkg/uzcore/i$a;->f:Lcom/uzmap/pkg/uzcore/i$a;
 
-    invoke-direct {p0, v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->shouldOverrideKeyPress(Lcom/uzmap/pkg/uzcore/p$a;)Z
+    invoke-direct {p0, v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->shouldOverrideKeyPress(Lcom/uzmap/pkg/uzcore/i$a;)Z
 
-    move-result v0
+    move-result v2
 
-    if-eqz v0, :cond_3
+    if-eqz v2, :cond_3
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 11
+    iget-object v2, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
-    sget-object v2, Lcom/uzmap/pkg/uzcore/p$a;->a:Lcom/uzmap/pkg/uzcore/p$a;
-
-    invoke-virtual {v0, v2, p1}, Lcom/uzmap/pkg/uzcore/e;->a(Lcom/uzmap/pkg/uzcore/p$a;Z)V
+    invoke-virtual {v2, v0, p1}, Lcom/uzmap/pkg/uzcore/b;->a(Lcom/uzmap/pkg/uzcore/i$a;Z)V
 
     return v1
 
+    .line 14
     :cond_3
-    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
-    invoke-virtual {p1}, Lcom/uzmap/pkg/uzcore/e;->n()Z
+    invoke-virtual {p1}, Lcom/uzmap/pkg/uzcore/b;->k()Z
 
     move-result p1
 
@@ -390,6 +435,7 @@
 .method private final finishNow()V
     .locals 0
 
+    .line 1
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->finish()V
 
     return-void
@@ -400,10 +446,12 @@
 
     if-nez p1, :cond_0
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->getIntent()Landroid/content/Intent;
+    .line 1
+    invoke-virtual {p0}, Landroid/app/Activity;->getIntent()Landroid/content/Intent;
 
     move-result-object p1
 
+    .line 3
     :cond_0
     invoke-static {p1}, Lcom/uzmap/pkg/uzcore/UZCoreUtil;->isEmptyIntent(Landroid/content/Intent;)Z
 
@@ -411,18 +459,20 @@
 
     if-eqz v0, :cond_1
 
-    return-void
+    goto :goto_1
 
+    .line 6
     :cond_1
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
     invoke-static {p1}, Lcom/uzmap/pkg/uzcore/UZCoreUtil;->parseAppParam(Landroid/content/Intent;)Ljava/lang/String;
 
     move-result-object v1
 
-    invoke-virtual {v0, v1}, Lcom/uzmap/pkg/uzcore/e;->c(Ljava/lang/String;)V
+    invoke-virtual {v0, v1}, Lcom/uzmap/pkg/uzcore/b;->h(Ljava/lang/String;)V
 
-    invoke-static {p0}, Lcom/deepe/c/a/e;->b(Landroid/app/Activity;)Ljava/lang/String;
+    .line 7
+    invoke-static {p0}, Lcom/deepe/stable/d3/e;->a(Landroid/app/Activity;)Ljava/lang/String;
 
     move-result-object v0
 
@@ -433,10 +483,11 @@
     :cond_2
     const-string v0, ""
 
+    .line 9
     :goto_0
-    iget-object v1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    iget-object v1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
-    invoke-virtual {v1, v0, p1, p2}, Lcom/uzmap/pkg/uzcore/e;->a(Ljava/lang/String;Landroid/content/Intent;Ljava/lang/String;)V
+    invoke-virtual {v1, v0, p1, p2}, Lcom/uzmap/pkg/uzcore/b;->a(Ljava/lang/String;Landroid/content/Intent;Ljava/lang/String;)V
 
     const-string v0, "noticeclicked"
 
@@ -444,12 +495,14 @@
 
     const-string v0, "api_arguments"
 
+    .line 11
     invoke-virtual {p1, v0}, Landroid/content/Intent;->hasExtra(Ljava/lang/String;)Z
 
     move-result v1
 
     if-eqz v1, :cond_3
 
+    .line 12
     invoke-virtual {p1, v0}, Landroid/content/Intent;->removeExtra(Ljava/lang/String;)V
 
     :cond_3
@@ -459,30 +512,35 @@
 
     const-string p2, "appParam"
 
+    .line 16
     invoke-virtual {p1, p2}, Landroid/content/Intent;->hasExtra(Ljava/lang/String;)Z
 
     move-result v0
 
     if-eqz v0, :cond_4
 
+    .line 17
     invoke-virtual {p1, p2}, Landroid/content/Intent;->removeExtra(Ljava/lang/String;)V
 
     :cond_4
+    :goto_1
     return-void
 .end method
 
-.method private final initializeEngine(ZLcom/uzmap/pkg/uzcore/b/d;Ljava/lang/String;)V
+.method private final initializeEngine(ZLcom/deepe/stable/w4/d;Ljava/lang/String;)V
     .locals 0
 
     if-nez p1, :cond_1
 
-    sget-object p1, Lcom/deepe/b;->O:Ljava/lang/String;
+    .line 1
+    sget-object p1, Lcom/deepe/stable/k2/b;->O:Ljava/lang/String;
 
     const/4 p2, 0x0
 
     if-eqz p3, :cond_0
 
-    sget-object p1, Lcom/deepe/b;->i:Ljava/lang/String;
+    .line 3
+    sget-object p1, Lcom/deepe/stable/k2/b;->i:Ljava/lang/String;
 
     goto :goto_0
 
@@ -491,73 +549,87 @@
 
     move-object p1, p2
 
+    .line 6
     :goto_0
     invoke-direct {p0, p1, p3, p2}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->warnAndForceFinish(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
 
+    .line 9
     :cond_1
-    iget-boolean p1, p2, Lcom/uzmap/pkg/uzcore/b/d;->i:Z
+    iget-boolean p1, p2, Lcom/deepe/stable/w4/d;->p:Z
 
     if-nez p1, :cond_2
 
-    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->e:Lcom/uzmap/pkg/uzcore/f/e;
+    .line 10
+    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->h:Lcom/deepe/stable/b5/e;
 
     if-eqz p1, :cond_2
 
-    invoke-virtual {p1}, Lcom/uzmap/pkg/uzcore/f/e;->a()V
+    .line 11
+    invoke-virtual {p1}, Lcom/deepe/stable/b5/e;->a()V
 
+    .line 14
     :cond_2
-    iget-boolean p1, p2, Lcom/uzmap/pkg/uzcore/b/d;->m:Z
+    iget-boolean p1, p2, Lcom/deepe/stable/w4/d;->t:Z
 
     if-eqz p1, :cond_3
 
     const/4 p1, 0x1
 
-    invoke-static {p0, p1}, Lcom/uzmap/pkg/b/a/i;->a(Landroid/content/Context;Z)V
+    .line 15
+    invoke-static {p0, p1}, Lcom/deepe/stable/q4/i;->a(Landroid/content/Context;Z)V
 
-    iget-boolean p1, p2, Lcom/uzmap/pkg/uzcore/b/d;->m:Z
+    .line 16
+    iget-boolean p1, p2, Lcom/deepe/stable/w4/d;->t:Z
 
-    iput-boolean p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Z
+    iput-boolean p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->i:Z
 
+    .line 18
     :cond_3
-    invoke-virtual {p2}, Lcom/uzmap/pkg/uzcore/b/d;->h()Landroid/graphics/drawable/Drawable;
+    invoke-virtual {p2}, Lcom/deepe/stable/w4/d;->d()Landroid/graphics/drawable/Drawable;
 
     move-result-object p1
 
-    invoke-static {p0, p1}, Lcom/uzmap/pkg/b/a/i;->a(Landroid/app/Activity;Landroid/graphics/drawable/Drawable;)V
+    invoke-static {p0, p1}, Lcom/deepe/stable/q4/i;->a(Landroid/app/Activity;Landroid/graphics/drawable/Drawable;)V
 
-    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->b:Lcom/uzmap/pkg/uzcore/h/t;
+    .line 19
+    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->e:Lcom/deepe/stable/d5/u;
 
-    invoke-virtual {p2}, Lcom/uzmap/pkg/uzcore/b/d;->h()Landroid/graphics/drawable/Drawable;
+    invoke-virtual {p2}, Lcom/deepe/stable/w4/d;->d()Landroid/graphics/drawable/Drawable;
 
     move-result-object p3
 
-    invoke-virtual {p1, p3}, Lcom/uzmap/pkg/uzcore/h/t;->setBackground(Landroid/graphics/drawable/Drawable;)V
+    invoke-virtual {p1, p3}, Landroid/widget/FrameLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    invoke-static {p0}, Lcom/uzmap/pkg/uzcore/e;->a(Landroid/content/Context;)Lcom/uzmap/pkg/uzcore/e;
+    .line 20
+    invoke-static {p0}, Lcom/uzmap/pkg/uzcore/b;->a(Landroid/content/Context;)Lcom/uzmap/pkg/uzcore/b;
 
     move-result-object p1
 
-    iput-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    iput-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
-    iget-object p3, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->b:Lcom/uzmap/pkg/uzcore/h/t;
+    .line 21
+    iget-object p3, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->e:Lcom/deepe/stable/d5/u;
 
-    invoke-virtual {p1, p3}, Lcom/uzmap/pkg/uzcore/e;->a(Lcom/uzmap/pkg/uzcore/h/t;)V
+    invoke-virtual {p1, p3}, Lcom/uzmap/pkg/uzcore/b;->a(Lcom/deepe/stable/d5/u;)V
 
-    new-instance p1, Lcom/uzmap/pkg/uzcore/UZAppActivity$b;
+    .line 22
+    new-instance p1, Lcom/uzmap/pkg/uzcore/UZAppActivity$j;
 
-    invoke-direct {p1, p0, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$b;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;Landroid/app/Activity;)V
+    invoke-direct {p1, p0, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$j;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;Landroid/app/Activity;)V
 
-    iput-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->d:Lcom/uzmap/pkg/uzcore/UZAppActivity$b;
+    iput-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->g:Lcom/uzmap/pkg/uzcore/UZAppActivity$j;
 
-    iget-object p3, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 23
+    iget-object p3, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
-    invoke-virtual {p3, p1}, Lcom/uzmap/pkg/uzcore/e;->a(Lcom/uzmap/pkg/uzcore/e$a;)V
+    invoke-virtual {p3, p1}, Lcom/uzmap/pkg/uzcore/b;->a(Lcom/uzmap/pkg/uzcore/b$c;)V
 
-    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 24
+    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->getIntent()Landroid/content/Intent;
+    invoke-virtual {p0}, Landroid/app/Activity;->getIntent()Landroid/content/Intent;
 
     move-result-object p3
 
@@ -565,86 +637,103 @@
 
     move-result-object p3
 
-    invoke-virtual {p1, p3}, Lcom/uzmap/pkg/uzcore/e;->c(Ljava/lang/String;)V
+    invoke-virtual {p1, p3}, Lcom/uzmap/pkg/uzcore/b;->h(Ljava/lang/String;)V
 
-    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 25
+    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
-    invoke-virtual {p1, p2}, Lcom/uzmap/pkg/uzcore/e;->a(Lcom/uzmap/pkg/uzcore/b/d;)V
+    invoke-virtual {p1, p2}, Lcom/uzmap/pkg/uzcore/b;->a(Lcom/deepe/stable/w4/d;)V
 
-    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 26
+    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
-    invoke-virtual {p1}, Lcom/uzmap/pkg/uzcore/e;->i()V
+    invoke-virtual {p1}, Lcom/uzmap/pkg/uzcore/b;->C()V
 
+    .line 27
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->doCloudManager()V
 
     return-void
 .end method
 
 .method private final initializeNativeUI()V
-    .locals 2
+    .locals 3
 
-    invoke-static {p0}, Lcom/uzmap/pkg/b/a/i;->a(Landroid/app/Activity;)V
+    .line 1
+    invoke-static {p0}, Lcom/deepe/stable/q4/i;->c(Landroid/app/Activity;)V
 
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/d;->a()Lcom/uzmap/pkg/uzcore/d;
+    const/4 v0, 0x0
 
-    move-result-object v0
+    .line 2
+    invoke-static {p0, v0}, Lcom/deepe/stable/q4/i;->b(Landroid/app/Activity;Z)V
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/d;->j()Lcom/uzmap/pkg/uzcore/b/d;
-
-    move-result-object v0
-
-    if-eqz v0, :cond_0
-
-    iget-boolean v1, v0, Lcom/uzmap/pkg/uzcore/b/d;->m:Z
-
-    if-eqz v1, :cond_0
-
-    const/4 v1, 0x1
-
-    invoke-static {p0, v1}, Lcom/uzmap/pkg/b/a/i;->b(Landroid/app/Activity;Z)V
-
-    iget-boolean v0, v0, Lcom/uzmap/pkg/uzcore/b/d;->m:Z
-
-    iput-boolean v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Z
-
-    :cond_0
-    new-instance v0, Lcom/uzmap/pkg/uzcore/h/t;
-
-    invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzcore/h/t;-><init>(Landroid/content/Context;)V
-
-    iput-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->b:Lcom/uzmap/pkg/uzcore/h/t;
-
-    new-instance v1, Lcom/uzmap/pkg/uzcore/UZAppActivity$d;
-
-    invoke-direct {v1, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$d;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
-
-    invoke-virtual {v0, v1}, Lcom/uzmap/pkg/uzcore/h/t;->a(Lcom/uzmap/pkg/uzcore/h/t$a;)V
-
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->b:Lcom/uzmap/pkg/uzcore/h/t;
-
-    invoke-static {}, Lcom/deepe/c/b/e;->a()Landroid/view/ViewGroup$LayoutParams;
+    .line 3
+    invoke-static {}, Lcom/deepe/stable/u4/c;->g()Lcom/deepe/stable/u4/c;
 
     move-result-object v1
 
-    invoke-virtual {p0, v0, v1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->setContentView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    invoke-virtual {v1}, Lcom/deepe/stable/u4/c;->h()Lcom/deepe/stable/w4/d;
 
+    move-result-object v1
+
+    if-eqz v1, :cond_0
+
+    .line 4
+    iget-boolean v2, v1, Lcom/deepe/stable/w4/d;->t:Z
+
+    if-eqz v2, :cond_0
+
+    const/4 v2, 0x1
+
+    .line 5
+    invoke-static {p0, v2}, Lcom/deepe/stable/q4/i;->d(Landroid/app/Activity;Z)V
+
+    .line 6
+    iget-boolean v1, v1, Lcom/deepe/stable/w4/d;->t:Z
+
+    iput-boolean v1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->i:Z
+
+    .line 8
+    :cond_0
+    new-instance v1, Lcom/deepe/stable/d5/u;
+
+    invoke-direct {v1, p0}, Lcom/deepe/stable/d5/u;-><init>(Landroid/content/Context;)V
+
+    iput-object v1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->e:Lcom/deepe/stable/d5/u;
+
+    .line 9
+    new-instance v2, Lcom/uzmap/pkg/uzcore/UZAppActivity$l;
+
+    invoke-direct {v2, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$l;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
+
+    invoke-virtual {v1, v2}, Lcom/deepe/stable/d5/u;->a(Lcom/deepe/stable/d5/u$b;)V
+
+    .line 10
+    iget-object v1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->e:Lcom/deepe/stable/d5/u;
+
+    invoke-static {}, Lcom/deepe/stable/e3/e;->b()Landroid/view/ViewGroup$LayoutParams;
+
+    move-result-object v2
+
+    invoke-virtual {p0, v1, v2}, Landroid/app/Activity;->setContentView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 11
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->isFromNativeSDK()Z
 
-    move-result v0
+    move-result v1
 
-    if-eqz v0, :cond_1
+    if-eqz v1, :cond_1
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->getWindow()Landroid/view/Window;
+    .line 12
+    invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
 
     move-result-object v0
 
-    invoke-static {v0}, Lcom/uzmap/pkg/uzcore/external/i;->a(Landroid/view/Window;)V
+    invoke-static {v0}, Lcom/deepe/stable/x4/h;->a(Landroid/view/Window;)V
 
     return-void
 
+    .line 15
     :cond_1
-    const/4 v0, 0x0
-
     invoke-direct {p0, v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->showLaunchView(Z)V
 
     return-void
@@ -653,7 +742,8 @@
 .method private isHoldAppidle()Z
     .locals 1
 
-    iget v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->h:I
+    .line 1
+    iget v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->k:I
 
     if-lez v0, :cond_0
 
@@ -670,19 +760,21 @@
 .method private onLaunchViewClick(Ljava/lang/Object;)Z
     .locals 1
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/e;->m()Z
+    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/b;->s()Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 2
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
-    invoke-virtual {v0, p1}, Lcom/uzmap/pkg/uzcore/e;->a(Ljava/lang/Object;)V
+    invoke-virtual {v0, p1}, Lcom/uzmap/pkg/uzcore/b;->a(Ljava/lang/Object;)V
 
     const/4 p1, 0x1
 
@@ -699,24 +791,28 @@
 
     const/4 p1, 0x1
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->cleanEngine(Z)V
 
+    .line 2
     invoke-direct {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->setupPackageBoot()V
 
     return-void
 .end method
 
-.method private removeLaunchView(ZLcom/uzmap/pkg/uzcore/c;)V
+.method private removeLaunchView(ZLcom/deepe/stable/u4/b;)V
     .locals 1
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->e:Lcom/uzmap/pkg/uzcore/f/e;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->h:Lcom/deepe/stable/b5/e;
 
     if-nez v0, :cond_0
 
     return-void
 
+    .line 4
     :cond_0
-    invoke-virtual {v0, p1, p2}, Lcom/uzmap/pkg/uzcore/f/e;->a(ZLcom/uzmap/pkg/uzcore/c;)V
+    invoke-virtual {v0, p1, p2}, Lcom/deepe/stable/b5/e;->a(ZLcom/deepe/stable/u4/b;)V
 
     return-void
 .end method
@@ -724,9 +820,11 @@
 .method private saveOrientation(I)V
     .locals 0
 
-    iput p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->i:I
+    .line 1
+    iput p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->l:I
 
-    invoke-static {p1}, Lcom/uzmap/pkg/uzcore/z;->a(I)V
+    .line 2
+    invoke-static {p1}, Lcom/deepe/stable/u4/o;->c(I)V
 
     return-void
 .end method
@@ -734,9 +832,11 @@
 .method private saveUiMode(I)V
     .locals 0
 
-    iput p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->j:I
+    .line 1
+    iput p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->m:I
 
-    invoke-static {p1}, Lcom/uzmap/pkg/uzcore/z;->b(I)V
+    .line 2
+    invoke-static {p1}, Lcom/deepe/stable/u4/o;->d(I)V
 
     return-void
 .end method
@@ -744,49 +844,57 @@
 .method private setupPackageBoot()V
     .locals 4
 
+    .line 1
     invoke-direct {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->initializeNativeUI()V
 
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/d;->a()Lcom/uzmap/pkg/uzcore/d;
+    .line 2
+    invoke-static {}, Lcom/deepe/stable/u4/c;->g()Lcom/deepe/stable/u4/c;
 
     move-result-object v0
 
-    new-instance v1, Lcom/deepe/b/d;
+    .line 3
+    new-instance v1, Lcom/deepe/stable/u2/d;
 
-    new-instance v2, Lcom/uzmap/pkg/uzcore/UZAppActivity$a;
+    new-instance v2, Lcom/uzmap/pkg/uzcore/UZAppActivity$i;
 
     const/4 v3, 0x0
 
-    invoke-direct {v2, p0, v3}, Lcom/uzmap/pkg/uzcore/UZAppActivity$a;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;Lcom/uzmap/pkg/uzcore/UZAppActivity$a;)V
+    invoke-direct {v2, p0, v3}, Lcom/uzmap/pkg/uzcore/UZAppActivity$i;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;Lcom/uzmap/pkg/uzcore/UZAppActivity$a;)V
 
-    invoke-direct {v1, v2}, Lcom/deepe/b/d;-><init>(Lcom/deepe/b/d$a;)V
+    invoke-direct {v1, v2}, Lcom/deepe/stable/u2/d;-><init>(Lcom/deepe/stable/u2/d$i;)V
 
-    iput-object v1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->l:Lcom/deepe/b/d;
+    iput-object v1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->o:Lcom/deepe/stable/u2/d;
 
-    invoke-virtual {v0, v1}, Lcom/uzmap/pkg/uzcore/d;->a(Lcom/deepe/b/d/e;)V
+    .line 4
+    invoke-virtual {v0, v1}, Lcom/deepe/stable/u4/c;->a(Lcom/deepe/stable/y2/e;)V
 
-    iget-object v1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->l:Lcom/deepe/b/d;
+    .line 5
+    iget-object v1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->o:Lcom/deepe/stable/u2/d;
 
-    invoke-virtual {v0, v1}, Lcom/uzmap/pkg/uzcore/d;->a(Lcom/deepe/b/d/d;)V
+    invoke-virtual {v0, v1}, Lcom/deepe/stable/u4/c;->a(Lcom/deepe/stable/y2/d;)V
 
-    new-instance v1, Lcom/uzmap/pkg/uzcore/UZAppActivity$c;
+    .line 6
+    new-instance v1, Lcom/uzmap/pkg/uzcore/UZAppActivity$k;
 
-    invoke-direct {v1, p0, v3}, Lcom/uzmap/pkg/uzcore/UZAppActivity$c;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;Lcom/uzmap/pkg/uzcore/UZAppActivity$c;)V
+    invoke-direct {v1, p0, v3}, Lcom/uzmap/pkg/uzcore/UZAppActivity$k;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;Lcom/uzmap/pkg/uzcore/UZAppActivity$a;)V
 
-    iput-object v1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->m:Lcom/uzmap/pkg/uzcore/UZAppActivity$c;
+    iput-object v1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->p:Lcom/uzmap/pkg/uzcore/UZAppActivity$k;
 
-    invoke-virtual {v0, v1}, Lcom/uzmap/pkg/uzcore/d;->a(Lcom/uzmap/pkg/uzcore/ac;)V
+    .line 7
+    invoke-virtual {v0, v1}, Lcom/deepe/stable/u4/c;->c(Lcom/deepe/stable/u4/q;)V
 
     return-void
 .end method
 
-.method private shouldOverrideKeyPress(Lcom/uzmap/pkg/uzcore/p$a;)Z
+.method private shouldOverrideKeyPress(Lcom/uzmap/pkg/uzcore/i$a;)Z
     .locals 1
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0, p1}, Lcom/uzmap/pkg/uzcore/e;->a(Lcom/uzmap/pkg/uzcore/p$a;)Z
+    invoke-virtual {v0, p1}, Lcom/uzmap/pkg/uzcore/b;->a(Lcom/uzmap/pkg/uzcore/i$a;)Z
 
     move-result p1
 
@@ -805,26 +913,30 @@
 .method private showLaunchView(Z)V
     .locals 2
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->e:Lcom/uzmap/pkg/uzcore/f/e;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->h:Lcom/deepe/stable/b5/e;
 
     if-nez v0, :cond_0
 
-    new-instance v0, Lcom/uzmap/pkg/uzcore/f/e;
+    .line 2
+    new-instance v0, Lcom/deepe/stable/b5/e;
 
-    invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzcore/f/e;-><init>(Landroid/app/Activity;)V
+    invoke-direct {v0, p0}, Lcom/deepe/stable/b5/e;-><init>(Landroid/app/Activity;)V
 
-    iput-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->e:Lcom/uzmap/pkg/uzcore/f/e;
+    iput-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->h:Lcom/deepe/stable/b5/e;
 
-    new-instance v1, Lcom/uzmap/pkg/uzcore/UZAppActivity$4;
+    .line 3
+    new-instance v1, Lcom/uzmap/pkg/uzcore/UZAppActivity$a;
 
-    invoke-direct {v1, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$4;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
+    invoke-direct {v1, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$a;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
 
-    invoke-virtual {v0, v1}, Lcom/uzmap/pkg/uzcore/f/e;->a(Lcom/uzmap/pkg/uzcore/f/e$a;)V
+    invoke-virtual {v0, v1}, Lcom/deepe/stable/b5/e;->a(Lcom/deepe/stable/b5/e$c;)V
 
+    .line 10
     :cond_0
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->e:Lcom/uzmap/pkg/uzcore/f/e;
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->h:Lcom/deepe/stable/b5/e;
 
-    invoke-virtual {v0, p1}, Lcom/uzmap/pkg/uzcore/f/e;->a(Z)V
+    invoke-virtual {v0, p1}, Lcom/deepe/stable/b5/e;->a(Z)V
 
     return-void
 .end method
@@ -832,11 +944,13 @@
 .method private final warnAndForceFinish(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
     .locals 1
 
-    new-instance v0, Lcom/uzmap/pkg/uzcore/UZAppActivity$6;
+    .line 1
+    new-instance v0, Lcom/uzmap/pkg/uzcore/UZAppActivity$c;
 
-    invoke-direct {v0, p0, p1, p2, p3}, Lcom/uzmap/pkg/uzcore/UZAppActivity$6;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v0, p0, p1, p2, p3}, Lcom/uzmap/pkg/uzcore/UZAppActivity$c;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 
-    invoke-static {v0}, Lcom/deepe/c/c;->a(Ljava/lang/Runnable;)V
+    .line 18
+    invoke-static {v0}, Lcom/deepe/stable/c3/c;->c(Ljava/lang/Runnable;)V
 
     return-void
 .end method
@@ -846,6 +960,7 @@
 .method protected final addH5EventListener(Lcom/uzmap/pkg/openapi/Html5EventListener;)V
     .locals 1
 
+    .line 1
     invoke-static {}, Lcom/uzmap/pkg/openapi/APIEventCenter;->get()Lcom/uzmap/pkg/openapi/APIEventCenter;
 
     move-result-object v0
@@ -858,7 +973,8 @@
 .method public askPrivacyAgreed()Z
     .locals 1
 
-    invoke-static {p0}, Lcom/uzmap/pkg/uzcore/f/d;->a(Landroid/app/Activity;)Z
+    .line 1
+    invoke-static {p0}, Lcom/deepe/stable/b5/d;->a(Landroid/app/Activity;)Z
 
     move-result v0
 
@@ -868,21 +984,36 @@
 .method protected attachBaseContext(Landroid/content/Context;)V
     .locals 2
 
+    .line 1
     invoke-virtual {p1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
 
+    .line 2
     invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
 
     move-result-object v0
 
     const/high16 v1, 0x3f800000    # 1.0f
 
+    .line 3
     iput v1, v0, Landroid/content/res/Configuration;->fontScale:F
 
+    .line 7
     invoke-super {p0, p1}, Landroid/app/Activity;->attachBaseContext(Landroid/content/Context;)V
 
-    invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->applyOverrideConfiguration(Landroid/content/res/Configuration;)V
+    .line 8
+    sget p1, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v1, 0x16
+
+    if-gt p1, v1, :cond_0
+
+    return-void
+
+    .line 14
+    :cond_0
+    invoke-virtual {p0, v0}, Landroid/app/Activity;->applyOverrideConfiguration(Landroid/content/res/Configuration;)V
 
     return-void
 .end method
@@ -890,6 +1021,7 @@
 .method public dispatchTouchEvent(Landroid/view/MotionEvent;)Z
     .locals 2
 
+    .line 1
     invoke-direct {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->isHoldAppidle()Z
 
     move-result v0
@@ -906,8 +1038,10 @@
 
     const/4 v1, 0x0
 
+    .line 2
     invoke-direct {p0, v0, v1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->appidle(ZI)V
 
+    .line 4
     :cond_0
     invoke-super {p0, p1}, Landroid/app/Activity;->dispatchTouchEvent(Landroid/view/MotionEvent;)Z
 
@@ -919,26 +1053,30 @@
 .method public doCloudManager()V
     .locals 3
 
-    iget-boolean v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->g:Z
+    .line 1
+    iget-boolean v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->j:Z
 
     if-nez v0, :cond_0
 
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/d;->a()Lcom/uzmap/pkg/uzcore/d;
+    .line 2
+    invoke-static {}, Lcom/deepe/stable/u4/c;->g()Lcom/deepe/stable/u4/c;
 
     move-result-object v0
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/d;->e()V
+    invoke-virtual {v0}, Lcom/deepe/stable/u4/c;->z()V
 
     return-void
 
+    .line 6
     :cond_0
-    new-instance v0, Lcom/uzmap/pkg/uzcore/UZAppActivity$8;
+    new-instance v0, Lcom/uzmap/pkg/uzcore/UZAppActivity$e;
 
-    invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$8;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
+    invoke-direct {v0, p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$e;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;)V
 
     const-wide/16 v1, 0x5dc
 
-    invoke-static {v0, v1, v2}, Lcom/deepe/c/c;->a(Ljava/lang/Runnable;J)Z
+    .line 12
+    invoke-static {v0, v1, v2}, Lcom/deepe/stable/c3/c;->a(Ljava/lang/Runnable;J)Z
 
     return-void
 .end method
@@ -948,39 +1086,45 @@
 
     const/4 v0, 0x1
 
-    iput-boolean v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->g:Z
+    .line 1
+    iput-boolean v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->j:Z
 
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/f/d;->b()V
+    .line 2
+    invoke-static {}, Lcom/deepe/stable/b5/d;->c()V
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->n:Lcom/uzmap/pkg/uzcore/b/e;
+    .line 3
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->q:Lcom/deepe/stable/w4/e;
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/b/e;->c()Z
+    invoke-virtual {v0}, Lcom/deepe/stable/w4/e;->c()Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->n:Lcom/uzmap/pkg/uzcore/b/e;
+    .line 4
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->q:Lcom/deepe/stable/w4/e;
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/b/e;->b()V
+    invoke-virtual {v0}, Lcom/deepe/stable/w4/e;->a()V
 
-    goto :goto_0
+    return-void
 
+    .line 6
     :cond_0
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->doCloudManager()V
 
-    :goto_0
     return-void
 .end method
 
 .method protected final evaluateScript(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
     .locals 1
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0, p1, p2, p3}, Lcom/uzmap/pkg/uzcore/e;->a(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    .line 2
+    invoke-virtual {v0, p1, p2, p3}, Lcom/uzmap/pkg/uzcore/b;->b(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 
     :cond_0
     return-void
@@ -989,17 +1133,20 @@
 .method public finish()V
     .locals 1
 
+    .line 1
     invoke-super {p0}, Landroid/app/Activity;->finish()V
 
-    iget-boolean v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->k:Z
+    .line 2
+    iget-boolean v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->n:Z
 
     if-nez v0, :cond_0
 
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/d;->a()Lcom/uzmap/pkg/uzcore/d;
+    .line 3
+    invoke-static {}, Lcom/deepe/stable/u4/c;->g()Lcom/deepe/stable/u4/c;
 
     move-result-object v0
 
-    invoke-virtual {v0, p0}, Lcom/uzmap/pkg/uzcore/d;->d(Landroid/app/Activity;)V
+    invoke-virtual {v0, p0}, Lcom/deepe/stable/u4/c;->b(Landroid/app/Activity;)V
 
     :cond_0
     return-void
@@ -1011,13 +1158,15 @@
 .method protected onActivityResult(IILandroid/content/Intent;)V
     .locals 1
 
-    invoke-static {p0}, Lcom/uzmap/pkg/uzcore/e;->b(Landroid/content/Context;)Lcom/uzmap/pkg/uzcore/e;
+    .line 1
+    invoke-static {p0}, Lcom/uzmap/pkg/uzcore/b;->b(Landroid/content/Context;)Lcom/uzmap/pkg/uzcore/b;
 
     move-result-object v0
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0, p1, p2, p3}, Lcom/uzmap/pkg/uzcore/e;->a(IILandroid/content/Intent;)Z
+    .line 3
+    invoke-virtual {v0, p1, p2, p3}, Lcom/uzmap/pkg/uzcore/b;->a(IILandroid/content/Intent;)Z
 
     :cond_0
     return-void
@@ -1028,6 +1177,7 @@
 
     const/4 v0, 0x0
 
+    .line 1
     invoke-direct {p0, v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->dispatchKeyBackPress(Z)Z
 
     return-void
@@ -1036,43 +1186,52 @@
 .method public onConfigurationChanged(Landroid/content/res/Configuration;)V
     .locals 2
 
+    .line 1
     invoke-super {p0, p1}, Landroid/app/Activity;->onConfigurationChanged(Landroid/content/res/Configuration;)V
 
     if-nez p1, :cond_0
 
-    return-void
+    goto :goto_0
 
+    .line 5
     :cond_0
-    iget v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->i:I
+    iget v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->l:I
 
+    .line 6
     iget v1, p1, Landroid/content/res/Configuration;->orientation:I
 
     invoke-direct {p0, v1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->saveOrientation(I)V
 
+    .line 7
     iget v1, p1, Landroid/content/res/Configuration;->orientation:I
 
     if-eq v0, v1, :cond_1
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->b:Lcom/uzmap/pkg/uzcore/h/t;
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->e:Lcom/deepe/stable/d5/u;
 
     if-eqz v0, :cond_1
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/h/t;->a()V
+    .line 8
+    invoke-virtual {v0}, Lcom/deepe/stable/d5/u;->a()V
 
+    .line 10
     :cond_1
-    iget v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->j:I
+    iget v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->m:I
 
+    .line 11
     iget p1, p1, Landroid/content/res/Configuration;->uiMode:I
 
-    invoke-static {p1}, Lcom/uzmap/pkg/b/a/i;->a(I)I
+    invoke-static {p1}, Lcom/deepe/stable/q4/i;->a(I)I
 
     move-result p1
 
     if-eq v0, p1, :cond_2
 
+    .line 13
     invoke-direct {p0, p1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->saveUiMode(I)V
 
     :cond_2
+    :goto_0
     return-void
 .end method
 
@@ -1084,9 +1243,11 @@
 
     const/4 p1, 0x0
 
+    .line 1
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
 
-    invoke-static {p0}, Lcom/uzmap/pkg/uzcore/external/i;->b(Landroid/app/Activity;)Z
+    .line 2
+    invoke-static {p0}, Lcom/deepe/stable/x4/h;->a(Landroid/app/Activity;)Z
 
     move-result p1
 
@@ -1094,28 +1255,34 @@
 
     const/4 p1, 0x1
 
-    iput-boolean p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->k:Z
+    .line 3
+    iput-boolean p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->n:Z
 
-    iput-boolean p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->a:Z
+    .line 4
+    iput-boolean p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->d:Z
 
+    .line 5
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->finish()V
 
     return-void
 
+    .line 8
     :cond_0
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->getRequestedOrientation()I
+    invoke-virtual {p0}, Landroid/app/Activity;->getRequestedOrientation()I
 
     move-result p1
 
     invoke-direct {p0, p1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->saveOrientation(I)V
 
+    .line 9
     invoke-direct {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->setupPackageBoot()V
 
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/d;->a()Lcom/uzmap/pkg/uzcore/d;
+    .line 10
+    invoke-static {}, Lcom/deepe/stable/u4/c;->g()Lcom/deepe/stable/u4/c;
 
     move-result-object p1
 
-    invoke-virtual {p1, p0}, Lcom/uzmap/pkg/uzcore/d;->a(Landroid/app/Activity;)V
+    invoke-virtual {p1, p0}, Lcom/deepe/stable/u4/c;->a(Landroid/app/Activity;)V
 
     return-void
 .end method
@@ -1125,11 +1292,14 @@
 
     const/4 v0, 0x0
 
+    .line 1
     invoke-direct {p0, v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->cleanEngine(Z)V
 
+    .line 2
     invoke-super {p0}, Landroid/app/Activity;->onDestroy()V
 
-    iget-boolean v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->k:Z
+    .line 3
+    iget-boolean v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->n:Z
 
     if-nez v0, :cond_0
 
@@ -1139,6 +1309,7 @@
 
     if-nez v0, :cond_0
 
+    .line 4
     invoke-static {}, Landroid/os/Process;->myPid()I
 
     move-result v0
@@ -1171,20 +1342,23 @@
 
     goto :goto_0
 
+    .line 1
     :cond_0
-    invoke-static {p1}, Lcom/uzmap/pkg/uzcore/p;->a(I)Lcom/uzmap/pkg/uzcore/p$a;
+    invoke-static {p1}, Lcom/uzmap/pkg/uzcore/i;->a(I)Lcom/uzmap/pkg/uzcore/i$a;
 
     move-result-object v0
 
     :goto_0
     if-eqz v0, :cond_1
 
-    invoke-direct {p0, v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->shouldOverrideKeyPress(Lcom/uzmap/pkg/uzcore/p$a;)Z
+    .line 5
+    invoke-direct {p0, v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->shouldOverrideKeyPress(Lcom/uzmap/pkg/uzcore/i$a;)Z
 
     move-result p1
 
     return p1
 
+    .line 7
     :cond_1
     invoke-super {p0, p1, p2}, Landroid/app/Activity;->onKeyDown(ILandroid/view/KeyEvent;)Z
 
@@ -1202,31 +1376,36 @@
 
     if-ne p1, v1, :cond_0
 
+    .line 1
     invoke-direct {p0, v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->dispatchKeyBackPress(Z)Z
 
     move-result p1
 
     return p1
 
+    .line 3
     :cond_0
-    invoke-static {p1}, Lcom/uzmap/pkg/uzcore/p;->a(I)Lcom/uzmap/pkg/uzcore/p$a;
+    invoke-static {p1}, Lcom/uzmap/pkg/uzcore/i;->a(I)Lcom/uzmap/pkg/uzcore/i$a;
 
     move-result-object v1
 
     if-eqz v1, :cond_1
 
-    invoke-direct {p0, v1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->shouldOverrideKeyPress(Lcom/uzmap/pkg/uzcore/p$a;)Z
+    .line 4
+    invoke-direct {p0, v1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->shouldOverrideKeyPress(Lcom/uzmap/pkg/uzcore/i$a;)Z
 
     move-result v2
 
     if-eqz v2, :cond_1
 
-    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 5
+    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
-    invoke-virtual {p1, v1, v0}, Lcom/uzmap/pkg/uzcore/e;->a(Lcom/uzmap/pkg/uzcore/p$a;Z)V
+    invoke-virtual {p1, v1, v0}, Lcom/uzmap/pkg/uzcore/b;->a(Lcom/uzmap/pkg/uzcore/i$a;Z)V
 
     return v0
 
+    .line 8
     :cond_1
     invoke-super {p0, p1, p2}, Landroid/app/Activity;->onKeyLongPress(ILandroid/view/KeyEvent;)Z
 
@@ -1254,30 +1433,34 @@
 
     goto :goto_0
 
+    .line 1
     :cond_0
-    invoke-static {p1}, Lcom/uzmap/pkg/uzcore/p;->a(I)Lcom/uzmap/pkg/uzcore/p$a;
+    invoke-static {p1}, Lcom/uzmap/pkg/uzcore/i;->a(I)Lcom/uzmap/pkg/uzcore/i$a;
 
     move-result-object v0
 
     :goto_0
     if-eqz v0, :cond_1
 
-    invoke-direct {p0, v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->shouldOverrideKeyPress(Lcom/uzmap/pkg/uzcore/p$a;)Z
+    .line 4
+    invoke-direct {p0, v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->shouldOverrideKeyPress(Lcom/uzmap/pkg/uzcore/i$a;)Z
 
     move-result v1
 
     if-eqz v1, :cond_1
 
-    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 5
+    iget-object p1, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
     const/4 p2, 0x0
 
-    invoke-virtual {p1, v0, p2}, Lcom/uzmap/pkg/uzcore/e;->a(Lcom/uzmap/pkg/uzcore/p$a;Z)V
+    invoke-virtual {p1, v0, p2}, Lcom/uzmap/pkg/uzcore/b;->a(Lcom/uzmap/pkg/uzcore/i$a;Z)V
 
     const/4 p1, 0x1
 
     return p1
 
+    .line 8
     :cond_1
     invoke-super {p0, p1, p2}, Landroid/app/Activity;->onKeyUp(ILandroid/view/KeyEvent;)Z
 
@@ -1289,7 +1472,8 @@
 .method protected onNewIntent(Landroid/content/Intent;)V
     .locals 1
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
     if-eqz v0, :cond_1
 
@@ -1300,6 +1484,7 @@
     :cond_0
     const-string v0, "empty"
 
+    .line 4
     invoke-direct {p0, p1, v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->handlderIntent(Landroid/content/Intent;Ljava/lang/String;)V
 
     :cond_1
@@ -1316,48 +1501,56 @@
 .method protected onPause()V
     .locals 1
 
+    .line 1
     invoke-super {p0}, Landroid/app/Activity;->onPause()V
 
-    iget-boolean v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->a:Z
+    .line 2
+    iget-boolean v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->d:Z
 
     if-eqz v0, :cond_0
 
     return-void
 
+    .line 5
     :cond_0
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
     if-eqz v0, :cond_1
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/e;->o()V
+    .line 6
+    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/b;->t()V
 
+    .line 9
     :cond_1
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->d:Lcom/uzmap/pkg/uzcore/UZAppActivity$b;
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->g:Lcom/uzmap/pkg/uzcore/UZAppActivity$j;
 
     if-eqz v0, :cond_2
 
-    invoke-static {v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$b;->a(Lcom/uzmap/pkg/uzcore/UZAppActivity$b;)Z
+    invoke-static {v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$j;->a(Lcom/uzmap/pkg/uzcore/UZAppActivity$j;)Z
 
     move-result v0
 
     if-nez v0, :cond_2
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->p:Ljava/lang/Runnable;
+    .line 10
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->s:Ljava/lang/Runnable;
 
-    invoke-static {v0}, Lcom/deepe/c/c;->c(Ljava/lang/Runnable;)V
+    invoke-static {v0}, Lcom/deepe/stable/c3/c;->b(Ljava/lang/Runnable;)V
 
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/d;->a()Lcom/uzmap/pkg/uzcore/d;
+    .line 11
+    invoke-static {}, Lcom/deepe/stable/u4/c;->g()Lcom/deepe/stable/u4/c;
 
     move-result-object v0
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/d;->q()V
+    invoke-virtual {v0}, Lcom/deepe/stable/u4/c;->t()V
 
+    .line 13
     :cond_2
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/d;->a()Lcom/uzmap/pkg/uzcore/d;
+    invoke-static {}, Lcom/deepe/stable/u4/c;->g()Lcom/deepe/stable/u4/c;
 
     move-result-object v0
 
-    invoke-virtual {v0, p0}, Lcom/uzmap/pkg/uzcore/d;->c(Landroid/app/Activity;)V
+    invoke-virtual {v0, p0}, Lcom/deepe/stable/u4/c;->c(Landroid/app/Activity;)V
 
     return-void
 .end method
@@ -1374,25 +1567,27 @@
 .method public onRequestPermissionsResult(I[Ljava/lang/String;[I)V
     .locals 4
 
-    invoke-static {p0}, Lcom/uzmap/pkg/uzcore/e;->b(Landroid/content/Context;)Lcom/uzmap/pkg/uzcore/e;
+    .line 1
+    invoke-static {p0}, Lcom/uzmap/pkg/uzcore/b;->b(Landroid/content/Context;)Lcom/uzmap/pkg/uzcore/b;
 
     move-result-object v0
 
     if-eqz v0, :cond_0
 
-    const/4 v1, 0x1
+    .line 3
+    new-instance v1, Lcom/uzmap/pkg/uzcore/l;
 
-    new-array v1, v1, [Ljava/lang/Object;
+    invoke-direct {v1, p0}, Lcom/uzmap/pkg/uzcore/l;-><init>(Landroid/app/Activity;)V
 
-    const/4 v2, 0x0
+    const/4 v2, 0x1
 
-    new-instance v3, Lcom/uzmap/pkg/uzcore/ab;
+    new-array v2, v2, [Ljava/lang/Object;
 
-    invoke-direct {v3, p0}, Lcom/uzmap/pkg/uzcore/ab;-><init>(Landroid/app/Activity;)V
+    const/4 v3, 0x0
 
-    aput-object v3, v1, v2
+    aput-object v1, v2, v3
 
-    invoke-virtual {v0, p1, p2, p3, v1}, Lcom/uzmap/pkg/uzcore/e;->a(I[Ljava/lang/String;[I[Ljava/lang/Object;)Z
+    invoke-virtual {v0, p1, p2, p3, v2}, Lcom/uzmap/pkg/uzcore/b;->a(I[Ljava/lang/String;[I[Ljava/lang/Object;)Z
 
     :cond_0
     return-void
@@ -1407,52 +1602,61 @@
 .method protected onResume()V
     .locals 3
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->c:Lcom/uzmap/pkg/uzcore/e;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->f:Lcom/uzmap/pkg/uzcore/b;
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/e;->p()V
+    .line 2
+    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/b;->u()V
 
+    .line 4
     :cond_0
     invoke-super {p0}, Landroid/app/Activity;->onResume()V
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->d:Lcom/uzmap/pkg/uzcore/UZAppActivity$b;
+    .line 6
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->g:Lcom/uzmap/pkg/uzcore/UZAppActivity$j;
 
     if-eqz v0, :cond_1
 
-    invoke-static {v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$b;->a(Lcom/uzmap/pkg/uzcore/UZAppActivity$b;)Z
+    invoke-static {v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity$j;->a(Lcom/uzmap/pkg/uzcore/UZAppActivity$j;)Z
 
     move-result v0
 
     if-nez v0, :cond_1
 
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/d;->a()Lcom/uzmap/pkg/uzcore/d;
+    .line 7
+    invoke-static {}, Lcom/deepe/stable/u4/c;->g()Lcom/deepe/stable/u4/c;
 
     move-result-object v0
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/d;->r()V
+    invoke-virtual {v0}, Lcom/deepe/stable/u4/c;->u()V
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->p:Ljava/lang/Runnable;
+    .line 8
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->s:Ljava/lang/Runnable;
 
     const-wide/32 v1, 0x2bf20
 
-    invoke-static {v0, v1, v2}, Lcom/deepe/c/c;->a(Ljava/lang/Runnable;J)Z
+    invoke-static {v0, v1, v2}, Lcom/deepe/stable/c3/c;->a(Ljava/lang/Runnable;J)Z
 
+    .line 10
     :cond_1
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->d:Lcom/uzmap/pkg/uzcore/UZAppActivity$b;
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/UZAppActivity;->g:Lcom/uzmap/pkg/uzcore/UZAppActivity$j;
 
     if-eqz v0, :cond_2
 
     const/4 v1, 0x0
 
-    invoke-static {v0, v1}, Lcom/uzmap/pkg/uzcore/UZAppActivity$b;->a(Lcom/uzmap/pkg/uzcore/UZAppActivity$b;Z)V
+    .line 11
+    invoke-static {v0, v1}, Lcom/uzmap/pkg/uzcore/UZAppActivity$j;->a(Lcom/uzmap/pkg/uzcore/UZAppActivity$j;Z)V
 
+    .line 13
     :cond_2
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/d;->a()Lcom/uzmap/pkg/uzcore/d;
+    invoke-static {}, Lcom/deepe/stable/u4/c;->g()Lcom/deepe/stable/u4/c;
 
     move-result-object v0
 
-    invoke-virtual {v0, p0}, Lcom/uzmap/pkg/uzcore/d;->b(Landroid/app/Activity;)V
+    invoke-virtual {v0, p0}, Lcom/deepe/stable/u4/c;->d(Landroid/app/Activity;)V
 
     return-void
 .end method
@@ -1469,11 +1673,13 @@
 .method protected final openAssign(Ljava/lang/String;)V
     .locals 1
 
-    new-instance v0, Lcom/uzmap/pkg/uzcore/UZAppActivity$7;
+    .line 1
+    new-instance v0, Lcom/uzmap/pkg/uzcore/UZAppActivity$d;
 
-    invoke-direct {v0, p0, p1}, Lcom/uzmap/pkg/uzcore/UZAppActivity$7;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;Ljava/lang/String;)V
+    invoke-direct {v0, p0, p1}, Lcom/uzmap/pkg/uzcore/UZAppActivity$d;-><init>(Lcom/uzmap/pkg/uzcore/UZAppActivity;Ljava/lang/String;)V
 
-    invoke-static {v0}, Lcom/deepe/c/c;->a(Ljava/lang/Runnable;)V
+    .line 7
+    invoke-static {v0}, Lcom/deepe/stable/c3/c;->c(Ljava/lang/Runnable;)V
 
     return-void
 .end method
@@ -1483,14 +1689,16 @@
 
     if-nez p1, :cond_0
 
+    .line 1
     invoke-static {}, Lcom/uzmap/pkg/openapi/APIEventCenter;->get()Lcom/uzmap/pkg/openapi/APIEventCenter;
 
     move-result-object p1
 
     invoke-virtual {p1, p0}, Lcom/uzmap/pkg/openapi/APIEventCenter;->removeAllHtml5EventListener(Landroid/content/Context;)V
 
-    goto :goto_0
+    return-void
 
+    .line 3
     :cond_0
     invoke-static {}, Lcom/uzmap/pkg/openapi/APIEventCenter;->get()Lcom/uzmap/pkg/openapi/APIEventCenter;
 
@@ -1498,13 +1706,13 @@
 
     invoke-virtual {v0, p0, p1}, Lcom/uzmap/pkg/openapi/APIEventCenter;->removeHtml5EventListener(Landroid/content/Context;Lcom/uzmap/pkg/openapi/Html5EventListener;)V
 
-    :goto_0
     return-void
 .end method
 
 .method protected final sendEventToH5(Ljava/lang/String;Lorg/json/JSONObject;)V
     .locals 2
 
+    .line 1
     invoke-static {}, Lcom/uzmap/pkg/openapi/APIEventCenter;->get()Lcom/uzmap/pkg/openapi/APIEventCenter;
 
     move-result-object v0

@@ -10,5 +10,8 @@
 .method public abstract get(Ljava/lang/String;)[B
 .end method
 
+.method public abstract getFileName()Ljava/lang/String;
+.end method
+
 .method public abstract set(Ljava/lang/String;[B)V
 .end method

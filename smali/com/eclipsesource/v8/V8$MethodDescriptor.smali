@@ -1,5 +1,6 @@
 .class Lcom/eclipsesource/v8/V8$MethodDescriptor;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations
@@ -31,6 +32,7 @@
 .method private constructor <init>(Lcom/eclipsesource/v8/V8;)V
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/eclipsesource/v8/V8$MethodDescriptor;->this$0:Lcom/eclipsesource/v8/V8;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,9 +40,10 @@
     return-void
 .end method
 
-.method synthetic constructor <init>(Lcom/eclipsesource/v8/V8;Lcom/eclipsesource/v8/V8$MethodDescriptor;)V
+.method synthetic constructor <init>(Lcom/eclipsesource/v8/V8;Lcom/eclipsesource/v8/V8$1;)V
     .locals 0
 
+    .line 2
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8$MethodDescriptor;-><init>(Lcom/eclipsesource/v8/V8;)V
 
     return-void

@@ -23,12 +23,22 @@
         }
         .chooseclass{width: 23px; height: 23px; position: absolute; right: 10px; top: 13px}
         .chooseclass img{ width: 100%}
+        .video-rotate-btn {
+            position: absolute;
+            right: 48px;
+            top: 0;
+            height: 49px;
+            line-height: 49px;
+            color: #fff;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
 <header class="clearfix content1">
     <div onclick="closeWin();" class="winTitle pull_left" >
     </div>
+    <div onclick="toggleVideoOrientation();" class="video-rotate-btn">旋转</div>
     <div class="chooseclass"  onclick="chooseclass()"><img src="../image/newhomework/chooseclassb.png"></div>
 </header>
 </body>
@@ -59,6 +69,7 @@
         bjlist = api.pageParam.item.bjlist;
         headerH = $api.offset(header).h;
         frameH = api.winHeight - headerH;
+        window.addEventListener('resize', resizeVideoFrame);
         GetUserSchoolinfo();
         api.addEventListener({
             name: 'ChooseClass'
@@ -234,6 +245,25 @@
     function closeWin() {
         api.sendEvent({
             name: 'closeVideo'
+        });
+    }
+
+    function toggleVideoOrientation() {
+        api.sendEvent({
+            name: 'toggleVideoOrientation'
+        });
+    }
+
+    function resizeVideoFrame() {
+        frameH = api.winHeight - headerH;
+        api.setFrameAttr({
+            name: 'video_frame',
+            rect: {
+                x: 0,
+                y: headerH,
+                w: api.winWidth,
+                h: frameH
+            }
         });
     }
 

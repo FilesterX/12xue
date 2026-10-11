@@ -1,5 +1,6 @@
 .class Lcom/eclipsesource/v8/NodeJS$2;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Lcom/eclipsesource/v8/JavaCallback;
@@ -19,13 +20,19 @@
 # instance fields
 .field final synthetic this$0:Lcom/eclipsesource/v8/NodeJS;
 
-.field private final synthetic val$file:Ljava/io/File;
+.field final synthetic val$file:Ljava/io/File;
 
 
 # direct methods
 .method constructor <init>(Lcom/eclipsesource/v8/NodeJS;Ljava/io/File;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .line 1
     iput-object p1, p0, Lcom/eclipsesource/v8/NodeJS$2;->this$0:Lcom/eclipsesource/v8/NodeJS;
 
     iput-object p2, p0, Lcom/eclipsesource/v8/NodeJS$2;->val$file:Ljava/io/File;
@@ -40,16 +47,18 @@
 .method public invoke(Lcom/eclipsesource/v8/V8Object;Lcom/eclipsesource/v8/V8Array;)Ljava/lang/Object;
     .locals 1
 
+    .line 1
     new-instance p1, Lcom/eclipsesource/v8/V8Array;
 
     iget-object p2, p0, Lcom/eclipsesource/v8/NodeJS$2;->this$0:Lcom/eclipsesource/v8/NodeJS;
 
-    invoke-static {p2}, Lcom/eclipsesource/v8/NodeJS;->access$1(Lcom/eclipsesource/v8/NodeJS;)Lcom/eclipsesource/v8/V8;
+    invoke-static {p2}, Lcom/eclipsesource/v8/NodeJS;->access$100(Lcom/eclipsesource/v8/NodeJS;)Lcom/eclipsesource/v8/V8;
 
     move-result-object p2
 
     invoke-direct {p1, p2}, Lcom/eclipsesource/v8/V8Array;-><init>(Lcom/eclipsesource/v8/V8;)V
 
+    .line 3
     :try_start_0
     iget-object p2, p0, Lcom/eclipsesource/v8/NodeJS$2;->val$file:Ljava/io/File;
 
@@ -59,9 +68,10 @@
 
     invoke-virtual {p1, p2}, Lcom/eclipsesource/v8/V8Array;->push(Ljava/lang/String;)Lcom/eclipsesource/v8/V8Array;
 
+    .line 4
     iget-object p2, p0, Lcom/eclipsesource/v8/NodeJS$2;->this$0:Lcom/eclipsesource/v8/NodeJS;
 
-    invoke-static {p2}, Lcom/eclipsesource/v8/NodeJS;->access$2(Lcom/eclipsesource/v8/NodeJS;)Lcom/eclipsesource/v8/V8Function;
+    invoke-static {p2}, Lcom/eclipsesource/v8/NodeJS;->access$200(Lcom/eclipsesource/v8/NodeJS;)Lcom/eclipsesource/v8/V8Function;
 
     move-result-object p2
 
@@ -73,14 +83,17 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 6
+    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     return-object p2
 
     :catchall_0
     move-exception p2
 
-    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 7
+    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Value;->close()V
 
+    .line 8
     throw p2
 .end method

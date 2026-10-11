@@ -14,9 +14,9 @@
 
 
 # static fields
-.field public static final mo_ui_action_selector_citys:I = 0x7f090038
+.field public static final mo_ui_action_selector_citys:I = 0x7f090037
 
-.field public static final mo_ui_action_selector_main:I = 0x7f090039
+.field public static final mo_ui_action_selector_main:I = 0x7f090038
 
 
 # direct methods

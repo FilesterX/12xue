@@ -1,0 +1,149 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="format-detection" content="telephone=no"/>
+    <meta name="viewport" content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"/>
+    <title></title>
+    <link rel="stylesheet" type="text/css" href="../../css/api.2.0.css"/>
+    <link rel="stylesheet" type="text/css" href="../../css/aui.2.0.css"/>
+    <link rel="stylesheet" href="../../css/ThirdCss/style.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #f0f8f8; }
+        .header {
+            position: relative;
+            display: flex; align-items: center;
+            padding: 0 2vw; height: 11vh;
+            background: #56DBDB;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            border-radius: 0 0 2.5vw 2.5vw;
+            box-shadow: 0 1vh 3vh rgba(0,0,0,0.12);
+        }
+        .header-back {
+            display: flex; align-items: center; gap: 1vw;
+            color: #fff; font-size: 2vw; font-weight: 600;
+            cursor: pointer; position: relative; z-index: 2;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .header-back i { font-size: 2.4vw; opacity: 0.9; }
+        .header-title {
+            position: absolute; left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff; font-size: 2.2vw; font-weight: 700;
+            letter-spacing: 0.1vw; z-index: 2;
+        }
+        /* 内置悬浮球 */
+        .float-ball-embed {
+            position: fixed;
+            width: 13vw; height: 13vw;
+            right: 4vw; bottom: 6vh;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(86,219,219,0.9), rgba(62,201,201,0.9));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 1vh 3vh rgba(0,0,0,0.3), 0 0 0 2px rgba(255,255,255,0.3);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            z-index: 99999;
+            animation: embedPulse 3s ease-in-out infinite;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .float-ball-embed:active { transform: scale(0.85); }
+        .float-ball-embed i { font-size: 6vw; color: #fff; }
+        @keyframes embedPulse {
+            0%, 100% { box-shadow: 0 1vh 3vh rgba(0,0,0,0.3), 0 0 0 2px rgba(255,255,255,0.3); }
+            50% { box-shadow: 0 2vh 5vh rgba(0,0,0,0.4), 0 0 0 5px rgba(255,255,255,0.5); }
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="header-back" tapmode onclick="closeWin();">
+        <i class="fa-solid fa-chevron-left"></i> 返回
+    </div>
+    <div class="header-title">控制面板</div>
+</div>
+<!-- 内置悬浮球 -->
+<div class="float-ball-embed" id="embedBall" tapmode onclick="toggleEmbedChat()">
+    <i class="fa-solid fa-robot"></i>
+</div>
+</body>
+<script type="text/javascript" src="../../script/api.js"></script>
+<script type="text/javascript" src="../../script/12XueApi_SDK.js"></script>
+<script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
+<script type="text/javascript">
+    var floatWinName = 'win-ai-float-ball';
+
+    apiready = function () {
+        var headerH = document.querySelector('.header').offsetHeight;
+        var frameH = padWinHeight - headerH;
+        api.setStatusBarStyle({ style: 'light' });
+        api.openFrame({
+            name: 'frame-control-pad',
+            url: 'frame-control-pad.html',
+            rect: { x: 0, y: headerH, w: api.winWidth, h: frameH }
+        });
+        api.addEventListener({ name: 'keyback' }, function () { closeWin(); });
+        api.addEventListener({ name: 'loginOut' }, function () { api.closeWin(); });
+
+        // 拖拽悬浮球
+        makeEmbedDraggable(document.getElementById('embedBall'));
+    };
+
+    // 点击悬浮球 → 打开AI助手覆盖层（作为全屏Frame覆盖当前窗口）
+    function toggleEmbedChat() {
+        // 检查是否已打开
+        var existing = document.getElementById('_floatChatFrame');
+        if (existing) {
+            api.closeFrame({ name: 'frame-ai-float-chat' });
+            return;
+        }
+        api.openFrame({
+            name: 'frame-ai-float-chat',
+            url: 'win-ai-float-ball.html',
+            rect: { x: 0, y: 0, w: api.winWidth, h: api.winHeight },
+            bgColor: 'rgba(0,0,0,0)',
+            pageParam: { embedMode: '1' }
+        });
+        // 监听聊天关闭事件
+        api.addEventListener({ name: 'closeFloatChat' }, function () {
+            api.closeFrame({ name: 'frame-ai-float-chat' });
+        });
+    }
+
+    function makeEmbedDraggable(el) {
+        var startX = 0, startY = 0, origLeft = 0, origTop = 0;
+        var didDrag = false;
+        el.addEventListener('touchstart', function(e) {
+            var t = e.touches[0];
+            startX = t.clientX; startY = t.clientY;
+            origLeft = el.offsetLeft; origTop = el.offsetTop;
+            el.style.transition = 'none';
+            didDrag = false;
+        });
+        el.addEventListener('touchmove', function(e) {
+            e.preventDefault();
+            var t = e.touches[0];
+            var dx = t.clientX - startX, dy = t.clientY - startY;
+            if (Math.abs(dx) > 5 || Math.abs(dy) > 5) didDrag = true;
+            var newLeft = origLeft + dx, newTop = origTop + dy;
+            newLeft = Math.max(0, Math.min(window.innerWidth - el.offsetWidth, newLeft));
+            newTop = Math.max(0, Math.min(window.innerHeight - el.offsetHeight, newTop));
+            el.style.left = newLeft + 'px';
+            el.style.top = newTop + 'px';
+            el.style.right = 'auto';
+            el.style.bottom = 'auto';
+        });
+        el.addEventListener('touchend', function(e) {
+            el.style.transition = 'transform 0.2s, box-shadow 0.2s';
+            if (!didDrag) {
+                toggleEmbedChat();
+            }
+        });
+    }
+
+    function closeWin() { api.closeWin(); }
+</script>
+</html>

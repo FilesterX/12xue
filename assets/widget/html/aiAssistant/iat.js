@@ -8,7 +8,8 @@ class Iat {
         this.resultText = "";
         this.resultTextTemp = "";
         this.recorder = new RecorderManager("./dist");
-        // this.countdownInterval;
+        this.isStopped = false;
+        this.sampleRate = 16000; // 优先使用16kHz采样率（讯飞支持）
     }
 
     getWebSocketUrl() {
@@ -40,6 +41,10 @@ class Iat {
     }
 
     start(calback) {
+        // 每次开始时重置状态
+        this.isStopped = false;
+        this.resultText = "";
+        this.resultTextTemp = "";
         this.recorder.onFrameRecorded = ({ isLastFrame, frameBuffer }) => {
             if (this.iatWS.readyState === this.iatWS.OPEN) {
                 this.send(this.toBase64(frameBuffer),isLastFrame ? 2 : 1);
@@ -60,15 +65,21 @@ class Iat {
         this.iatWS.onopen = () => {
             // console.log('WebSocket连接成功');
             this.recorder.start({
-                sampleRate: 8000,
-                frameSize: 1280,
+                sampleRate: this.sampleRate,
+                frameSize: this.sampleRate === 16000 ? 2560 : 1280, // 16kHz: 160ms帧, 8kHz: 160ms帧
             });
             this.sendFirst()
         }
         this.iatWS.onmessage = (event) => {
+            // 如果已停止，不再处理回调
+            if (this.isStopped) {
+                return;
+            }
             // console.log('Websocket:onmessage ', event.data);
             this.renderResult(event.data);
-            calback(this.resultTextTemp || this.resultText || "");
+            if (!this.isStopped) {
+                calback(this.resultTextTemp || this.resultText || "");
+            }
         }
         this.iatWS.onclose = () => {
             // console.log('WebSocket:onclose');
@@ -124,7 +135,7 @@ class Iat {
             },
             data: {
                 status: 0,
-                format: "audio/L16;rate=8000",
+                format: "audio/L16;rate=" + this.sampleRate,
                 encoding: "raw",
             },
         };
@@ -142,7 +153,7 @@ class Iat {
         var params = {
             data: {
                 status: statusCode,
-                format: "audio/L16;rate=8000",
+                format: "audio/L16;rate=" + this.sampleRate,
                 encoding: "raw",
                 // encoding: "lame",
                 audio: audioData,
@@ -158,9 +169,9 @@ class Iat {
     }
 
     over() {
-        // console.log('iat.over');
+        this.isStopped = true;
         this.recorder.stop();
-
+        // 只停止录音，保留 WebSocket 连接以便下次快速启动
     }
 }
 

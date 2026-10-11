@@ -948,7 +948,7 @@
     var path = '';
     var systemType;
     //审核数据，由于有时间限制，所以超时后即使不关闭auditMode也无所谓
-    const audit = { uid: '1054145308281422015', deadlineTime: 1770702515000 + 1000 * 60 * 60 * 24 * 7, auditMode: true }//Students005
+    const audit = { uid: '1054145308281422015', deadlineTime: 1780661225000 + 1000 * 60 * 60 * 24 * 7, auditMode: true }//Students005
     const { createApp, computed } = Vue
     apiready = async function () {
         if (audit.auditMode && $api.getStorage('padType') == '2' && new Date().getTime() < audit.deadlineTime && $api.getStorage('uid') == audit.uid) {
@@ -971,6 +971,7 @@
                     chooseSubjectType: 1,//1不选课 2开始选课3 选课完成
                     SubjectData: {},
                     gradelist: [],
+                    intelligenceOpening: false,
                     padType: '', //存储 padType
                     /* 以下为单词记忆提醒功能 */
                     memorization_alarms: { '上午': null, '下午': null, '晚上': null },
@@ -1026,7 +1027,16 @@
                 },
                 setAlarm(time) {
                     this.cancelAlarm(time);
-                    const alarmTime = new Date().setHours($api.getStorage('oralTraining_memorization_alarm' + time).split(':')[0], $api.getStorage('oralTraining_memorization_alarm' + time).split(':')[1], 0, 0);
+                    var defaultAlarmTimes = { '上午': '09:00', '下午': '15:00', '晚上': '21:00' };
+                    var alarmStorageKey = 'oralTraining_memorization_alarm' + time;
+                    var alarmTimeText = $api.getStorage(alarmStorageKey);
+                    if (typeof alarmTimeText !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(alarmTimeText)) {
+                        alarmTimeText = defaultAlarmTimes[time];
+                        if (!alarmTimeText) return;
+                        $api.setStorage(alarmStorageKey, alarmTimeText);
+                    }
+                    var alarmTimeParts = alarmTimeText.split(':');
+                    const alarmTime = new Date().setHours(parseInt(alarmTimeParts[0], 10), parseInt(alarmTimeParts[1], 10), 0, 0);
                     let timeout = alarmTime - new Date().getTime();
                     if (timeout < 0) timeout = timeout + 24 * 60 * 60 * 1000;
                     this.memorization_alarms[time] = setTimeout(() => {
@@ -1272,12 +1282,59 @@
                             path = '../html/study/errorNewEx/win_error_subject_list_pad.html';
                             break;
                         case '13':
-                            //给青岛长江初中部关闭学科课程
-                            if ($api.getStorage('schoolid') == '1033144479114437070') {
-                                api.toast({
-                                    msg: '该功能已关闭'
-                                })
+                            if (this.intelligenceOpening) {
                                 return;
+                            }
+                            this.intelligenceOpening = true;
+                            try {
+                                api.showProgress({
+                                    title: '加载中',
+                                    text: '请稍后...',
+                                    modal: false
+                                });
+                                apiObj.SetAuthToken($api.getStorage('token'));
+                                var intelligenceConfig = await new Promise(function (resolve) {
+                                    var isResolved = false;
+                                    var timer = setTimeout(function () {
+                                        if (isResolved) {
+                                            return;
+                                        }
+                                        isResolved = true;
+                                        resolve({ ret: null, err: { msg: '该功能已关闭' } });
+                                    }, 8000);
+                                    apiObj.Get(UrlRouter.GetSchoolConfig, {
+                                        values: {
+                                            schoolid: $api.getStorage('schoolid'),
+                                            type: 'boutique'
+                                        }
+                                    }, function (ret, err) {
+                                        if (isResolved) {
+                                            return;
+                                        }
+                                        isResolved = true;
+                                        clearTimeout(timer);
+                                        resolve({ ret: ret, err: err });
+                                    });
+                                });
+                                if (!intelligenceConfig.ret || intelligenceConfig.ret.ret != 0) {
+                                    api.toast({
+                                        msg: intelligenceConfig.err && intelligenceConfig.err.msg ? intelligenceConfig.err.msg : '该功能已关闭',
+                                        duration: 2000,
+                                        location: 'bottom'
+                                    });
+                                    return;
+                                }
+                                if (!intelligenceConfig.ret.data || intelligenceConfig.ret.data.length == 0 || String(intelligenceConfig.ret.data[0].value) != '1') {
+                                    api.toast({
+                                        msg: '该功能已关闭',
+                                        duration: 2000,
+                                        location: 'bottom'
+                                    });
+                                    return;
+                                }
+                            } finally {
+                                api.hideProgress();
+                                this.intelligenceOpening = false;
                             }
                             // 学科课程正常入口，关闭扫码答题放行标记
                             $api.setStorage('isSaoma', 0);
@@ -1368,27 +1425,53 @@
 
                             break;
                         case '10':
-                            //ai伴学
-                            name = 'win_aiAssistant';
-                            path = '../html/aiAssistant/win_aiAssistant_new.html';
-                            if (audit.auditMode && $api.getStorage('padType') == '2' && new Date().getTime() < audit.deadlineTime && $api.getStorage('uid') == audit.uid) {
-                                path = 'newIntelligence/win_experiment_list.html';
-                            }
-                            break;
+                            //ai伴学 - 先检查是否被禁用
+                            var self = this;
+                            apiObj.SetAuthToken($api.getStorage('token'));
+                            apiObj.Get(UrlRouter.GetPayfeeCountByType, {
+                                values: {
+                                    uid: $api.getStorage('uid'),
+                                    account: $api.getStorage('uid'),
+                                    type: 'ai_study',
+                                    schoolid: $api.getStorage('schoolid'),
+                                }
+                            }, function(ret, err) {
+                                if (ret && ret.ret === 0 && ret.data) {
+                                    var dis = ret.data.disable === true || ret.data.disabled === true;
+                                    if (dis) {
+                                        api.toast({
+                                            msg: ret.data.info || '您已被禁用该功能',
+                                            duration: 2000,
+                                            location: 'bottom'
+                                        });
+                                        return;
+                                    }
+                                }
+                                // 未禁用，正常打开页面
+                                name = 'win_aiAssistant';
+                                path = '../html/aiAssistant/win_aiAssistant_new.html';
+                                if (audit.auditMode && $api.getStorage('padType') == '2' && new Date().getTime() < audit.deadlineTime && $api.getStorage('uid') == audit.uid) {
+                                    path = 'newIntelligence/win_experiment_list.html';
+                                }
+                                if ($api.getStorage('isLogin') == 'true') {
+                                    checkClassid();
+                                }
+                            });
+                            return;
                         case '11':
                             name = 'oralTraining-win-main';
 
-                            // 本地开发入口（线上时请替换为 enWebEntry）
-                            // var ruurl = 'http://192.168.103.248:4001/static/';
-                            // 本地开发入口
+                            // 英语提升本地开发入口（线上时请替换为 enWebEntry）
+                            // var ruurl = 'http://192.168.103.242:4001/static/';
+                            // 英语提升本地开发入口
                             
-                            // 在线入口（本地开发时请替换为自己的前端服务地址）
+                            // 英语提升在线入口（本地开发时请替换为自己的前端服务地址）
                             var ruurl = enWebEntry;
-                            // 在线入口
+                            // 英语提升在线入口
 
                             path = ruurl;
 
-                            // 离线页路径
+                            // 英语提升离线页路径
                             // var offlinePath = 'http://192.168.103.248:4001/static/';
                             var offlinePath = '../html/study/oralTraining/frame-oral-offline.html';
                             var offlineName = 'oralTraining-offline';
@@ -1502,42 +1585,19 @@
                         slidBackEnabled: false
                     })
                 },
-                async openStudentProgressReport() {
-                    const res = await new Promise((resolve, reject) => {
-                        apiObj.Get(UrlRouter.GetSchoolConfig, {
-                            values: {
-                                schoolid: $api.getStorage("schoolid"),
-                                type: 'phase_report'
-                            }
-                        }, function (res, err) {
-                            if (res) {
-                                resolve(res);
-                            } else {
-                                reject(err);
-                            }
-                        });
+                openStudentProgressReport() {
+                    api.openWin({
+                        name: 'win_testReport',
+                        url: 'testReport/win_testReport.html',
+                        rect: {
+                            x: 0,
+                            y: 0,
+                            w: 'auto',
+                            h: 'auto'
+                        },
+                        bgColor: 'rgba(0,0,0,0)',
+                        bounces: false
                     })
-                    if (res) {
-                        if (res.data.length > 0 && String(res.data[0].value) == "1") {
-
-                            api.openFrame({
-                                name: 'win_testReport',
-                                url: 'testReport/LBA/entrance.html',
-                                rect: {
-                                    x: 0,
-                                    y: 0,
-                                    w: 'auto',
-                                    h: 'auto'
-                                },
-                                bgColor: 'rgba(0,0,0,0)',
-                                bounces: false
-                            })
-                        } else {
-                            api.toast({
-                                msg: '学校暂未开通此功能'
-                            })
-                        }
-                    }
                 }
             }
         });

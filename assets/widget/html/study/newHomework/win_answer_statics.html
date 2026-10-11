@@ -13,6 +13,10 @@
         .winTitle {
             width: calc(50% - 15rem);
         }
+
+        .nh-hide-payfee-quota-display {
+            display: none !important;
+        }
     </style>
 </head>
 
@@ -21,9 +25,12 @@
         <div onclick="closeWin();" class="winTitle pull_left">
             答题统计
         </div>
-        <div
+        <div class="nh-hide-payfee-quota-display"
             style="position: absolute;left: 50%;transform: translateX(-50%);font-size: 1.5rem;line-height: 51px;color:#999999">
-            本月剩余主观题AI批阅次数:&nbsp;<span id="ai-grading-count" style="font-weight: bold;color: #4BC7C7">0</span>
+            <span id="ai-grading-detail">
+                <span id="ai-grading-title-prefix">剩余</span>主观题AI批阅<span id="ai-grading-label">次数</span>:&nbsp;<span id="ai-grading-count" style="font-weight: bold;color: #4BC7C7">0</span>
+            </span>
+            <span id="ai-grading-compact" style="display:none;font-weight:bold;color:#F82A1A"></span>
         </div>
     </header>
 </body>
@@ -33,27 +40,60 @@
 <script type="text/javascript" src="../../../script/jquery-1.11.3.min.js"></script>
 <script type="text/javascript" src="../../../script/vue.js"></script>
 <script type="text/javascript" src="../../../script/common.js"></script>
+<script type="text/javascript" src="../../../script/payfeeQuotaHelper.js"></script>
 <script type="text/javascript" src="../../../script/fastclick.js"></script>
 <script type="text/javascript">
     var apiObj = new GridOpenApi(UrlDomain, source, version);
     apiObj.SetAuthToken($api.getStorage('token'));
     var inputType;//进入统计页面的方式
-    var aiAnalysis = { count: 0 };
+    var aiAnalysis = payfeeQuotaHelper.merge({ count: 0 });
     var isAbandon = 0;
 
+    function updateAiGradingHeader() {
+        var q = payfeeQuotaHelper.merge(aiAnalysis);
+        var detailEl = document.getElementById('ai-grading-detail');
+        var compactEl = document.getElementById('ai-grading-compact');
+        if (payfeeQuotaHelper.isSchoolPackageCountZero(q)) {
+            if (detailEl) detailEl.style.display = 'none';
+            if (compactEl) {
+                compactEl.style.display = 'inline';
+                compactEl.innerText = payfeeQuotaHelper.schoolPackageCountZeroShortMsg();
+            }
+            return;
+        }
+        if (!payfeeQuotaHelper.hasPositive(q)) {
+            if (detailEl) detailEl.style.display = 'none';
+            if (compactEl) {
+                compactEl.style.display = 'inline';
+                compactEl.innerText = payfeeQuotaHelper.headerExhaustedBanner(q);
+            }
+            return;
+        }
+        if (detailEl) detailEl.style.display = 'inline';
+        if (compactEl) compactEl.style.display = 'none';
+        var prefixEl = document.getElementById('ai-grading-title-prefix');
+        var lab = document.getElementById('ai-grading-label');
+        var countElement = document.getElementById('ai-grading-count');
+        if (prefixEl) prefixEl.innerText = payfeeQuotaHelper.remainTitlePrefix(q);
+        if (lab) lab.innerText = payfeeQuotaHelper.label(q);
+        if (countElement) {
+            countElement.innerText = payfeeQuotaHelper.displayValueWithHint(q);
+            countElement.style.color = payfeeQuotaHelper.hasPositive(q) ? '#4BC7C7' : '#F82A1A';
+        }
+    }
 
     apiready = function () {
         api.addEventListener({
             name: 'update_ai_count_to_check_frame',
 
         }, function (ret, err) {
-            if (ret && ret.value && ret.value.count !== undefined) {
+            if (ret && ret.value && ret.value.quota) {
+                aiAnalysis = payfeeQuotaHelper.merge(ret.value.quota);
+                updateAiGradingHeader();
+                $api.setStorage('aiCheck', aiAnalysis);
+            } else if (ret && ret.value && ret.value.count !== undefined) {
                 aiAnalysis.count = ret.value.count;
-                var countElement = document.getElementById('ai-grading-count');
-                if (countElement) {
-                    countElement.innerText = aiAnalysis.count || 0;
-                }
-                // 存储更新后的AI分析数据
+                updateAiGradingHeader();
                 $api.setStorage('aiCheck', aiAnalysis);
             }
         });
@@ -67,20 +107,15 @@
             }
         }, function (ret, err) {
             if (ret && ret.ret === 0) {
-                aiAnalysis = ret.data;
-                if (ret.data && ret.data.disabled === true) {
+                aiAnalysis = payfeeQuotaHelper.merge(ret.data);
+                if (ret.data && (ret.data.disable === true || ret.data.disabled === true)) {
                     isAbandon = 1;
                 }
             } else {
-                aiAnalysis = { count: 0 };
-                isAbandon = (ret && ret.data && ret.data.disabled === true) ? 1 : 0;
+                aiAnalysis = payfeeQuotaHelper.merge({ count: 0 });
+                isAbandon = (ret && ret.data && (ret.data.disable === true || ret.data.disabled === true)) ? 1 : 0;
             }
-            // 更新页面显示
-            var countElement = document.getElementById('ai-grading-count');
-            if (countElement) {
-                countElement.innerText = aiAnalysis.count || 0;
-            }
-            // 存储AI分析数据
+            updateAiGradingHeader();
             $api.setStorage('aiCheck', aiAnalysis);
         });
         api.closeWin({

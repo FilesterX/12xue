@@ -3,12 +3,12 @@
 .source "UzFNScanner.java"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner$CopyFinishedListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;->decodeImg(Ljava/lang/String;)V
+    value = Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;->onActivityResult(IILandroid/content/Intent;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,19 +20,14 @@
 # instance fields
 .field final synthetic this$0:Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;
 
-.field private final synthetic val$path:Ljava/lang/String;
-
 
 # direct methods
-.method constructor <init>(Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;Ljava/lang/String;)V
+.method constructor <init>(Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;)V
     .locals 0
 
-    .line 1
+    .line 460
     iput-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner$2;->this$0:Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;
 
-    iput-object p2, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner$2;->val$path:Ljava/lang/String;
-
-    .line 340
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -40,49 +35,62 @@
 
 
 # virtual methods
-.method public run()V
-    .locals 3
+.method public onCopyFinised(Ljava/io/File;)V
+    .locals 2
 
-    .line 342
-    iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner$2;->val$path:Ljava/lang/String;
+    .line 463
+    iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner$2;->this$0:Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;
 
-    invoke-static {v0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/ScannerDecoder;->decodeBar(Ljava/lang/String;)Lcom/google/zxing/Result;
+    invoke-virtual {p1}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-static {v0, p1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;->access$202(Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;Ljava/lang/String;)Ljava/lang/String;
+
+    .line 464
+    iget-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner$2;->this$0:Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;
+
+    invoke-static {p1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;->access$200(Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;)Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-static {p1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/ScannerDecoder;->decodeBar(Ljava/lang/String;)Lcom/google/zxing/Result;
+
+    move-result-object p1
+
+    .line 465
+    iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner$2;->this$0:Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;
+
+    invoke-static {v0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;->access$000(Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;)Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;
 
     move-result-object v0
 
-    .line 343
-    iget-object v1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner$2;->this$0:Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;
+    invoke-virtual {v0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->playBeepSoundAndVibrate()V
 
-    invoke-static {v1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;->access$1(Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;)Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;
+    if-nez p1, :cond_0
 
-    move-result-object v1
+    .line 467
+    iget-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner$2;->this$0:Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;
 
-    invoke-virtual {v1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/utlis/BeepUtil;->playBeepSoundAndVibrate()V
-
-    if-nez v0, :cond_0
-
-    .line 345
-    iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner$2;->this$0:Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;
+    const/4 v0, 0x0
 
     const/4 v1, 0x0
 
-    const/4 v2, 0x0
-
-    invoke-static {v0, v1, v2}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;->access$2(Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;ZLjava/lang/String;)V
+    invoke-static {p1, v0, v1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;->access$100(Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;ZLjava/lang/String;)V
 
     goto :goto_0
 
-    .line 347
+    .line 469
     :cond_0
-    iget-object v1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner$2;->this$0:Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;
+    iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner$2;->this$0:Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;
 
-    const/4 v2, 0x1
+    const/4 v1, 0x1
 
-    invoke-virtual {v0}, Lcom/google/zxing/Result;->toString()Ljava/lang/String;
+    invoke-virtual {p1}, Lcom/google/zxing/Result;->toString()Ljava/lang/String;
 
-    move-result-object v0
+    move-result-object p1
 
-    invoke-static {v1, v2, v0}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;->access$2(Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;ZLjava/lang/String;)V
+    invoke-static {v0, v1, p1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;->access$100(Lcom/uzmap/pkg/uzmodules/uzFNScanner/UzFNScanner;ZLjava/lang/String;)V
 
     :goto_0
     return-void

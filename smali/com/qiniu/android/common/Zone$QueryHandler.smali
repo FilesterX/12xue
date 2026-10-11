@@ -15,8 +15,5 @@
 
 
 # virtual methods
-.method public abstract onFailure(I)V
-.end method
-
-.method public abstract onSuccess()V
+.method public abstract complete(ILcom/qiniu/android/http/ResponseInfo;Lcom/qiniu/android/http/metrics/UploadRegionRequestMetrics;)V
 .end method

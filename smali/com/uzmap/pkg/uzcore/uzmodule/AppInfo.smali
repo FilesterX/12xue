@@ -1,5 +1,6 @@
 .class public Lcom/uzmap/pkg/uzcore/uzmodule/AppInfo;
 .super Lcom/uzmap/pkg/uzkit/data/UZWidgetInfo;
+.source "SourceFile"
 
 
 # static fields
@@ -16,7 +17,7 @@
         value = {
             "Ljava/util/Hashtable<",
             "Ljava/lang/String;",
-            "Lcom/uzmap/pkg/uzcore/b/g;",
+            "Lcom/deepe/stable/w4/g;",
             ">;"
         }
     .end annotation
@@ -31,13 +32,15 @@
             "(",
             "Ljava/util/Hashtable<",
             "Ljava/lang/String;",
-            "Lcom/uzmap/pkg/uzcore/b/g;",
+            "Lcom/deepe/stable/w4/g;",
             ">;)V"
         }
     .end annotation
 
+    .line 1
     invoke-direct {p0}, Lcom/uzmap/pkg/uzkit/data/UZWidgetInfo;-><init>()V
 
+    .line 2
     iput-object p1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/AppInfo;->featureList:Ljava/util/Hashtable;
 
     return-void
@@ -48,7 +51,8 @@
 .method public final getFeatureValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
     .locals 2
 
-    invoke-static {p1}, Lcom/deepe/c/i/e;->a(Ljava/lang/CharSequence;)Z
+    .line 1
+    invoke-static {p1}, Lcom/deepe/stable/r3/e;->a(Ljava/lang/CharSequence;)Z
 
     move-result v0
 
@@ -56,7 +60,7 @@
 
     if-nez v0, :cond_1
 
-    invoke-static {p2}, Lcom/deepe/c/i/e;->a(Ljava/lang/CharSequence;)Z
+    invoke-static {p2}, Lcom/deepe/stable/r3/e;->a(Ljava/lang/CharSequence;)Z
 
     move-result v0
 
@@ -64,20 +68,23 @@
 
     goto :goto_0
 
+    .line 4
     :cond_0
     iget-object v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/AppInfo;->featureList:Ljava/util/Hashtable;
 
     if-eqz v0, :cond_1
 
+    .line 5
     invoke-virtual {v0, p1}, Ljava/util/Hashtable;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object p1
 
-    check-cast p1, Lcom/uzmap/pkg/uzcore/b/g;
+    check-cast p1, Lcom/deepe/stable/w4/g;
 
     if-eqz p1, :cond_1
 
-    invoke-virtual {p1, p2}, Lcom/uzmap/pkg/uzcore/b/g;->a(Ljava/lang/String;)Ljava/lang/String;
+    .line 7
+    invoke-virtual {p1, p2}, Lcom/deepe/stable/w4/g;->a(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 
@@ -91,15 +98,16 @@
 .method public final getSecureValue(Ljava/lang/String;)Ljava/lang/String;
     .locals 1
 
-    invoke-static {}, Lcom/uzmap/pkg/uzcore/d;->a()Lcom/uzmap/pkg/uzcore/d;
+    .line 1
+    invoke-static {}, Lcom/deepe/stable/u4/c;->g()Lcom/deepe/stable/u4/c;
 
     move-result-object v0
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzcore/d;->l()Lcom/uzmap/pkg/uzcore/e/c;
+    invoke-virtual {v0}, Lcom/deepe/stable/u4/c;->o()Lcom/deepe/stable/a5/c;
 
     move-result-object v0
 
-    invoke-virtual {v0, p1}, Lcom/uzmap/pkg/uzcore/e/c;->b(Ljava/lang/String;)Ljava/lang/String;
+    invoke-virtual {v0, p1}, Lcom/deepe/stable/a5/c;->b(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 
@@ -109,21 +117,20 @@
 .method public toString()Ljava/lang/String;
     .locals 2
 
+    .line 1
     new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
     const-string v1, "appId: "
 
-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     iget-object v1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/AppInfo;->appId:Ljava/lang/String;
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    const-string v1, "\n"
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    const-string v1, "appName: "
+    const-string v1, "\nappName: "
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 

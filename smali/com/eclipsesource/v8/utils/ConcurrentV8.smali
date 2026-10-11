@@ -1,5 +1,6 @@
 .class public final Lcom/eclipsesource/v8/utils/ConcurrentV8;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # instance fields
@@ -10,18 +11,22 @@
 .method public constructor <init>()V
     .locals 1
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const/4 v0, 0x0
 
+    .line 2
     iput-object v0, p0, Lcom/eclipsesource/v8/utils/ConcurrentV8;->v8:Lcom/eclipsesource/v8/V8;
 
+    .line 10
     invoke-static {}, Lcom/eclipsesource/v8/V8;->createV8Runtime()Lcom/eclipsesource/v8/V8;
 
     move-result-object v0
 
     iput-object v0, p0, Lcom/eclipsesource/v8/utils/ConcurrentV8;->v8:Lcom/eclipsesource/v8/V8;
 
+    .line 11
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getLocker()Lcom/eclipsesource/v8/V8Locker;
 
     move-result-object v0
@@ -36,6 +41,7 @@
 .method public getV8()Lcom/eclipsesource/v8/V8;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/utils/ConcurrentV8;->v8:Lcom/eclipsesource/v8/V8;
 
     return-object v0
@@ -44,16 +50,18 @@
 .method public release()V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/utils/ConcurrentV8;->v8:Lcom/eclipsesource/v8/V8;
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->isReleased()Z
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->isReleased()Z
 
     move-result v0
 
     if-nez v0, :cond_0
 
+    .line 3
     new-instance v0, Lcom/eclipsesource/v8/utils/ConcurrentV8$1;
 
     invoke-direct {v0, p0}, Lcom/eclipsesource/v8/utils/ConcurrentV8$1;-><init>(Lcom/eclipsesource/v8/utils/ConcurrentV8;)V
@@ -69,6 +77,7 @@
 
     monitor-enter p0
 
+    .line 1
     :try_start_0
     iget-object v0, p0, Lcom/eclipsesource/v8/utils/ConcurrentV8;->v8:Lcom/eclipsesource/v8/V8;
 
@@ -78,18 +87,18 @@
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Locker;->acquire()V
 
+    .line 2
     iget-object v0, p0, Lcom/eclipsesource/v8/utils/ConcurrentV8;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-interface {p1, v0}, Lcom/eclipsesource/v8/utils/V8Runnable;->run(Lcom/eclipsesource/v8/V8;)V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
+    .line 4
     :try_start_1
     iget-object p1, p0, Lcom/eclipsesource/v8/utils/ConcurrentV8;->v8:Lcom/eclipsesource/v8/V8;
 
     if-eqz p1, :cond_0
-
-    iget-object p1, p0, Lcom/eclipsesource/v8/utils/ConcurrentV8;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {p1}, Lcom/eclipsesource/v8/V8;->getLocker()Lcom/eclipsesource/v8/V8Locker;
 
@@ -109,6 +118,7 @@
 
     if-eqz p1, :cond_0
 
+    .line 5
     iget-object p1, p0, Lcom/eclipsesource/v8/utils/ConcurrentV8;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {p1}, Lcom/eclipsesource/v8/V8;->getLocker()Lcom/eclipsesource/v8/V8Locker;
@@ -119,6 +129,10 @@
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_1
 
+    monitor-exit p0
+
+    return-void
+
     :cond_0
     monitor-exit p0
 
@@ -127,12 +141,11 @@
     :catchall_0
     move-exception p1
 
+    .line 6
     :try_start_2
     iget-object v0, p0, Lcom/eclipsesource/v8/utils/ConcurrentV8;->v8:Lcom/eclipsesource/v8/V8;
 
     if-eqz v0, :cond_1
-
-    iget-object v0, p0, Lcom/eclipsesource/v8/utils/ConcurrentV8;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getLocker()Lcom/eclipsesource/v8/V8Locker;
 
@@ -152,6 +165,7 @@
 
     if-eqz v0, :cond_1
 
+    .line 7
     iget-object v0, p0, Lcom/eclipsesource/v8/utils/ConcurrentV8;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getLocker()Lcom/eclipsesource/v8/V8Locker;
@@ -160,6 +174,7 @@
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Locker;->release()V
 
+    .line 9
     :cond_1
     throw p1
     :try_end_2

@@ -12,12 +12,12 @@
 
 
 # instance fields
-.field private final hosts:Ljava/util/Hashtable;
+.field private final hosts:Ljava/util/Map;
     .annotation system Ldalvik/annotation/Signature;
         value = {
-            "Ljava/util/Hashtable<",
+            "Ljava/util/Map<",
             "Ljava/lang/String;",
-            "Ljava/util/ArrayList<",
+            "Ljava/util/LinkedList<",
             "Lcom/qiniu/android/dns/local/Hosts$Value;",
             ">;>;"
         }
@@ -29,57 +29,64 @@
 .method public constructor <init>()V
     .locals 1
 
-    .line 12
+    .line 18
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 14
-    new-instance v0, Ljava/util/Hashtable;
+    .line 20
+    new-instance v0, Ljava/util/concurrent/ConcurrentHashMap;
 
-    invoke-direct {v0}, Ljava/util/Hashtable;-><init>()V
+    invoke-direct {v0}, Ljava/util/concurrent/ConcurrentHashMap;-><init>()V
 
-    iput-object v0, p0, Lcom/qiniu/android/dns/local/Hosts;->hosts:Ljava/util/Hashtable;
+    iput-object v0, p0, Lcom/qiniu/android/dns/local/Hosts;->hosts:Ljava/util/Map;
 
     return-void
 .end method
 
-.method private filter(Ljava/util/ArrayList;Lcom/qiniu/android/dns/NetworkInfo;)Ljava/util/ArrayList;
+.method private filter(Ljava/util/LinkedList;Lcom/qiniu/android/dns/NetworkInfo;)Ljava/util/LinkedList;
     .locals 5
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
-            "Ljava/util/ArrayList<",
+            "Ljava/util/LinkedList<",
             "Lcom/qiniu/android/dns/local/Hosts$Value;",
             ">;",
             "Lcom/qiniu/android/dns/NetworkInfo;",
             ")",
-            "Ljava/util/ArrayList<",
+            "Ljava/util/LinkedList<",
             "Lcom/qiniu/android/dns/local/Hosts$Value;",
             ">;"
         }
     .end annotation
 
-    .line 31
-    new-instance v0, Ljava/util/ArrayList;
+    if-nez p1, :cond_0
 
-    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+    const/4 p1, 0x0
 
-    .line 32
-    new-instance v1, Ljava/util/ArrayList;
+    return-object p1
 
-    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+    .line 41
+    :cond_0
+    new-instance v0, Ljava/util/LinkedList;
 
-    .line 33
-    invoke-virtual {p1}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
+    invoke-direct {v0}, Ljava/util/LinkedList;-><init>()V
+
+    .line 42
+    new-instance v1, Ljava/util/LinkedList;
+
+    invoke-direct {v1}, Ljava/util/LinkedList;-><init>()V
+
+    .line 43
+    invoke-virtual {p1}, Ljava/util/LinkedList;->iterator()Ljava/util/Iterator;
 
     move-result-object p1
 
-    :cond_0
+    :cond_1
     :goto_0
     invoke-interface {p1}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v2
 
-    if-eqz v2, :cond_2
+    if-eqz v2, :cond_3
 
     invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -87,109 +94,206 @@
 
     check-cast v2, Lcom/qiniu/android/dns/local/Hosts$Value;
 
-    .line 34
+    .line 44
     iget v3, v2, Lcom/qiniu/android/dns/local/Hosts$Value;->provider:I
 
-    if-nez v3, :cond_1
+    if-nez v3, :cond_2
 
-    .line 35
-    invoke-virtual {v0, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    .line 45
+    invoke-virtual {v0, v2}, Ljava/util/LinkedList;->add(Ljava/lang/Object;)Z
 
-    .line 37
-    :cond_1
-    iget v3, p2, Lcom/qiniu/android/dns/NetworkInfo;->provider:I
+    goto :goto_0
 
-    if-eqz v3, :cond_0
-
+    .line 46
+    :cond_2
     iget v3, v2, Lcom/qiniu/android/dns/local/Hosts$Value;->provider:I
 
     iget v4, p2, Lcom/qiniu/android/dns/NetworkInfo;->provider:I
 
-    if-ne v3, v4, :cond_0
+    if-ne v3, v4, :cond_1
 
-    .line 39
-    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    .line 47
+    invoke-virtual {v1, v2}, Ljava/util/LinkedList;->add(Ljava/lang/Object;)Z
 
     goto :goto_0
 
-    .line 42
-    :cond_2
-    invoke-virtual {v1}, Ljava/util/ArrayList;->size()I
+    .line 51
+    :cond_3
+    invoke-virtual {v1}, Ljava/util/LinkedList;->size()I
 
     move-result p1
 
-    if-eqz p1, :cond_3
+    if-eqz p1, :cond_4
 
     return-object v1
 
-    :cond_3
+    :cond_4
     return-object v0
+.end method
+
+.method private toRecords(Ljava/util/LinkedList;)[Lcom/qiniu/android/dns/Record;
+    .locals 5
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/LinkedList<",
+            "Lcom/qiniu/android/dns/local/Hosts$Value;",
+            ">;)[",
+            "Lcom/qiniu/android/dns/Record;"
+        }
+    .end annotation
+
+    if-nez p1, :cond_0
+
+    const/4 p1, 0x0
+
+    return-object p1
+
+    .line 62
+    :cond_0
+    invoke-virtual {p1}, Ljava/util/LinkedList;->size()I
+
+    move-result v0
+
+    .line 63
+    new-instance v1, Ljava/util/ArrayList;
+
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+
+    const/4 v2, 0x0
+
+    :goto_0
+    if-ge v2, v0, :cond_2
+
+    .line 65
+    invoke-virtual {p1, v2}, Ljava/util/LinkedList;->get(I)Ljava/lang/Object;
+
+    move-result-object v3
+
+    check-cast v3, Lcom/qiniu/android/dns/local/Hosts$Value;
+
+    if-eqz v3, :cond_1
+
+    .line 66
+    iget-object v4, v3, Lcom/qiniu/android/dns/local/Hosts$Value;->record:Lcom/qiniu/android/dns/Record;
+
+    if-eqz v4, :cond_1
+
+    iget-object v4, v3, Lcom/qiniu/android/dns/local/Hosts$Value;->record:Lcom/qiniu/android/dns/Record;
+
+    iget-object v4, v4, Lcom/qiniu/android/dns/Record;->value:Ljava/lang/String;
+
+    if-eqz v4, :cond_1
+
+    .line 67
+    iget-object v3, v3, Lcom/qiniu/android/dns/local/Hosts$Value;->record:Lcom/qiniu/android/dns/Record;
+
+    invoke-interface {v1, v3}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+
+    :cond_1
+    add-int/lit8 v2, v2, 0x1
+
+    goto :goto_0
+
+    .line 71
+    :cond_2
+    invoke-interface {v1}, Ljava/util/List;->size()I
+
+    move-result p1
+
+    new-array p1, p1, [Lcom/qiniu/android/dns/Record;
+
+    invoke-interface {v1, p1}, Ljava/util/List;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
+
+    move-result-object p1
+
+    check-cast p1, [Lcom/qiniu/android/dns/Record;
+
+    return-object p1
 .end method
 
 
 # virtual methods
-.method public put(Ljava/lang/String;Lcom/qiniu/android/dns/local/Hosts$Value;)Lcom/qiniu/android/dns/local/Hosts;
+.method public put(Ljava/lang/String;Lcom/qiniu/android/dns/Record;)Lcom/qiniu/android/dns/local/Hosts;
     .locals 1
 
-    .line 60
-    iget-object v0, p0, Lcom/qiniu/android/dns/local/Hosts;->hosts:Ljava/util/Hashtable;
-
-    invoke-virtual {v0, p1}, Ljava/util/Hashtable;->get(Ljava/lang/Object;)Ljava/lang/Object;
-
-    move-result-object v0
-
-    check-cast v0, Ljava/util/ArrayList;
-
-    if-nez v0, :cond_0
-
-    .line 62
-    new-instance v0, Ljava/util/ArrayList;
-
-    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
-
-    .line 64
-    :cond_0
-    invoke-virtual {v0, p2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
-
-    .line 65
-    iget-object p2, p0, Lcom/qiniu/android/dns/local/Hosts;->hosts:Ljava/util/Hashtable;
-
-    invoke-virtual {p2, p1, v0}, Ljava/util/Hashtable;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-
-    return-object p0
-.end method
-
-.method public put(Ljava/lang/String;Ljava/lang/String;)Lcom/qiniu/android/dns/local/Hosts;
-    .locals 1
-
-    .line 70
+    .line 87
     new-instance v0, Lcom/qiniu/android/dns/local/Hosts$Value;
 
-    invoke-direct {v0, p2}, Lcom/qiniu/android/dns/local/Hosts$Value;-><init>(Ljava/lang/String;)V
+    invoke-direct {v0, p2}, Lcom/qiniu/android/dns/local/Hosts$Value;-><init>(Lcom/qiniu/android/dns/Record;)V
 
     invoke-virtual {p0, p1, v0}, Lcom/qiniu/android/dns/local/Hosts;->put(Ljava/lang/String;Lcom/qiniu/android/dns/local/Hosts$Value;)Lcom/qiniu/android/dns/local/Hosts;
 
     return-object p0
 .end method
 
-.method public query(Lcom/qiniu/android/dns/Domain;Lcom/qiniu/android/dns/NetworkInfo;)[Ljava/lang/String;
+.method public declared-synchronized put(Ljava/lang/String;Lcom/qiniu/android/dns/local/Hosts$Value;)Lcom/qiniu/android/dns/local/Hosts;
+    .locals 1
+
+    monitor-enter p0
+
+    .line 76
+    :try_start_0
+    iget-object v0, p0, Lcom/qiniu/android/dns/local/Hosts;->hosts:Ljava/util/Map;
+
+    invoke-interface {v0, p1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/util/LinkedList;
+
+    if-nez v0, :cond_0
+
+    .line 78
+    new-instance v0, Ljava/util/LinkedList;
+
+    invoke-direct {v0}, Ljava/util/LinkedList;-><init>()V
+
+    .line 80
+    :cond_0
+    invoke-virtual {v0, p2}, Ljava/util/LinkedList;->add(Ljava/lang/Object;)Z
+
+    .line 81
+    iget-object p2, p0, Lcom/qiniu/android/dns/local/Hosts;->hosts:Ljava/util/Map;
+
+    invoke-interface {p2, p1, v0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    .line 82
+    monitor-exit p0
+
+    return-object p0
+
+    :catchall_0
+    move-exception p1
+
+    monitor-exit p0
+
+    throw p1
+.end method
+
+.method public declared-synchronized query(Lcom/qiniu/android/dns/Domain;Lcom/qiniu/android/dns/NetworkInfo;)[Lcom/qiniu/android/dns/Record;
     .locals 2
 
-    .line 17
-    iget-object v0, p0, Lcom/qiniu/android/dns/local/Hosts;->hosts:Ljava/util/Hashtable;
+    monitor-enter p0
+
+    .line 23
+    :try_start_0
+    iget-object v0, p0, Lcom/qiniu/android/dns/local/Hosts;->hosts:Ljava/util/Map;
 
     iget-object p1, p1, Lcom/qiniu/android/dns/Domain;->domain:Ljava/lang/String;
 
-    invoke-virtual {v0, p1}, Ljava/util/Hashtable;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-interface {v0, p1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object p1
 
-    check-cast p1, Ljava/util/ArrayList;
+    check-cast p1, Ljava/util/LinkedList;
 
     if-eqz p1, :cond_2
 
-    .line 18
-    invoke-virtual {p1}, Ljava/util/ArrayList;->isEmpty()Z
+    .line 24
+    invoke-virtual {p1}, Ljava/util/LinkedList;->isEmpty()Z
 
     move-result v0
 
@@ -197,9 +301,9 @@
 
     goto :goto_0
 
-    .line 21
+    .line 27
     :cond_0
-    invoke-virtual {p1}, Ljava/util/ArrayList;->size()I
+    invoke-virtual {p1}, Ljava/util/LinkedList;->size()I
 
     move-result v0
 
@@ -209,29 +313,33 @@
 
     const/4 v0, 0x0
 
-    .line 22
-    invoke-virtual {p1, v0}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    .line 28
+    invoke-virtual {p1, v0}, Ljava/util/LinkedList;->get(I)Ljava/lang/Object;
 
     move-result-object v1
 
     check-cast v1, Lcom/qiniu/android/dns/local/Hosts$Value;
 
-    .line 23
-    invoke-virtual {p1, v0}, Ljava/util/ArrayList;->remove(I)Ljava/lang/Object;
+    .line 29
+    invoke-virtual {p1, v0}, Ljava/util/LinkedList;->remove(I)Ljava/lang/Object;
 
-    .line 24
-    invoke-virtual {p1, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    .line 30
+    invoke-virtual {p1, v1}, Ljava/util/LinkedList;->add(Ljava/lang/Object;)Z
 
-    .line 26
+    .line 32
     :cond_1
-    invoke-direct {p0, p1, p2}, Lcom/qiniu/android/dns/local/Hosts;->filter(Ljava/util/ArrayList;Lcom/qiniu/android/dns/NetworkInfo;)Ljava/util/ArrayList;
+    invoke-direct {p0, p1, p2}, Lcom/qiniu/android/dns/local/Hosts;->filter(Ljava/util/LinkedList;Lcom/qiniu/android/dns/NetworkInfo;)Ljava/util/LinkedList;
 
     move-result-object p1
 
-    .line 27
-    invoke-virtual {p0, p1}, Lcom/qiniu/android/dns/local/Hosts;->toIps(Ljava/util/ArrayList;)[Ljava/lang/String;
+    .line 33
+    invoke-direct {p0, p1}, Lcom/qiniu/android/dns/local/Hosts;->toRecords(Ljava/util/LinkedList;)[Lcom/qiniu/android/dns/Record;
 
     move-result-object p1
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    monitor-exit p0
 
     return-object p1
 
@@ -239,50 +347,15 @@
     :goto_0
     const/4 p1, 0x0
 
+    .line 25
+    monitor-exit p0
+
     return-object p1
-.end method
 
-.method public toIps(Ljava/util/ArrayList;)[Ljava/lang/String;
-    .locals 4
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "(",
-            "Ljava/util/ArrayList<",
-            "Lcom/qiniu/android/dns/local/Hosts$Value;",
-            ">;)[",
-            "Ljava/lang/String;"
-        }
-    .end annotation
+    :catchall_0
+    move-exception p1
 
-    .line 49
-    invoke-virtual {p1}, Ljava/util/ArrayList;->size()I
+    monitor-exit p0
 
-    move-result v0
-
-    .line 51
-    new-array v1, v0, [Ljava/lang/String;
-
-    const/4 v2, 0x0
-
-    :goto_0
-    if-ge v2, v0, :cond_0
-
-    .line 53
-    invoke-virtual {p1, v2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
-
-    move-result-object v3
-
-    check-cast v3, Lcom/qiniu/android/dns/local/Hosts$Value;
-
-    .line 54
-    iget-object v3, v3, Lcom/qiniu/android/dns/local/Hosts$Value;->ip:Ljava/lang/String;
-
-    aput-object v3, v1, v2
-
-    add-int/lit8 v2, v2, 0x1
-
-    goto :goto_0
-
-    :cond_0
-    return-object v1
+    throw p1
 .end method

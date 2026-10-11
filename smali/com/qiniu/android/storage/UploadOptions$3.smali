@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/qiniu/android/storage/UploadOptions;-><init>(Ljava/util/Map;Ljava/lang/String;ZLcom/qiniu/android/storage/UpProgressHandler;Lcom/qiniu/android/storage/UpCancellationSignal;Lcom/qiniu/android/storage/NetReadyHandler;)V
+    value = Lcom/qiniu/android/storage/UploadOptions;-><init>(Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;ZLcom/qiniu/android/storage/UpProgressHandler;Lcom/qiniu/android/storage/UpCancellationSignal;Lcom/qiniu/android/storage/NetReadyHandler;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,13 +20,17 @@
 # instance fields
 .field final synthetic this$0:Lcom/qiniu/android/storage/UploadOptions;
 
+.field final synthetic val$finalNetReadyCheckTime:I
+
 
 # direct methods
-.method constructor <init>(Lcom/qiniu/android/storage/UploadOptions;)V
+.method constructor <init>(Lcom/qiniu/android/storage/UploadOptions;I)V
     .locals 0
 
-    .line 68
+    .line 100
     iput-object p1, p0, Lcom/qiniu/android/storage/UploadOptions$3;->this$0:Lcom/qiniu/android/storage/UploadOptions;
+
+    iput p2, p0, Lcom/qiniu/android/storage/UploadOptions$3;->val$finalNetReadyCheckTime:I
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -38,7 +42,7 @@
 .method public waitReady()V
     .locals 3
 
-    .line 71
+    .line 103
     invoke-static {}, Ljava/lang/Thread;->currentThread()Ljava/lang/Thread;
 
     move-result-object v0
@@ -58,14 +62,15 @@
     :cond_0
     const/4 v0, 0x0
 
+    .line 106
     :goto_0
-    const/4 v1, 0x6
+    iget v1, p0, Lcom/qiniu/android/storage/UploadOptions$3;->val$finalNetReadyCheckTime:I
 
     if-ge v0, v1, :cond_2
 
     const-wide/16 v1, 0x1f4
 
-    .line 76
+    .line 108
     :try_start_0
     invoke-static {v1, v2}, Ljava/lang/Thread;->sleep(J)V
     :try_end_0
@@ -76,10 +81,10 @@
     :catch_0
     move-exception v1
 
-    .line 78
+    .line 110
     invoke-virtual {v1}, Ljava/lang/InterruptedException;->printStackTrace()V
 
-    .line 80
+    .line 112
     :goto_1
     invoke-static {}, Lcom/qiniu/android/utils/AndroidNetwork;->isNetWorkReady()Z
 

@@ -1,13 +1,14 @@
 .class Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$3;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
-.implements Lcom/deepe/c/j/n$b;
+.implements Lcom/deepe/stable/s3/n$c;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;->requestQueueInitialize()Lcom/deepe/c/j/n;
+    value = Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;->requestQueueInitialize()Lcom/deepe/stable/s3/n;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,7 +19,7 @@
 .annotation system Ldalvik/annotation/Signature;
     value = {
         "Ljava/lang/Object;",
-        "Lcom/deepe/c/j/n$b<",
+        "Lcom/deepe/stable/s3/n$c<",
         "Lcom/uzmap/pkg/uzkit/request/Request;",
         ">;"
     }
@@ -33,6 +34,7 @@
 .method constructor <init>(Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;)V
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$3;->a:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -42,22 +44,23 @@
 
 
 # virtual methods
-.method public onRequestFinished(Lcom/deepe/c/j/l;)V
+.method public onRequestFinished(Lcom/deepe/stable/s3/l;)V
     .locals 1
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
-            "Lcom/deepe/c/j/l<",
+            "Lcom/deepe/stable/s3/l<",
             "Lcom/uzmap/pkg/uzkit/request/Request;",
             ">;)V"
         }
     .end annotation
 
+    .line 1
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$3;->a:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
 
     check-cast p1, Ljava/lang/Runnable;
 
-    invoke-static {v0, p1}, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;->access$1(Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;Ljava/lang/Runnable;)V
+    invoke-static {v0, p1}, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;->access$200(Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;Ljava/lang/Runnable;)V
 
     return-void
 .end method

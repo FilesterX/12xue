@@ -1,5 +1,6 @@
 .class public Lcom/apicloud/third/gif/GifDecoder;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # instance fields
@@ -17,6 +18,7 @@
 
     const/4 v0, 0x0
 
+    .line 1
     invoke-direct {p0, p1, v0}, Lcom/apicloud/third/gif/GifDecoder;-><init>(Lcom/apicloud/third/gif/InputSource;Lcom/apicloud/third/gif/GifOptions;)V
 
     return-void
@@ -30,8 +32,10 @@
         }
     .end annotation
 
+    .line 2
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 3
     invoke-virtual {p1}, Lcom/apicloud/third/gif/InputSource;->open()Lcom/apicloud/third/gif/GifInfoHandle;
 
     move-result-object p1
@@ -40,6 +44,7 @@
 
     if-eqz p2, :cond_0
 
+    .line 5
     iget-char v0, p2, Lcom/apicloud/third/gif/GifOptions;->inSampleSize:C
 
     iget-boolean p2, p2, Lcom/apicloud/third/gif/GifOptions;->inIsOpaque:Z
@@ -53,12 +58,14 @@
 .method private checkBuffer(Landroid/graphics/Bitmap;)V
     .locals 3
 
+    .line 1
     invoke-virtual {p1}, Landroid/graphics/Bitmap;->isRecycled()Z
 
     move-result v0
 
     if-nez v0, :cond_2
 
+    .line 4
     invoke-virtual {p1}, Landroid/graphics/Bitmap;->getWidth()I
 
     move-result v0
@@ -83,6 +90,7 @@
 
     if-lt v0, v1, :cond_1
 
+    .line 7
     invoke-virtual {p1}, Landroid/graphics/Bitmap;->getConfig()Landroid/graphics/Bitmap$Config;
 
     move-result-object v0
@@ -93,14 +101,17 @@
 
     return-void
 
+    .line 8
     :cond_0
     new-instance v0, Ljava/lang/IllegalArgumentException;
 
     new-instance v1, Ljava/lang/StringBuilder;
 
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v2, "Only Config.ARGB_8888 is supported. Current bitmap config: "
 
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p1}, Landroid/graphics/Bitmap;->getConfig()Landroid/graphics/Bitmap$Config;
 
@@ -116,6 +127,7 @@
 
     throw v0
 
+    .line 9
     :cond_1
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -125,6 +137,7 @@
 
     throw p1
 
+    .line 10
     :cond_2
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -140,6 +153,7 @@
 .method public getAllocationByteCount()J
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDecoder;->mGifInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getAllocationByteCount()J
@@ -152,6 +166,7 @@
 .method public getComment()Ljava/lang/String;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDecoder;->mGifInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getComment()Ljava/lang/String;
@@ -164,6 +179,7 @@
 .method public getDuration()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDecoder;->mGifInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getDuration()I
@@ -176,6 +192,7 @@
 .method public getFrameDuration(I)I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDecoder;->mGifInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getFrameDuration(I)I
@@ -188,6 +205,7 @@
 .method public getHeight()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDecoder;->mGifInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getHeight()I
@@ -200,6 +218,7 @@
 .method public getLoopCount()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDecoder;->mGifInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getLoopCount()I
@@ -212,6 +231,7 @@
 .method public getNumberOfFrames()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDecoder;->mGifInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getNumberOfFrames()I
@@ -224,6 +244,7 @@
 .method public getSourceLength()J
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDecoder;->mGifInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getSourceLength()J
@@ -236,6 +257,7 @@
 .method public getWidth()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDecoder;->mGifInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getWidth()I
@@ -248,6 +270,7 @@
 .method public isAnimated()Z
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDecoder;->mGifInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getNumberOfFrames()I
@@ -275,6 +298,7 @@
 .method public recycle()V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDecoder;->mGifInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->recycle()V
@@ -285,8 +309,10 @@
 .method public seekToFrame(ILandroid/graphics/Bitmap;)V
     .locals 1
 
+    .line 1
     invoke-direct {p0, p2}, Lcom/apicloud/third/gif/GifDecoder;->checkBuffer(Landroid/graphics/Bitmap;)V
 
+    .line 2
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDecoder;->mGifInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0, p1, p2}, Lcom/apicloud/third/gif/GifInfoHandle;->seekToFrame(ILandroid/graphics/Bitmap;)V
@@ -297,8 +323,10 @@
 .method public seekToTime(ILandroid/graphics/Bitmap;)V
     .locals 1
 
+    .line 1
     invoke-direct {p0, p2}, Lcom/apicloud/third/gif/GifDecoder;->checkBuffer(Landroid/graphics/Bitmap;)V
 
+    .line 2
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDecoder;->mGifInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0, p1, p2}, Lcom/apicloud/third/gif/GifInfoHandle;->seekToTime(ILandroid/graphics/Bitmap;)V

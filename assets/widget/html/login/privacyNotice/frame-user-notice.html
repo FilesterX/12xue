@@ -1,0 +1,107 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="maximum-scale=1.0, minimum-scale=1.0, user-scalable=0, initial-scale=1.0, width=device-width">
+    <meta name="format-detection" content="telephone=no, email=no, date=no, address=no">
+    <title>个人信息保护指引</title>
+    <link rel="stylesheet" type="text/css" href="../../../css/api.2.0.css"/>
+    <style>
+        html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background-color: rgba(0, 0, 0, 0.5); }
+        .notice-shell { position: absolute; box-sizing: border-box; width: 40%; height: 60%; left: 30%; top: 15%; overflow: hidden; background-color: #fff; border-radius: 10px; }
+        .notice-view { display: none; flex-direction: column; width: 100%; height: 100%; }
+        .notice-view.active { display: flex; }
+        .view-title { flex: 0 0 auto; padding: 12px 10px 4px; text-align: center; font-size: 0.9rem; }
+        .content-div { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 10px; }
+        .content-div p { font-size: 16px; line-height: 1.65; }
+        .content-div span, .content-div a { font-size: 14px; color: #4bc7c7; text-decoration: none; }
+        .footer { flex: 0 0 auto; padding-bottom: 10px; }
+        .btn-div-privacy { display: flex; justify-content: space-evenly; align-items: center; padding-top: 20px; }
+        .btn-cancel, .btn-ok { position: static; flex: 0 0 120px; width: 120px; height: 2.5rem; line-height: 2.5rem; border-radius: 1.25rem; text-align: center; box-sizing: border-box; }
+        .btn-cancel { color: #4bc7c7; border: 1px solid #4bc7c7; }
+        .btn-ok { color: #fff; background-color: #4bc7c7; border: 1px solid #4bc7c7; }
+        .minor-entry { padding-top: 10px; text-align: center; font-size: 14px; color: #666; }
+        .minor-entry a { color: #4bc7c7; text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="notice-shell">
+    <section id="userNoticeView" class="notice-view active">
+        <div class="view-title"><b>个人信息保护指引</b></div>
+        <div class="content-div">
+            <p>亲爱的用户，感谢您信任并使用12xue学生HDApp!</p>
+            <p>我们依据相关法律法规制定了<span tapmode onclick="openUserAgreement()">《12xue学生HD用户服务协议》</span><span tapmode onclick="openUserPolicy()">《12xue学生HD用户隐私政策》</span>以帮助您了解我们收集、使用、存储和共享个人信息的情况，如您点击同意，则表示充分理解相关条款的内容。</p>
+            <p>1.您可以在应用内“个性化学习-个人中心-隐私政策”页面再次查看本政策；</p>
+            <p>2.在您同意12xue学生HD用户隐私政策后，我们将进行集成SDK的初始化工作，会收集您的Android_id、Mac地址、IMEI、IMSI和应用安装列表，以保障App正常信息推送。</p>
+        </div>
+        <div class="footer">
+            <div class="btn-div-privacy">
+                <div class="btn-cancel" tapmode onclick="rejectNotice()">不同意</div>
+                <div class="btn-ok" tapmode onclick="acceptNotice()">同意</div>
+            </div>
+            <div class="minor-entry">未满14周岁？<a tapmode onclick="showMinorView()">请先征得监护人同意</a></div>
+        </div>
+    </section>
+    <section id="minorNoticeView" class="notice-view">
+        <div class="view-title"><b>青少年守护</b></div>
+        <div class="content-div">
+            <p>由于您未满14周岁，请和您的监护人共同阅读<a tapmode onclick="openMinorProtection()">《12xue学生HD未成年人个人信息保护规则及监护人须知》</a>，确认已获得监护人同意后，再使用App学习。</p>
+            <p>点击“监护人同意”，即表示您和您的监护人同意并接受全部条款。</p>
+        </div>
+        <div class="footer">
+            <div class="btn-div-privacy">
+                <div class="btn-cancel" tapmode onclick="rejectNotice()">不同意并退出</div>
+                <div class="btn-ok" tapmode onclick="acceptMinorNotice()">监护人同意</div>
+            </div>
+            <!-- 新增不可见的占位元素，用于撑开高度，使按钮位置与前一页完全对齐 -->
+            <div class="minor-entry" style="visibility: hidden; pointer-events: none;">未满14周岁？<a>请先征得监护人同意</a></div>
+        </div>
+    </section>
+</div>
+</body>
+<script type="text/javascript" src="../../../script/api.js"></script>
+<script type="text/javascript">
+    apiready = function () { api.parseTapmode(); };
+
+    function openUserAgreement() {
+        api.openWin({ name: 'win-user-agreement', url: '../../win-user-agreement.html', pageParam: {} });
+    }
+
+    function openUserPolicy() {
+        api.openWin({ name: 'win-privacy-policise', url: '../../win-privacy-policise.html', pageParam: {} });
+    }
+
+    function openMinorProtection() {
+        api.openWin({ name: 'win-minor-protection', url: 'win-minor-protection.html', pageParam: {} });
+    }
+
+    function showMinorView() {
+        $api.removeCls($api.byId('userNoticeView'), 'active');
+        $api.addCls($api.byId('minorNoticeView'), 'active');
+    }
+
+    function completeNotice(isMinor) {
+        if (typeof api.agreePrivacy === 'function') { api.agreePrivacy(); }
+        $api.setStorage('privacyAgreed', true);
+        if (isMinor) { $api.setStorage('minorGuardianAgreed', true); }
+        // 保持原有同意流程：从当前登录 frame 执行父窗口的登录页初始化。
+        // 显式指定 login_win 在部分 APICloud 版本中会导致脚本执行上下文不一致，
+        // 关闭本 frame 后只剩下父窗口 header，login_frame 未能正常显示。
+        api.execScript({ script: 'openLoginFrame()' });
+        api.closeFrame();
+    }
+
+    function acceptNotice() { completeNotice(false); }
+    function acceptMinorNotice() { completeNotice(true); }
+
+    function rejectNotice() {
+        if (typeof api.disagreePrivacy === 'function') { api.disagreePrivacy(); }
+        api.closeWidget({
+            id: 'A6942495244818',
+            retData: { name: 'closeWidget' },
+            animation: { type: 'flip', subType: 'from_bottom', duration: 500 },
+            silent: true
+        });
+    }
+</script>
+</html>

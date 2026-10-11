@@ -8,19 +8,60 @@
 
 .field public static final CannotConnectToHost:I = -0x3ec
 
+.field public static final Crc32NotMatch:I = -0x196
+    .annotation runtime Ljava/lang/Deprecated;
+    .end annotation
+.end field
+
 .field public static final InvalidArgument:I = -0x4
 
 .field public static final InvalidFile:I = -0x3
 
 .field public static final InvalidToken:I = -0x5
 
+.field public static final LocalIOError:I = -0x7
+
+.field public static final MaliciousResponseError:I = -0x8
+
 .field public static final NetworkConnectionLost:I = -0x3ed
 
 .field public static final NetworkError:I = -0x1
 
+.field public static final NetworkProtocolError:I = 0x64
+
+.field public static final NetworkSSLError:I = -0x4b0
+
+.field public static final NetworkSlow:I = -0x3f1
+
+.field public static final NoUsableHostError:I = -0x9
+    .annotation runtime Ljava/lang/Deprecated;
+    .end annotation
+.end field
+
+.field public static final ParseError:I = -0x3f7
+
+.field public static final PasrseError:I = -0x3f7
+    .annotation runtime Ljava/lang/Deprecated;
+    .end annotation
+.end field
+
+.field public static final RequestSuccess:I = 0xc8
+
+.field public static final ResquestSuccess:I = 0xc8
+    .annotation runtime Ljava/lang/Deprecated;
+    .end annotation
+.end field
+
+.field public static final SDKInteriorError:I = -0x9
+
 .field public static final TimedOut:I = -0x3e9
 
-.field public static final UnknownError:I = 0x0
+.field public static final UnexpectedSysCallError:I = -0xa
+
+.field public static final UnknownError:I = 0x2710
+    .annotation runtime Ljava/lang/Deprecated;
+    .end annotation
+.end field
 
 .field public static final UnknownHost:I = -0x3eb
 
@@ -28,33 +69,34 @@
 
 
 # instance fields
-.field public final duration:J
-
 .field public final error:Ljava/lang/String;
 
 .field public final host:Ljava/lang/String;
 
+.field public final httpVersion:Ljava/lang/String;
+
 .field public final id:Ljava/lang/String;
 
-.field public final ip:Ljava/lang/String;
-
-.field public final path:Ljava/lang/String;
-
-.field public final port:I
+.field public message:Ljava/lang/String;
 
 .field public final reqId:Ljava/lang/String;
 
 .field public final response:Lorg/json/JSONObject;
 
-.field public final sent:J
+.field public final responseHeader:Ljava/util/Map;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+.end field
 
 .field public final statusCode:I
 
 .field public final timeStamp:J
-
-.field public final totalSize:J
-
-.field public final upToken:Lcom/qiniu/android/storage/UpToken;
 
 .field public final xlog:Ljava/lang/String;
 
@@ -62,590 +104,419 @@
 
 
 # direct methods
-.method private constructor <init>(Lorg/json/JSONObject;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJJLjava/lang/String;Lcom/qiniu/android/storage/UpToken;J)V
-    .locals 5
+.method private constructor <init>(Lorg/json/JSONObject;Ljava/util/Map;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lorg/json/JSONObject;",
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;",
+            "Ljava/lang/String;",
+            "I",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ")V"
+        }
+    .end annotation
 
-    move-object v0, p0
-
-    .line 102
+    .line 199
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    move-object v1, p1
+    .line 200
+    iput-object p1, p0, Lcom/qiniu/android/http/ResponseInfo;->response:Lorg/json/JSONObject;
 
-    .line 103
-    iput-object v1, v0, Lcom/qiniu/android/http/ResponseInfo;->response:Lorg/json/JSONObject;
+    .line 201
+    iput-object p2, p0, Lcom/qiniu/android/http/ResponseInfo;->responseHeader:Ljava/util/Map;
 
-    move v1, p2
+    .line 202
+    iput-object p3, p0, Lcom/qiniu/android/http/ResponseInfo;->httpVersion:Ljava/lang/String;
 
-    .line 104
-    iput v1, v0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
+    .line 203
+    iput p4, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
 
-    move-object v1, p3
+    if-eqz p5, :cond_0
 
-    .line 105
-    iput-object v1, v0, Lcom/qiniu/android/http/ResponseInfo;->reqId:Ljava/lang/String;
+    goto :goto_0
 
-    move-object v1, p4
+    :cond_0
+    const-string p5, ""
 
-    .line 106
-    iput-object v1, v0, Lcom/qiniu/android/http/ResponseInfo;->xlog:Ljava/lang/String;
+    .line 204
+    :goto_0
+    iput-object p5, p0, Lcom/qiniu/android/http/ResponseInfo;->reqId:Ljava/lang/String;
 
-    move-object v1, p5
+    .line 205
+    iput-object p6, p0, Lcom/qiniu/android/http/ResponseInfo;->xlog:Ljava/lang/String;
 
-    .line 107
-    iput-object v1, v0, Lcom/qiniu/android/http/ResponseInfo;->xvia:Ljava/lang/String;
+    .line 206
+    iput-object p7, p0, Lcom/qiniu/android/http/ResponseInfo;->xvia:Ljava/lang/String;
 
-    move-object v1, p6
+    .line 207
+    iput-object p8, p0, Lcom/qiniu/android/http/ResponseInfo;->host:Ljava/lang/String;
 
-    .line 108
-    iput-object v1, v0, Lcom/qiniu/android/http/ResponseInfo;->host:Ljava/lang/String;
-
-    move-object v1, p7
-
-    .line 109
-    iput-object v1, v0, Lcom/qiniu/android/http/ResponseInfo;->path:Ljava/lang/String;
-
-    move-wide v1, p10
-
-    .line 110
-    iput-wide v1, v0, Lcom/qiniu/android/http/ResponseInfo;->duration:J
-
-    move-object/from16 v1, p14
-
-    .line 111
-    iput-object v1, v0, Lcom/qiniu/android/http/ResponseInfo;->error:Ljava/lang/String;
-
-    move-object v1, p8
-
-    .line 112
-    iput-object v1, v0, Lcom/qiniu/android/http/ResponseInfo;->ip:Ljava/lang/String;
-
-    move v1, p9
-
-    .line 113
-    iput v1, v0, Lcom/qiniu/android/http/ResponseInfo;->port:I
-
-    .line 114
+    .line 208
     invoke-static {}, Lcom/qiniu/android/http/UserAgent;->instance()Lcom/qiniu/android/http/UserAgent;
 
-    move-result-object v1
+    move-result-object p1
 
-    iget-object v1, v1, Lcom/qiniu/android/http/UserAgent;->id:Ljava/lang/String;
+    iget-object p1, p1, Lcom/qiniu/android/http/UserAgent;->id:Ljava/lang/String;
 
-    iput-object v1, v0, Lcom/qiniu/android/http/ResponseInfo;->id:Ljava/lang/String;
+    iput-object p1, p0, Lcom/qiniu/android/http/ResponseInfo;->id:Ljava/lang/String;
 
-    .line 115
+    .line 209
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
-    move-result-wide v1
+    move-result-wide p1
 
-    const-wide/16 v3, 0x3e8
+    const-wide/16 p3, 0x3e8
 
-    div-long/2addr v1, v3
+    div-long/2addr p1, p3
 
-    iput-wide v1, v0, Lcom/qiniu/android/http/ResponseInfo;->timeStamp:J
+    iput-wide p1, p0, Lcom/qiniu/android/http/ResponseInfo;->timeStamp:J
 
-    move-wide/from16 v1, p12
+    if-nez p9, :cond_2
 
-    .line 116
-    iput-wide v1, v0, Lcom/qiniu/android/http/ResponseInfo;->sent:J
+    .line 211
+    invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->isOK()Z
 
-    move-object/from16 v1, p15
+    move-result p1
 
-    .line 117
-    iput-object v1, v0, Lcom/qiniu/android/http/ResponseInfo;->upToken:Lcom/qiniu/android/storage/UpToken;
+    if-nez p1, :cond_2
 
-    move-wide/from16 v1, p16
+    const/4 p1, 0x0
 
-    .line 118
-    iput-wide v1, v0, Lcom/qiniu/android/http/ResponseInfo;->totalSize:J
+    .line 213
+    iget-object p2, p0, Lcom/qiniu/android/http/ResponseInfo;->response:Lorg/json/JSONObject;
 
+    if-eqz p2, :cond_1
+
+    :try_start_0
+    const-string p3, "error"
+
+    .line 215
+    invoke-virtual {p2, p3}, Lorg/json/JSONObject;->getString(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p1
+    :try_end_0
+    .catch Lorg/json/JSONException; {:try_start_0 .. :try_end_0} :catch_0
+
+    .line 219
+    :catch_0
+    :cond_1
+    iput-object p1, p0, Lcom/qiniu/android/http/ResponseInfo;->error:Ljava/lang/String;
+
+    goto :goto_1
+
+    .line 221
+    :cond_2
+    iput-object p9, p0, Lcom/qiniu/android/http/ResponseInfo;->error:Ljava/lang/String;
+
+    :goto_1
     return-void
 .end method
 
-.method static synthetic access$000(Ljava/lang/String;)Ljava/lang/String;
-    .locals 0
+.method public static cancelled()Lcom/qiniu/android/http/ResponseInfo;
+    .locals 2
 
-    .line 17
-    invoke-static {p0}, Lcom/qiniu/android/http/ResponseInfo;->getUpType(Ljava/lang/String;)Ljava/lang/String;
+    const/4 v0, -0x2
 
-    move-result-object p0
+    const-string v1, "cancelled by user"
 
-    return-object p0
-.end method
-
-.method public static cancelled(Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/ResponseInfo;
-    .locals 17
-
-    move-object/from16 v14, p0
-
-    const/4 v0, 0x0
-
-    const/4 v1, -0x2
-
-    const-string v2, ""
-
-    const-string v3, ""
-
-    const-string v4, ""
-
-    const-string v5, ""
-
-    const-string v6, ""
-
-    const-string v7, ""
-
-    const/16 v8, 0x50
-
-    const-wide/16 v9, -0x1
-
-    const-wide/16 v11, -0x1
-
-    const-string v13, "cancelled by user"
-
-    const-wide/16 v15, 0x0
-
-    .line 179
-    invoke-static/range {v0 .. v16}, Lcom/qiniu/android/http/ResponseInfo;->create(Lorg/json/JSONObject;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJJLjava/lang/String;Lcom/qiniu/android/storage/UpToken;J)Lcom/qiniu/android/http/ResponseInfo;
+    .line 235
+    invoke-static {v0, v1}, Lcom/qiniu/android/http/ResponseInfo;->errorInfo(ILjava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
 
     move-result-object v0
 
     return-object v0
 .end method
 
-.method public static create(Lorg/json/JSONObject;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJJLjava/lang/String;Lcom/qiniu/android/storage/UpToken;J)Lcom/qiniu/android/http/ResponseInfo;
-    .locals 35
+.method public static create(Lcom/qiniu/android/http/request/Request;ILjava/util/Map;Lorg/json/JSONObject;Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 6
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lcom/qiniu/android/http/request/Request;",
+            "I",
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;",
+            "Lorg/json/JSONObject;",
+            "Ljava/lang/String;",
+            ")",
+            "Lcom/qiniu/android/http/ResponseInfo;"
+        }
+    .end annotation
 
-    move-object/from16 v0, p14
+    const/4 v1, 0x0
 
-    move-object/from16 v1, p0
+    move-object v0, p0
 
-    move/from16 v2, p1
+    move v2, p1
 
-    move-object/from16 v3, p2
+    move-object v3, p2
 
-    move-object/from16 v4, p3
+    move-object v4, p3
 
-    move-object/from16 v5, p4
+    move-object v5, p4
 
-    move-object/from16 v6, p5
+    .line 285
+    invoke-static/range {v0 .. v5}, Lcom/qiniu/android/http/ResponseInfo;->create(Lcom/qiniu/android/http/request/Request;Ljava/lang/String;ILjava/util/Map;Lorg/json/JSONObject;Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
 
-    move-object/from16 v7, p6
+    move-result-object p0
 
-    move/from16 v9, p8
+    return-object p0
+.end method
 
-    move-wide/from16 v10, p9
+.method public static create(Lcom/qiniu/android/http/request/Request;Ljava/lang/String;ILjava/util/Map;Lorg/json/JSONObject;Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 11
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lcom/qiniu/android/http/request/Request;",
+            "Ljava/lang/String;",
+            "I",
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;",
+            "Lorg/json/JSONObject;",
+            "Ljava/lang/String;",
+            ")",
+            "Lcom/qiniu/android/http/ResponseInfo;"
+        }
+    .end annotation
 
-    move-wide/from16 v12, p11
+    move-object v2, p3
 
-    move-object/from16 v14, p13
+    const/4 v0, 0x0
 
-    move-object/from16 v15, p14
+    if-eqz p0, :cond_0
 
-    move-wide/from16 v16, p15
+    .line 295
+    invoke-virtual {p0}, Lcom/qiniu/android/http/request/Request;->getHost()Ljava/lang/String;
 
-    .line 126
-    new-instance v8, Ljava/lang/StringBuilder;
+    move-result-object v1
 
-    invoke-direct {v8}, Ljava/lang/StringBuilder;-><init>()V
+    move-object v8, v1
 
-    move-object/from16 v0, p7
+    goto :goto_0
 
-    invoke-virtual {v8, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    :cond_0
+    move-object v8, v0
 
-    const-string v0, ""
+    :goto_0
+    if-eqz v2, :cond_4
 
-    invoke-virtual {v8, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v1, "x-reqid"
 
-    invoke-virtual {v8}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    .line 300
+    invoke-interface {p3, v1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
-    move-result-object v8
+    move-result-object v1
 
-    move-object/from16 p0, v0
+    check-cast v1, Ljava/lang/String;
 
-    const-string v0, ":"
+    const-string v3, "x-log"
 
-    invoke-virtual {v8, v0}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+    .line 301
+    invoke-interface {p3, v3}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v3
+
+    check-cast v3, Ljava/lang/String;
+
+    const-string v4, "x-via"
+
+    .line 302
+    invoke-interface {p3, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v5
+
+    if-eqz v5, :cond_2
+
+    .line 303
+    invoke-interface {p3, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v0
+
+    check-cast v0, Ljava/lang/String;
+
+    :cond_1
+    :goto_1
+    move-object v7, v0
+
+    move-object v5, v1
+
+    move-object v6, v3
+
+    goto :goto_2
+
+    :cond_2
+    const-string v4, "x-px"
+
+    .line 304
+    invoke-interface {p3, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v5
+
+    if-eqz v5, :cond_3
+
+    .line 305
+    invoke-interface {p3, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/lang/String;
+
+    goto :goto_1
+
+    :cond_3
+    const-string v4, "fw-via"
+
+    .line 306
+    invoke-interface {p3, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v5
+
+    if-eqz v5, :cond_1
+
+    .line 307
+    invoke-interface {p3, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/lang/String;
+
+    goto :goto_1
+
+    :cond_4
+    move-object v5, v0
+
+    move-object v6, v5
+
+    move-object v7, v6
+
+    .line 311
+    :goto_2
+    new-instance v10, Lcom/qiniu/android/http/ResponseInfo;
+
+    move-object v0, v10
+
+    move-object v1, p4
+
+    move-object v2, p3
+
+    move-object v3, p1
+
+    move v4, p2
+
+    move-object/from16 v9, p5
+
+    invoke-direct/range {v0 .. v9}, Lcom/qiniu/android/http/ResponseInfo;-><init>(Lorg/json/JSONObject;Ljava/util/Map;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-object v10
+.end method
+
+.method public static errorInfo(ILjava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 11
+
+    .line 276
+    new-instance v10, Lcom/qiniu/android/http/ResponseInfo;
+
+    const/4 v1, 0x0
+
+    const/4 v2, 0x0
+
+    const-string v3, ""
+
+    const/4 v5, 0x0
+
+    const/4 v6, 0x0
+
+    const/4 v7, 0x0
 
     const/4 v8, 0x0
 
-    aget-object v0, v0, v8
+    move-object v0, v10
 
-    const-string v8, "/"
+    move v4, p0
 
-    .line 127
-    invoke-virtual {v0, v8}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
+    move-object v9, p1
 
-    move-result v8
+    invoke-direct/range {v0 .. v9}, Lcom/qiniu/android/http/ResponseInfo;-><init>(Lorg/json/JSONObject;Ljava/util/Map;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 
-    add-int/lit8 v8, v8, 0x1
-
-    move-object/from16 v18, v1
-
-    const/4 v1, 0x0
-
-    invoke-static {v1, v8}, Ljava/lang/Math;->max(II)I
-
-    move-result v1
-
-    invoke-virtual {v0, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
-
-    move-result-object v23
-
-    move-object/from16 v8, v23
-
-    .line 128
-    new-instance v1, Lcom/qiniu/android/http/ResponseInfo;
-
-    move-object/from16 v33, p0
-
-    move-object v0, v1
-
-    move-object/from16 v34, v1
-
-    move-object/from16 v1, v18
-
-    invoke-direct/range {v0 .. v17}, Lcom/qiniu/android/http/ResponseInfo;-><init>(Lorg/json/JSONObject;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJJLjava/lang/String;Lcom/qiniu/android/storage/UpToken;J)V
-
-    .line 130
-    sget-boolean v0, Lcom/qiniu/android/collect/Config;->isRecord:Z
-
-    if-nez v0, :cond_1
-
-    move-object/from16 v0, p14
-
-    if-eqz v0, :cond_0
-
-    goto :goto_0
-
-    :cond_0
-    move-object/from16 v2, v34
-
-    goto :goto_1
-
-    :cond_1
-    move-object/from16 v0, p14
-
-    .line 131
-    :goto_0
-    new-instance v1, Ljava/lang/StringBuilder;
-
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
-    move-object/from16 v2, v34
-
-    iget-wide v3, v2, Lcom/qiniu/android/http/ResponseInfo;->timeStamp:J
-
-    invoke-virtual {v1, v3, v4}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
-
-    move-object/from16 v3, v33
-
-    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v27
-
-    .line 132
-    new-instance v1, Lcom/qiniu/android/http/ResponseInfo$1;
-
-    move-object/from16 v19, v1
-
-    move/from16 v20, p1
-
-    move-object/from16 v21, p2
-
-    move-object/from16 v22, p5
-
-    move/from16 v24, p8
-
-    move-wide/from16 v25, p9
-
-    move-wide/from16 v28, p11
-
-    move-object/from16 v30, p6
-
-    move-wide/from16 v31, p15
-
-    invoke-direct/range {v19 .. v32}, Lcom/qiniu/android/http/ResponseInfo$1;-><init>(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;IJLjava/lang/String;JLjava/lang/String;J)V
-
-    invoke-static {v0, v1}, Lcom/qiniu/android/collect/UploadInfoCollector;->handleHttp(Lcom/qiniu/android/storage/UpToken;Lcom/qiniu/android/collect/UploadInfoCollector$RecordMsg;)V
-
-    :goto_1
-    return-object v2
+    return-object v10
 .end method
 
-.method public static fileError(Ljava/lang/Exception;Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/ResponseInfo;
-    .locals 17
+.method public static fileError(Ljava/lang/Exception;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 1
 
-    move-object/from16 v14, p1
+    if-eqz p0, :cond_0
 
-    .line 191
-    invoke-virtual/range {p0 .. p0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
-
-    move-result-object v13
-
-    const/4 v0, 0x0
-
-    const/4 v1, -0x3
-
-    const-string v2, ""
-
-    const-string v3, ""
-
-    const-string v4, ""
-
-    const-string v5, ""
-
-    const-string v6, ""
-
-    const-string v7, ""
-
-    const/16 v8, 0x50
-
-    const-wide/16 v9, 0x0
-
-    const-wide/16 v11, 0x0
-
-    const-wide/16 v15, 0x0
-
-    invoke-static/range {v0 .. v16}, Lcom/qiniu/android/http/ResponseInfo;->create(Lorg/json/JSONObject;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJJLjava/lang/String;Lcom/qiniu/android/storage/UpToken;J)Lcom/qiniu/android/http/ResponseInfo;
-
-    move-result-object v0
-
-    return-object v0
-.end method
-
-.method private static getUpType(Ljava/lang/String;)Ljava/lang/String;
-    .locals 10
-
-    const-string v0, ""
-
-    if-eqz p0, :cond_8
-
-    const-string v1, "/"
-
-    .line 149
-    invoke-virtual {p0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
-
-    move-result v2
-
-    if-nez v2, :cond_0
-
-    goto :goto_1
-
-    .line 152
-    :cond_0
-    invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v1
-
-    if-eqz v1, :cond_1
-
-    const-string p0, "form"
-
-    return-object p0
-
-    :cond_1
-    const/16 v1, 0x2f
-
-    const/4 v2, 0x1
-
-    .line 155
-    invoke-virtual {p0, v1, v2}, Ljava/lang/String;->indexOf(II)I
-
-    move-result v1
-
-    if-ge v1, v2, :cond_2
-
-    return-object v0
-
-    .line 159
-    :cond_2
-    invoke-virtual {p0, v2, v1}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+    .line 247
+    invoke-virtual {p0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
 
     move-result-object p0
 
-    const/4 v1, -0x1
-
-    .line 160
-    invoke-virtual {p0}, Ljava/lang/String;->hashCode()I
-
-    move-result v3
-
-    const-string v4, "mkblk"
-
-    const-string v5, "bput"
-
-    const-string v6, "put"
-
-    const-string v7, "mkfile"
-
-    const/4 v8, 0x3
-
-    const/4 v9, 0x2
-
-    sparse-switch v3, :sswitch_data_0
-
     goto :goto_0
 
-    :sswitch_0
-    invoke-virtual {p0, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    :cond_0
+    const/4 p0, 0x0
 
-    move-result p0
-
-    if-eqz p0, :cond_3
-
-    const/4 v1, 0x0
-
-    goto :goto_0
-
-    :sswitch_1
-    invoke-virtual {p0, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p0
-
-    if-eqz p0, :cond_3
-
-    move v1, v2
-
-    goto :goto_0
-
-    :sswitch_2
-    invoke-virtual {p0, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p0
-
-    if-eqz p0, :cond_3
-
-    move v1, v8
-
-    goto :goto_0
-
-    :sswitch_3
-    invoke-virtual {p0, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p0
-
-    if-eqz p0, :cond_3
-
-    move v1, v9
-
-    :cond_3
     :goto_0
-    if-eqz v1, :cond_7
+    const/4 v0, -0x3
 
-    if-eq v1, v2, :cond_6
+    invoke-static {v0, p0}, Lcom/qiniu/android/http/ResponseInfo;->errorInfo(ILjava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
 
-    if-eq v1, v9, :cond_5
+    move-result-object p0
 
-    if-eq v1, v8, :cond_4
-
-    return-object v0
-
-    :cond_4
-    return-object v6
-
-    :cond_5
-    return-object v7
-
-    :cond_6
-    return-object v5
-
-    :cond_7
-    return-object v4
-
-    :cond_8
-    :goto_1
-    return-object v0
-
-    :sswitch_data_0
-    .sparse-switch
-        -0x3febfbe6 -> :sswitch_3
-        0x1b30f -> :sswitch_2
-        0x2e3f6d -> :sswitch_1
-        0x6322303 -> :sswitch_0
-    .end sparse-switch
+    return-object p0
 .end method
 
-.method public static invalidArgument(Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/ResponseInfo;
-    .locals 17
+.method public static invalidArgument(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 1
 
-    move-object/from16 v13, p0
+    const/4 v0, -0x4
 
-    move-object/from16 v14, p1
+    .line 239
+    invoke-static {v0, p0}, Lcom/qiniu/android/http/ResponseInfo;->errorInfo(ILjava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
 
-    const/4 v0, 0x0
+    move-result-object p0
 
-    const/4 v1, -0x4
-
-    const-string v2, ""
-
-    const-string v3, ""
-
-    const-string v4, ""
-
-    const-string v5, ""
-
-    const-string v6, ""
-
-    const-string v7, ""
-
-    const/16 v8, 0x50
-
-    const-wide/16 v9, 0x0
-
-    const-wide/16 v11, 0x0
-
-    const-wide/16 v15, 0x0
-
-    .line 183
-    invoke-static/range {v0 .. v16}, Lcom/qiniu/android/http/ResponseInfo;->create(Lorg/json/JSONObject;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJJLjava/lang/String;Lcom/qiniu/android/storage/UpToken;J)Lcom/qiniu/android/http/ResponseInfo;
-
-    move-result-object v0
-
-    return-object v0
+    return-object p0
 .end method
 
 .method public static invalidToken(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
-    .locals 17
+    .locals 1
 
-    move-object/from16 v13, p0
+    const/4 v0, -0x5
 
-    const/4 v0, 0x0
+    .line 243
+    invoke-static {v0, p0}, Lcom/qiniu/android/http/ResponseInfo;->errorInfo(ILjava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
 
-    const/4 v1, -0x5
+    move-result-object p0
 
-    const-string v2, ""
+    return-object p0
+.end method
 
-    const-string v3, ""
+.method private isQiniu()Z
+    .locals 1
 
-    const-string v4, ""
+    .line 451
+    invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->isNotQiniu()Z
 
-    const-string v5, ""
+    move-result v0
 
-    const-string v6, ""
+    xor-int/lit8 v0, v0, 0x1
 
-    const-string v7, ""
-
-    const/16 v8, 0x50
-
-    const-wide/16 v9, 0x0
-
-    const-wide/16 v11, 0x0
-
-    const/4 v14, 0x0
-
-    const-wide/16 v15, 0x0
-
-    .line 187
-    invoke-static/range {v0 .. v16}, Lcom/qiniu/android/http/ResponseInfo;->create(Lorg/json/JSONObject;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJJLjava/lang/String;Lcom/qiniu/android/storage/UpToken;J)Lcom/qiniu/android/http/ResponseInfo;
-
-    move-result-object v0
-
-    return-object v0
+    return v0
 .end method
 
 .method public static isStatusCodeForBrokenNetwork(I)Z
@@ -686,93 +557,592 @@
     return p0
 .end method
 
-.method public static networkError(ILcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/ResponseInfo;
-    .locals 17
+.method public static localIOError(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 1
 
-    move/from16 v1, p0
+    const/4 v0, -0x7
 
-    move-object/from16 v14, p1
+    .line 255
+    invoke-static {v0, p0}, Lcom/qiniu/android/http/ResponseInfo;->errorInfo(ILjava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
 
-    const/4 v0, 0x0
+    move-result-object p0
 
-    const-string v2, ""
-
-    const-string v3, ""
-
-    const-string v4, ""
-
-    const-string v5, ""
-
-    const-string v6, ""
-
-    const-string v7, ""
-
-    const/16 v8, 0x50
-
-    const-wide/16 v9, 0x0
-
-    const-wide/16 v11, 0x0
-
-    const-string v13, "Network error during preQuery"
-
-    const-wide/16 v15, 0x0
-
-    .line 195
-    invoke-static/range {v0 .. v16}, Lcom/qiniu/android/http/ResponseInfo;->create(Lorg/json/JSONObject;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJJLjava/lang/String;Lcom/qiniu/android/storage/UpToken;J)Lcom/qiniu/android/http/ResponseInfo;
-
-    move-result-object v0
-
-    return-object v0
+    return-object p0
 .end method
 
-.method public static zeroSize(Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/ResponseInfo;
-    .locals 17
+.method public static maliciousResponseError(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 1
 
-    move-object/from16 v14, p0
+    const/4 v0, -0x8
 
-    const/4 v0, 0x0
+    .line 259
+    invoke-static {v0, p0}, Lcom/qiniu/android/http/ResponseInfo;->errorInfo(ILjava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
 
-    const/4 v1, -0x6
+    move-result-object p0
 
-    const-string v2, ""
+    return-object p0
+.end method
 
-    const-string v3, ""
+.method public static networkError(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 1
 
-    const-string v4, ""
+    const/4 v0, -0x1
 
-    const-string v5, ""
+    .line 251
+    invoke-static {v0, p0}, Lcom/qiniu/android/http/ResponseInfo;->errorInfo(ILjava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
 
-    const-string v6, ""
+    move-result-object p0
 
-    const-string v7, ""
+    return-object p0
+.end method
 
-    const/16 v8, 0x50
+.method public static noUsableHostError(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 1
+    .annotation runtime Ljava/lang/Deprecated;
+    .end annotation
 
-    const-wide/16 v9, 0x0
+    const/16 v0, -0x9
 
-    const-wide/16 v11, 0x0
+    .line 264
+    invoke-static {v0, p0}, Lcom/qiniu/android/http/ResponseInfo;->errorInfo(ILjava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
 
-    const-string v13, "file or data size is zero"
+    move-result-object p0
 
-    const-wide/16 v15, 0x0
+    return-object p0
+.end method
 
-    .line 175
-    invoke-static/range {v0 .. v16}, Lcom/qiniu/android/http/ResponseInfo;->create(Lorg/json/JSONObject;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJJLjava/lang/String;Lcom/qiniu/android/storage/UpToken;J)Lcom/qiniu/android/http/ResponseInfo;
+.method public static sdkInteriorError(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 1
 
-    move-result-object v0
+    const/16 v0, -0x9
 
-    return-object v0
+    .line 268
+    invoke-static {v0, p0}, Lcom/qiniu/android/http/ResponseInfo;->errorInfo(ILjava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method public static successResponse()Lcom/qiniu/android/http/ResponseInfo;
+    .locals 11
+
+    .line 226
+    new-instance v10, Lcom/qiniu/android/http/ResponseInfo;
+
+    const/4 v1, 0x0
+
+    const/4 v2, 0x0
+
+    const/4 v3, 0x0
+
+    const/16 v4, 0xc8
+
+    const-string v5, "inter:reqid"
+
+    const-string v6, "inter:xlog"
+
+    const-string v7, "inter:xvia"
+
+    const/4 v8, 0x0
+
+    const/4 v9, 0x0
+
+    move-object v0, v10
+
+    invoke-direct/range {v0 .. v9}, Lcom/qiniu/android/http/ResponseInfo;-><init>(Lorg/json/JSONObject;Ljava/util/Map;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-object v10
+.end method
+
+.method public static unexpectedSysCallError(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 1
+
+    const/16 v0, -0xa
+
+    .line 272
+    invoke-static {v0, p0}, Lcom/qiniu/android/http/ResponseInfo;->errorInfo(ILjava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method public static zeroSize(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 1
+
+    if-eqz p0, :cond_0
+
+    goto :goto_0
+
+    :cond_0
+    const-string p0, "data size is 0"
+
+    :goto_0
+    const/4 v0, -0x6
+
+    .line 231
+    invoke-static {v0, p0}, Lcom/qiniu/android/http/ResponseInfo;->errorInfo(ILjava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object p0
+
+    return-object p0
 .end method
 
 
 # virtual methods
+.method public canConnectToHost()Z
+    .locals 2
+
+    .line 408
+    iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
+
+    const/16 v1, 0x63
+
+    if-gt v0, v1, :cond_1
+
+    invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->isCancelled()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    goto :goto_0
+
+    :cond_0
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_1
+    :goto_0
+    const/4 v0, 0x1
+
+    return v0
+.end method
+
+.method public checkMaliciousResponse()Lcom/qiniu/android/http/ResponseInfo;
+    .locals 11
+
+    .line 316
+    iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
+
+    const/16 v1, 0xc8
+
+    if-ne v0, v1, :cond_0
+
+    iget-object v0, p0, Lcom/qiniu/android/http/ResponseInfo;->reqId:Ljava/lang/String;
+
+    if-nez v0, :cond_0
+
+    iget-object v0, p0, Lcom/qiniu/android/http/ResponseInfo;->xlog:Ljava/lang/String;
+
+    if-nez v0, :cond_0
+
+    .line 317
+    new-instance v0, Lcom/qiniu/android/http/ResponseInfo;
+
+    const/4 v2, 0x0
+
+    iget-object v3, p0, Lcom/qiniu/android/http/ResponseInfo;->responseHeader:Ljava/util/Map;
+
+    iget-object v4, p0, Lcom/qiniu/android/http/ResponseInfo;->httpVersion:Ljava/lang/String;
+
+    const/4 v5, -0x8
+
+    iget-object v6, p0, Lcom/qiniu/android/http/ResponseInfo;->reqId:Ljava/lang/String;
+
+    iget-object v7, p0, Lcom/qiniu/android/http/ResponseInfo;->xlog:Ljava/lang/String;
+
+    iget-object v8, p0, Lcom/qiniu/android/http/ResponseInfo;->xvia:Ljava/lang/String;
+
+    iget-object v9, p0, Lcom/qiniu/android/http/ResponseInfo;->host:Ljava/lang/String;
+
+    const-string v10, "this is a malicious response"
+
+    move-object v1, v0
+
+    invoke-direct/range {v1 .. v10}, Lcom/qiniu/android/http/ResponseInfo;-><init>(Lorg/json/JSONObject;Ljava/util/Map;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-object v0
+
+    :cond_0
+    return-object p0
+.end method
+
+.method public couldHostRetry()Z
+    .locals 3
+
+    .line 380
+    invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->isNotQiniu()Z
+
+    move-result v0
+
+    const/4 v1, 0x1
+
+    if-eqz v0, :cond_0
+
+    return v1
+
+    .line 384
+    :cond_0
+    invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->isCancelled()Z
+
+    move-result v0
+
+    if-nez v0, :cond_3
+
+    iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
+
+    const/16 v2, 0x64
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x12c
+
+    if-le v0, v2, :cond_1
+
+    const/16 v2, 0x1f4
+
+    if-ge v0, v2, :cond_1
+
+    const/16 v2, 0x196
+
+    if-ne v0, v2, :cond_3
+
+    :cond_1
+    iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
+
+    const/16 v2, 0x1f5
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x1f6
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x1f7
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x23b
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x23d
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x243
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x257
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x260
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x264
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x266
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x268
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x26b
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x276
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x277
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x280
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x2bd
+
+    if-eq v0, v2, :cond_3
+
+    const/4 v2, -0x1
+
+    if-ge v0, v2, :cond_2
+
+    const/16 v2, -0x3e8
+
+    if-le v0, v2, :cond_2
+
+    goto :goto_0
+
+    :cond_2
+    return v1
+
+    :cond_3
+    :goto_0
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method public couldRegionRetry()Z
+    .locals 3
+
+    .line 361
+    invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->isNotQiniu()Z
+
+    move-result v0
+
+    const/4 v1, 0x1
+
+    if-eqz v0, :cond_0
+
+    return v1
+
+    .line 365
+    :cond_0
+    invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->isCancelled()Z
+
+    move-result v0
+
+    if-nez v0, :cond_3
+
+    iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
+
+    const/16 v2, 0x64
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x12c
+
+    if-le v0, v2, :cond_1
+
+    const/16 v2, 0x1f4
+
+    if-ge v0, v2, :cond_1
+
+    const/16 v2, 0x196
+
+    if-ne v0, v2, :cond_3
+
+    :cond_1
+    iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
+
+    const/16 v2, 0x1f5
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x23d
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x243
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x260
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x264
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x266
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x268
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x26b
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x276
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x277
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x280
+
+    if-eq v0, v2, :cond_3
+
+    const/16 v2, 0x2bd
+
+    if-eq v0, v2, :cond_3
+
+    const/4 v2, -0x1
+
+    if-ge v0, v2, :cond_2
+
+    const/16 v2, -0x3e8
+
+    if-le v0, v2, :cond_2
+
+    goto :goto_0
+
+    :cond_2
+    return v1
+
+    :cond_3
+    :goto_0
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method public couldRetry()Z
+    .locals 4
+
+    .line 338
+    invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->isNotQiniu()Z
+
+    move-result v0
+
+    const/4 v1, 0x1
+
+    if-eqz v0, :cond_0
+
+    return v1
+
+    .line 342
+    :cond_0
+    invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->isCtxExpiredError()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_1
+
+    return v1
+
+    .line 346
+    :cond_1
+    invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->isCancelled()Z
+
+    move-result v0
+
+    if-nez v0, :cond_5
+
+    iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
+
+    const/16 v2, 0x64
+
+    if-eq v0, v2, :cond_5
+
+    const/16 v2, 0x12c
+
+    const/16 v3, 0x190
+
+    if-le v0, v2, :cond_2
+
+    if-lt v0, v3, :cond_5
+
+    :cond_2
+    iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
+
+    if-le v0, v3, :cond_3
+
+    const/16 v2, 0x1f4
+
+    if-ge v0, v2, :cond_3
+
+    const/16 v2, 0x196
+
+    if-ne v0, v2, :cond_5
+
+    :cond_3
+    iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
+
+    const/16 v2, 0x1f5
+
+    if-eq v0, v2, :cond_5
+
+    const/16 v2, 0x23d
+
+    if-eq v0, v2, :cond_5
+
+    const/16 v2, 0x260
+
+    if-eq v0, v2, :cond_5
+
+    const/16 v2, 0x264
+
+    if-eq v0, v2, :cond_5
+
+    const/16 v2, 0x266
+
+    if-eq v0, v2, :cond_5
+
+    const/16 v2, 0x268
+
+    if-eq v0, v2, :cond_5
+
+    const/16 v2, 0x26b
+
+    if-eq v0, v2, :cond_5
+
+    const/16 v2, 0x276
+
+    if-eq v0, v2, :cond_5
+
+    const/16 v2, 0x277
+
+    if-eq v0, v2, :cond_5
+
+    const/16 v2, 0x280
+
+    if-eq v0, v2, :cond_5
+
+    const/4 v2, -0x1
+
+    if-ge v0, v2, :cond_4
+
+    const/16 v2, -0x3e8
+
+    if-le v0, v2, :cond_4
+
+    goto :goto_0
+
+    :cond_4
+    return v1
+
+    :cond_5
+    :goto_0
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
 .method public hasReqId()Z
     .locals 1
 
-    .line 244
+    .line 460
     iget-object v0, p0, Lcom/qiniu/android/http/ResponseInfo;->reqId:Ljava/lang/String;
 
     if-eqz v0, :cond_0
+
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    if-lez v0, :cond_0
 
     const/4 v0, 0x1
 
@@ -788,7 +1158,7 @@
 .method public isCancelled()Z
     .locals 2
 
-    .line 205
+    .line 330
     iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
 
     const/4 v1, -0x2
@@ -806,29 +1176,94 @@
     return v0
 .end method
 
+.method public isCtxExpiredError()Z
+    .locals 2
+
+    .line 426
+    iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
+
+    const/16 v1, 0x2bd
+
+    if-eq v0, v1, :cond_1
+
+    const/16 v1, 0x264
+
+    if-ne v0, v1, :cond_0
+
+    iget-object v0, p0, Lcom/qiniu/android/http/ResponseInfo;->error:Ljava/lang/String;
+
+    if-eqz v0, :cond_0
+
+    const-string v1, "no such uploadId"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    goto :goto_0
+
+    :cond_0
+    const/4 v0, 0x0
+
+    goto :goto_1
+
+    :cond_1
+    :goto_0
+    const/4 v0, 0x1
+
+    :goto_1
+    return v0
+.end method
+
+.method public isHostUnavailable()Z
+    .locals 2
+
+    .line 417
+    iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
+
+    const/16 v1, 0x1f6
+
+    if-eq v0, v1, :cond_1
+
+    const/16 v1, 0x1f7
+
+    if-eq v0, v1, :cond_1
+
+    const/16 v1, 0x1f8
+
+    if-eq v0, v1, :cond_1
+
+    const/16 v1, 0x257
+
+    if-ne v0, v1, :cond_0
+
+    goto :goto_0
+
+    :cond_0
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_1
+    :goto_0
+    const/4 v0, 0x1
+
+    return v0
+.end method
+
 .method public isNetworkBroken()Z
     .locals 2
 
-    .line 213
+    .line 430
     iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
 
     const/4 v1, -0x1
 
     if-eq v0, v1, :cond_1
 
-    const/16 v1, -0x3eb
-
-    if-eq v0, v1, :cond_1
-
-    const/16 v1, -0x3ec
-
-    if-eq v0, v1, :cond_1
-
-    const/16 v1, -0x3e9
-
-    if-eq v0, v1, :cond_1
-
-    const/16 v1, -0x3ed
+    const/16 v1, -0x3f1
 
     if-ne v0, v1, :cond_0
 
@@ -850,16 +1285,14 @@
 .method public isNotQiniu()Z
     .locals 2
 
-    .line 235
+    .line 447
     iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
 
-    const/16 v1, 0x1f4
+    const/4 v1, -0x8
 
-    if-ge v0, v1, :cond_0
+    if-eq v0, v1, :cond_1
 
-    const/16 v1, 0xc8
-
-    if-lt v0, v1, :cond_0
+    if-lez v0, :cond_0
 
     invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->hasReqId()Z
 
@@ -867,25 +1300,29 @@
 
     if-nez v0, :cond_0
 
-    iget-object v0, p0, Lcom/qiniu/android/http/ResponseInfo;->response:Lorg/json/JSONObject;
+    iget-object v0, p0, Lcom/qiniu/android/http/ResponseInfo;->xlog:Ljava/lang/String;
 
     if-nez v0, :cond_0
-
-    const/4 v0, 0x1
 
     goto :goto_0
 
     :cond_0
     const/4 v0, 0x0
 
+    goto :goto_1
+
+    :cond_1
     :goto_0
+    const/4 v0, 0x1
+
+    :goto_1
     return v0
 .end method
 
 .method public isOK()Z
     .locals 2
 
-    .line 209
+    .line 334
     iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
 
     const/16 v1, 0xc8
@@ -902,7 +1339,7 @@
 
     if-nez v0, :cond_0
 
-    iget-object v0, p0, Lcom/qiniu/android/http/ResponseInfo;->response:Lorg/json/JSONObject;
+    iget-object v0, p0, Lcom/qiniu/android/http/ResponseInfo;->xlog:Ljava/lang/String;
 
     if-eqz v0, :cond_1
 
@@ -921,7 +1358,7 @@
 .method public isServerError()Z
     .locals 2
 
-    .line 219
+    .line 434
     iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
 
     const/16 v1, 0x1f4
@@ -955,17 +1392,36 @@
     return v0
 .end method
 
+.method public isTlsError()Z
+    .locals 2
+
+    .line 400
+    iget v0, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
+
+    const/16 v1, -0x4b0
+
+    if-ne v0, v1, :cond_0
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_0
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
 .method public needRetry()Z
     .locals 2
 
-    .line 228
+    .line 443
     invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->isCancelled()Z
 
     move-result v0
 
     if-nez v0, :cond_2
 
-    .line 229
     invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->needSwitchServer()Z
 
     move-result v0
@@ -986,21 +1442,12 @@
 
     if-nez v0, :cond_1
 
-    .line 230
     :cond_0
     invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->isNotQiniu()Z
 
     move-result v0
 
     if-eqz v0, :cond_2
-
-    iget-object v0, p0, Lcom/qiniu/android/http/ResponseInfo;->upToken:Lcom/qiniu/android/storage/UpToken;
-
-    invoke-virtual {v0}, Lcom/qiniu/android/storage/UpToken;->hasReturnUrl()Z
-
-    move-result v0
-
-    if-nez v0, :cond_2
 
     :cond_1
     const/4 v0, 0x1
@@ -1017,7 +1464,7 @@
 .method public needSwitchServer()Z
     .locals 1
 
-    .line 224
+    .line 439
     invoke-virtual {p0}, Lcom/qiniu/android/http/ResponseInfo;->isNetworkBroken()Z
 
     move-result v0
@@ -1048,16 +1495,16 @@
 .method public toString()Ljava/lang/String;
     .locals 4
 
-    .line 239
+    .line 455
     sget-object v0, Ljava/util/Locale;->ENGLISH:Ljava/util/Locale;
 
-    const/16 v1, 0xe
+    const/16 v1, 0x9
 
     new-array v1, v1, [Ljava/lang/Object;
 
     const/4 v2, 0x0
 
-    const-string v3, "7.3.11"
+    const-string v3, "8.5.1"
 
     aput-object v3, v1, v2
 
@@ -1069,7 +1516,7 @@
 
     iget v2, p0, Lcom/qiniu/android/http/ResponseInfo;->statusCode:I
 
-    .line 240
+    .line 456
     invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v2
@@ -1102,67 +1549,25 @@
 
     aput-object v2, v1, v3
 
-    iget-object v2, p0, Lcom/qiniu/android/http/ResponseInfo;->path:Ljava/lang/String;
-
-    const/4 v3, 0x7
-
-    aput-object v2, v1, v3
-
-    iget-object v2, p0, Lcom/qiniu/android/http/ResponseInfo;->ip:Ljava/lang/String;
-
-    const/16 v3, 0x8
-
-    aput-object v2, v1, v3
-
-    iget v2, p0, Lcom/qiniu/android/http/ResponseInfo;->port:I
-
-    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-
-    move-result-object v2
-
-    const/16 v3, 0x9
-
-    aput-object v2, v1, v3
-
-    iget-wide v2, p0, Lcom/qiniu/android/http/ResponseInfo;->duration:J
-
-    invoke-static {v2, v3}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
-
-    move-result-object v2
-
-    const/16 v3, 0xa
-
-    aput-object v2, v1, v3
-
     iget-wide v2, p0, Lcom/qiniu/android/http/ResponseInfo;->timeStamp:J
 
     invoke-static {v2, v3}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
 
     move-result-object v2
 
-    const/16 v3, 0xb
-
-    aput-object v2, v1, v3
-
-    iget-wide v2, p0, Lcom/qiniu/android/http/ResponseInfo;->sent:J
-
-    invoke-static {v2, v3}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
-
-    move-result-object v2
-
-    const/16 v3, 0xc
+    const/4 v3, 0x7
 
     aput-object v2, v1, v3
 
     iget-object v2, p0, Lcom/qiniu/android/http/ResponseInfo;->error:Ljava/lang/String;
 
-    const/16 v3, 0xd
+    const/16 v3, 0x8
 
     aput-object v2, v1, v3
 
-    const-string v2, "{ver:%s,ResponseInfo:%s,status:%d, reqId:%s, xlog:%s, xvia:%s, host:%s, path:%s, ip:%s, port:%d, duration:%d s, time:%d, sent:%d,error:%s}"
+    const-string v2, "{ver:%s,ResponseInfo:%s,status:%d, reqId:%s, xlog:%s, xvia:%s, host:%s, time:%d,error:%s}"
 
-    .line 239
+    .line 455
     invoke-static {v0, v2, v1}, Ljava/lang/String;->format(Ljava/util/Locale;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 
     move-result-object v0

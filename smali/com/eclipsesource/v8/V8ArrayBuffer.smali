@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/V8ArrayBuffer;
 .super Lcom/eclipsesource/v8/V8Value;
+.source "SourceFile"
 
 
 # instance fields
@@ -10,8 +11,10 @@
 .method public constructor <init>(Lcom/eclipsesource/v8/V8;I)V
     .locals 9
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8Value;-><init>(Lcom/eclipsesource/v8/V8;)V
 
+    .line 2
     invoke-virtual {p1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v0
@@ -22,11 +25,12 @@
 
     invoke-virtual {p0, v0, v1, v2}, Lcom/eclipsesource/v8/V8ArrayBuffer;->initialize(JLjava/lang/Object;)V
 
+    .line 3
     invoke-virtual {p1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v4
 
-    iget-wide v6, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->objectHandle:J
+    iget-wide v6, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
     move-object v3, p1
 
@@ -38,6 +42,7 @@
 
     iput-object p1, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
+    .line 4
     invoke-static {}, Ljava/nio/ByteOrder;->nativeOrder()Ljava/nio/ByteOrder;
 
     move-result-object p2
@@ -50,16 +55,19 @@
 .method public constructor <init>(Lcom/eclipsesource/v8/V8;Ljava/nio/ByteBuffer;)V
     .locals 2
 
+    .line 5
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/V8Value;-><init>(Lcom/eclipsesource/v8/V8;)V
 
     if-nez p2, :cond_0
 
     const/4 p2, 0x0
 
+    .line 7
     invoke-static {p2}, Ljava/nio/ByteBuffer;->allocateDirect(I)Ljava/nio/ByteBuffer;
 
     move-result-object p2
 
+    .line 9
     :cond_0
     invoke-virtual {p2}, Ljava/nio/ByteBuffer;->isDirect()Z
 
@@ -67,14 +75,17 @@
 
     if-eqz v0, :cond_1
 
+    .line 12
     invoke-virtual {p1}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v0
 
     invoke-virtual {p0, v0, v1, p2}, Lcom/eclipsesource/v8/V8ArrayBuffer;->initialize(JLjava/lang/Object;)V
 
+    .line 13
     iput-object p2, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
+    .line 14
     invoke-static {}, Ljava/nio/ByteOrder;->nativeOrder()Ljava/nio/ByteOrder;
 
     move-result-object p1
@@ -83,6 +94,7 @@
 
     return-void
 
+    .line 15
     :cond_1
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -98,12 +110,15 @@
 .method public final array()[B
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->array()[B
@@ -116,12 +131,15 @@
 .method public final arrayOffset()I
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->arrayOffset()I
@@ -134,15 +152,18 @@
 .method public final capacity()I
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
-    invoke-virtual {v0}, Ljava/nio/ByteBuffer;->capacity()I
+    invoke-virtual {v0}, Ljava/nio/Buffer;->capacity()I
 
     move-result v0
 
@@ -152,12 +173,15 @@
 .method public final clear()Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->clear()Ljava/nio/Buffer;
@@ -168,12 +192,15 @@
 .method public compact()Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->compact()Ljava/nio/ByteBuffer;
@@ -184,9 +211,10 @@
 .method protected createTwin()Lcom/eclipsesource/v8/V8Value;
     .locals 3
 
+    .line 1
     new-instance v0, Lcom/eclipsesource/v8/V8ArrayBuffer;
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    iget-object v1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     iget-object v2, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
@@ -198,19 +226,22 @@
 .method public doubleLimit()I
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->asDoubleBuffer()Ljava/nio/DoubleBuffer;
 
     move-result-object v0
 
-    invoke-virtual {v0}, Ljava/nio/DoubleBuffer;->limit()I
+    invoke-virtual {v0}, Ljava/nio/Buffer;->limit()I
 
     move-result v0
 
@@ -220,12 +251,15 @@
 .method public final flip()Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->flip()Ljava/nio/Buffer;
@@ -236,19 +270,22 @@
 .method public floatLimit()I
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->asFloatBuffer()Ljava/nio/FloatBuffer;
 
     move-result-object v0
 
-    invoke-virtual {v0}, Ljava/nio/FloatBuffer;->limit()I
+    invoke-virtual {v0}, Ljava/nio/Buffer;->limit()I
 
     move-result v0
 
@@ -258,12 +295,15 @@
 .method public get()B
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->get()B
@@ -276,12 +316,15 @@
 .method public get(I)B
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->get(I)B
@@ -294,12 +337,15 @@
 .method public get([B)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 10
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 11
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 12
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->get([B)Ljava/nio/ByteBuffer;
@@ -310,12 +356,15 @@
 .method public get([BII)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 7
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 8
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 9
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1, p2, p3}, Ljava/nio/ByteBuffer;->get([BII)Ljava/nio/ByteBuffer;
@@ -326,12 +375,15 @@
 .method public getChar()C
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->getChar()C
@@ -344,12 +396,15 @@
 .method public getChar(I)C
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->getChar(I)C
@@ -362,12 +417,15 @@
 .method public getDouble()D
     .locals 2
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->getDouble()D
@@ -380,12 +438,15 @@
 .method public getDouble(I)D
     .locals 2
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->getDouble(I)D
@@ -398,12 +459,15 @@
 .method public getFloat()F
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->getFloat()F
@@ -416,12 +480,15 @@
 .method public getFloat(I)F
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->getFloat(I)F
@@ -434,12 +501,15 @@
 .method public getInt()I
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->getInt()I
@@ -452,12 +522,15 @@
 .method public getInt(I)I
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->getInt(I)I
@@ -470,12 +543,15 @@
 .method public getLong()J
     .locals 2
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->getLong()J
@@ -488,12 +564,15 @@
 .method public getLong(I)J
     .locals 2
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->getLong(I)J
@@ -506,12 +585,15 @@
 .method public getShort()S
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->getShort()S
@@ -524,12 +606,15 @@
 .method public getShort(I)S
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->getShort(I)S
@@ -542,12 +627,15 @@
 .method public final hasArray()Z
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->hasArray()Z
@@ -560,15 +648,18 @@
 .method public final hasRemaining()Z
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
-    invoke-virtual {v0}, Ljava/nio/ByteBuffer;->hasRemaining()Z
+    invoke-virtual {v0}, Ljava/nio/Buffer;->hasRemaining()Z
 
     move-result v0
 
@@ -578,25 +669,28 @@
 .method protected initialize(JLjava/lang/Object;)V
     .locals 2
 
-    iget-object p1, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object p1, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {p1}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
+    .line 2
     instance-of p1, p3, Ljava/nio/ByteBuffer;
 
     if-eqz p1, :cond_0
 
+    .line 3
     check-cast p3, Ljava/nio/ByteBuffer;
 
-    invoke-virtual {p3}, Ljava/nio/ByteBuffer;->limit()I
+    .line 4
+    invoke-virtual {p3}, Ljava/nio/Buffer;->limit()I
 
     move-result p1
 
-    iget-object p2, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 5
+    iget-object p2, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v0
 
@@ -604,8 +698,11 @@
 
     move-result-wide p1
 
+    iput-wide p1, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
+
     goto :goto_0
 
+    .line 7
     :cond_0
     check-cast p3, Ljava/lang/Integer;
 
@@ -613,11 +710,10 @@
 
     move-result p1
 
-    iget-object p2, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 8
+    iget-object p2, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
-    iget-object p3, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
-
-    invoke-virtual {p3}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
+    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8;->getV8RuntimePtr()J
 
     move-result-wide v0
 
@@ -625,16 +721,18 @@
 
     move-result-wide p1
 
-    :goto_0
-    iput-wide p1, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->objectHandle:J
+    iput-wide p1, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
+    :goto_0
     const/4 p1, 0x0
 
-    iput-boolean p1, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->released:Z
+    .line 10
+    iput-boolean p1, p0, Lcom/eclipsesource/v8/V8Value;->released:Z
 
-    iget-wide p1, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->objectHandle:J
+    .line 11
+    iget-wide p1, p0, Lcom/eclipsesource/v8/V8Value;->objectHandle:J
 
-    invoke-virtual {p0, p1, p2}, Lcom/eclipsesource/v8/V8ArrayBuffer;->addObjectReference(J)V
+    invoke-virtual {p0, p1, p2}, Lcom/eclipsesource/v8/V8Value;->addObjectReference(J)V
 
     return-void
 .end method
@@ -642,19 +740,22 @@
 .method public intLimit()I
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->asIntBuffer()Ljava/nio/IntBuffer;
 
     move-result-object v0
 
-    invoke-virtual {v0}, Ljava/nio/IntBuffer;->limit()I
+    invoke-virtual {v0}, Ljava/nio/Buffer;->limit()I
 
     move-result v0
 
@@ -664,12 +765,15 @@
 .method public isDirect()Z
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->isDirect()Z
@@ -682,15 +786,18 @@
 .method public isReadOnly()Z
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
-    invoke-virtual {v0}, Ljava/nio/ByteBuffer;->isReadOnly()Z
+    invoke-virtual {v0}, Ljava/nio/Buffer;->isReadOnly()Z
 
     move-result v0
 
@@ -700,15 +807,18 @@
 .method public limit()I
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
-    invoke-virtual {v0}, Ljava/nio/ByteBuffer;->limit()I
+    invoke-virtual {v0}, Ljava/nio/Buffer;->limit()I
 
     move-result v0
 
@@ -718,12 +828,15 @@
 .method public final limit(I)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->limit(I)Ljava/nio/Buffer;
@@ -734,12 +847,15 @@
 .method public final mark()Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->mark()Ljava/nio/Buffer;
@@ -750,12 +866,15 @@
 .method public final order(Ljava/nio/ByteOrder;)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;
@@ -766,12 +885,15 @@
 .method public final order()Ljava/nio/ByteOrder;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->order()Ljava/nio/ByteOrder;
@@ -784,15 +906,18 @@
 .method public final position()I
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
-    invoke-virtual {v0}, Ljava/nio/ByteBuffer;->position()I
+    invoke-virtual {v0}, Ljava/nio/Buffer;->position()I
 
     move-result v0
 
@@ -802,12 +927,15 @@
 .method public final position(I)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->position(I)Ljava/nio/Buffer;
@@ -818,12 +946,15 @@
 .method public put(B)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->put(B)Ljava/nio/ByteBuffer;
@@ -834,12 +965,15 @@
 .method public put(IB)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1, p2}, Ljava/nio/ByteBuffer;->put(IB)Ljava/nio/ByteBuffer;
@@ -850,12 +984,15 @@
 .method public put(Ljava/nio/ByteBuffer;)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 7
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 8
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 9
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->put(Ljava/nio/ByteBuffer;)Ljava/nio/ByteBuffer;
@@ -866,12 +1003,15 @@
 .method public final put([B)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 13
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 14
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 15
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->put([B)Ljava/nio/ByteBuffer;
@@ -882,12 +1022,15 @@
 .method public put([BII)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 10
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 11
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 12
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1, p2, p3}, Ljava/nio/ByteBuffer;->put([BII)Ljava/nio/ByteBuffer;
@@ -898,12 +1041,15 @@
 .method public putChar(C)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->putChar(C)Ljava/nio/ByteBuffer;
@@ -914,12 +1060,15 @@
 .method public putChar(IC)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1, p2}, Ljava/nio/ByteBuffer;->putChar(IC)Ljava/nio/ByteBuffer;
@@ -930,12 +1079,15 @@
 .method public putDouble(D)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1, p2}, Ljava/nio/ByteBuffer;->putDouble(D)Ljava/nio/ByteBuffer;
@@ -946,12 +1098,15 @@
 .method public putDouble(ID)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1, p2, p3}, Ljava/nio/ByteBuffer;->putDouble(ID)Ljava/nio/ByteBuffer;
@@ -962,12 +1117,15 @@
 .method public putFloat(F)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->putFloat(F)Ljava/nio/ByteBuffer;
@@ -978,12 +1136,15 @@
 .method public putFloat(IF)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1, p2}, Ljava/nio/ByteBuffer;->putFloat(IF)Ljava/nio/ByteBuffer;
@@ -994,12 +1155,15 @@
 .method public putInt(I)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->putInt(I)Ljava/nio/ByteBuffer;
@@ -1010,12 +1174,15 @@
 .method public putInt(II)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->asIntBuffer()Ljava/nio/IntBuffer;
@@ -1030,12 +1197,15 @@
 .method public putLong(IJ)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1, p2, p3}, Ljava/nio/ByteBuffer;->putLong(IJ)Ljava/nio/ByteBuffer;
@@ -1046,12 +1216,15 @@
 .method public putLong(J)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1, p2}, Ljava/nio/ByteBuffer;->putLong(J)Ljava/nio/ByteBuffer;
@@ -1062,12 +1235,15 @@
 .method public putShort(IS)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 4
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 5
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1, p2}, Ljava/nio/ByteBuffer;->putShort(IS)Ljava/nio/ByteBuffer;
@@ -1078,12 +1254,15 @@
 .method public putShort(S)Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0, p1}, Ljava/nio/ByteBuffer;->putShort(S)Ljava/nio/ByteBuffer;
@@ -1094,15 +1273,18 @@
 .method public final remaining()I
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
-    invoke-virtual {v0}, Ljava/nio/ByteBuffer;->remaining()I
+    invoke-virtual {v0}, Ljava/nio/Buffer;->remaining()I
 
     move-result v0
 
@@ -1112,12 +1294,15 @@
 .method public final reset()Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->reset()Ljava/nio/Buffer;
@@ -1128,12 +1313,15 @@
 .method public final rewind()Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->rewind()Ljava/nio/Buffer;
@@ -1144,19 +1332,22 @@
 .method public shortLimit()I
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 2
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->byteBuffer:Ljava/nio/ByteBuffer;
 
     invoke-virtual {v0}, Ljava/nio/ByteBuffer;->asShortBuffer()Ljava/nio/ShortBuffer;
 
     move-result-object v0
 
-    invoke-virtual {v0}, Ljava/nio/ShortBuffer;->limit()I
+    invoke-virtual {v0}, Ljava/nio/Buffer;->limit()I
 
     move-result v0
 
@@ -1166,12 +1357,15 @@
 .method public twin()Lcom/eclipsesource/v8/V8ArrayBuffer;
     .locals 1
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/V8ArrayBuffer;->v8:Lcom/eclipsesource/v8/V8;
+    .line 2
+    iget-object v0, p0, Lcom/eclipsesource/v8/V8Value;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->checkThread()V
 
-    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->checkReleased()V
+    .line 3
+    invoke-virtual {p0}, Lcom/eclipsesource/v8/V8Value;->checkReleased()V
 
+    .line 4
     invoke-super {p0}, Lcom/eclipsesource/v8/V8Value;->twin()Lcom/eclipsesource/v8/V8Value;
 
     move-result-object v0
@@ -1184,6 +1378,7 @@
 .method public bridge synthetic twin()Lcom/eclipsesource/v8/V8Value;
     .locals 1
 
+    .line 1
     invoke-virtual {p0}, Lcom/eclipsesource/v8/V8ArrayBuffer;->twin()Lcom/eclipsesource/v8/V8ArrayBuffer;
 
     move-result-object v0

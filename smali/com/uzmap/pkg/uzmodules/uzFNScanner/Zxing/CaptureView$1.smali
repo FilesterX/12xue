@@ -1,11 +1,14 @@
 .class Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView$1;
-.super Landroid/os/Handler;
+.super Ljava/lang/Object;
 .source "CaptureView.java"
+
+# interfaces
+.implements Landroid/view/View$OnTouchListener;
 
 
 # annotations
-.annotation system Ldalvik/annotation/EnclosingClass;
-    value = Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->init()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -22,45 +25,20 @@
 .method constructor <init>(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;)V
     .locals 0
 
-    .line 1
+    .line 86
     iput-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView$1;->this$0:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;
 
-    .line 238
-    invoke-direct {p0}, Landroid/os/Handler;-><init>()V
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
 .end method
 
 
 # virtual methods
-.method public handleMessage(Landroid/os/Message;)V
-    .locals 1
+.method public onTouch(Landroid/view/View;Landroid/view/MotionEvent;)Z
+    .locals 0
 
-    .line 240
-    iget p1, p1, Landroid/os/Message;->what:I
+    const/4 p1, 0x1
 
-    const/16 v0, 0x3e8
-
-    if-ne p1, v0, :cond_0
-
-    .line 241
-    iget-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView$1;->this$0:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;
-
-    invoke-static {p1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->access$0(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;)Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandlerView;
-
-    move-result-object p1
-
-    if-eqz p1, :cond_0
-
-    .line 242
-    iget-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView$1;->this$0:Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;
-
-    invoke-static {p1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;->access$0(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/CaptureView;)Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandlerView;
-
-    move-result-object p1
-
-    invoke-virtual {p1}, Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/CaptureActivityHandlerView;->restartPreviewAndDecode()V
-
-    :cond_0
-    return-void
+    return p1
 .end method

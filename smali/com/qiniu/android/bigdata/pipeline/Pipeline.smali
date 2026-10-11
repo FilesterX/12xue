@@ -18,7 +18,7 @@
 
 
 # instance fields
-.field private final client:Lcom/qiniu/android/http/Client;
+.field private final client:Lcom/qiniu/android/bigdata/client/Client;
 
 .field private final config:Lcom/qiniu/android/bigdata/Configuration;
 
@@ -38,7 +38,7 @@
     iput-object p1, p0, Lcom/qiniu/android/bigdata/pipeline/Pipeline;->config:Lcom/qiniu/android/bigdata/Configuration;
 
     .line 27
-    new-instance p1, Lcom/qiniu/android/http/Client;
+    new-instance p1, Lcom/qiniu/android/bigdata/client/Client;
 
     iget-object v0, p0, Lcom/qiniu/android/bigdata/pipeline/Pipeline;->config:Lcom/qiniu/android/bigdata/Configuration;
 
@@ -58,9 +58,9 @@
 
     move-object v0, p1
 
-    invoke-direct/range {v0 .. v5}, Lcom/qiniu/android/http/Client;-><init>(Lcom/qiniu/android/http/ProxyConfiguration;IILcom/qiniu/android/http/UrlConverter;Lcom/qiniu/android/dns/DnsManager;)V
+    invoke-direct/range {v0 .. v5}, Lcom/qiniu/android/bigdata/client/Client;-><init>(Lcom/qiniu/android/http/ProxyConfiguration;IILcom/qiniu/android/http/UrlConverter;Lcom/qiniu/android/http/dns/Dns;)V
 
-    iput-object p1, p0, Lcom/qiniu/android/bigdata/pipeline/Pipeline;->client:Lcom/qiniu/android/http/Client;
+    iput-object p1, p0, Lcom/qiniu/android/bigdata/pipeline/Pipeline;->client:Lcom/qiniu/android/bigdata/client/Client;
 
     return-void
 .end method
@@ -110,8 +110,8 @@
     .line 75
     invoke-virtual {v3, p2, p3}, Lcom/qiniu/android/utils/StringMap;->put(Ljava/lang/String;Ljava/lang/Object;)Lcom/qiniu/android/utils/StringMap;
 
-    .line 76
-    iget-object v0, p0, Lcom/qiniu/android/bigdata/pipeline/Pipeline;->client:Lcom/qiniu/android/http/Client;
+    .line 77
+    iget-object v0, p0, Lcom/qiniu/android/bigdata/pipeline/Pipeline;->client:Lcom/qiniu/android/bigdata/client/Client;
 
     invoke-direct {p0, p1}, Lcom/qiniu/android/bigdata/pipeline/Pipeline;->url(Ljava/lang/String;)Ljava/lang/String;
 
@@ -131,7 +131,7 @@
 
     const/4 v9, 0x0
 
-    invoke-virtual/range {v0 .. v9}, Lcom/qiniu/android/http/Client;->asyncPost(Ljava/lang/String;[BLcom/qiniu/android/utils/StringMap;Lcom/qiniu/android/storage/UpToken;JLcom/qiniu/android/http/ProgressHandler;Lcom/qiniu/android/http/CompletionHandler;Lcom/qiniu/android/storage/UpCancellationSignal;)V
+    invoke-virtual/range {v0 .. v9}, Lcom/qiniu/android/bigdata/client/Client;->asyncPost(Ljava/lang/String;[BLcom/qiniu/android/utils/StringMap;Lcom/qiniu/android/storage/UpToken;JLcom/qiniu/android/http/ProgressHandler;Lcom/qiniu/android/bigdata/client/CompletionHandler;Lcom/qiniu/android/storage/UpCancellationSignal;)V
 
     return-void
 
@@ -169,7 +169,7 @@
 .method private url(Ljava/lang/String;)Ljava/lang/String;
     .locals 2
 
-    .line 85
+    .line 86
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V

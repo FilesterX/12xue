@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/debug/mirror/ArrayMirror;
 .super Lcom/eclipsesource/v8/debug/mirror/ObjectMirror;
+.source "SourceFile"
 
 
 # static fields
@@ -10,6 +11,7 @@
 .method constructor <init>(Lcom/eclipsesource/v8/V8Object;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/debug/mirror/ObjectMirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
 
     return-void
@@ -28,7 +30,8 @@
 .method public length()I
     .locals 3
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/ArrayMirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v1, "length"
 

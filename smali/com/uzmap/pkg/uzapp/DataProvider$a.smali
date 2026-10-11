@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/uzmap/pkg/uzapp/DataProvider$a;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations

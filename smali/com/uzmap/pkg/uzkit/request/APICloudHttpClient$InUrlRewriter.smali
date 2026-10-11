@@ -1,8 +1,9 @@
 .class Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$InUrlRewriter;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
-.implements Lcom/deepe/c/j/d/g$a;
+.implements Lcom/deepe/stable/w3/g$a;
 
 
 # annotations
@@ -24,6 +25,7 @@
 .method private constructor <init>(Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;)V
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$InUrlRewriter;->a:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -31,9 +33,10 @@
     return-void
 .end method
 
-.method synthetic constructor <init>(Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$InUrlRewriter;)V
+.method synthetic constructor <init>(Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$1;)V
     .locals 0
 
+    .line 2
     invoke-direct {p0, p1}, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$InUrlRewriter;-><init>(Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;)V
 
     return-void
@@ -44,7 +47,8 @@
 .method public rewriteUrl(Ljava/lang/String;)Ljava/lang/String;
     .locals 0
 
-    invoke-static {p1}, Lcom/deepe/c/j/g;->h(Ljava/lang/String;)Ljava/lang/String;
+    .line 1
+    invoke-static {p1}, Lcom/deepe/stable/s3/g;->b(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 

@@ -180,47 +180,47 @@
 
 .field public static final abc_vector_test:I = 0x7f060052
 
-.field public static final mo_cameramodule_enhance_black_24dp:I = 0x7f0600b2
+.field public static final mo_cameramodule_enhance_black_24dp:I = 0x7f0600b1
 
-.field public static final mo_cameramodule_flash_auto:I = 0x7f0600b3
+.field public static final mo_cameramodule_flash_auto:I = 0x7f0600b2
 
-.field public static final mo_cameramodule_flash_off:I = 0x7f0600b4
+.field public static final mo_cameramodule_flash_off:I = 0x7f0600b3
 
-.field public static final mo_cameramodule_flash_on:I = 0x7f0600b5
+.field public static final mo_cameramodule_flash_on:I = 0x7f0600b4
 
-.field public static final mo_cameramodule_ic_camera:I = 0x7f0600b6
+.field public static final mo_cameramodule_ic_camera:I = 0x7f0600b5
 
-.field public static final mo_cameramodule_photo:I = 0x7f0600b7
+.field public static final mo_cameramodule_photo:I = 0x7f0600b6
 
-.field public static final mo_cameramodule_repeat_black_24dp:I = 0x7f0600b8
+.field public static final mo_cameramodule_repeat_black_24dp:I = 0x7f0600b7
 
-.field public static final notification_action_background:I = 0x7f0600de
+.field public static final notification_action_background:I = 0x7f0600d1
 
-.field public static final notification_bg:I = 0x7f0600df
+.field public static final notification_bg:I = 0x7f0600d2
 
-.field public static final notification_bg_low:I = 0x7f0600e0
+.field public static final notification_bg_low:I = 0x7f0600d3
 
-.field public static final notification_bg_low_normal:I = 0x7f0600e1
+.field public static final notification_bg_low_normal:I = 0x7f0600d4
 
-.field public static final notification_bg_low_pressed:I = 0x7f0600e2
+.field public static final notification_bg_low_pressed:I = 0x7f0600d5
 
-.field public static final notification_bg_normal:I = 0x7f0600e3
+.field public static final notification_bg_normal:I = 0x7f0600d6
 
-.field public static final notification_bg_normal_pressed:I = 0x7f0600e4
+.field public static final notification_bg_normal_pressed:I = 0x7f0600d7
 
-.field public static final notification_icon_background:I = 0x7f0600e5
+.field public static final notification_icon_background:I = 0x7f0600d8
 
-.field public static final notification_template_icon_bg:I = 0x7f0600e6
+.field public static final notification_template_icon_bg:I = 0x7f0600d9
 
-.field public static final notification_template_icon_low_bg:I = 0x7f0600e7
+.field public static final notification_template_icon_low_bg:I = 0x7f0600da
 
-.field public static final notification_tile_bg:I = 0x7f0600e8
+.field public static final notification_tile_bg:I = 0x7f0600db
 
-.field public static final notify_panel_notification_icon_bg:I = 0x7f0600e9
+.field public static final notify_panel_notification_icon_bg:I = 0x7f0600dc
 
-.field public static final tooltip_frame_dark:I = 0x7f0600f7
+.field public static final tooltip_frame_dark:I = 0x7f0600e8
 
-.field public static final tooltip_frame_light:I = 0x7f0600f8
+.field public static final tooltip_frame_light:I = 0x7f0600e9
 
 
 # direct methods

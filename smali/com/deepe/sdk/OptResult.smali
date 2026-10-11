@@ -1,5 +1,6 @@
 .class public Lcom/deepe/sdk/OptResult;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations
@@ -20,8 +21,10 @@
 .method public constructor <init>(Lcom/deepe/sdk/OptResult$ResultReceiver;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 2
     iput-object p1, p0, Lcom/deepe/sdk/OptResult;->mReceiver:Lcom/deepe/sdk/OptResult$ResultReceiver;
 
     return-void
@@ -30,6 +33,7 @@
 .method private final wakeUp()V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/deepe/sdk/OptResult;->mReceiver:Lcom/deepe/sdk/OptResult$ResultReceiver;
 
     invoke-interface {v0, p0}, Lcom/deepe/sdk/OptResult$ResultReceiver;->onComplete(Lcom/deepe/sdk/OptResult;)V
@@ -44,8 +48,10 @@
 
     const/4 v0, 0x1
 
+    .line 1
     iput-boolean v0, p0, Lcom/deepe/sdk/OptResult;->mResult:Z
 
+    .line 2
     invoke-direct {p0}, Lcom/deepe/sdk/OptResult;->wakeUp()V
 
     return-void
@@ -54,6 +60,7 @@
 .method public final getResult()Z
     .locals 1
 
+    .line 1
     iget-boolean v0, p0, Lcom/deepe/sdk/OptResult;->mResult:Z
 
     return v0

@@ -1,5 +1,6 @@
 .class public abstract Lcom/uzmap/pkg/openapi/ChromeListener;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Lcom/deepe/sdk/WebShare$PathHandler;
@@ -9,6 +10,7 @@
 .method public constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -22,6 +24,7 @@
 .method public handle(Lcom/deepe/sdk/RESRequest;)Lcom/deepe/sdk/RESResponse;
     .locals 1
 
+    .line 1
     invoke-virtual {p1}, Lcom/deepe/sdk/RESRequest;->getUrl()Ljava/lang/String;
 
     move-result-object p1
@@ -49,7 +52,23 @@
     return p1
 .end method
 
+.method public onCloseWindow(Landroid/webkit/WebView;)Z
+    .locals 0
+
+    const/4 p1, 0x0
+
+    return p1
+.end method
+
 .method public onCloseWindow(Lcom/deepe/sdk/ViewEntity;)Z
+    .locals 0
+
+    const/4 p1, 0x0
+
+    return p1
+.end method
+
+.method public onCreateWindow(Landroid/webkit/WebView;ZZLandroid/os/Message;)Z
     .locals 0
 
     const/4 p1, 0x0
@@ -66,6 +85,7 @@
 .method public final onEngineLog(ILjava/lang/String;)V
     .locals 0
 
+    .line 1
     invoke-virtual {p0, p1, p2}, Lcom/uzmap/pkg/openapi/ChromeListener;->onAcwLog(ILjava/lang/String;)V
 
     return-void
@@ -78,6 +98,14 @@
 .end method
 
 .method public abstract onJsAlert(Ljava/lang/String;Ljava/lang/String;Landroid/webkit/JsResult;)Z
+.end method
+
+.method public onJsBeforeUnload(Lcom/deepe/sdk/JsDetail;)Z
+    .locals 0
+
+    const/4 p1, 0x0
+
+    return p1
 .end method
 
 .method public abstract onLoadResource(Ljava/lang/String;)V
@@ -95,18 +123,38 @@
 .method public abstract onReceivedError(ILjava/lang/String;Ljava/lang/String;)Z
 .end method
 
+.method public onReceivedHttpError(Landroid/webkit/WebView;Lcom/deepe/sdk/HttpErrorDetail;)Z
+    .locals 0
+
+    const/4 p1, 0x0
+
+    return p1
+.end method
+
 .method public abstract onReceivedSslError(Landroid/webkit/SslErrorHandler;Landroid/net/http/SslError;)Z
 .end method
 
 .method public abstract onReceivedTitle(Ljava/lang/String;)V
 .end method
 
-.method public onRenderProcessGone(Lcom/uzmap/pkg/uzcore/a;Lcom/deepe/sdk/ProcessGoneDetail;)Z
+.method public onRenderProcessGone(Landroid/webkit/WebView;Lcom/deepe/sdk/ProcessGoneDetail;)Z
     .locals 0
 
     const/4 p1, 0x0
 
     return p1
+.end method
+
+.method public onRenderProcessResponsive(Landroid/webkit/WebView;Lcom/deepe/sdk/ProcessRenderDetail;)V
+    .locals 0
+
+    return-void
+.end method
+
+.method public onRenderProcessUnresponsive(Landroid/webkit/WebView;Lcom/deepe/sdk/ProcessRenderDetail;)V
+    .locals 0
+
+    return-void
 .end method
 
 .method public abstract onRequestFocus(Landroid/view/View;)V
@@ -141,6 +189,14 @@
 .end method
 
 .method public abstract shouldInterceptRequest(Ljava/lang/String;Ljava/lang/String;)Lcom/deepe/sdk/RESResponse;
+.end method
+
+.method public shouldOverrideUrlLoading(Lcom/deepe/sdk/OverrideDetail;)Z
+    .locals 0
+
+    const/4 p1, 0x0
+
+    return p1
 .end method
 
 .method public abstract shouldOverrideUrlLoading(Ljava/lang/String;Ljava/lang/String;)Z

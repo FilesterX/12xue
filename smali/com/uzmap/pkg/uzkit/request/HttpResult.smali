@@ -1,5 +1,6 @@
 .class public Lcom/uzmap/pkg/uzkit/request/HttpResult;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # static fields
@@ -61,6 +62,7 @@
 .method static constructor <clinit>()V
     .locals 10
 
+    .line 1
     new-instance v0, Lcom/uzmap/pkg/uzkit/request/HttpResult;
 
     const/4 v1, 0x1
@@ -91,6 +93,7 @@
 
     const-string v9, "\u4e0d\u5b89\u5168\u7684\u6570\u636e"
 
+    .line 40
     filled-new-array/range {v1 .. v9}, [Ljava/lang/String;
 
     move-result-object v0
@@ -115,6 +118,7 @@
 
     const-string v9, "data unsafe"
 
+    .line 42
     filled-new-array/range {v1 .. v9}, [Ljava/lang/String;
 
     move-result-object v0
@@ -127,12 +131,15 @@
 .method public constructor <init>(I)V
     .locals 1
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const/4 v0, -0x1
 
+    .line 2
     iput v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->a:I
 
+    .line 24
     iput p1, p0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->statusCode:I
 
     return-void
@@ -141,25 +148,30 @@
 .method private final errorDes()Ljava/lang/String;
     .locals 3
 
-    invoke-static {}, Lcom/deepe/b;->c()Ljava/lang/String;
+    .line 1
+    invoke-static {}, Lcom/deepe/stable/k2/b;->b()Ljava/lang/String;
 
     move-result-object v0
 
     const-string v1, "zh"
 
+    .line 3
     invoke-virtual {v0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
+    .line 4
     sget-object v0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->ERROR_DES:[Ljava/lang/String;
 
     goto :goto_0
 
+    .line 6
     :cond_0
     sget-object v0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->ERROR_DES_EN:[Ljava/lang/String;
 
+    .line 8
     :goto_0
     iget v1, p0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->a:I
 
@@ -169,6 +181,7 @@
 
     if-gt v1, v2, :cond_1
 
+    .line 9
     aget-object v0, v0, v1
 
     return-object v0
@@ -176,47 +189,56 @@
     :cond_1
     const/4 v1, 0x0
 
+    .line 11
     aget-object v0, v0, v1
 
     return-object v0
 .end method
 
-.method public static obtain(Lcom/deepe/c/j/e/k;)Lcom/uzmap/pkg/uzkit/request/HttpResult;
+.method public static obtain(Lcom/deepe/stable/x3/k;)Lcom/uzmap/pkg/uzkit/request/HttpResult;
     .locals 3
 
+    .line 1
     new-instance v0, Lcom/uzmap/pkg/uzkit/request/HttpResult;
 
-    iget v1, p0, Lcom/deepe/c/j/e/k;->a:I
+    iget v1, p0, Lcom/deepe/stable/x3/k;->a:I
 
     invoke-direct {v0, v1}, Lcom/uzmap/pkg/uzkit/request/HttpResult;-><init>(I)V
 
-    iget-object v1, p0, Lcom/deepe/c/j/e/k;->b:Ljava/lang/String;
+    .line 2
+    iget-object v1, p0, Lcom/deepe/stable/x3/k;->d:Ljava/lang/String;
 
     iput-object v1, v0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->data:Ljava/lang/String;
 
-    iget-object v1, p0, Lcom/deepe/c/j/e/k;->c:Ljava/util/Map;
+    .line 3
+    iget-object v1, p0, Lcom/deepe/stable/x3/k;->e:Ljava/util/Map;
 
     iput-object v1, v0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->headers:Ljava/util/Map;
 
-    iget-object v1, p0, Lcom/deepe/c/j/e/k;->f:Ljava/lang/String;
+    .line 4
+    iget-object v1, p0, Lcom/deepe/stable/x3/k;->h:Ljava/lang/String;
 
     iput-object v1, v0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->contentType:Ljava/lang/String;
 
-    iget-object v1, p0, Lcom/deepe/c/j/e/k;->e:Ljava/lang/String;
+    .line 5
+    iget-object v1, p0, Lcom/deepe/stable/x3/k;->g:Ljava/lang/String;
 
     iput-object v1, v0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->savePath:Ljava/lang/String;
 
-    iget-wide v1, p0, Lcom/deepe/c/j/e/k;->d:J
+    .line 6
+    iget-wide v1, p0, Lcom/deepe/stable/x3/k;->f:J
 
     iput-wide v1, v0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->fileSize:J
 
-    invoke-virtual {p0}, Lcom/deepe/c/j/e/k;->a()I
+    .line 7
+    invoke-virtual {p0}, Lcom/deepe/stable/x3/k;->d()I
 
     move-result v1
 
     invoke-virtual {v0, v1}, Lcom/uzmap/pkg/uzkit/request/HttpResult;->setErrorType(I)Lcom/uzmap/pkg/uzkit/request/HttpResult;
 
-    invoke-virtual {p0}, Lcom/deepe/c/j/e/k;->b()Ljava/lang/String;
+    .line 8
+    invoke-virtual {p0}, Lcom/deepe/stable/x3/k;->c()Ljava/lang/String;
 
     move-result-object p0
 
@@ -230,6 +252,7 @@
 .method public getDes()Ljava/lang/String;
     .locals 1
 
+    .line 1
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/HttpResult;->success()Z
 
     move-result v0
@@ -240,6 +263,7 @@
 
     return-object v0
 
+    .line 4
     :cond_0
     invoke-direct {p0}, Lcom/uzmap/pkg/uzkit/request/HttpResult;->errorDes()Ljava/lang/String;
 
@@ -251,6 +275,7 @@
 .method public getErrorDes()Ljava/lang/String;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->b:Ljava/lang/String;
 
     return-object v0
@@ -259,6 +284,7 @@
 .method public getErrorType()I
     .locals 1
 
+    .line 1
     iget v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->a:I
 
     return v0
@@ -267,6 +293,7 @@
 .method public setErrorDes(Ljava/lang/String;)Lcom/uzmap/pkg/uzkit/request/HttpResult;
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->b:Ljava/lang/String;
 
     return-object p0
@@ -275,6 +302,7 @@
 .method public setErrorType(I)Lcom/uzmap/pkg/uzkit/request/HttpResult;
     .locals 0
 
+    .line 1
     iput p1, p0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->a:I
 
     return-object p0
@@ -283,6 +311,7 @@
 .method public success()Z
     .locals 2
 
+    .line 1
     iget v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->a:I
 
     const/4 v1, -0x1
@@ -302,6 +331,7 @@
 .method public toString()Ljava/lang/String;
     .locals 2
 
+    .line 1
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/HttpResult;->success()Z
 
     move-result v0
@@ -310,14 +340,16 @@
 
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->data:Ljava/lang/String;
 
-    goto :goto_0
+    return-object v0
 
     :cond_0
     new-instance v0, Ljava/lang/StringBuilder;
 
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v1, "data: "
 
-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     iget-object v1, p0, Lcom/uzmap/pkg/uzkit/request/HttpResult;->data:Ljava/lang/String;
 
@@ -337,6 +369,5 @@
 
     move-result-object v0
 
-    :goto_0
     return-object v0
 .end method

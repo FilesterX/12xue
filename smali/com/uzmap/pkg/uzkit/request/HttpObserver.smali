@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/uzmap/pkg/uzkit/request/HttpObserver;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Lcom/uzmap/pkg/uzkit/fineHttp/ProgressListener;

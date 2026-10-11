@@ -1,5 +1,6 @@
 .class public Lcom/apicloud/third/yoga/YogaNative;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # direct methods
@@ -8,6 +9,7 @@
 
     const-string v0, "avmJni"
 
+    .line 1
     invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
 
     return-void
@@ -16,6 +18,7 @@
 .method public constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -24,7 +27,13 @@
 .method static native jni_YGConfigFreeJNI(J)V
 .end method
 
+.method static native jni_YGConfigGetErrataJNI(J)I
+.end method
+
 .method static native jni_YGConfigNewJNI()J
+.end method
+
+.method static native jni_YGConfigSetErrataJNI(JI)V
 .end method
 
 .method static native jni_YGConfigSetExperimentalFeatureEnabledJNI(JIZ)V
@@ -36,22 +45,10 @@
 .method static native jni_YGConfigSetPointScaleFactorJNI(JF)V
 .end method
 
-.method static native jni_YGConfigSetPrintTreeFlagJNI(JZ)V
-.end method
-
-.method static native jni_YGConfigSetShouldDiffLayoutWithoutLegacyStretchBehaviourJNI(JZ)V
-.end method
-
-.method static native jni_YGConfigSetUseLegacyStretchBehaviourJNI(JZ)V
-.end method
-
 .method static native jni_YGConfigSetUseWebDefaultsJNI(JZ)V
 .end method
 
 .method static native jni_YGNodeCalculateLayoutJNI(JFF[J[Lcom/apicloud/third/yoga/YogaNodeJNIBase;)V
-.end method
-
-.method static native jni_YGNodeClearChildrenJNI(J)V
 .end method
 
 .method static native jni_YGNodeCloneJNI(J)J
@@ -60,7 +57,7 @@
 .method static native jni_YGNodeCopyStyleJNI(JJ)V
 .end method
 
-.method static native jni_YGNodeFreeJNI(J)V
+.method static native jni_YGNodeFinalizeJNI(J)V
 .end method
 
 .method static native jni_YGNodeInsertChildJNI(JJI)V
@@ -72,9 +69,6 @@
 .method static native jni_YGNodeIsReferenceBaselineJNI(J)Z
 .end method
 
-.method static native jni_YGNodeMarkDirtyAndPropogateToDescendantsJNI(J)V
-.end method
-
 .method static native jni_YGNodeMarkDirtyJNI(J)V
 .end method
 
@@ -84,13 +78,16 @@
 .method static native jni_YGNodeNewWithConfigJNI(J)J
 .end method
 
-.method static native jni_YGNodePrintJNI(J)V
+.method static native jni_YGNodeRemoveAllChildrenJNI(J)V
 .end method
 
 .method static native jni_YGNodeRemoveChildJNI(JJ)V
 .end method
 
 .method static native jni_YGNodeResetJNI(J)V
+.end method
+
+.method static native jni_YGNodeSetAlwaysFormsContainingBlockJNI(JZ)V
 .end method
 
 .method static native jni_YGNodeSetHasBaselineFuncJNI(JZ)V
@@ -120,6 +117,9 @@
 .method static native jni_YGNodeStyleGetBorderJNI(JI)F
 .end method
 
+.method static native jni_YGNodeStyleGetBoxSizingJNI(J)I
+.end method
+
 .method static native jni_YGNodeStyleGetDirectionJNI(J)I
 .end method
 
@@ -142,6 +142,9 @@
 .end method
 
 .method static native jni_YGNodeStyleGetFlexWrapJNI(J)I
+.end method
+
+.method static native jni_YGNodeStyleGetGapJNI(JI)F
 .end method
 
 .method static native jni_YGNodeStyleGetHeightJNI(J)J
@@ -195,6 +198,9 @@
 .method static native jni_YGNodeStyleSetBorderJNI(JIF)V
 .end method
 
+.method static native jni_YGNodeStyleSetBoxSizingJNI(JI)V
+.end method
+
 .method static native jni_YGNodeStyleSetDirectionJNI(JI)V
 .end method
 
@@ -223,6 +229,12 @@
 .end method
 
 .method static native jni_YGNodeStyleSetFlexWrapJNI(JI)V
+.end method
+
+.method static native jni_YGNodeStyleSetGapJNI(JIF)V
+.end method
+
+.method static native jni_YGNodeStyleSetGapPercentJNI(JIF)V
 .end method
 
 .method static native jni_YGNodeStyleSetHeightAutoJNI(J)V
@@ -277,6 +289,9 @@
 .end method
 
 .method static native jni_YGNodeStyleSetPaddingPercentJNI(JIF)V
+.end method
+
+.method static native jni_YGNodeStyleSetPositionAutoJNI(JI)V
 .end method
 
 .method static native jni_YGNodeStyleSetPositionJNI(JIF)V

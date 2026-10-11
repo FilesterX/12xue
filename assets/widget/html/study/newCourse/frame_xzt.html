@@ -1,1 +1,1437 @@
-<!DOCTYPE html><html><head>    <meta charset="utf-8">    <meta name="format-detection" content="telephone=no"/>    <meta name="viewport"          content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"/>    <title>选择题</title>    <link rel="stylesheet" type="text/css" href="../../../css/publicCss.css"/>    <link rel="stylesheet" type="text/css" href="../../../css/frameDetail.css"/>    <style>        .xzt_content{ display: none}    </style></head><body><div class="kong_bg">    <div class="cxjz">        <div class="cxjztop clearfix">            <img src="../../../image/newhomework/cxjz.png">            <p>您的网络开小差了<br>请检查网络环境并点击重新加载吧～</p>        </div>        <div class="cxjz_button" onclick="cxjz()">重新加载</div>    </div></div><div class="xzt_content">    <div class="content">        <div class="stem">            <ul>                <li class="tixing clearfix">                    <div class="tihao" v-text="(index+1)+'.'"></div>                    <div class="tixingzi" v-text="material.zyqf != 1?'【'+material.txstr+'】':'【素材】'"></div>                </li>                <li v-if="material.zyqf == 2" class="zsd" @click="alertzsd(data.zsdmc)">                    <span>难易度：</span><img  class="noImgClick" :src="data.nyd==1?'../../../image/newhomework/1xing.png':data.nyd==2?'../../../image/newhomework/2xing.png':data.nyd==3?'../../../image/newhomework/3xing.png':''"><span> 知识点：</span>{{data.zsdmc}}                </li>            </ul>            <div class="tg_content font666" v-if="material.zyqf !=1" v-html="material.zyqf == 3 ?material.zymc:data.tg"></div>            <div class="tg_content font666" v-if="material.zyqf ==1" v-html="data.title"></div>            <div class="scyinpin clearfix" v-if="material.zyqf ==2 && material.tx=='tdjh'&& data.attachments">                <img  class="scyp1 noImgClick" src="../../../image/newhomework/yuyinimg.png">                <img class="scyp2 noImgClick" :playStatus='2' onclick="vm.studentRecord(this);"  src="../../../image/startPlay.png" alt="">                <div class="ypRange"><input oninput="vm.monitorRange(event)" class="myRange" type="range" min="0"  value="0"  :max='data.attachments[0].filetime' ></div>                <p class="ypTimeP"  v-text="getOutTime(data.attachments[0].filetime)"></p>                <audio v-if="fileType == '.mp3'" class="hideenAudio" :src='data.attachments[0].serverpath + data.attachments[0].savename'></audio>                <audio v-if="fileType != '.mp3'" class="hideenAudio" :src='data.attachments[0].serverpath + data.attachments[0].preview_link'></audio>            </div><!--            <div class="tdjhxx"  v-if="material.zyqf ==2 && material.tx=='tdjh'">--><!--                <p v-for="list in data.option" v-html="'<span>'+list.xx+'</span>'+'.'+list.description"></p>--><!--            </div>-->            <!--素材开始-->            <div class="sucai" v-if="material.zyqf ==1">                <div class="sctupian" v-if="getFileType(fileType) == 'img'">                    <img :src="url" alt="">                </div>                <div class="pdf" v-if="getFileType(fileType) == 'doc'">                    <img  class="noImgClick" v-if="convert_status == 0" src="../../../image/newhomework/zhuanma.gif">                    <img  class="noImgClick" v-if="convert_status == 2" src="../../../image/newhomework/shibai.png">                    <p v-if="convert_status == 0|| convert_status == 2" v-text="getconvert(convert_status)"></p>                    <span v-if="convert_status == 1  " tapmode @click="openPDF(url)">点击查看内容</span>                </div>                <div class="pdf" v-if="getFileType(fileType) == 'pdf'">                    <span tapmode @click="openPDF(url)">点击查看内容</span>                </div>                <div  class="pdf" v-if="getFileType(fileType) == 'video' && convert_status != 1" >                    <img  class="noImgClick" v-if="convert_status == 0" src="../../../image/newhomework/zhuanma.gif">                    <img  class="noImgClick" v-if="convert_status == 2" src="../../../image/newhomework/shibai.png">                    <p v-if="convert_status == 0|| convert_status == 2" v-text="getconvert(convert_status)"></p>                </div>                <div class="scshipin" v-if="getFileType(fileType) == 'video'&& convert_status == 1" :url="getVideo(url)" onclick="vm.videoZYPlay(this);">                    <img  class="noImgClick"  src="../../../image/bof_03.png">                </div>                <div class="pdf" v-if="getFileType(fileType) == 'swf'">                    <img class="noImgClick"  src="../../../image/newhomework/shibai.png">                    <p>swf资源暂不支持在移动端播放</p>                </div>            </div>            <!--素材结束-->        </div>        <!--答案部分开始-->        <dl v-if="material.zyqf == 2" class="wenda_answer bgFFF">            <dt class="defen" v-if="(data.sys_id!= undefined || data.sys_id)">                <img  class="noImgClick"  v-if="data.is_true!=0"                      :src="data.is_true==1?' ../../../image/newhomework/zhengque.png':data.is_true==2?'../../../image/newhomework/cuowu.png':data.is_true==3?'../../../image/newhomework/bandui.png':''">                <span :style="data.is_true==1?'color: #4bc7c7':data.is_true==2?'color: #df7605':data.is_true==3?'color: #ffcd06':''"                      v-text="data.is_true==1?'正确':data.is_true==2?'错误':data.is_true==3?'正确率'+data.accuracy+'%':''"></span>            </dt>            <dd v-if="(data.sys_id!= undefined || data.sys_id)">                <h2 class="wendah2">【我的答案】</h2>                <ul class="clearfix wendawdda">                    <li class="wendazi">                        <p v-html="data.is_unable==1?'未答':data.xsdastr"></p>                    </li>                </ul>            </dd>            <dd >                <h2 class="wendah2" v-text="'【'+material.tx_tip+'】'"> </h2>                <ul>                    <li class="wendazi" v-html="data.dastr==''?'无':data.dastr"></li>                </ul>            </dd>            <dd  >                <h2 class="wendah2">【答案解析】</h2>                <ul>                    <li class="wendazi" v-html="data.dajx==''?'无':data.dajx"></li>                </ul>            </dd>        </dl>        <!--答案部分结束-->    </div></div></body><script type="text/javascript" src="../../../script/api.js"></script><script type="text/javascript" src="../../../script/12XueApi_SDK.js"></script><script type="text/javascript" src="../../../script/12XueApi_Router.js"></script><script type="text/javascript" src="../../../script/jquery-1.11.3.min.js"></script><script type="text/javascript" src="../../../script/vue.js"></script><script type="text/javascript" src="../../../script/common.js"></script><script type="text/javascript" src="../../../script/fastclick.js"></script><script>    var apiObj = new GridOpenApi(UrlDomain, source, version);    apiObj.SetAuthToken($api.getStorage('token'));    var vm;    var allTimes = 0;//音频播放    var sec = 0;    var timer = null;    var audioStreamer;    var downloadUrl = '';    var downloadFinshed = '0';    var playStatus;    apiready = function () {        vue();        audioStreamer = api.require('audioStreamer');        if (vm.material.zyqf == 1) {//资源            vm.GetMaterialInfo();        } else if (vm.material.zyqf == 2) {//习题            vm.GetParentexercisesUrl()        } else {//作业要求            $('.xzt_content').show();        }        api.addEventListener({//viewdisappear            name:'pause'        }, function(ret, err){            api.sendEvent({                name: 'yinpinCLose'            });        });        api.addEventListener({// 滑动暂停音频            name: 'yinpinCLose'        }, function (ret, err) {            if($api.domAll('.scyp2').length>=1){                if($('.scyp2').attr('playStatus')==1){                    $api.attr($api.dom('.scyp2'), 'playStatus', '2');                }                $api.attr($api.dom('.scyp2'), 'src', '../../../image/startPlay.png');                vm.isplayed = '0';                clearInterval(timer);                audioStreamer.pause();            }            api.stopPlay();        });    };    function vue() {        vm = new Vue({            el: '.xzt_content',            data: {                index: api.pageParam.index,//当前frame的索引                material: api.pageParam.detailInfo,//当前习题资料                bjid: api.pageParam.bjid,//作业列表传过来的数据                hwid:api.pageParam.hwid,                data: [],//作业详情                schoolid: api.pageParam.schoolid,//学校id                fileType: '',//素材类型                url: '',//素材路径                convert_status: '',//判断素材doc是否转码成功                filetime: 0,                title: '',                isplayed: '0'            },            updated: function () {                for (var i = 0; i < $api.domAll('img').length; i++) {                    if (!$api.hasCls($api.domAll('img')[i], 'noImgClick')) {                        $api.attr($api.domAll('img')[i], 'onclick', 'imgClick(this);');                    }                }            },            methods: {                alertzsd:function(content){                    alert('知识点：'+content);                },                GetMaterialInfo: function () {//获取资源详情                    api.showProgress({                        title: '加载中',                        text: '请稍后...',                        modal: true                    });                    apiObj.Get(UrlRouter.GetMaterialInfo, {                        values: {                            id: vm.material.zyid                        }                    }, function (ret, err) {                        api.hideProgress();                        if (ret) {                            if (ret.ret == 0) {                                $('.xzt_content').show();                                $('.kong_bg').hide();                                vm.data = ret;                                vm.fileType = ret.filetype;                                vm.convert_status = ret.convert_status;                                vm.url = ret.serverpath + ret.rootpath;                                vm.filetime = ret.filetime;                                vm.title = ret.title;                            } else {                                $('.xzt_content').hide();                                $('.kong_bg').show();                            }                        } else {                            $('.xzt_content').hide();                            $('.kong_bg').show();                        }                    })                },                GetParentexercisesUrl: function () {//获取作业习题详情及答题结果                    api.showProgress({                        title: '加载中',                        text: '请稍后...',                        modal: true                    });                    apiObj.Get(UrlRouter.GetParentexercisesUrl, {                        values: {                            hwid:vm.hwid,                            uid: $api.getStorage('uid'),                            xtid: vm.material.zyid,                            classid: vm.bjid,                            ytlx: 1,                            schoolid: vm.schoolid,                        }                    }, function (ret, err) {                        api.hideProgress();                        if (ret) {                            if (ret.ret == 0) {                                $('.xzt_content').show();                                $('.kong_bg').hide();                                vm.data = ret;                            } else {                                $('.xzt_content').hide();                                $('.kong_bg').show();                            }                        } else {                            $('.xzt_content').hide();                            $('.kong_bg').show();                        }                    })                },                getFileType: function (filetype) {                    if (filetype == '.png' || filetype == '.jpg' || filetype == '.jpeg' || filetype == '.gif' || filetype == '.bmp') {                        return 'img'                    }                    else if (filetype == '.doc' || filetype == '.docx' || filetype == '.ppt' || filetype == '.pptx' || filetype == '.xls' || filetype == '.xlsx' || filetype == '.txt') {                        return 'doc'                    } else if (filetype == '.pdf') {                        return 'pdf'                    }                    else if (filetype == '.swf') {                        return 'swf'                    } else if (filetype == '.mp3' || filetype == '.wma') {                        // if (api.systemType == 'ios') {                            return 'video';                        // } else {                        //     return 'audio'                        // }                    } else {                        return 'video'                    }                },                getconvert: function (convert_status) {                    if (convert_status == 0) {                        return '资源正在转码,请三分钟后回来';                    }                    else if (convert_status == 2) {                        return '资源转码失败';                    }                },                openPDF: function (url) {                    api.showProgress({                        style: 'default',                        animationType: 'fade',                        title: '提示',                        text: '正在下载素材',                        modal: true                    });                    var str = vm.material.zymc + vm.material.zyid;                    str = str.replace(/#/, '');                    api.download({                        url: url,                        savePath: 'fs://pdfDownload/' + str + '.pdf',                        report: false,                        cache: true,                        allowResume: true                    }, function (ret, err) {                        api.hideProgress();                        if (ret.state == 1) {//                            if (api.systemType == 'ios') {//                                var docReader = api.require('docReader');//                                docReader.open({//                                    path: ret.savePath//                                }, function (ret, err) {//                                });//                            } else {                                api.openWin({                                    name: 'win_pdf_view',                                    url: '../../win_pdf_view.html',                                    pageParam: {                                        path: ret.savePath                                    }                                });                            //}                        } else {                            //提示文档打开失败                            api.toast({                                msg: '文档下载失败，请检查网络，稍后再试！',                                duration: 2000,                                location: 'bottom'                            });                        }                    });                },                getVideo: function (url) {                    return decodeURIComponent(url);                },                videoZYPlay: function (context) {                    var url = $api.attr(context, 'url');                    api.openWin({                        name: 'win_video_view',                        url: '../../win_video_view.html',                        slidBackEnabled:false,                        pageParam: {                            path: url,                            title: vm.title,                            isMp3: false,                            filetime: vm.filetime                        }                    });                    api.addEventListener({                        name: 'backVideo'                    }, function (ret, err) {                        api.closeToWin({                            name: 'win-homework-Detail'                        });                    });//                    var videoPlayer = api.require('videoPlayer');//                    videoPlayer.play({//                        texts: {//                            head: {//                                title: ''//                            }//                        },//                        styles: {//                            head: {//                                bg: 'rgba(0.5,0.5,0.5,0.7)',//                                height: 44,//                                titleSize: 18,//                                titleColor: '#fff',//                                backSize: 44,//                                backImg: 'widget://image/video/video_d.png',//                                setSize: 44,//                                setImg: 'widget://image/video/video_e.png'//                            },//                            foot: {//                                bg: 'rgba(0.5,0.5,0.5,0.7)',//                                height: 44,//                                playSize: 44,//                                playImg: 'widget://image/video/video_f.png',//                                pauseImg: 'widget://image/video/video_b.png',//                                nextSize: 44,//                                nextImg: 'widget://image/video/video_i.png',//                                timeSize: 14,//                                timeColor: '#fff',//                                sliderImg: 'fs://img/slder.png',//                                progressColor: '#696969',//                                progressSelected: '#76EE00',//                                verticalImg: 'widget://image/video/video_l.png',//                                horizontalImg: 'widget://image/video/video_l.png'//                            }//                        },//                        path: url,//                        autoPlay: true,//                        coverImg: 'widget://image/video/video_k.png',//                        autorotation: false,//                        audio: 'video'//                    }, function (ret, err) {//                        if (ret.eventType == 'back') {//                            api.closeToWin({//                                name: 'win-homework-Detail'//                            });//                        }//                    });                },                monitorRange: function (event) {                    var range = $api.dom('.myRange');                    var recodetime = vm.data.attachments[0].filetime;                    sec = parseInt(event.target.value);                    allTimes = parseInt(recodetime - sec);                    var bfb = sec / recodetime * 100;                    bfb = bfb.toFixed(2);                    var ss = 'background-size: ' + bfb + '% 100%';                    $api.css($api.dom('.myRange'), ss);                    range.value = sec;                    var time = vm.getOutTime(allTimes);                    $api.text($api.dom('.ypTimeP'), time);                    seekToTime(sec);                },                studentRecord: function (context) {                    var url = vm.data.attachments[0].serverpath + vm.data.attachments[0].preview_link;   // 获取一下  data.attachments[0].serverpath + data.attachments[0].preview_link                    playStatus = $api.attr(context, 'playStatus');                    var recodetime = vm.data.attachments[0].filetime;  // 获取一下  filetime                    var range = $api.dom('.myRange');                    var bfb;                    var path = "/audio/" + vm.data.attachments[0].savename + ".amr";                    if(downloadFinshed == '0'){                        api.showProgress({                            title: '正在加载资源',                            text: '请稍后...',                            modal: true                        });                        api.download({                            url : url,                            savePath:'fs://mp3s/' + path,                            report : true,                            cache : true,                            allowResume : false                        }, function(ret, err) {                            if (ret.state == 1 && ret.savePath) {                                api.hideProgress();                                downloadUrl = ret.savePath;                                downloadFinshed = '1';                                openPlayer(downloadUrl);                                $api.attr(context, 'playStatus', '1');                                vm.isplayed = '1';                                //resume(downloadUrl);                                if(sec == 0){                                    allTimes = recodetime;                                }                                else {                                    setTimeout(function () {                                        seekToTime(sec);                                    }, 1000);                                }                                $api.attr($api.dom('.scyp2'), 'src', '../../../image/stop.png');                                timer = setInterval(function (e) {                                    sec = sec + 1;                                    allTimes = allTimes - 1;                                    bfb = sec / recodetime * 100;                                    bfb = bfb.toFixed(2);                                    var ss = 'background-size: ' + bfb + '% 100%';                                    if (allTimes == 0 || sec >= recodetime) {                                        $api.attr(context, 'playStatus', '2');                                        clearInterval(timer);                                        $api.attr($api.dom('.scyp2'), 'src', '../../../image/startPlay.png');                                        var time = vm.getOutTime(recodetime);                                        $api.text($api.dom('.ypTimeP'), time);                                        $api.css($api.dom('.myRange'), 'background-size: 0% 100%');                                        range.value = 0;                                        audioStreamer.pause();                                        vm.isplayed = '0';                                        sec = 0;                                    } else {                                        range.value = sec;                                        var time = vm.getOutTime(allTimes);                                        $api.css($api.dom('.myRange'), ss);                                        $api.text($api.dom('.ypTimeP'), time);                                    }                                }, 1000);                            }                        });                    }                    else {                        if(sec == 0){                            audioStreamer.stop();                            openPlayer(downloadUrl);                        }                        if (playStatus == '1') {//暂停                            $api.attr(context, 'playStatus', '2');                            vm.isplayed = '0';                            $api.attr($api.dom('.scyp2'), 'src', '../../../image/startPlay.png');                            clearInterval(timer);                            audioStreamer.pause();                        } else {//播放                            $api.attr(context, 'playStatus', '1');                            vm.isplayed = '1';                            resume(downloadUrl);                            if(sec == 0){                                allTimes = recodetime;                            }                            $api.attr($api.dom('.scyp2'), 'src', '../../../image/stop.png');                            timer = setInterval(function (e) {                                sec = sec + 1;                                allTimes = allTimes - 1;                                bfb = sec / recodetime * 100;                                bfb = bfb.toFixed(2);                                var ss = 'background-size: ' + bfb + '% 100%';                                if (allTimes == 0 || sec >= recodetime) {                                    $api.attr(context, 'playStatus', '2');                                    clearInterval(timer);                                    $api.attr($api.dom('.scyp2'), 'src', '../../../image/startPlay.png');                                    var time = vm.getOutTime(recodetime);                                    $api.text($api.dom('.ypTimeP'), time);                                    $api.css($api.dom('.myRange'), 'background-size: 0% 100%');                                    range.value = 0;                                    audioStreamer.pause();                                    vm.isplayed = '0';                                    sec = 0;                                } else {                                    range.value = sec;                                    var time = vm.getOutTime(allTimes);                                    $api.css($api.dom('.myRange'), ss);                                    $api.text($api.dom('.ypTimeP'), time);                                }                            }, 1000);                        }                    }                    //seekToTime(sec);                },                getOutTime: function (intime) {                    var outTime = '';                    if(intime<=9){                        outTime = '00:0'+intime;                    }else if(intime<59){                        outTime = '00:'+intime;                    }else {                        var min =parseInt(intime/60);                        var sec = intime%60;                        if(sec<=9){                            if(min>0&&min<10){                                outTime ='0'+ min+ ':0' + sec ;                            }else if(min>=10){                                outTime = min+ ':0' + sec ;                            }else{                                outTime = '00:0'+sec;                            }                        }else{                            if(min>0&&min<10){                                outTime ='0'+ min + ':'+ sec ;                            }else if(min>=10){                                outTime = min + ':'+ sec ;                            }else {                                outTime = '00:'+sec;                            }                        }                    }                    return outTime;                }            }        });    }    function imgClick(context) {        var src = $api.attr(context, 'src');        if (src.indexOf('data:image/png;base64,') != -1) {            return;        }        if(src.substring(src.length-3)=='gif'){}else {            var photoBrowser = api.require('photoBrowser');            photoBrowser.open({                images: [                    src                ],                placeholderImg: 'widget://../image/loading_more.gif',                bgColor: '#fff'            }, function (ret, err) {                if (ret.eventType == 'click') {                    photoBrowser.close();                }            });}    }    function cxjz() {        if (vm.material.zyqf == 1) {//资源            vm.GetMaterialInfo();        } else if (vm.material.zyqf == 2) {//习题            vm.GetParentexercisesUrl()        } else {//作业要求            $('.xzt_content').show();        }    }    function openPlayer(url) {        audioStreamer.openPlayer({            path: url,        }, function (ret) {            if (ret.status) {            }        });    }    function seekToTime(sec) {        audioStreamer.seekToTime({            time: sec        });    }    function resume(url) {        if (api.systemType == 'ios') {            audioStreamer.resume();        } else {            openPlayer(url);        }    }</script></html>
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="viewport"
+        content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0" />
+    <title>选择题</title>
+    <link rel="stylesheet" type="text/css" href="../../../css/publicCss.css" />
+    <link rel="stylesheet" type="text/css" href="../../../css/frameDetail.css" />
+    <style>
+        .xzt_content {
+            display: none
+        }
+
+        .pdf-btn-group {
+            display: flex !important;
+            flex-direction: row !important;
+            gap: 2px !important;
+            justify-content: space-between !important;
+
+        }
+
+        .pdf span.pdf-btn-mindmap {
+            background: #e6f8f8 url(../../../image/mindmap/siweichakan.png) no-repeat 31px center !important;
+            background-size: 25px auto !important;
+        }
+
+        .pdf-btn-mindmap.loading {
+            background: linear-gradient(135deg, #a0a0a0 0%, #888888 100%) !important;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .pdf-btn-mindmap.loading::before {
+            content: "";
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            margin-right: 6px;
+            vertical-align: middle;
+            animation: mindmap-spin 0.8s linear infinite;
+        }
+
+        @keyframes mindmap-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .pdf-btn-mindmap.disabled {
+            cursor: not-allowed;
+            pointer-events: none;
+            background: linear-gradient(135deg, #a0a0a0 0%, #888888 100%);
+        }
+
+        @keyframes btn-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="kong_bg">
+        <div class="cxjz">
+            <div class="cxjztop clearfix">
+                <img src="../../../image/newhomework/cxjz.png">
+                <p>您的网络开小差了<br>请检查网络环境并点击重新加载吧～</p>
+            </div>
+            <div class="cxjz_button" onclick="cxjz()">重新加载</div>
+        </div>
+    </div>
+    <div class="xzt_content">
+        <div class="content">
+            <div class="stem">
+                <ul>
+                    <li class="tixing clearfix">
+                        <div class="tihao" v-text="(index+1)+'.'"></div>
+                        <div class="tixingzi" v-text="material.zyqf != 1?'【'+material.txstr+'】':'【素材】'"></div>
+                    </li>
+                    <li v-if="material.zyqf == 2" class="zsd" @click="alertzsd(data.zsdmc)">
+                        <span>难易度：</span><img class="noImgClick"
+                            :src="data.nyd==1?'../../../image/newhomework/1xing.png':data.nyd==2?'../../../image/newhomework/2xing.png':data.nyd==3?'../../../image/newhomework/3xing.png':''"><span>
+                            知识点：</span>{{data.zsdmc}}
+                    </li>
+                </ul>
+                <div class="tg_content font666" v-if="material.zyqf !=1"
+                    v-html="material.zyqf == 3 ?material.zymc:data.tg"></div>
+                <div class="tg_content font666" v-if="material.zyqf ==1" v-html="data.title"></div>
+
+                <div class="scyinpin clearfix" v-if="material.zyqf ==2 && material.tx=='tdjh'&& data.attachments">
+                    <img class="scyp1 noImgClick" src="../../../image/newhomework/yuyinimg.png">
+                    <img class="scyp2 noImgClick" :playStatus='2' onclick="vm.studentRecord(this);"
+                        src="../../../image/startPlay.png" alt="">
+                    <div class="ypRange"><input oninput="vm.monitorRange(event)" class="myRange" type="range" min="0"
+                            value="0" :max='data.attachments[0].filetime'></div>
+                    <p class="ypTimeP" v-text="getOutTime(data.attachments[0].filetime)"></p>
+                    <audio v-if="fileType == '.mp3'" class="hideenAudio"
+                        :src='data.attachments[0].serverpath + data.attachments[0].savename'></audio>
+                    <audio v-if="fileType != '.mp3'" class="hideenAudio"
+                        :src='data.attachments[0].serverpath + data.attachments[0].preview_link'></audio>
+                </div>
+                <!--            <div class="tdjhxx"  v-if="material.zyqf ==2 && material.tx=='tdjh'">-->
+                <!--                <p v-for="list in data.option" v-html="'<span>'+list.xx+'</span>'+'.'+list.description"></p>-->
+                <!--            </div>-->
+                <!--素材开始-->
+                <div class="sucai" v-if="material.zyqf ==1">
+                    <div class="sctupian" v-if="getFileType(fileType) == 'img'">
+                        <img :src="url" alt="">
+                    </div>
+                    <div class="pdf" v-if="getFileType(fileType) == 'doc'">
+                        <img class="noImgClick" v-if="convert_status == 0" src="../../../image/newhomework/zhuanma.gif">
+                        <img class="noImgClick" v-if="convert_status == 2" src="../../../image/newhomework/shibai.png">
+                        <p v-if="convert_status == 0|| convert_status == 2" v-text="getconvert(convert_status)"></p>
+                        <div class="pdf-btn-group" v-if="convert_status == 1">
+                            <span tapmode @click="openPDF(url)">点击查看内容</span>
+                            <span v-if="canGenerateMindmap" class="pdf-btn pdf-btn-mindmap" tapmode
+                                @click="generateMindmap"
+                                :class="{'loading': mindmapLoading, 'disabled': mindmapLoading}">
+                                {{ mindmapLoading ? (isRegenerating ? '重新生成中...' : '生成中...') : '生成思维导图' }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="pdf" v-if="getFileType(fileType) == 'pdf'">
+
+                        <div class="pdf-btn-group">
+
+                            <span tapmode @click="openPDF(url)">点击查看内容</span>
+                            <span v-if="canGenerateMindmap" class="pdf-btn pdf-btn-mindmap" tapmode
+                                @click="generateMindmap"
+                                :class="{'loading': mindmapLoading, 'disabled': mindmapLoading}">
+                                {{ mindmapLoading ? (isRegenerating ? '重新生成中...' : '生成中...') : '生成思维导图' }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="pdf" v-if="getFileType(fileType) == 'video' && convert_status != 1">
+                        <img class="noImgClick" v-if="convert_status == 0" src="../../../image/newhomework/zhuanma.gif">
+                        <img class="noImgClick" v-if="convert_status == 2" src="../../../image/newhomework/shibai.png">
+                        <p v-if="convert_status == 0|| convert_status == 2" v-text="getconvert(convert_status)"></p>
+                    </div>
+                    <div class="scshipin" v-if="getFileType(fileType) == 'video'&& convert_status == 1"
+                        :url="getVideo(url)" onclick="vm.videoZYPlay(this);">
+                        <img class="noImgClick" src="../../../image/bof_03.png">
+                    </div>
+                    <div class="pdf" v-if="getFileType(fileType) == 'swf'">
+                        <img class="noImgClick" src="../../../image/newhomework/shibai.png">
+                        <p>swf资源暂不支持在移动端播放</p>
+                    </div>
+
+                </div>
+                <!--素材结束-->
+            </div>
+            <!--答案部分开始-->
+            <dl v-if="material.zyqf == 2" class="wenda_answer bgFFF">
+                <dt class="defen" v-if="(data.sys_id!= undefined || data.sys_id)">
+                    <img class="noImgClick" v-if="data.is_true!=0"
+                        :src="data.is_true==1?' ../../../image/newhomework/zhengque.png':data.is_true==2?'../../../image/newhomework/cuowu.png':data.is_true==3?'../../../image/newhomework/bandui.png':''">
+                    <span
+                        :style="data.is_true==1?'color: #4bc7c7':data.is_true==2?'color: #df7605':data.is_true==3?'color: #ffcd06':''"
+                        v-text="data.is_true==1?'正确':data.is_true==2?'错误':data.is_true==3?'正确率'+data.accuracy+'%':''"></span>
+                </dt>
+                <dd v-if="(data.sys_id!= undefined || data.sys_id)">
+                    <h2 class="wendah2">【我的答案】</h2>
+                    <ul class="clearfix wendawdda">
+                        <li class="wendazi">
+                            <p v-html="data.is_unable==1?'未答':data.xsdastr"></p>
+                        </li>
+                    </ul>
+                </dd>
+                <dd>
+                    <h2 class="wendah2" v-text="'【'+material.tx_tip+'】'"> </h2>
+                    <ul>
+                        <li class="wendazi" v-html="data.dastr==''?'无':data.dastr"></li>
+                    </ul>
+                </dd>
+                <dd>
+                    <h2 class="wendah2">【答案解析】</h2>
+                    <ul>
+                        "
+                        <li class="wendazi" v-html="data.dajx==''?'无':data.dajx"></li>
+                    </ul>
+                </dd>
+            </dl>
+            <!--答案部分结束-->
+        </div>
+
+    </div>
+</body>
+<script type="text/javascript" src="../../../script/api.js"></script>
+<script type="text/javascript" src="../../../script/12XueApi_SDK.js"></script>
+<script type="text/javascript" src="../../../script/12XueApi_Router.js"></script>
+<script type="text/javascript" src="../../../script/payfeeQuotaHelper.js"></script>
+<script type="text/javascript" src="../../../script/errorNotebookPointConfirm.js"></script>
+<script type="text/javascript" src="../../../script/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="../../../script/vue.js"></script>
+<script type="text/javascript" src="../../../script/common.js"></script>
+<script type="text/javascript" src="../../../script/fastclick.js"></script>
+    <script type="text/javascript" src="../../../script/aiAssistant/mindmapApi.js"></script>
+<script>
+    var apiObj = new GridOpenApi(UrlDomain, source, version);
+    apiObj.SetAuthToken($api.getStorage('token'));
+    var vm;
+
+    var allTimes = 0;//音频播放
+    var sec = 0;
+    var timer = null;
+
+    var audioStreamer;
+    var downloadUrl = '';
+    var downloadFinshed = '0';
+    var playStatus;
+    apiready = function () {
+        vue();
+        audioStreamer = api.require('audioStreamer');
+        if (vm.material.zyqf == 1) {//资源
+            vm.GetMaterialInfo();
+        } else if (vm.material.zyqf == 2) {//习题
+            vm.GetParentexercisesUrl()
+        } else {//作业要求
+            $('.xzt_content').show();
+        }
+        api.addEventListener({//viewdisappear
+            name: 'pause'
+        }, function (ret, err) {
+            api.sendEvent({
+                name: 'yinpinCLose'
+            });
+        });
+        api.addEventListener({// 滑动暂停音频
+            name: 'yinpinCLose'
+        }, function (ret, err) {
+            if ($api.domAll('.scyp2').length >= 1) {
+                if ($('.scyp2').attr('playStatus') == 1) {
+                    $api.attr($api.dom('.scyp2'), 'playStatus', '2');
+                }
+                $api.attr($api.dom('.scyp2'), 'src', '../../../image/startPlay.png');
+                vm.isplayed = '0';
+                clearInterval(timer);
+                audioStreamer.pause();
+            }
+            api.stopPlay();
+        });
+        // 监听页面离开事件，保存思维导图状态
+        api.addEventListener({
+            name: 'viewdisappear'
+        }, function (ret, err) {
+            // 如果正在生成思维导图，保存状态
+            if (vm && vm.mindmapLoading && vm.currentTaskId) {
+                vm.saveMindmapState(vm.currentTaskId);
+                // 如果你希望在后台继续轮询，甚至不需要 closeMindmapSSE
+                console.log('页面离开，已记录生成状态，保持 UI 变量不变');
+            }
+        });
+
+        api.addEventListener({
+            name: 'viewappear'
+        }, function (ret, err) {
+            if (vm) {
+                console.log('页面重新出现，检查是否需要恢复思维导图状态');
+                vm.restoreMindmapState();
+            }
+        });
+        // 监听思维导图额度变化事件，刷新额度数据
+        api.addEventListener({
+            name: 'mindmap_quota_changed'
+        }, function (ret, err) {
+            if (vm && vm.refreshMindmapQuota) {
+                vm.refreshMindmapQuota();
+                console.log('收到额度变化事件，刷新思维导图额度');
+            }
+        });
+
+        // 监听子窗口通知，停止父窗口的思维导图轮询
+        api.addEventListener({
+            name: 'mindmap_poll_taken_over'
+        }, function (ret, err) {
+            if (vm && vm.currentTaskId) {
+                console.log('子窗口已接管思维导图轮询，父窗口停止轮询，taskId:', vm.currentTaskId);
+                vm.mindmapLoading = false;
+                vm.currentTaskId = null;
+                vm.clearMindmapState();
+            }
+        });
+
+        api.addEventListener({
+            name: 'mindmap_regenerated'
+        }, function (ret, err) {
+            if (vm) {
+                var extra = (ret && ret.value) ? ret.value : {};
+                var currentUid = vm.getMindmapUserKey ? vm.getMindmapUserKey() : ($api.getStorage('uid') || 'anonymous');
+                var currentResourceId = vm.material && vm.material.zyid ? String(vm.material.zyid) : String(vm.url || '');
+                if ((extra.uid && extra.uid !== currentUid) || (extra.resourceId && extra.resourceId !== currentResourceId)) {
+                    return;
+                }
+                // 用户重新生成了，重置状态
+                vm.isRegenerating = true;
+                // 让父窗口记住新的重生成任务，页面切出再回来时可继续跟踪，不会误判为普通免扣流程
+                if (extra.taskId) {
+                    vm.currentTaskId = extra.taskId;
+                    vm.mindmapLoading = true;
+                    vm.saveMindmapState(extra.taskId);
+                } else {
+                    // 停止父窗口自己的轮询，因为重新生成的任务由子窗口接管
+                    vm.mindmapLoading = false;
+                    vm.currentTaskId = null;
+                    vm.clearMindmapState();
+                }
+                console.log('收到重新生成通知，重置扣点标记，停止父窗口轮询');
+            }
+        });
+
+        api.addEventListener({
+            name: 'mindmap_regenerate_completed'
+        }, function (ret, err) {
+            if (vm) {
+                var extra = (ret && ret.value) ? ret.value : {};
+                var currentUid = vm.getMindmapUserKey ? vm.getMindmapUserKey() : ($api.getStorage('uid') || 'anonymous');
+                var currentResourceId = vm.material && vm.material.zyid ? String(vm.material.zyid) : String(vm.url || '');
+                if ((extra.uid && extra.uid !== currentUid) || (extra.resourceId && extra.resourceId !== currentResourceId)) {
+                    return;
+                }
+                vm.isRegenerating = false;
+                vm.mindmapLoading = false;
+                vm.mindmapPolling = false;
+                vm.currentTaskId = null;
+                vm.clearMindmapState();
+                console.log('收到重新生成完成通知，父窗口重置状态，停止恢复与重复跳转');
+            }
+        });
+
+    };
+
+
+    function vue() {
+        vm = new Vue({
+            el: '.xzt_content',
+            data: {
+                index: api.pageParam.index,//当前frame的索引
+                material: api.pageParam.detailInfo,//当前习题资料
+                bjid: api.pageParam.bjid,//作业列表传过来的数据
+                hwid: api.pageParam.hwid,
+                data: [],//作业详情
+                schoolid: api.pageParam.schoolid,//学校id
+                fileType: '',//素材类型
+                url: '',//素材路径
+                convert_status: '',//判断素材doc是否转码成功
+                filetime: 0,
+                title: '',
+                isplayed: '0',
+                mindmapLoading: false,
+                currentTaskId: null,
+                isRegenerating: false,// 是否正在重新生成
+                aiMindmapQuota: null,// 思维导图额度数据
+                card_type: null,
+                card_id: null,
+                lastMindmapMarkdown: '',// 最近一次打开思维导图时的 markdown 内容
+                mindmapPolling: false,// 是否正在轮询中（防止重复启动）
+                xkname: api.pageParam.xkname,
+                dyname: api.pageParam.dyname,
+                jiename: api.pageParam.jiename
+            },
+
+            mounted() {
+                console.log(JSON.stringify(api.pageParam));
+                // 恢复思维导图生成状态（如果之前在生成中）
+                this.restoreMindmapState();
+            },
+            computed: {
+                canGenerateMindmap: function () {
+                    var ext = this.fileType ? this.fileType.toLowerCase() : '';
+                    return ext === '.doc' || ext === '.docx' || ext === '.ppt' || ext === '.pptx' || ext === '.xls' || ext === '.xlsx' || ext === '.pdf';
+                }
+            },
+            updated: function () {
+                for (var i = 0; i < $api.domAll('img').length; i++) {
+                    if (!$api.hasCls($api.domAll('img')[i], 'noImgClick')) {
+                        $api.attr($api.domAll('img')[i], 'onclick', 'imgClick(this);');
+                    }
+                }
+            },
+            created: function () {
+                // 数据初始化
+            },
+            methods: {
+                alertzsd: function (content) {
+                    alert('知识点：' + content);
+                },
+                /**
+                 * 获取当前用户ID
+                 */
+                getMindmapUserKey: function () {
+                    return $api.getStorage('uid') || 'anonymous';
+                },
+                /**
+                 * 获取思维导图状态存储的 key
+                 */
+                getMindmapStateKey: function () {
+                    return 'mindmap_loading_' + this.getMindmapUserKey() + '_' + (this.material && this.material.zyid ? this.material.zyid : this.url);
+                },
+                /**
+                 * 保存思维导图生成状态
+                 */
+                saveMindmapState: function (taskId) {
+                    var key = this.getMindmapStateKey();
+                    var state = {
+                        loading: true,
+                        taskId: taskId,
+                        uid: this.getMindmapUserKey(),
+                        isRegenerating: !!this.isRegenerating,
+                        timestamp: Date.now()
+                    };
+                    $api.setStorage(key, JSON.stringify(state));
+                    console.log('保存思维导图状态:', state);
+                },
+                /**
+                 * 恢复思维导图生成状态（退出后返回时自动恢复并重新连接 SSE）
+                 */
+                restoreMindmapState: function () {
+                    var key = this.getMindmapStateKey();
+                    var saved = $api.getStorage(key);
+                    if (saved) {
+                        try {
+                            var state = JSON.parse(saved);
+                            var currentUid = this.getMindmapUserKey();
+                            // 检查是否在有效期内
+                            if (!state || !state.loading || state.uid !== currentUid || Date.now() - state.timestamp >= 30 * 60 * 1000) {
+                                $api.rmStorage(key);
+                                return;
+                            }
+
+                            if (typeof state.isRegenerating === 'boolean') {
+                                this.isRegenerating = state.isRegenerating;
+                            }
+
+                            // 只有当当前不在加载中时，才恢复
+                            if (!this.mindmapLoading) {
+                                this.mindmapLoading = true;
+                                this.currentTaskId = state.taskId;
+                                console.log('恢复思维导图 UI 状态成功');
+                            }
+
+                            // 启动轮询（listenMindmapSSE 内部已有防止重复启动的 mindmapPolling 锁）
+                            this.listenMindmapSSE();
+
+                        } catch (e) {
+                            $api.rmStorage(key);
+                        }
+                    }
+                },
+                /**
+                 * 清除思维导图生成状态
+                 */
+                clearMindmapState: function () {
+                    var key = this.getMindmapStateKey();
+                    $api.rmStorage(key);
+
+                    // 重置所有 UI 状态和逻辑锁
+                    this.mindmapLoading = false;
+                    this.mindmapPolling = false;
+                    this.currentTaskId = null;
+
+                    // 关键：重置这两个锁，否则按钮永远点不动
+                    this._isConfirming = false;
+                    this._preparing = false;
+
+                    console.log('清除思维导图状态，所有锁已释放');
+                },
+                GetMaterialInfo: function () {//获取资源详情
+                    api.showProgress({
+                        title: '加载中',
+                        text: '请稍后...',
+                        modal: true
+                    });
+                    var self = this;
+                    apiObj.Get(UrlRouter.GetMaterialInfo, {
+                        values: {
+                            id: vm.material.zyid
+                        }
+                    }, function (ret, err) {
+                        api.hideProgress();
+                        if (ret) {
+                            if (ret.ret == 0) {
+                                $('.xzt_content').show();
+                                $('.kong_bg').hide();
+                                vm.data = ret;
+                                vm.fileType = ret.filetype;
+                                vm.convert_status = ret.convert_status;
+                                vm.url = ret.serverpath + ret.rootpath;
+                                vm.filetime = ret.filetime;
+                                vm.title = ret.title;
+                                // 初始化思维导图额度
+                                self.initMindmapQuota();
+                            } else {
+                                $('.xzt_content').hide();
+                                $('.kong_bg').show();
+                            }
+                        } else {
+                            $('.xzt_content').hide();
+                            $('.kong_bg').show();
+                        }
+                    })
+                },
+                GetParentexercisesUrl: function () {//获取作业习题详情及答题结果
+                    api.showProgress({
+                        title: '加载中',
+                        text: '请稍后...',
+                        modal: true
+                    });
+                    apiObj.Get(UrlRouter.GetParentexercisesUrl, {
+                        values: {
+                            hwid: vm.hwid,
+                            uid: $api.getStorage('uid'),
+                            xtid: vm.material.zyid,
+                            classid: vm.bjid,
+                            ytlx: 1,
+                            schoolid: vm.schoolid,
+                        }
+                    }, function (ret, err) {
+                        api.hideProgress();
+                        if (ret) {
+                            if (ret.ret == 0) {
+                                $('.xzt_content').show();
+                                $('.kong_bg').hide();
+                                vm.data = ret;
+                            } else {
+                                $('.xzt_content').hide();
+                                $('.kong_bg').show();
+                            }
+                        } else {
+                            $('.xzt_content').hide();
+                            $('.kong_bg').show();
+                        }
+                    })
+                },
+                getFileType: function (filetype) {
+                    if (filetype == '.png' || filetype == '.jpg' || filetype == '.jpeg' || filetype == '.gif' || filetype == '.bmp') {
+                        return 'img'
+                    }
+                    else if (filetype == '.doc' || filetype == '.docx' || filetype == '.ppt' || filetype == '.pptx' || filetype == '.xls' || filetype == '.xlsx' || filetype == '.txt') {
+                        return 'doc'
+
+                    } else if (filetype == '.pdf') {
+                        return 'pdf'
+
+                    }
+                    else if (filetype == '.swf') {
+                        return 'swf'
+                    } else if (filetype == '.mp3' || filetype == '.wma') {
+                        // if (api.systemType == 'ios') {
+                        return 'video';
+                        // } else {
+                        //     return 'audio'
+                        // }
+                    } else {
+                        return 'video'
+                    }
+                },
+                getconvert: function (convert_status) {
+                    if (convert_status == 0) {
+                        return '资源正在转码,请三分钟后回来';
+                    }
+                    else if (convert_status == 2) {
+                        return '资源转码失败';
+                    }
+                },
+                /**
+                 * 初始化扣费额度
+                 */
+                initMindmapQuota: function () {
+                    var self = this;
+                    var uid = $api.getStorage('uid');
+                    var schoolid = this.schoolid || $api.getStorage('schoolid');
+                    apiObj.Get(UrlRouter.GetPayfeeCountByType, {
+                        values: {
+                            uid: uid,
+                            type: 'mind_map',
+                            schoolid: schoolid
+                        }
+                    }, function (ret, err) {
+                        if (ret && ret.ret === 0) {
+                            var merged = payfeeQuotaHelper.merge(ret.data);
+                            self.aiMindmapQuota = merged;
+                            self.card_type = merged.card_type;
+                            self.card_id = merged.card_id;
+
+                        }
+                    });
+                },
+                /**
+                 * 刷新思维导图额度
+                 */
+                refreshMindmapQuota: function () {
+                    var self = this;
+                    var uid = $api.getStorage('uid');
+                    var schoolid = this.schoolid || $api.getStorage('schoolid');
+                    apiObj.Get(UrlRouter.GetPayfeeCountByType, {
+                        values: {
+                            uid: uid,
+                            type: 'mind_map',
+                            schoolid: schoolid
+                        }
+                    }, function (ret, err) {
+                        if (ret && ret.ret === 0) {
+                            var merged = payfeeQuotaHelper.merge(ret.data);
+                            self.aiMindmapQuota = merged;
+                            self.card_type = merged.card_type;
+                            self.card_id = merged.card_id;
+                        }
+                    });
+                },
+                /**
+                 * 检查额度并显示提示
+                 */
+                checkMindmapQuotaAndShow: function () {
+                    if (!this.aiMindmapQuota) return;
+
+                    if (payfeeQuotaHelper.isDisabled(this.aiMindmapQuota)) {
+                        api.toast({ msg: 'AI功能暂不可用', location: 'bottom' });
+                        this._isConfirming = false; // 必须添加：释放锁
+                        this._preparing = false;    // 建议添加：释放锁
+                        return;
+                    }
+
+                    if (payfeeQuotaHelper.exhausted(this.aiMindmapQuota)) {
+                        var msg = payfeeQuotaHelper.exhaustedToastMsg(this.aiMindmapQuota);
+                        if ($api.getStorage('upgradeQRCode') === '1') {
+                            api.toast({
+                                msg: msg,
+                                duration: 2000,
+                                location: 'bottom',
+                                global: false
+                            });
+                        } else {
+                            api.openFrame({
+                                name: 'frame-number-exhausted',
+                                url: '../frame-number-exhausted.html',
+                            });
+                        }
+                        self._isConfirming = false; // 必须添加：释放锁
+                        self._preparing = false;    // 建议添加：释放锁
+                        return;
+                    }
+                },
+                /**
+                 * 生成思维导图
+                 */
+                generateMindmap: function () {
+                    var self = this;
+
+                    // 1. 如果已经在生成/轮询中，直接跳转，不重复触发逻辑
+                    if (this.mindmapLoading) {
+                        console.log('检测到正在加载中，拦截连击');
+                        if (this.currentTaskId) {
+                            this.openMindmapView('', this.currentTaskId, this.isRegenerating);
+                        }
+                        return;
+                    }
+
+                    // 2. 关键：增加一个状态锁（this._isConfirming），防止用户连续点击导致弹出多个确认框
+                    if (this._isConfirming) {
+                        return;
+                    }
+
+                    if (!this.url) {
+                        api.toast({ msg: '文件未加载，请稍后重试' });
+                        return;
+                    }
+
+                    if (this._preparing) return;
+                    this._preparing = true;
+
+                    // 每次点击都从后端获取最新额度
+                    var uid = $api.getStorage('uid');
+                    var schoolid = this.schoolid || $api.getStorage('schoolid');
+
+                    apiObj.Get(UrlRouter.GetPayfeeCountByType, {
+                        values: {
+                            uid: uid,
+                            type: 'mind_map',
+                            schoolid: schoolid
+                        }
+                    }, function (ret, err) {
+                        if (ret && ret.ret === 0) {
+                            var merged = payfeeQuotaHelper.merge(ret.data);
+                            self.aiMindmapQuota = merged;
+                            self.card_type = merged.card_type;
+                            self.card_id = merged.card_id;
+                        }
+                        // 获取额度后执行检查和确认
+                        doMindmapPointConfirm();
+                    });
+
+                    // 思维导图确认扣费弹框
+                    function doMindmapPointConfirm() {
+                        // 禁用检查
+                        if (payfeeQuotaHelper.isDisabled(self.aiMindmapQuota)) {
+                            api.toast({ msg: 'AI功能暂不可用', location: 'bottom' });
+                            self._isConfirming = false;
+                            self._preparing = false;
+                            return;
+                        }
+
+                        // 额度不足时处理
+                        if (payfeeQuotaHelper.exhausted(self.aiMindmapQuota)) {
+                            var msg = payfeeQuotaHelper.exhaustedToastMsg(self.aiMindmapQuota);
+                            if ($api.getStorage('upgradeQRCode') === '1') {
+                                api.toast({
+                                    msg: msg,
+                                    duration: 2000,
+                                    location: 'bottom',
+                                    global: false
+                                });
+                            } else {
+                                api.openFrame({
+                                    name: 'frame-number-exhausted',
+                                    url: '../frame-number-exhausted.html',
+                                });
+                            }
+                            self._isConfirming = false;
+                            self._preparing = false;
+                            return;
+                        }
+
+                        self._isConfirming = true;
+
+                        // 使用统一的扣费确认弹框
+                        errorNotebookPointConfirm.request({
+                            noPromptScope: 'newCourse',
+                            action: 'mindmap',
+                            quota: self.aiMindmapQuota,
+                            frameUrl: '../../study/errorNewEx/frame_error_point_confirm.html',
+                            onConfirm: function () {
+                                // 关键：确认后释放“弹窗确认锁”，但“加载锁”会在 checkAndGenerateMindmap 中由 loading 接管
+                                self._isConfirming = false;
+                                self._preparing = false;
+                                self.mindmapLoading = true;
+                                self.checkAndGenerateMindmap();
+                            },
+                            onCancel: function () {
+                                self._isConfirming = false;
+                                self._preparing = false;
+                                console.log('用户取消，释放逻辑锁');
+                            }
+                        });
+                    }
+                },
+                /**
+                 * 检查历史记录并生成思维导图
+                 * 查询 records 接口判断是否已有记录（后端负责扣点幂等）
+                 */
+                checkAndGenerateMindmap: function () {
+                    var self = this;
+                    var account = $api.getStorage('uid') || '';
+
+                    MindmapApi.getLatestRecord(self.url, account).then(function (ret) {
+                        if (ret && ret.code === 0 && ret.data) {
+                            console.log('[*] 已有该文件记录: record_id=' + ret.data.id);
+                        } else {
+                            console.log('[*] 无历史记录或查询失败');
+                        }
+                        self.doGenerateMindmap(false);
+                    }).catch(function () {
+                        self.doGenerateMindmap(false);
+                    });
+                },
+                /**
+                 * 执行思维导图生成（内部方法）
+                 */
+                doGenerateMindmap: function (isRegenerate) {
+                    var self = this;
+
+                    this.isRegenerating = isRegenerate || false;
+                    this.clearMindmapState();
+
+                    this.mindmapLoading = true;
+
+                    this.saveMindmapState('');
+
+                    console.log('生成思维导图 - material 对象:', JSON.stringify(vm.material));
+                    console.log('生成思维导图 - 学科字段: km=' + vm.material.km + ', subject=' + vm.material.subject);
+
+                    var uid = $api.getStorage('uid') || '';
+                    var schoolid = this.schoolid || $api.getStorage('schoolid') || '';
+                    var token = $api.getStorage('token') || '';
+                    var q = this.aiMindmapQuota ? payfeeQuotaHelper.merge(this.aiMindmapQuota) : null;
+
+                    MindmapApi.generate({
+                        fileUrl: self.url,
+                        fileName: self.title || vm.material.zymc,
+                        account: uid,
+                        subject: vm.material.km || vm.material.subject || '',
+                        xkname: api.pageParam.xkname || '',
+                        dyname: api.pageParam.dyname || '',
+                        jiename: api.pageParam.jiename || '',
+                        schoolid: schoolid,
+                        card_type: q ? q.card_type : null,
+                        card_id: q ? q.card_id : '',
+                        count: q ? payfeeQuotaHelper.operationCount(q) : 1,
+                        data: self.title || '思维导图',
+                        token: token
+                    }).then(function (ret) {
+                        if (!ret) {
+                            self.mindmapLoading = false;
+                            self.clearMindmapState();
+                            api.toast({ msg: '服务器无响应' });
+                            return;
+                        }
+
+                        if (ret.code === 429) {
+                            self.mindmapLoading = false;
+                            self.isRegenerating = false;
+                            self.clearMindmapState();
+                            api.toast({ msg: ret.message || '当前有任务进行中，请稍后重试', location: 'bottom' });
+                            return;
+                        }
+
+                        if (ret.code === 413) {
+                            self.mindmapLoading = false;
+                            self.clearMindmapState();
+                            api.toast({ msg: '文件太大，无法生成思维导图' });
+                            return;
+                        }
+
+                        if (ret.code === 0 && ret.data && ret.data.markdown) {
+                            self.mindmapLoading = false;
+                            self.isRegenerating = false;
+                            self.clearMindmapState();
+                            self.openMindmapView(ret.data.markdown, ret.data.task_id);
+                            return;
+                        }
+
+                        if (ret.code === 202 && ret.data && ret.data.task_id) {
+                            console.log(JSON.stringify(ret.data));
+                            self.currentTaskId = ret.data.task_id;
+
+                            self.saveMindmapState(self.currentTaskId);
+
+                            if (ret.data.markdown) {
+                                self.openMindmapView(ret.data.markdown, self.currentTaskId, self.isRegenerating);
+                            } else {
+                                var wrap = document.getElementById('mindmap-wrap');
+                                if (wrap) {
+                                    wrap.innerHTML = '<div class="ai-tip-content">正在生成思维导图...</div>';
+                                }
+                                self.listenMindmapSSE();
+                                return;
+                            }
+
+                            self.listenMindmapSSE();
+                            return;
+                        }
+
+                        self.mindmapLoading = false;
+                        self.clearMindmapState();
+                        api.toast({ msg: '请求失败: ' + (ret.message || '请重试') });
+                    }).catch(function (err) {
+                        self.mindmapLoading = false;
+                        self.isRegenerating = false;
+                        self.clearMindmapState();
+                        console.log(JSON.stringify(err))
+                        var errMsg = (err && (err.status === 429 || err.statusCode === 429)) ? '当前有任务进行中，请稍后重试' : '网络请求失败，请检查服务器连接';
+                        api.toast({ msg: errMsg, location: 'bottom' });
+                    });
+                },
+                /**
+                 * 使用轮询监听思维导图生成状态
+                 */
+                listenMindmapSSE: function () {
+                    // 防止重复启动轮询
+                    if (this.mindmapPolling) {
+                        console.log('轮询已在运行中，跳过重复启动');
+                        return;
+                    }
+                    this.pollMindmapStatus();
+                },
+                /**
+                 * 轮询获取思维导图状态（EventSource 不支持时的备用方案）
+                 */
+                pollMindmapStatus: function () {
+                    var self = this;
+                    var account = $api.getStorage('uid') || '';
+                    var retryCount = 0;
+                    var maxRetries = 120;
+                    var failCount = 0;
+                    var maxFailCount = 5; // 连续请求失败次数上限
+
+                    self.mindmapPolling = true;
+
+                    function poll() {
+                        if (!self.currentTaskId || retryCount >= maxRetries) {
+                            self.mindmapLoading = false;
+                            self.mindmapPolling = false;
+                            self.clearMindmapState();
+                            if (retryCount >= maxRetries) {
+                                api.toast({ msg: '处理超时，请稍后重试' });
+                            }
+                            return;
+                        }
+
+                        retryCount++;
+                        console.log('轮询检查状态... (' + retryCount + ')');
+
+                        MindmapApi.getStatus(self.currentTaskId, account).then(function (ret) {
+                            failCount = 0; // 请求成功，重置失败计数
+                            if (!ret || !ret.data) {
+                                failCount++;
+                                if (failCount >= maxFailCount) {
+                                    console.log('思维导图轮询连续失败次数过多，停止轮询:', failCount);
+                                    self.mindmapLoading = false;
+                                    self.mindmapPolling = false;
+                                    self.clearMindmapState();
+                                    api.toast({ msg: '网络连接失败，请检查网络后重试' });
+                                    return;
+                                }
+                                setTimeout(poll, 3000);
+                                return;
+                            }
+
+                            if (ret.code === 404) {
+                                self.mindmapLoading = false;
+                                self.mindmapPolling = false;
+                                self.clearMindmapState();
+                                api.toast({ msg: '任务不存在，请重新生成' });
+                                return;
+                            }
+                            if (ret.code === 403) {
+                                self.mindmapLoading = false;
+                                self.mindmapPolling = false;
+                                self.clearMindmapState();
+                                api.toast({ msg: '无权访问该任务' });
+                                return;
+                            }
+                            if (ret.code === 429) {
+                                self.mindmapLoading = false;
+                                self.mindmapPolling = false;
+                                self.clearMindmapState();
+                                api.toast({ msg: '当前有任务在进行中' });
+                                return;
+                            }
+                            if (ret.code === 500) {
+                                self.mindmapLoading = false;
+                                self.mindmapPolling = false;
+                                self.clearMindmapState();
+                                api.toast({ msg: '服务器错误，请稍后重试' });
+                                return;
+                            }
+
+                            if (ret.data.status === 'completed' && ret.data.markdown) {
+                                var completedTaskId = self.currentTaskId;
+                                self.mindmapLoading = false;
+                                self.mindmapPolling = false;
+                                self.clearMindmapState();
+                                self.openMindmapView(ret.data.markdown, completedTaskId, self.isRegenerating);
+                                return;
+                            }
+
+                            if (ret.data.status === 'failed') {
+                                self.mindmapLoading = false;
+                                self.mindmapPolling = false;
+                                self.clearMindmapState();
+                                api.toast({ msg: '生成失败，请稍后重试' });
+                                return;
+                            }
+
+                            setTimeout(poll, 3000);
+                        }).catch(function (err) {
+                            console.log('思维导图轮询请求异常:', JSON.stringify(err));
+                            // 优先检查业务错误码
+                            var errBody = err.body || (err.msg ? JSON.parse(err.msg) : null);
+                            if (err.statusCode === 403 || (errBody && errBody.code === 403)) {
+                                // 403 无权访问，立即停止轮询
+                                console.log('思维导图任务无权访问，停止轮询');
+                                self.mindmapLoading = false;
+                                self.mindmapPolling = false;
+                                self.clearMindmapState();
+                                api.toast({ msg: '无权访问该任务，请重新生成' });
+                                return;
+                            }
+                            failCount++;
+                            if (failCount >= maxFailCount) {
+                                console.log('思维导图轮询连续失败次数过多，停止轮询:', failCount);
+                                self.mindmapLoading = false;
+                                self.mindmapPolling = false;
+                                self.clearMindmapState();
+                                api.toast({ msg: '网络连接失败，请检查网络后重试' });
+                                return;
+                            }
+                            setTimeout(poll, 3000);
+                        });
+                    }
+
+                    setTimeout(poll, 1000);
+                },
+                /**
+                 * 关闭 SSE 连接（不再需要，保留空函数）
+                 */
+                closeMindmapSSE: function () {
+                },
+                /**
+                 * 检查思维导图缓存（点数不足时调用）
+                 * @param {function} callback - 回调函数，参数: (hitCache, markdown, taskId)
+                 */
+                checkMindmapCache: function (callback) {
+                    var self = this;
+                    var uid = $api.getStorage('uid') || '';
+                    var schoolid = this.schoolid || $api.getStorage('schoolid') || '';
+                    var token = $api.getStorage('token') || '';
+                    var q = this.aiMindmapQuota ? payfeeQuotaHelper.merge(this.aiMindmapQuota) : null;
+
+                    MindmapApi.generate({
+                        fileUrl: self.url,
+                        fileName: self.title || vm.material.zymc,
+                        account: uid,
+                        subject: vm.material.km || vm.material.subject || '',
+                        xkname: api.pageParam.xkname || '',
+                        dyname: api.pageParam.dyname || '',
+                        jiename: api.pageParam.jiename || '',
+                        schoolid: schoolid,
+                        card_type: q ? q.card_type : null,
+                        card_id: q ? q.card_id : '',
+                        count: q ? payfeeQuotaHelper.operationCount(q) : 1,
+                        data: self.title || '思维导图',
+                        token: token
+                    }).then(function (ret) {
+                        if (!ret) {
+                            if (callback) callback(false, null, null);
+                            return;
+                        }
+
+                        if (ret.code === 429) {
+                            if (callback) callback('busy', null, ret.data && ret.data.task_id ? ret.data.task_id : null);
+                            return;
+                        }
+
+                        if (ret.code === 0 && ret.data && ret.data.markdown) {
+                            if (callback) callback(true, ret.data.markdown, ret.data.task_id);
+                            return;
+                        }
+
+                        if (callback) callback(false, null, null);
+                    }).catch(function (err) {
+                         console.log(JSON.stringify(err))
+                        if (err && (err.status === 429 || err.statusCode === 429)) {
+                            if (callback) callback('busy', null, null);
+                        } else if (callback) {
+                            callback(false, null, null);
+                        }
+                    });
+                },
+                /**
+                 * 打开思维导图页面
+                 * @param {string} md - markdown 内容
+                 * @param {string} taskId - 任务ID
+                 * @param {boolean} regenerating - 是否正在重新生成
+                 */
+                openMindmapView: function (md, taskId, regenerating) {
+                    // 保存 markdown，供再次打开时使用
+                    if (md) {
+                        this.lastMindmapMarkdown = md;
+                    }
+                    var needDeduct = false; // 后端自动扣点，前端不再参与
+
+                    console.log('[DEBUG] openMindmapView - isRegenerating:', this.isRegenerating,
+                        'regenerating:', regenerating);
+
+                    // 检查内容是否合规
+                    var contentToCheck = md || this.lastMindmapMarkdown;
+                    if (contentToCheck && contentToCheck.trim() === '不合规') {
+                        api.toast({ msg: '当前内容与学习无关，无法查看思维导图', location: 'bottom' });
+                        this.mindmapLoading = false;
+                        this.clearMindmapState();
+                        return;
+                    }
+
+                    if (md && md.trim() !== '') {
+                        this.mindmapLoading = false;
+                        this._isConfirming = false;
+                        this._preparing = false;
+                    }
+
+                    api.openWin({
+                        name: 'win_mindmap_view',
+                        url: 'widget://html/study/newCourse/win_mindmap_view.html',
+                        pageParam: {
+                            content: md || this.lastMindmapMarkdown,
+                            title: (this.title || vm.material.zymc) + '-思维导图',
+                            taskId: taskId || this.currentTaskId,
+                            fileUrl: vm.url,
+                            zyid: vm.material && vm.material.zyid ? vm.material.zyid : '',
+                            account: $api.getStorage('uid') || '',
+                            isRegenerating: this.isRegenerating || regenerating || false,
+                            needDeduct: needDeduct,
+                            xkname: api.pageParam.xkname || '',
+                            dyname: api.pageParam.dyname || '',
+                            jiename: api.pageParam.jiename || ''
+                        }
+                    });
+                },
+                openPDF: function (url) {
+
+                    api.showProgress({
+                        style: 'default',
+                        animationType: 'fade',
+                        title: '提示',
+                        text: '正在下载素材',
+                        modal: true
+                    });
+                    var str = vm.material.zymc + vm.material.zyid;
+                    str = str.replace(/#/, '');
+
+                    api.download({
+                        url: url,
+                        savePath: 'fs://pdfDownload/' + str + '.pdf',
+                        report: false,
+                        cache: true,
+                        allowResume: true
+                    }, function (ret, err) {
+                        api.hideProgress();
+                        if (ret.state == 1) {
+                            //                            if (api.systemType == 'ios') {
+                            //                                var docReader = api.require('docReader');
+                            //                                docReader.open({
+                            //                                    path: ret.savePath
+                            //                                }, function (ret, err) {
+                            //                                });
+                            //                            } else {
+                            api.openWin({
+                                name: 'win_pdf_view',
+                                url: '../../win_pdf_view.html',
+                                pageParam: {
+                                    path: ret.savePath
+                                }
+                            });
+
+                            //}
+
+                        } else {
+                            //提示文档打开失败
+                            api.toast({
+                                msg: '文档下载失败，请检查网络，稍后再试！',
+                                duration: 2000,
+                                location: 'bottom'
+                            });
+                        }
+                    });
+                },
+                getVideo: function (url) {
+                    return decodeURIComponent(url);
+                },
+                videoZYPlay: function (context) {
+
+                    var url = $api.attr(context, 'url');
+
+                    api.openWin({
+                        name: 'win_video_view',
+                        url: '../../win_video_view.html',
+                        slidBackEnabled: false,
+                        pageParam: {
+                            path: url,
+                            title: vm.title,
+                            isMp3: false,
+                            filetime: vm.filetime
+                        }
+                    });
+                    api.addEventListener({
+                        name: 'backVideo'
+                    }, function (ret, err) {
+                        api.closeToWin({
+                            name: 'win-homework-Detail'
+                        });
+                    });
+
+                    //                    var videoPlayer = api.require('videoPlayer');
+                    //                    videoPlayer.play({
+                    //                        texts: {
+                    //                            head: {
+                    //                                title: ''
+                    //                            }
+                    //                        },
+                    //                        styles: {
+                    //                            head: {
+                    //                                bg: 'rgba(0.5,0.5,0.5,0.7)',
+                    //                                height: 44,
+                    //                                titleSize: 18,
+                    //                                titleColor: '#fff',
+                    //                                backSize: 44,
+                    //                                backImg: 'widget://image/video/video_d.png',
+                    //                                setSize: 44,
+                    //                                setImg: 'widget://image/video/video_e.png'
+                    //                            },
+                    //                            foot: {
+                    //                                bg: 'rgba(0.5,0.5,0.5,0.7)',
+                    //                                height: 44,
+                    //                                playSize: 44,
+                    //                                playImg: 'widget://image/video/video_f.png',
+                    //                                pauseImg: 'widget://image/video/video_b.png',
+                    //                                nextSize: 44,
+                    //                                nextImg: 'widget://image/video/video_i.png',
+                    //                                timeSize: 14,
+                    //                                timeColor: '#fff',
+                    //                                sliderImg: 'fs://img/slder.png',
+                    //                                progressColor: '#696969',
+                    //                                progressSelected: '#76EE00',
+                    //                                verticalImg: 'widget://image/video/video_l.png',
+                    //                                horizontalImg: 'widget://image/video/video_l.png'
+                    //                            }
+                    //                        },
+                    //                        path: url,
+                    //                        autoPlay: true,
+                    //                        coverImg: 'widget://image/video/video_k.png',
+                    //                        autorotation: false,
+                    //                        audio: 'video'
+                    //                    }, function (ret, err) {
+                    //                        if (ret.eventType == 'back') {
+                    //                            api.closeToWin({
+                    //                                name: 'win-homework-Detail'
+                    //                            });
+                    //                        }
+                    //                    });
+                },
+                monitorRange: function (event) {
+                    var range = $api.dom('.myRange');
+                    var recodetime = vm.data.attachments[0].filetime;
+                    sec = parseInt(event.target.value);
+                    allTimes = parseInt(recodetime - sec);
+                    var bfb = sec / recodetime * 100;
+                    bfb = bfb.toFixed(2);
+                    var ss = 'background-size: ' + bfb + '% 100%';
+                    $api.css($api.dom('.myRange'), ss);
+                    range.value = sec;
+                    var time = vm.getOutTime(allTimes);
+                    $api.text($api.dom('.ypTimeP'), time);
+                    seekToTime(sec);
+                },
+                studentRecord: function (context) {
+                    var url = vm.data.attachments[0].serverpath + vm.data.attachments[0].preview_link;   // 获取一下  data.attachments[0].serverpath + data.attachments[0].preview_link
+                    playStatus = $api.attr(context, 'playStatus');
+                    var recodetime = vm.data.attachments[0].filetime;  // 获取一下  filetime
+                    var range = $api.dom('.myRange');
+                    var bfb;
+                    var path = "/audio/" + vm.data.attachments[0].savename + ".amr";
+                    if (downloadFinshed == '0') {
+                        api.showProgress({
+                            title: '正在加载资源',
+                            text: '请稍后...',
+                            modal: true
+                        });
+                        api.download({
+                            url: url,
+                            savePath: 'fs://mp3s/' + path,
+                            report: true,
+                            cache: true,
+                            allowResume: false
+                        }, function (ret, err) {
+                            if (ret.state == 1 && ret.savePath) {
+                                api.hideProgress();
+                                downloadUrl = ret.savePath;
+                                downloadFinshed = '1';
+                                openPlayer(downloadUrl);
+                                $api.attr(context, 'playStatus', '1');
+                                vm.isplayed = '1';
+                                //resume(downloadUrl);
+                                if (sec == 0) {
+                                    allTimes = recodetime;
+                                }
+                                else {
+                                    setTimeout(function () {
+                                        seekToTime(sec);
+                                    }, 1000);
+                                }
+                                $api.attr($api.dom('.scyp2'), 'src', '../../../image/stop.png');
+                                timer = setInterval(function (e) {
+                                    sec = sec + 1;
+                                    allTimes = allTimes - 1;
+                                    bfb = sec / recodetime * 100;
+                                    bfb = bfb.toFixed(2);
+                                    var ss = 'background-size: ' + bfb + '% 100%';
+                                    if (allTimes == 0 || sec >= recodetime) {
+                                        $api.attr(context, 'playStatus', '2');
+                                        clearInterval(timer);
+                                        $api.attr($api.dom('.scyp2'), 'src', '../../../image/startPlay.png');
+                                        var time = vm.getOutTime(recodetime);
+                                        $api.text($api.dom('.ypTimeP'), time);
+                                        $api.css($api.dom('.myRange'), 'background-size: 0% 100%');
+                                        range.value = 0;
+                                        audioStreamer.pause();
+                                        vm.isplayed = '0';
+                                        sec = 0;
+                                    } else {
+                                        range.value = sec;
+                                        var time = vm.getOutTime(allTimes);
+                                        $api.css($api.dom('.myRange'), ss);
+                                        $api.text($api.dom('.ypTimeP'), time);
+                                    }
+                                }, 1000);
+                            }
+                        });
+                    }
+                    else {
+                        if (sec == 0) {
+                            audioStreamer.stop();
+                            openPlayer(downloadUrl);
+                        }
+                        if (playStatus == '1') {//暂停
+                            $api.attr(context, 'playStatus', '2');
+                            vm.isplayed = '0';
+                            $api.attr($api.dom('.scyp2'), 'src', '../../../image/startPlay.png');
+                            clearInterval(timer);
+                            audioStreamer.pause();
+                        } else {//播放
+                            $api.attr(context, 'playStatus', '1');
+                            vm.isplayed = '1';
+                            resume(downloadUrl);
+                            if (sec == 0) {
+                                allTimes = recodetime;
+                            }
+                            $api.attr($api.dom('.scyp2'), 'src', '../../../image/stop.png');
+                            timer = setInterval(function (e) {
+                                sec = sec + 1;
+                                allTimes = allTimes - 1;
+                                bfb = sec / recodetime * 100;
+                                bfb = bfb.toFixed(2);
+                                var ss = 'background-size: ' + bfb + '% 100%';
+                                if (allTimes == 0 || sec >= recodetime) {
+                                    $api.attr(context, 'playStatus', '2');
+                                    clearInterval(timer);
+                                    $api.attr($api.dom('.scyp2'), 'src', '../../../image/startPlay.png');
+                                    var time = vm.getOutTime(recodetime);
+                                    $api.text($api.dom('.ypTimeP'), time);
+                                    $api.css($api.dom('.myRange'), 'background-size: 0% 100%');
+                                    range.value = 0;
+                                    audioStreamer.pause();
+                                    vm.isplayed = '0';
+                                    sec = 0;
+                                } else {
+                                    range.value = sec;
+                                    var time = vm.getOutTime(allTimes);
+                                    $api.css($api.dom('.myRange'), ss);
+                                    $api.text($api.dom('.ypTimeP'), time);
+                                }
+                            }, 1000);
+                        }
+                    }
+                    //seekToTime(sec);
+                },
+                getOutTime: function (intime) {
+                    var outTime = '';
+                    if (intime <= 9) {
+                        outTime = '00:0' + intime;
+                    } else if (intime < 59) {
+                        outTime = '00:' + intime;
+                    } else {
+                        var min = parseInt(intime / 60);
+                        var sec = intime % 60;
+                        if (sec <= 9) {
+                            if (min > 0 && min < 10) {
+                                outTime = '0' + min + ':0' + sec;
+                            } else if (min >= 10) {
+                                outTime = min + ':0' + sec;
+                            } else {
+                                outTime = '00:0' + sec;
+                            }
+                        } else {
+                            if (min > 0 && min < 10) {
+                                outTime = '0' + min + ':' + sec;
+                            } else if (min >= 10) {
+                                outTime = min + ':' + sec;
+                            } else {
+                                outTime = '00:' + sec;
+                            }
+                        }
+                    }
+                    return outTime;
+                }
+
+
+            }
+        });
+    }
+    function imgClick(context) {
+        var src = $api.attr(context, 'src');
+        if (src.indexOf('data:image/png;base64,') != -1) {
+            return;
+        }
+        if (src.substring(src.length - 3) == 'gif') { } else {
+            var photoBrowser = api.require('photoBrowser');
+            photoBrowser.open({
+                images: [
+                    src
+                ],
+                placeholderImg: 'widget://../image/loading_more.gif',
+                bgColor: '#fff'
+            }, function (ret, err) {
+                if (ret.eventType == 'click') {
+                    photoBrowser.close();
+                }
+            });
+        }
+    }
+    function cxjz() {
+        if (vm.material.zyqf == 1) {//资源
+            vm.GetMaterialInfo();
+        } else if (vm.material.zyqf == 2) {//习题
+            vm.GetParentexercisesUrl()
+        } else {//作业要求
+            $('.xzt_content').show();
+        }
+    }
+    function openPlayer(url) {
+        audioStreamer.openPlayer({
+            path: url,
+        }, function (ret) {
+            if (ret.status) {
+            }
+        });
+    }
+    function seekToTime(sec) {
+        audioStreamer.seekToTime({
+            time: sec
+        });
+    }
+    function resume(url) {
+        if (api.systemType == 'ios') {
+            audioStreamer.resume();
+        } else {
+            openPlayer(url);
+        }
+    }
+</script>
+
+</html>

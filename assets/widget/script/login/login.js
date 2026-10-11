@@ -4,6 +4,18 @@
 var apiObj = new GridOpenApi(UrlDomain, source, version);
 var timeOut;//请求信息计时
 var ip;//课堂用IP地址
+
+function getTodayDateStr() {
+    var d = new Date();
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+}
+
+function setLastCredentialLoginDate() {
+    $api.setStorage('lastCredentialLoginDate', getTodayDateStr());
+}
+
 function postDeviceReport(uid) {
     apiObj.SetAuthToken($api.getStorage('token'));
     apiObj.Post(UrlRouter.PostDeviceReport, {
@@ -44,13 +56,17 @@ function PostUserlogin(user, dlpassword, type) {//用户登录
             client_id: '12xue_stu',
             client_secret: 'a6c36548b3a7c78ef5d912e1d1a1bdce',
             is_pad:'1',
-            mac_addr: $api.getStorage('macAdress'),
+            mac_addr: ($api.getStorage('deviceModel') == 1 || $api.getStorage('padType') == '1') ? ($api.getStorage('macAdress') || '') : '',
             decrypt: 'md5_1',
         }
     }, function (ret, err) {
         api.hideProgress();
+        api.sendEvent({
+            name: 'dailyLoginRequestFinished'
+        });
         if (ret) {
             if (ret.ret == 0) {
+                setLastCredentialLoginDate();
                 if (type == 'autoLogin') {
                     $api.setStorage('token', ret.access_token);
                     $api.setStorage('isLogin', 'true');
@@ -107,6 +123,15 @@ function PostUserlogin(user, dlpassword, type) {//用户登录
                     if ($api.getStorage('padType') == '3' && ret.pad_allow_login == 0) {
                         checkAllowLogin();
                     } else {
+                        if (type == 'manualLogin') {
+                            var loginLogResult = LoginLogStore.append(
+                                ret.username || user,
+                                LoginLogStore.EVENT.LOGIN_SUCCESS
+                            );
+                            if (!loginLogResult.ok) {
+                                console.log('记录登录日志失败：' + loginLogResult.error);
+                            }
+                        }
                         GetStudentAuditNotify();
                         // setHeight();
                         $api.setStorage('padHeight', Math.min(api.winHeight, api.winWidth));
@@ -172,7 +197,7 @@ function GetStudentAuditNotify() {
                 if(ret.data[0].t_notify == 0){
                     api.confirm({
                         msg: '有新用户申请跟您建立家长绑定关系',
-                        buttons: ["忽略", "去审核"]
+                        buttons: ["忽略", "去查看"]
                     }, function (ret, err) {
                         switch (ret.buttonIndex) {
                             case 1:

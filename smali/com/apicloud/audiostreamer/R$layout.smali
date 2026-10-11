@@ -66,25 +66,25 @@
 
 .field public static final abc_select_dialog_material:I = 0x7f09001a
 
-.field public static final notification_action:I = 0x7f09003c
+.field public static final notification_action:I = 0x7f09003b
 
-.field public static final notification_action_tombstone:I = 0x7f09003d
+.field public static final notification_action_tombstone:I = 0x7f09003c
 
-.field public static final notification_template_custom_big:I = 0x7f090044
+.field public static final notification_template_custom_big:I = 0x7f090043
 
-.field public static final notification_template_icon_group:I = 0x7f090045
+.field public static final notification_template_icon_group:I = 0x7f090044
 
-.field public static final notification_template_part_chronometer:I = 0x7f090049
+.field public static final notification_template_part_chronometer:I = 0x7f090048
 
-.field public static final notification_template_part_time:I = 0x7f09004a
+.field public static final notification_template_part_time:I = 0x7f090049
 
-.field public static final select_dialog_item_material:I = 0x7f09004f
+.field public static final select_dialog_item_material:I = 0x7f09004e
 
-.field public static final select_dialog_multichoice_material:I = 0x7f090050
+.field public static final select_dialog_multichoice_material:I = 0x7f09004f
 
-.field public static final select_dialog_singlechoice_material:I = 0x7f090051
+.field public static final select_dialog_singlechoice_material:I = 0x7f090050
 
-.field public static final support_simple_spinner_dropdown_item:I = 0x7f090052
+.field public static final support_simple_spinner_dropdown_item:I = 0x7f090051
 
 
 # direct methods

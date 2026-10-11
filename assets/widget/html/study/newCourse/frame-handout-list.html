@@ -97,7 +97,8 @@
                         kcid: api.pageParam.kcid,
                         classid: api.pageParam.bjid,
                         uid: $api.getStorage('uid'),
-                        schoolid: api.pageParam.schoolid
+                        schoolid: api.pageParam.schoolid,
+                      
                     }
                 }, function (ret, err) {
                     api.hideProgress();
@@ -144,7 +145,10 @@
                         title: vm.title,
                         bjid: api.pageParam.bjid,
                         schoolid: api.pageParam.schoolid,
-                        hwid: vm.hwid
+                        hwid: vm.hwid,
+                        xkname: api.pageParam.xkname,
+                        dyname: api.pageParam.dyname,
+                        jiename: api.pageParam.jiename
                     }
                 });
             }
@@ -152,6 +156,7 @@
     });
 
     function getDetailLists() {
+      
         api.showProgress({
             title: '加载中',
             text: '请稍后...',

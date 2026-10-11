@@ -1,5 +1,6 @@
 .class Lcom/eclipsesource/v8/utils/V8ObjectUtils$DefaultTypeAdapter;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Lcom/eclipsesource/v8/utils/TypeAdapter;
@@ -20,6 +21,7 @@
 .method constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -30,6 +32,7 @@
 .method public adapt(ILjava/lang/Object;)Ljava/lang/Object;
     .locals 0
 
+    .line 1
     sget-object p1, Lcom/eclipsesource/v8/utils/TypeAdapter;->DEFAULT:Ljava/lang/Object;
 
     return-object p1

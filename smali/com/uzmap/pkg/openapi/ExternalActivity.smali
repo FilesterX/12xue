@@ -1,11 +1,13 @@
 .class public Lcom/uzmap/pkg/openapi/ExternalActivity;
 .super Lcom/uzmap/pkg/uzcore/UZAppActivity;
+.source "SourceFile"
 
 
 # direct methods
 .method public constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;-><init>()V
 
     return-void
@@ -18,7 +20,8 @@
 
     if-eqz p1, :cond_0
 
-    invoke-virtual {p0, p1}, Lcom/uzmap/pkg/openapi/ExternalActivity;->addH5EventListener(Lcom/uzmap/pkg/openapi/Html5EventListener;)V
+    .line 1
+    invoke-virtual {p0, p1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->addH5EventListener(Lcom/uzmap/pkg/openapi/Html5EventListener;)V
 
     :cond_0
     return-void
@@ -29,6 +32,7 @@
 
     const/4 v0, 0x0
 
+    .line 1
     invoke-virtual {p0, v0, p1}, Lcom/uzmap/pkg/openapi/ExternalActivity;->evaluateJavascript(Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -39,6 +43,7 @@
 
     const/4 v0, 0x0
 
+    .line 2
     invoke-virtual {p0, p1, v0, p2}, Lcom/uzmap/pkg/openapi/ExternalActivity;->evaluateJavascript(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -47,7 +52,8 @@
 .method public final evaluateJavascript(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
     .locals 0
 
-    invoke-virtual {p0, p1, p2, p3}, Lcom/uzmap/pkg/openapi/ExternalActivity;->evaluateScript(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    .line 3
+    invoke-virtual {p0, p1, p2, p3}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->evaluateScript(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
 .end method
@@ -69,6 +75,7 @@
 .method public onCreate(Landroid/os/Bundle;)V
     .locals 0
 
+    .line 1
     invoke-super {p0, p1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->onCreate(Landroid/os/Bundle;)V
 
     return-void
@@ -127,7 +134,8 @@
 
     const/4 v0, 0x0
 
-    invoke-virtual {p0, v0}, Lcom/uzmap/pkg/openapi/ExternalActivity;->removeH5EventListener(Lcom/uzmap/pkg/openapi/Html5EventListener;)V
+    .line 1
+    invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->removeH5EventListener(Lcom/uzmap/pkg/openapi/Html5EventListener;)V
 
     return-void
 .end method
@@ -139,8 +147,9 @@
 
     return-void
 
+    .line 1
     :cond_0
-    invoke-virtual {p0, p1}, Lcom/uzmap/pkg/openapi/ExternalActivity;->removeH5EventListener(Lcom/uzmap/pkg/openapi/Html5EventListener;)V
+    invoke-virtual {p0, p1}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->removeH5EventListener(Lcom/uzmap/pkg/openapi/Html5EventListener;)V
 
     return-void
 .end method
@@ -148,7 +157,8 @@
 .method public final sendEventToHtml5(Ljava/lang/String;Lorg/json/JSONObject;)V
     .locals 0
 
-    invoke-virtual {p0, p1, p2}, Lcom/uzmap/pkg/openapi/ExternalActivity;->sendEventToH5(Ljava/lang/String;Lorg/json/JSONObject;)V
+    .line 1
+    invoke-virtual {p0, p1, p2}, Lcom/uzmap/pkg/uzcore/UZAppActivity;->sendEventToH5(Ljava/lang/String;Lorg/json/JSONObject;)V
 
     return-void
 .end method

@@ -6,523 +6,422 @@
 # annotations
 .annotation system Ldalvik/annotation/MemberClasses;
     value = {
-        Lcom/qiniu/android/common/AutoZone$ZoneIndex;
+        Lcom/qiniu/android/common/AutoZone$GlobalCache;,
+        Lcom/qiniu/android/common/AutoZone$SingleFlightValue;
     }
 .end annotation
 
 
 # static fields
-.field public static final autoZone:Lcom/qiniu/android/common/AutoZone;
+.field private static final SingleFlight:Lcom/qiniu/android/utils/SingleFlight;
 
 
 # instance fields
-.field private client:Lcom/qiniu/android/http/Client;
-
-.field private final ucServer:Ljava/lang/String;
-
-.field private zones:Ljava/util/Map;
+.field private transactions:Ljava/util/ArrayList;
     .annotation system Ldalvik/annotation/Signature;
         value = {
-            "Ljava/util/Map<",
-            "Lcom/qiniu/android/common/AutoZone$ZoneIndex;",
-            "Lcom/qiniu/android/common/ZoneInfo;",
+            "Ljava/util/ArrayList<",
+            "Lcom/qiniu/android/http/request/RequestTransaction;",
             ">;"
         }
     .end annotation
 .end field
 
+.field private ucServers:[Ljava/lang/String;
+
 
 # direct methods
 .method static constructor <clinit>()V
-    .locals 2
-
-    .line 25
-    new-instance v0, Lcom/qiniu/android/common/AutoZone;
-
-    const/4 v1, 0x0
-
-    invoke-direct {v0, v1}, Lcom/qiniu/android/common/AutoZone;-><init>(Lcom/qiniu/android/dns/DnsManager;)V
-
-    sput-object v0, Lcom/qiniu/android/common/AutoZone;->autoZone:Lcom/qiniu/android/common/AutoZone;
-
-    return-void
-.end method
-
-.method public constructor <init>(Lcom/qiniu/android/dns/DnsManager;)V
     .locals 1
 
-    const-string v0, "https://uc.qbox.me"
+    .line 27
+    new-instance v0, Lcom/qiniu/android/utils/SingleFlight;
 
-    .line 31
-    invoke-direct {p0, v0, p1}, Lcom/qiniu/android/common/AutoZone;-><init>(Ljava/lang/String;Lcom/qiniu/android/dns/DnsManager;)V
+    invoke-direct {v0}, Lcom/qiniu/android/utils/SingleFlight;-><init>()V
+
+    sput-object v0, Lcom/qiniu/android/common/AutoZone;->SingleFlight:Lcom/qiniu/android/utils/SingleFlight;
 
     return-void
 .end method
 
-.method constructor <init>(Ljava/lang/String;Lcom/qiniu/android/dns/DnsManager;)V
-    .locals 0
+.method public constructor <init>()V
+    .locals 1
 
-    .line 34
+    .line 20
     invoke-direct {p0}, Lcom/qiniu/android/common/Zone;-><init>()V
 
-    .line 27
-    new-instance p2, Ljava/util/concurrent/ConcurrentHashMap;
+    .line 25
+    new-instance v0, Ljava/util/ArrayList;
 
-    invoke-direct {p2}, Ljava/util/concurrent/ConcurrentHashMap;-><init>()V
+    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    iput-object p2, p0, Lcom/qiniu/android/common/AutoZone;->zones:Ljava/util/Map;
-
-    .line 28
-    new-instance p2, Lcom/qiniu/android/http/Client;
-
-    invoke-direct {p2}, Lcom/qiniu/android/http/Client;-><init>()V
-
-    iput-object p2, p0, Lcom/qiniu/android/common/AutoZone;->client:Lcom/qiniu/android/http/Client;
-
-    .line 35
-    iput-object p1, p0, Lcom/qiniu/android/common/AutoZone;->ucServer:Ljava/lang/String;
+    iput-object v0, p0, Lcom/qiniu/android/common/AutoZone;->transactions:Ljava/util/ArrayList;
 
     return-void
 .end method
 
-.method static synthetic access$000(Lcom/qiniu/android/common/AutoZone;)Ljava/util/Map;
+.method static synthetic access$300(Lcom/qiniu/android/common/AutoZone;Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/request/RequestTransaction;
     .locals 0
 
-    .line 21
-    iget-object p0, p0, Lcom/qiniu/android/common/AutoZone;->zones:Ljava/util/Map;
+    .line 20
+    invoke-direct {p0, p1}, Lcom/qiniu/android/common/AutoZone;->createUploadRequestTransaction(Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/request/RequestTransaction;
+
+    move-result-object p0
 
     return-object p0
 .end method
 
-.method private getZoneJsonAsync(Lcom/qiniu/android/common/AutoZone$ZoneIndex;Lcom/qiniu/android/http/CompletionHandler;)V
-    .locals 3
+.method static synthetic access$400(Lcom/qiniu/android/common/AutoZone;Lcom/qiniu/android/http/request/RequestTransaction;)V
+    .locals 0
 
-    .line 39
-    new-instance v0, Ljava/lang/StringBuilder;
-
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
-    iget-object v1, p0, Lcom/qiniu/android/common/AutoZone;->ucServer:Ljava/lang/String;
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    const-string v1, "/v2/query?ak="
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    iget-object v1, p1, Lcom/qiniu/android/common/AutoZone$ZoneIndex;->accessKey:Ljava/lang/String;
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    const-string v1, "&bucket="
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    iget-object p1, p1, Lcom/qiniu/android/common/AutoZone$ZoneIndex;->bucket:Ljava/lang/String;
-
-    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object p1
-
-    .line 40
-    iget-object v0, p0, Lcom/qiniu/android/common/AutoZone;->client:Lcom/qiniu/android/http/Client;
-
-    sget-object v1, Lcom/qiniu/android/storage/UpToken;->NULL:Lcom/qiniu/android/storage/UpToken;
-
-    const/4 v2, 0x0
-
-    invoke-virtual {v0, p1, v2, v1, p2}, Lcom/qiniu/android/http/Client;->asyncGet(Ljava/lang/String;Lcom/qiniu/android/utils/StringMap;Lcom/qiniu/android/storage/UpToken;Lcom/qiniu/android/http/CompletionHandler;)V
+    .line 20
+    invoke-direct {p0, p1}, Lcom/qiniu/android/common/AutoZone;->destroyUploadRequestTransaction(Lcom/qiniu/android/http/request/RequestTransaction;)V
 
     return-void
 .end method
 
-.method private getZoneJsonSync(Lcom/qiniu/android/common/AutoZone$ZoneIndex;)Lcom/qiniu/android/http/ResponseInfo;
-    .locals 2
+.method public static clearCache()V
+    .locals 1
 
-    .line 44
-    new-instance v0, Ljava/lang/StringBuilder;
+    .line 57
+    invoke-static {}, Lcom/qiniu/android/common/AutoZone$GlobalCache;->access$000()Lcom/qiniu/android/common/AutoZone$GlobalCache;
 
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+    move-result-object v0
 
-    iget-object v1, p0, Lcom/qiniu/android/common/AutoZone;->ucServer:Ljava/lang/String;
+    invoke-static {v0}, Lcom/qiniu/android/common/AutoZone$GlobalCache;->access$100(Lcom/qiniu/android/common/AutoZone$GlobalCache;)V
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    return-void
+.end method
 
-    const-string v1, "/v2/query?ak="
+.method private createUploadRequestTransaction(Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/request/RequestTransaction;
+    .locals 3
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    .line 162
+    invoke-virtual {p0}, Lcom/qiniu/android/common/AutoZone;->getUcServerList()Ljava/util/List;
 
-    iget-object v1, p1, Lcom/qiniu/android/common/AutoZone$ZoneIndex;->accessKey:Ljava/lang/String;
+    move-result-object v0
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    .line 164
+    new-instance v1, Lcom/qiniu/android/http/request/RequestTransaction;
 
-    const-string v1, "&bucket="
+    const-string v2, "unknown"
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-direct {v1, v0, v2, p1}, Lcom/qiniu/android/http/request/RequestTransaction;-><init>(Ljava/util/List;Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;)V
 
-    iget-object p1, p1, Lcom/qiniu/android/common/AutoZone$ZoneIndex;->bucket:Ljava/lang/String;
+    .line 165
+    iget-object p1, p0, Lcom/qiniu/android/common/AutoZone;->transactions:Ljava/util/ArrayList;
 
-    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p1, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    return-object v1
+.end method
 
-    move-result-object p1
+.method private destroyUploadRequestTransaction(Lcom/qiniu/android/http/request/RequestTransaction;)V
+    .locals 1
 
-    .line 45
-    iget-object v0, p0, Lcom/qiniu/android/common/AutoZone;->client:Lcom/qiniu/android/http/Client;
+    .line 170
+    iget-object v0, p0, Lcom/qiniu/android/common/AutoZone;->transactions:Ljava/util/ArrayList;
+
+    invoke-virtual {v0, p1}, Ljava/util/ArrayList;->remove(Ljava/lang/Object;)Z
+
+    return-void
+.end method
+
+.method private getUcServerArray()[Ljava/lang/String;
+    .locals 3
+
+    .line 61
+    iget-object v0, p0, Lcom/qiniu/android/common/AutoZone;->ucServers:[Ljava/lang/String;
+
+    if-eqz v0, :cond_0
+
+    array-length v1, v0
+
+    if-lez v1, :cond_0
+
+    return-object v0
+
+    :cond_0
+    const/4 v0, 0x2
+
+    new-array v0, v0, [Ljava/lang/String;
 
     const/4 v1, 0x0
 
-    invoke-virtual {v0, p1, v1}, Lcom/qiniu/android/http/Client;->syncGet(Ljava/lang/String;Lcom/qiniu/android/utils/StringMap;)Lcom/qiniu/android/http/ResponseInfo;
+    .line 64
+    sget-object v2, Lcom/qiniu/android/common/Config;->preQueryHost00:Ljava/lang/String;
 
-    move-result-object p1
+    aput-object v2, v0, v1
 
-    return-object p1
+    const/4 v1, 0x1
+
+    sget-object v2, Lcom/qiniu/android/common/Config;->preQueryHost01:Ljava/lang/String;
+
+    aput-object v2, v0, v1
+
+    return-object v0
 .end method
 
 
 # virtual methods
-.method public declared-synchronized frozenDomain(Ljava/lang/String;)V
-    .locals 4
+.method public getUcServerList()Ljava/util/List;
+    .locals 2
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
 
-    monitor-enter p0
+    .line 43
+    iget-object v0, p0, Lcom/qiniu/android/common/AutoZone;->ucServers:[Ljava/lang/String;
 
-    if-eqz p1, :cond_2
+    if-eqz v0, :cond_0
 
-    .line 150
-    :try_start_0
-    invoke-static {p1}, Ljava/net/URI;->create(Ljava/lang/String;)Ljava/net/URI;
+    array-length v0, v0
 
-    move-result-object p1
+    if-lez v0, :cond_0
 
-    .line 152
-    invoke-virtual {p1}, Ljava/net/URI;->getHost()Ljava/lang/String;
+    .line 44
+    new-instance v0, Ljava/util/ArrayList;
 
-    move-result-object p1
+    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    const/4 v0, 0x0
+    .line 45
+    iget-object v1, p0, Lcom/qiniu/android/common/AutoZone;->ucServers:[Ljava/lang/String;
 
-    .line 154
-    iget-object v1, p0, Lcom/qiniu/android/common/AutoZone;->zones:Ljava/util/Map;
+    invoke-static {v0, v1}, Ljava/util/Collections;->addAll(Ljava/util/Collection;[Ljava/lang/Object;)Z
 
-    invoke-interface {v1}, Ljava/util/Map;->entrySet()Ljava/util/Set;
+    return-object v0
 
-    move-result-object v1
-
-    invoke-interface {v1}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
-
-    move-result-object v1
-
+    .line 48
     :cond_0
-    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
+    new-instance v0, Ljava/util/ArrayList;
 
-    move-result v2
+    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
-    if-eqz v2, :cond_1
+    .line 49
+    sget-object v1, Lcom/qiniu/android/common/Config;->preQueryHost02:Ljava/lang/String;
 
-    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
-    move-result-object v2
+    .line 50
+    sget-object v1, Lcom/qiniu/android/common/Config;->preQueryHost00:Ljava/lang/String;
 
-    check-cast v2, Ljava/util/Map$Entry;
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
-    .line 155
-    invoke-interface {v2}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
+    .line 51
+    sget-object v1, Lcom/qiniu/android/common/Config;->preQueryHost01:Ljava/lang/String;
 
-    move-result-object v2
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
-    check-cast v2, Lcom/qiniu/android/common/ZoneInfo;
-
-    .line 156
-    iget-object v3, v2, Lcom/qiniu/android/common/ZoneInfo;->upDomainsList:Ljava/util/List;
-
-    invoke-interface {v3, p1}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
-
-    move-result v3
-
-    if-eqz v3, :cond_0
-
-    move-object v0, v2
-
-    :cond_1
-    if-eqz v0, :cond_2
-
-    .line 162
-    invoke-virtual {v0, p1}, Lcom/qiniu/android/common/ZoneInfo;->frozenDomain(Ljava/lang/String;)V
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
-
-    goto :goto_0
-
-    :catchall_0
-    move-exception p1
-
-    monitor-exit p0
-
-    throw p1
-
-    .line 165
-    :cond_2
-    :goto_0
-    monitor-exit p0
-
-    return-void
+    return-object v0
 .end method
 
-.method public preQuery(Ljava/lang/String;Lcom/qiniu/android/common/Zone$QueryHandler;)V
-    .locals 0
-
-    .line 137
-    invoke-static {p1}, Lcom/qiniu/android/common/AutoZone$ZoneIndex;->getFromToken(Ljava/lang/String;)Lcom/qiniu/android/common/AutoZone$ZoneIndex;
-
-    move-result-object p1
-
-    .line 138
-    invoke-virtual {p0, p1, p2}, Lcom/qiniu/android/common/AutoZone;->preQueryIndex(Lcom/qiniu/android/common/AutoZone$ZoneIndex;Lcom/qiniu/android/common/Zone$QueryHandler;)V
-
-    return-void
-.end method
-
-.method public preQuery(Ljava/lang/String;)Z
-    .locals 0
-
-    .line 143
-    invoke-static {p1}, Lcom/qiniu/android/common/AutoZone$ZoneIndex;->getFromToken(Ljava/lang/String;)Lcom/qiniu/android/common/AutoZone$ZoneIndex;
-
-    move-result-object p1
-
-    .line 144
-    invoke-virtual {p0, p1}, Lcom/qiniu/android/common/AutoZone;->preQueryIndex(Lcom/qiniu/android/common/AutoZone$ZoneIndex;)Z
-
-    move-result p1
-
-    return p1
-.end method
-
-.method preQueryIndex(Lcom/qiniu/android/common/AutoZone$ZoneIndex;Lcom/qiniu/android/common/Zone$QueryHandler;)V
+.method public getZonesInfo(Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/common/ZonesInfo;
     .locals 1
 
     if-nez p1, :cond_0
 
-    const/4 p1, -0x5
+    const/4 p1, 0x0
 
-    .line 75
-    invoke-interface {p2, p1}, Lcom/qiniu/android/common/Zone$QueryHandler;->onFailure(I)V
+    return-object p1
 
-    return-void
-
-    .line 78
+    .line 73
     :cond_0
-    iget-object v0, p0, Lcom/qiniu/android/common/AutoZone;->zones:Ljava/util/Map;
-
-    invoke-interface {v0, p1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-static {}, Lcom/qiniu/android/common/AutoZone$GlobalCache;->access$000()Lcom/qiniu/android/common/AutoZone$GlobalCache;
 
     move-result-object v0
 
-    check-cast v0, Lcom/qiniu/android/common/ZoneInfo;
+    invoke-virtual {p1}, Lcom/qiniu/android/storage/UpToken;->index()Ljava/lang/String;
 
-    if-eqz v0, :cond_1
+    move-result-object p1
 
-    .line 80
-    invoke-interface {p2}, Lcom/qiniu/android/common/Zone$QueryHandler;->onSuccess()V
+    invoke-static {v0, p1}, Lcom/qiniu/android/common/AutoZone$GlobalCache;->access$200(Lcom/qiniu/android/common/AutoZone$GlobalCache;Ljava/lang/String;)Lcom/qiniu/android/common/ZonesInfo;
 
-    return-void
-
-    .line 84
-    :cond_1
-    new-instance v0, Lcom/qiniu/android/common/AutoZone$1;
-
-    invoke-direct {v0, p0, p1, p2}, Lcom/qiniu/android/common/AutoZone$1;-><init>(Lcom/qiniu/android/common/AutoZone;Lcom/qiniu/android/common/AutoZone$ZoneIndex;Lcom/qiniu/android/common/Zone$QueryHandler;)V
-
-    invoke-direct {p0, p1, v0}, Lcom/qiniu/android/common/AutoZone;->getZoneJsonAsync(Lcom/qiniu/android/common/AutoZone$ZoneIndex;Lcom/qiniu/android/http/CompletionHandler;)V
-
-    return-void
-.end method
-
-.method preQueryIndex(Lcom/qiniu/android/common/AutoZone$ZoneIndex;)Z
-    .locals 3
-
-    const/4 v0, 0x1
+    move-result-object p1
 
     if-eqz p1, :cond_1
 
-    .line 108
-    iget-object v1, p0, Lcom/qiniu/android/common/AutoZone;->zones:Ljava/util/Map;
-
-    invoke-interface {v1, p1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
-
-    move-result-object v1
-
-    check-cast v1, Lcom/qiniu/android/common/ZoneInfo;
-
-    if-eqz v1, :cond_0
-
-    goto :goto_0
-
-    .line 113
-    :cond_0
+    .line 76
     :try_start_0
-    invoke-direct {p0, p1}, Lcom/qiniu/android/common/AutoZone;->getZoneJsonSync(Lcom/qiniu/android/common/AutoZone$ZoneIndex;)Lcom/qiniu/android/http/ResponseInfo;
+    invoke-virtual {p1}, Lcom/qiniu/android/common/ZonesInfo;->clone()Ljava/lang/Object;
 
-    move-result-object v1
+    move-result-object v0
 
-    .line 114
-    iget-object v1, v1, Lcom/qiniu/android/http/ResponseInfo;->response:Lorg/json/JSONObject;
-
-    invoke-static {v1}, Lcom/qiniu/android/common/ZoneInfo;->buildFromJson(Lorg/json/JSONObject;)Lcom/qiniu/android/common/ZoneInfo;
-
-    move-result-object v1
-
-    .line 115
-    iget-object v2, p0, Lcom/qiniu/android/common/AutoZone;->zones:Ljava/util/Map;
-
-    invoke-interface {v2, p1, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-    :try_end_0
-    .catch Lorg/json/JSONException; {:try_start_0 .. :try_end_0} :catch_0
-
-    goto :goto_0
-
-    :catch_0
-    move-exception p1
-
-    .line 118
-    invoke-virtual {p1}, Lorg/json/JSONException;->printStackTrace()V
-
-    :cond_1
-    const/4 v0, 0x0
-
-    :goto_0
-    return v0
-.end method
-
-.method queryByToken(Ljava/lang/String;)Lcom/qiniu/android/common/ZoneInfo;
-    .locals 5
-
-    const-string v0, ":"
-
-    .line 59
-    :try_start_0
-    invoke-virtual {p1, v0}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
-
-    move-result-object p1
-
-    const/4 v1, 0x0
-
-    .line 60
-    aget-object v2, p1, v1
-
-    .line 61
-    new-instance v3, Ljava/lang/String;
-
-    const/4 v4, 0x2
-
-    aget-object p1, p1, v4
-
-    invoke-static {p1}, Lcom/qiniu/android/utils/UrlSafeBase64;->decode(Ljava/lang/String;)[B
-
-    move-result-object p1
-
-    const-string v4, "utf-8"
-
-    invoke-direct {v3, p1, v4}, Ljava/lang/String;-><init>([BLjava/lang/String;)V
-
-    .line 62
-    new-instance p1, Lorg/json/JSONObject;
-
-    invoke-direct {p1, v3}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
-
-    const-string v3, "scope"
-
-    .line 63
-    invoke-virtual {p1, v3}, Lorg/json/JSONObject;->getString(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object p1
-
-    .line 64
-    invoke-virtual {p1, v0}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
-
-    move-result-object p1
-
-    aget-object p1, p1, v1
-
-    .line 65
-    invoke-virtual {p0, v2, p1}, Lcom/qiniu/android/common/AutoZone;->zoneInfo(Ljava/lang/String;Ljava/lang/String;)Lcom/qiniu/android/common/ZoneInfo;
-
-    move-result-object p1
+    check-cast v0, Lcom/qiniu/android/common/ZonesInfo;
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
+    move-object p1, v0
+
+    :catch_0
+    :cond_1
     return-object p1
+.end method
+
+.method public preQuery(Lcom/qiniu/android/storage/UpToken;Lcom/qiniu/android/common/Zone$QueryHandler;)V
+    .locals 6
+
+    const/4 v0, -0x1
+
+    const/4 v1, 0x0
+
+    if-eqz p1, :cond_2
+
+    .line 85
+    invoke-virtual {p1}, Lcom/qiniu/android/storage/UpToken;->isValid()Z
+
+    move-result v2
+
+    if-nez v2, :cond_0
+
+    goto :goto_1
+
+    .line 90
+    :cond_0
+    new-instance v2, Lcom/qiniu/android/http/metrics/UploadRegionRequestMetrics;
+
+    invoke-direct {v2, v1}, Lcom/qiniu/android/http/metrics/UploadRegionRequestMetrics;-><init>(Lcom/qiniu/android/http/request/IUploadRegion;)V
+
+    .line 91
+    invoke-virtual {v2}, Lcom/qiniu/android/http/metrics/UploadRegionRequestMetrics;->start()V
+
+    .line 93
+    invoke-virtual {p1}, Lcom/qiniu/android/storage/UpToken;->index()Ljava/lang/String;
+
+    move-result-object v3
+
+    .line 94
+    invoke-static {}, Lcom/qiniu/android/common/AutoZone$GlobalCache;->access$000()Lcom/qiniu/android/common/AutoZone$GlobalCache;
+
+    move-result-object v4
+
+    invoke-static {v4, v3}, Lcom/qiniu/android/common/AutoZone$GlobalCache;->access$200(Lcom/qiniu/android/common/AutoZone$GlobalCache;Ljava/lang/String;)Lcom/qiniu/android/common/ZonesInfo;
+
+    move-result-object v4
+
+    if-eqz v4, :cond_1
+
+    .line 95
+    invoke-virtual {v4}, Lcom/qiniu/android/common/ZonesInfo;->isValid()Z
+
+    move-result v5
+
+    if-eqz v5, :cond_1
+
+    invoke-virtual {v4}, Lcom/qiniu/android/common/ZonesInfo;->isTemporary()Z
+
+    move-result v4
+
+    if-nez v4, :cond_1
+
+    .line 96
+    invoke-virtual {v2}, Lcom/qiniu/android/http/metrics/UploadRegionRequestMetrics;->end()V
+
+    const/4 p1, 0x0
+
+    .line 97
+    invoke-static {}, Lcom/qiniu/android/http/ResponseInfo;->successResponse()Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object v0
+
+    invoke-interface {p2, p1, v0, v2}, Lcom/qiniu/android/common/Zone$QueryHandler;->complete(ILcom/qiniu/android/http/ResponseInfo;Lcom/qiniu/android/http/metrics/UploadRegionRequestMetrics;)V
+
+    return-void
+
+    .line 101
+    :cond_1
+    invoke-direct {p0}, Lcom/qiniu/android/common/AutoZone;->getUcServerArray()[Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v2}, Lcom/qiniu/android/http/dns/DnsPrefetchTransaction;->addDnsCheckAndPrefetchTransaction([Ljava/lang/String;)Z
+
+    .line 104
+    :try_start_0
+    sget-object v2, Lcom/qiniu/android/common/AutoZone;->SingleFlight:Lcom/qiniu/android/utils/SingleFlight;
+
+    new-instance v4, Lcom/qiniu/android/common/AutoZone$1;
+
+    invoke-direct {v4, p0, p1}, Lcom/qiniu/android/common/AutoZone$1;-><init>(Lcom/qiniu/android/common/AutoZone;Lcom/qiniu/android/storage/UpToken;)V
+
+    new-instance v5, Lcom/qiniu/android/common/AutoZone$2;
+
+    invoke-direct {v5, p0, v3, p2, p1}, Lcom/qiniu/android/common/AutoZone$2;-><init>(Lcom/qiniu/android/common/AutoZone;Ljava/lang/String;Lcom/qiniu/android/common/Zone$QueryHandler;Lcom/qiniu/android/storage/UpToken;)V
+
+    invoke-virtual {v2, v3, v4, v5}, Lcom/qiniu/android/utils/SingleFlight;->perform(Ljava/lang/String;Lcom/qiniu/android/utils/SingleFlight$ActionHandler;Lcom/qiniu/android/utils/SingleFlight$CompleteHandler;)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    goto :goto_0
 
     :catch_0
     move-exception p1
 
-    .line 67
-    invoke-virtual {p1}, Ljava/lang/Exception;->printStackTrace()V
-
-    const/4 p1, 0x0
-
-    return-object p1
-.end method
-
-.method public declared-synchronized upHost(Ljava/lang/String;ZLjava/lang/String;)Ljava/lang/String;
-    .locals 0
-
-    monitor-enter p0
-
-    .line 127
-    :try_start_0
-    invoke-virtual {p0, p1}, Lcom/qiniu/android/common/AutoZone;->queryByToken(Ljava/lang/String;)Lcom/qiniu/android/common/ZoneInfo;
+    .line 157
+    invoke-virtual {p1}, Ljava/lang/Exception;->toString()Ljava/lang/String;
 
     move-result-object p1
+
+    invoke-static {p1}, Lcom/qiniu/android/http/ResponseInfo;->localIOError(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object p1
+
+    invoke-interface {p2, v0, p1, v1}, Lcom/qiniu/android/common/Zone$QueryHandler;->complete(ILcom/qiniu/android/http/ResponseInfo;Lcom/qiniu/android/http/metrics/UploadRegionRequestMetrics;)V
+
+    :goto_0
+    return-void
+
+    :cond_2
+    :goto_1
+    const-string p1, "invalid token"
+
+    .line 86
+    invoke-static {p1}, Lcom/qiniu/android/http/ResponseInfo;->invalidToken(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object p1
+
+    invoke-interface {p2, v0, p1, v1}, Lcom/qiniu/android/common/Zone$QueryHandler;->complete(ILcom/qiniu/android/http/ResponseInfo;Lcom/qiniu/android/http/metrics/UploadRegionRequestMetrics;)V
+
+    return-void
+.end method
+
+.method public setUcServer(Ljava/lang/String;)V
+    .locals 2
 
     if-eqz p1, :cond_0
 
-    .line 129
-    invoke-super {p0, p1, p2, p3}, Lcom/qiniu/android/common/Zone;->upHost(Lcom/qiniu/android/common/ZoneInfo;ZLjava/lang/String;)Ljava/lang/String;
+    const/4 v0, 0x1
 
-    move-result-object p1
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+    new-array v0, v0, [Ljava/lang/String;
 
-    monitor-exit p0
+    const/4 v1, 0x0
 
-    return-object p1
+    aput-object p1, v0, v1
+
+    .line 32
+    iput-object v0, p0, Lcom/qiniu/android/common/AutoZone;->ucServers:[Ljava/lang/String;
 
     :cond_0
-    const/4 p1, 0x0
-
-    .line 131
-    monitor-exit p0
-
-    return-object p1
-
-    :catchall_0
-    move-exception p1
-
-    monitor-exit p0
-
-    throw p1
+    return-void
 .end method
 
-.method zoneInfo(Ljava/lang/String;Ljava/lang/String;)Lcom/qiniu/android/common/ZoneInfo;
+.method public setUcServers([Ljava/lang/String;)V
     .locals 1
 
-    .line 50
-    new-instance v0, Lcom/qiniu/android/common/AutoZone$ZoneIndex;
+    if-eqz p1, :cond_0
 
-    invoke-direct {v0, p1, p2}, Lcom/qiniu/android/common/AutoZone$ZoneIndex;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    .line 37
+    array-length v0, p1
 
-    .line 51
-    iget-object p1, p0, Lcom/qiniu/android/common/AutoZone;->zones:Ljava/util/Map;
+    if-lez v0, :cond_0
 
-    invoke-interface {p1, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    .line 38
+    iput-object p1, p0, Lcom/qiniu/android/common/AutoZone;->ucServers:[Ljava/lang/String;
 
-    move-result-object p1
-
-    check-cast p1, Lcom/qiniu/android/common/ZoneInfo;
-
-    return-object p1
+    :cond_0
+    return-void
 .end method

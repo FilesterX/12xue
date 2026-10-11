@@ -148,7 +148,7 @@
 
 <body>
     <div style="position: relative; height: 100%; width: 100%">
-        <div class="logo"><img src="../../image/about12xue.png" width="200"></div>
+        <div class="logo"><img src="../../image/about12xue.png" width="200" tapmode onclick="handleLoginLogoTap()"></div>
         <div class="aui-content aui-margin-b-15" style="padding-bottom: 10px">
             <ul class="aui-list aui-form-list ">
                 <li class="aui-list-item">
@@ -168,7 +168,7 @@
                             <input type="password" placeholder="密码" id="dlpassword" oninput='login()'
                                 style=" height: 56px;">
 
-                            <div class="mima"><input type="checkbox" class="aui-switch" id="ShowHide"></div>
+                            <!-- <div class="mima"><input type="checkbox" class="aui-switch" id="ShowHide"></div> -->
 
                         </div>
                     </div>
@@ -193,8 +193,12 @@
                 <span>已阅读并同意12xue学生</span>
                 <span style="text-decoration: underline;color: #4bc7c7" tapmode
                     onclick="openUserAgreement()">用户协议</span>
-                和
-                <span style="text-decoration: underline;color: #4bc7c7" tapmode onclick="openUserPolicy()">用户隐私政策</span>
+                、
+                <span style="text-decoration: underline;color: #4bc7c7" tapmode 
+                    onclick="openUserPolicy()">用户隐私政策</span>
+                    和
+                <span style="text-decoration: underline;color: #4bc7c7" tapmode 
+                    onclick="openMinorProtection()">未成年人个人信息保护规则及监护人须知</span>
             </p>
         </div>
     </div>
@@ -209,12 +213,59 @@
 <script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
 <script type="text/javascript" src="../../script/jquery-1.11.3.min.js"></script>
 <script type="text/javascript" src="../../script/md5.min.js"></script>
+<script type="text/javascript" src="../../script/login-log-store.js"></script>
 <script type="text/javascript" src="../../script/login/login.js"></script>
 <script>
     var online = false;
     var deviceType = '';
     var xieyi = false;
+    var loginLogoTapTimes = [];
+    var loginLogWindowOpening = false;
+    var LOGIN_LOG_TAP_COUNT = 5;
+    var LOGIN_LOG_TAP_WINDOW = 2000;
+
+    function handleLoginLogoTap() {
+        if (String($api.getStorage('padType')) !== '3') {
+            return;
+        }
+
+        if (loginLogWindowOpening) {
+            return;
+        }
+
+        var now = new Date().getTime();
+        loginLogoTapTimes.push(now);
+        loginLogoTapTimes = loginLogoTapTimes.filter(function (tapTime) {
+            return now - tapTime <= LOGIN_LOG_TAP_WINDOW;
+        });
+
+        if (loginLogoTapTimes.length < LOGIN_LOG_TAP_COUNT) {
+            return;
+        }
+
+        loginLogoTapTimes = [];
+        loginLogWindowOpening = true;
+        api.openWin({
+            name: 'win-login-log',
+            url: '../win-login-log.html',
+            slidBackEnabled: false
+        });
+        setTimeout(function () {
+            loginLogWindowOpening = false;
+        }, 2000);
+    }
+
     apiready = function () {
+        var loginLogInitResult = LoginLogStore.init();
+        if (!loginLogInitResult.ok) {
+            console.log('初始化登录日志失败：' + loginLogInitResult.error);
+        }
+        api.addEventListener({
+            name: 'loginLogWindowClosed'
+        }, function () {
+            loginLogWindowOpening = false;
+            loginLogoTapTimes = [];
+        });
 
         var account;
         var psw = $api.getStorage("psw");
@@ -332,7 +383,8 @@
     }
 
     function getMacAdress() {
-        if (api.systemType == 'android') {
+        var isLingchuang = $api.getStorage('deviceModel') == 1 || $api.getStorage('padType') == '1';
+        if (isLingchuang && api.systemType == 'android') {
             api.addEventListener({
                 name: 'MacAdress'
             }, function (ret, err) {
@@ -371,7 +423,7 @@
             var dlpassword = $.trim($('#dlpassword').val());
             $api.setStorage('user', user);
             $api.setStorage('dlpassword', dlpassword);
-            PostUserlogin(user, dlpassword, '');//用户登录
+            PostUserlogin(user, dlpassword, 'manualLogin');//用户登录
             setTimeout("loginClick = true", 1000);
         }
 
@@ -459,13 +511,14 @@
                 client_id: '12xue_stu',
                 client_secret: 'a6c36548b3a7c78ef5d912e1d1a1bdce',
                 is_pad: '1',
-                mac_addr: $api.getStorage('macAdress'),
+                mac_addr: ($api.getStorage('deviceModel') == 1 || $api.getStorage('padType') == '1') ? ($api.getStorage('macAdress') || '') : '',
                 decrypt: 'md5_1',
             }
         }, function (ret, err) {
             api.hideProgress();
             if (ret) {
                 if (ret.ret == 0) {
+                    setLastCredentialLoginDate();
                     $api.setStorage('isLogin', 'true');
                     $api.setStorage('token', ret.access_token);
                     $api.setStorage('refresh_token', ret.refresh_token);
@@ -555,6 +608,14 @@
             name: 'win-privacy-policise',
             url: '../win-privacy-policise.html',
             pageParam: {}
+        });
+    }
+
+    function openMinorProtection() {
+        api.openWin({ 
+            name: 'win-minor-protection', 
+            url: '../login/privacyNotice/win-minor-protection.html', 
+            pageParam: {} 
         });
     }
 

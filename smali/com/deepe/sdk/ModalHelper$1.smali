@@ -1,5 +1,6 @@
 .class Lcom/deepe/sdk/ModalHelper$1;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Landroid/content/DialogInterface$OnCancelListener;
@@ -17,13 +18,19 @@
 
 
 # instance fields
-.field private final synthetic val$opt:Lcom/deepe/sdk/ModalHelper$Builder;
+.field final synthetic val$opt:Lcom/deepe/sdk/ModalHelper$Builder;
 
 
 # direct methods
 .method constructor <init>(Lcom/deepe/sdk/ModalHelper$Builder;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .line 1
     iput-object p1, p0, Lcom/deepe/sdk/ModalHelper$1;->val$opt:Lcom/deepe/sdk/ModalHelper$Builder;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -36,17 +43,19 @@
 .method public onCancel(Landroid/content/DialogInterface;)V
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/deepe/sdk/ModalHelper$1;->val$opt:Lcom/deepe/sdk/ModalHelper$Builder;
 
-    invoke-static {v0}, Lcom/deepe/sdk/ModalHelper$Builder;->access$7(Lcom/deepe/sdk/ModalHelper$Builder;)Landroid/content/DialogInterface$OnClickListener;
+    invoke-static {v0}, Lcom/deepe/sdk/ModalHelper$Builder;->access$700(Lcom/deepe/sdk/ModalHelper$Builder;)Landroid/content/DialogInterface$OnClickListener;
 
     move-result-object v0
 
     if-eqz v0, :cond_0
 
+    .line 2
     iget-object v0, p0, Lcom/deepe/sdk/ModalHelper$1;->val$opt:Lcom/deepe/sdk/ModalHelper$Builder;
 
-    invoke-static {v0}, Lcom/deepe/sdk/ModalHelper$Builder;->access$7(Lcom/deepe/sdk/ModalHelper$Builder;)Landroid/content/DialogInterface$OnClickListener;
+    invoke-static {v0}, Lcom/deepe/sdk/ModalHelper$Builder;->access$700(Lcom/deepe/sdk/ModalHelper$Builder;)Landroid/content/DialogInterface$OnClickListener;
 
     move-result-object v0
 

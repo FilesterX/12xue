@@ -109,6 +109,7 @@
     var apiObj = new GridOpenApi(UrlDomain, source, version);
     apiObj.SetAuthToken($api.getStorage('token'));
     apiready = function () {
+        
         var xkmc = api.pageParam.xkmc;
         $('.winTitle').html(xkmc + '课堂资源包');
         // var header = document.querySelector('header');
@@ -167,6 +168,7 @@
             gradeData: "",
             dyName:""
         },
+      
         methods: {
             chooseUnit: function () {
                 api.openFrame({

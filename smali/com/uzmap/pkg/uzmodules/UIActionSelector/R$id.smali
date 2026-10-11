@@ -14,27 +14,27 @@
 
 
 # static fields
-.field public static final border:I = 0x7f070031
+.field public static final border:I = 0x7f07002f
 
-.field public static final btn_cancle:I = 0x7f070037
+.field public static final btn_cancle:I = 0x7f070035
 
-.field public static final btn_enter:I = 0x7f070039
+.field public static final btn_enter:I = 0x7f070037
 
-.field public static final id_area:I = 0x7f0700ab
+.field public static final id_area:I = 0x7f0700a9
 
-.field public static final id_city:I = 0x7f0700ac
+.field public static final id_city:I = 0x7f0700aa
 
-.field public static final id_province:I = 0x7f0700ad
+.field public static final id_province:I = 0x7f0700ab
 
-.field public static final rl_navigation:I = 0x7f0700fb
+.field public static final rl_navigation:I = 0x7f0700ed
 
-.field public static final selectorContainer:I = 0x7f07011d
+.field public static final selectorContainer:I = 0x7f070109
 
-.field public static final textView:I = 0x7f070135
+.field public static final textView:I = 0x7f070121
 
-.field public static final titleText:I = 0x7f07013c
+.field public static final titleText:I = 0x7f070128
 
-.field public static final wheel_layout:I = 0x7f070152
+.field public static final wheel_layout:I = 0x7f07013b
 
 
 # direct methods

@@ -1,8 +1,9 @@
 .class Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$1;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
-.implements Lcom/deepe/c/c/q;
+.implements Lcom/deepe/stable/j3/q;
 
 
 # annotations
@@ -17,18 +18,24 @@
 
 
 # instance fields
-.field final synthetic a:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
+.field final synthetic a:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;
 
-.field private final synthetic b:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;
+.field final synthetic b:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
 
 
 # direct methods
 .method constructor <init>(Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
-    iput-object p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$1;->a:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
+    .line 1
+    iput-object p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$1;->b:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
 
-    iput-object p2, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$1;->b:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;
+    iput-object p2, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$1;->a:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -37,22 +44,24 @@
 
 
 # virtual methods
-.method public onGetError(Lcom/deepe/c/c/d;)V
+.method public onGetError(Lcom/deepe/stable/j3/d;)V
     .locals 1
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$1;->b:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$1;->a:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;
 
-    iget p1, p1, Lcom/deepe/c/c/d;->a:I
+    iget p1, p1, Lcom/deepe/stable/j3/d;->a:I
 
     invoke-interface {v0, p1}, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;->onError(I)V
 
     return-void
 .end method
 
-.method public onGetSuccess(Lcom/deepe/c/c/m;)V
+.method public onGetSuccess(Lcom/deepe/stable/j3/m;)V
     .locals 2
 
-    invoke-virtual {p1}, Lcom/deepe/c/c/m;->a()Z
+    .line 1
+    invoke-virtual {p1}, Lcom/deepe/stable/j3/m;->g()Z
 
     move-result v0
 
@@ -60,26 +69,29 @@
 
     if-eqz v0, :cond_0
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$1;->b:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;
+    .line 2
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$1;->a:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;
 
-    invoke-virtual {p1}, Lcom/deepe/c/c/m;->d()Landroid/graphics/Bitmap;
+    invoke-virtual {p1}, Lcom/deepe/stable/j3/m;->a()Landroid/graphics/Bitmap;
 
     move-result-object p1
 
-    goto :goto_0
+    invoke-interface {v0, p1, v1}, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;->onFinish(Landroid/graphics/Bitmap;Z)V
 
+    return-void
+
+    .line 4
     :cond_0
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$1;->b:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$1;->a:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;
 
-    invoke-virtual {p1}, Lcom/deepe/c/c/m;->e()[B
-
-    move-result-object p1
-
-    invoke-static {p1}, Lcom/deepe/c/c/w;->c([B)Landroid/graphics/Bitmap;
+    invoke-virtual {p1}, Lcom/deepe/stable/j3/m;->c()[B
 
     move-result-object p1
 
-    :goto_0
+    invoke-static {p1}, Lcom/deepe/stable/j3/w;->b([B)Landroid/graphics/Bitmap;
+
+    move-result-object p1
+
     invoke-interface {v0, p1, v1}, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;->onFinish(Landroid/graphics/Bitmap;Z)V
 
     return-void

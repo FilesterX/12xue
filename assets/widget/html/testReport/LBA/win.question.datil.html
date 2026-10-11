@@ -81,18 +81,7 @@
             <div class="countDiv">
                 <span style="font-size: 2rem" v-text="index"></span><span v-text="'/'+totalCount"></span>
             </div>
-            <div
-                style="line-height:50px;display: grid;grid-template-columns: auto auto auto;position: absolute;left: 50%;transform: translateX(-50%);column-gap: 2vw;">
-                <div class="remainDIv">
-                    本月剩余
-                </div>
-                <div class="AIjxNum">
-                    AI解析次数:&nbsp;<span style="font-weight: bold;"
-                        :style="{'color': aiAnalysis.count > 0 ? '#4BC7C7': '#F82A1A'}"
-                        v-text="aiAnalysis.count">0</span>
-                </div>
-            </div>
-        </div>
+          
         <ul class="right_btn">
             <li tapmode onclick="vm.onPageUpClick(this);"><img src="../../../image/up1.png"></li>
             <li tapmode onclick="vm.onPageDownClick(this);"><img src="../../../image/down1.png"></li>
@@ -329,7 +318,9 @@
                     var frameObj = {};
                     if (api.pageParam.online == 1) {
                         vm.setCorrectionBtn = '1';
-                        switch (vm.exercisesData.tx_code) {
+                        // 后端 tx_code 是数字（1/2/3/...），老数据可能是字符串，这里统一转字符串再判断
+                        var txCode = String(vm.exercisesData.tx_code || vm.exercisesData.tx || '');
+                        switch (txCode) {
                             case '1'://单选 多选 判断 听单句话 单项选择
                                 url = './xzt.html';
                                 break;
@@ -348,8 +339,26 @@
                                 break;
                             case '5'://复合题不带选项 ：材料分析 解答 现代文阅读 综合探究 实验与探究 诗歌鉴赏 文言文批阅
                                 url = "./sytj.html";
-                                break
+                                break;
+                            default:
+                                // 兜底：按 tx 字段映射常见题型
+                                if (vm.exercisesData.tx == 'pdt') {
+                                    url = './pdt.html';
+                                } else if (vm.exercisesData.tx == 'wendt' || vm.exercisesData.tx == 'jdt') {
+                                    url = './wdt.html';
+                                } else {
+                                    console.log('[openFrame] 未知题型 tx_code=' + txCode + ', tx=' + vm.exercisesData.tx);
+                                }
+                                break;
                         }
+
+                        if (!url) {
+                            console.log('[openFrame] url 为空，无法打开 frame, exercisesData=' + JSON.stringify(vm.exercisesData));
+                            api.toast({ msg: '该题型暂不支持预览' });
+                            return;
+                        }
+
+                       
                         api.openFrame({
                             name: url,
                             url: url,

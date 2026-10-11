@@ -123,6 +123,8 @@
 <script type="text/javascript" src="../../../../script/api.js"></script>
 <script type="text/javascript" src="../../../../script/12XueApi_SDK.js"></script>
 <script type="text/javascript" src="../../../../script/12XueApi_Router.js"></script>
+<script type="text/javascript" src="../../../../script/payfeeQuotaHelper.js"></script>
+<script type="text/javascript" src="../../../../script/errorNotebookPointConfirm.js"></script>
 <script type="text/javascript" src="../../../../script/jquery-1.11.3.min.js"></script>
 <script type="text/javascript" src="../../../../script/vue.js"></script>
 <script type="text/javascript" src="../../../../script/common.js"></script>
@@ -147,9 +149,9 @@
         apiObj.SetAuthToken($api.getStorage('token'));
         classObj = new GridOpenApi('http://' + $api.getStorage('ip'), source, version);
         classObjForCloud = new GridOpenApi('http://' + $api.getStorage('netIP'), source, version);
+        answerStatus = api.pageParam.answerStatus;
         vue();
         vm.GetParentexercisesUrl();
-        answerStatus = api.pageParam.answerStatus;
         api.addEventListener({// 滑动暂停音频
             name: 'yinpinCLose'
         }, function (ret, err) {
@@ -232,27 +234,162 @@
             },
             methods: {
                 dbDownLoadData: function () {
+                    if (answerStatus != 1) {
+                        return;
+                    }
                     var db = api.require('db');
                     var selectedRet = db.selectSqlSync({
                         name: dbName,
                         sql: 'SELECT * FROM groupAnsweredEx WHERE  xtid = "' + api.pageParam.xtinfo.id + '" and myuid = "'+$api.getStorage('uid')+'" and kcid = "'+api.pageParam.kcid+'"'
                     });
                     if (typeof selectedRet.data != 'undefined' && selectedRet.data.length != 0) {
-                        var xsdaobj = decodeURIComponent(atob(selectedRet.data[0].xsdaobj));
-                        vm.answer = $api.strToJson(xsdaobj);
-                        if (vm.data.tx == 'pdt') {
-                            if (selectedRet.data[0].sxda == 'A') {
-                                vm.selectedXx = '对';
-                            } else if (selectedRet.data[0].sxda == 'B') {
-                                vm.selectedXx = '错';
-                            } else {
-                                vm.selectedXx = selectedRet.data[0].sxda;
-                            }
-                        } else {
-                            vm.selectedXx = selectedRet.data[0].sxda;
+                        if (vm.applyAnswerCache(selectedRet.data[0])) {
+                            return;
                         }
-                        vm.finishUpData();
                     }
+                    vm.retryAnswerCache();
+                },
+                applyAnswerCache: function (cacheData) {
+                    try {
+                        if (!cacheData || typeof cacheData.xsdaobj == 'undefined' || cacheData.xsdaobj === null || cacheData.xsdaobj === '' || cacheData.xsdaobj === 'undefined') {
+                            return false;
+                        }
+                        var xsdaobj = decodeURIComponent(atob(cacheData.xsdaobj));
+                        if (!xsdaobj || xsdaobj === 'undefined') {
+                            return false;
+                        }
+                        var answer = $api.strToJson(xsdaobj);
+                        if (!(answer instanceof Array)) {
+                            return false;
+                        }
+                        vm.answer = answer;
+                        vm.is_unable = answer.length == 0 ? 1 : 0;
+                        vm.setSelectedAnswer(cacheData.sxda);
+                        vm.finishUpData();
+                        return true;
+                    } catch (e) {
+                        console.warn('[分组学习] 作答缓存解析失败', e);
+                        return false;
+                    }
+                },
+                setSelectedAnswer: function (sxda) {
+                    if (vm.data.tx == 'pdt') {
+                        if (sxda == 'A') {
+                            vm.selectedXx = '对';
+                        } else if (sxda == 'B') {
+                            vm.selectedXx = '错';
+                        } else {
+                            vm.selectedXx = sxda || '';
+                        }
+                    } else {
+                        vm.selectedXx = sxda || '';
+                    }
+                },
+                retryAnswerCache: function () {
+                    if (vm.answerCacheRetried) {
+                        vm.finishWithDefaultAnswer();
+                        return;
+                    }
+                    vm.answerCacheRetried = true;
+                    api.showProgress({
+                        title: '加载中',
+                        text: '请稍后...',
+                        modal: true
+                    });
+                    vm.fetchGroupTaskList(function (ret) {
+                        api.hideProgress();
+                        if (vm.rebuildAnswerCache(ret)) {
+                            return;
+                        }
+                        vm.finishWithDefaultAnswer();
+                    });
+                },
+                fetchGroupTaskList: function (callback) {
+                    var classid = $api.getStorage('groupClassId') || $api.getStorage('classid');
+                    var groupid = $api.getStorage('groupId');
+                    var finished = false;
+                    var timer = setTimeout(function () {
+                        done(null);
+                    }, 5000);
+                    function done(ret) {
+                        if (finished) {
+                            return;
+                        }
+                        finished = true;
+                        clearTimeout(timer);
+                        callback(ret);
+                    }
+                    if ($api.getStorage('connectType') == 'Lan') {
+                        classObj.Get(UrlRouter.GetGroup, {
+                            values: {
+                                cmd: 'task_get',
+                                classid: classid,
+                                group_id: groupid
+                            }
+                        }, function (ret, err) {
+                            done(ret);
+                        });
+                    } else {
+                        var receiveName = 'ReceiveMessage_groupCacheRetry_' + api.frameName + '_' + new Date().getTime();
+                        api.addEventListener({
+                            name: receiveName
+                        }, function (ret, err) {
+                            done(ret && ret.value ? ret.value.receive : null);
+                        });
+                        classObjForCloud.Get(UrlRouter.GetGroup, {
+                            values: {
+                                cmd: 'task_get',
+                                classid: classid,
+                                group_id: groupid,
+                                uid: $api.getStorage('uid'),
+                                from: receiveName,
+                                vclass_token: $api.getStorage('vclass_token'),
+                                private_token: $api.getStorage('private_token')
+                            }
+                        }, function (ret, err) {
+                            if (ret && ret.status == 1) {
+                                done(ret);
+                            }
+                        });
+                    }
+                },
+                rebuildAnswerCache: function (ret) {
+                    if (!ret || ret.status != 1 || !ret.data) {
+                        return false;
+                    }
+                    for (var i = 0; i < ret.data.length; i++) {
+                        var list = ret.data[i].res_list || [];
+                        for (var j = 0; j < list.length; j++) {
+                            if (list[j].id == vm.xtinfo.id && ret.data[i].kcid == vm.kcid) {
+                                var returnData = list[j].return_data;
+                                if (typeof returnData == 'undefined' || returnData === null || returnData === '' || returnData === 'undefined') {
+                                    return false;
+                                }
+                                var xsdaobj = btoa(encodeURIComponent(returnData));
+                                var cacheData = { xsdaobj: xsdaobj, sxda: list[j].sxda || '' };
+                                if (!vm.applyAnswerCache(cacheData)) {
+                                    return false;
+                                }
+                                var db = api.require('db');
+                                db.executeSqlSync({
+                                    name: dbName,
+                                    sql: 'DELETE FROM groupAnsweredEx WHERE xtid = "' + vm.xtinfo.id + '" and myuid = "' + $api.getStorage('uid') + '" and kcid = "' + vm.kcid + '"'
+                                });
+                                db.executeSqlSync({
+                                    name: dbName,
+                                    sql: 'INSERT INTO groupAnsweredEx(xtid,sxda,myuid,kcid,xsdaobj) VALUES(\'' + vm.xtinfo.id + '\',\'' + cacheData.sxda + '\',\'' + $api.getStorage('uid') + '\',\'' + vm.kcid + '\',\'' + xsdaobj + '\')'
+                                });
+                                return true;
+                            }
+                        }
+                    }
+                    return false;
+                },
+                finishWithDefaultAnswer: function () {
+                    vm.answer = [];
+                    vm.is_unable = 1;
+                    vm.selectedXx = '';
+                    vm.finishUpData();
                 },
                 GetParentexercisesUrl: function () {//获取作业习题详情及答题结果
                     api.showProgress({
@@ -447,7 +584,7 @@
                         finish_time: 0,
                         is_auto: 1,
                         tx: vm.data.tx,
-                        is_unable: 0,
+                        is_unable: vm.is_unable,
                         xtid: vm.data.xtid,
                         da: vm.answer,
                         daoptions: vm.data.daoption,
@@ -643,109 +780,141 @@
                         })
                         return;
                     }
-                    const aiAnalysis = $api.getStorage('aiAnalysis');
-                    if (aiAnalysis && aiAnalysis.disabled === true) {
+                    const aiAnalysis = payfeeQuotaHelper.merge($api.getStorage('aiAnalysis') || {});
+                    if (payfeeQuotaHelper.isDisabled(aiAnalysis)) {
                         alert(aiAnalysis.info || 'AI批阅功能暂不可用');
                         return;
                     }
-                    api.showProgress({
-                        title: '正在请求AI',
-                        text: '请稍后...',
-                        modal: true
-                    });
-                    try{
-                        const ret = await new Promise((resolve, reject) => {
-                            apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostPayfeeOperationLog, {
-                                body: $api.jsonToStr({
-                                    schoolid: $api.getStorage('schoolid'),
-                                    type: 'ai_analysis',
-                                    resource_id: vm.data.xtid,
-                                    count: aiAnalysis.count,
-                                    card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null,
-                                    ...(aiAnalysis.card_id !== undefined && {card_id: aiAnalysis.card_id}),
-                                })
-                            }, function (ret, err) {
-                                if (ret) {
-                                    resolve(ret);
-                                } else {
-                                    reject(err);
-                                }
-                            })
-                        });
-                        if ((aiAnalysis.count <= 0 && ret.ret === 0 && ret.data === 'nonumber')|| ret.ret !== 0) {
-                            api.hideProgress()
-                            if ($api.getStorage('upgradeQRCode') !== '0') {
-                                api.toast({
-                                    msg: '本月剩余AI解析次数已耗尽',
-                                    duration: 2000,
-                                    location: 'bottom'
-                                });
-                            } else {
-                                api.openFrame({
-                                    name: 'frame-number-exhausted',
-                                    url: '../../frame-number-exhausted.html',
-                                })
-                            }
-                            return
-                        }
-                        if(ret.ret === 0 && ret.data === ''){
-                            api.execScript({
-                                name: 'win-groupStudy-taskDetail-pad',
-                                script: 'postAddOperationLog()'
-                            });
-                        }
-                    }catch (e){
-                        console.error(e);
-                        api.hideProgress()
-                        alert('网络错误')
-                        return
-                    }
-                    const tgContent = document.querySelector('.tg_content');
-                    const needPics = document.querySelectorAll('.needpic');
-                    const allElements = [tgContent, ...needPics];
-                    const imageUrls = [];
-                    let processedCount = 0;
-                    // 处理每个元素的截图
-                    allElements.forEach((element, index) => {
-                        if (!element) return;
-                        html2canvas(element, {
-                            backgroundColor: '#ffffff',
-                            scale: 2,
-                            useCORS: true
-                        }).then(canvas => {
-                            const imgUrl = canvas.toDataURL('image/png');
-                            // const base64Data = imgUrl.replace(/^data:image\/\w+;base64,/, '');
-                            // var imageName = 'screenshot_'+ index + vm.data.xtid + '.png';
-                            imageUrls[index] = imgUrl;
-                            processedCount++;
-                            if (processedCount == allElements.length) {
-                                api.hideProgress();
-                                api.openFrame({
-                                    name: 'frame_liushi',
-                                    url: '../../newHomework/frame_liushi.html',
-                                    rect: {
-                                        x: 0,
-                                        y: 0,
-                                        w: 'auto',
-                                        h: api.winHeight
-                                    },
-                                    pageParam: {
-                                        xtid: vm.data.xtid,
-                                        imagePaths: imageUrls,
-                                        classroom: true,
-                                    },
-                                    bounces: false
-                                });
-                            }
-                        }).catch(error => {
-                            api.hideProgress();
+                    if (payfeeQuotaHelper.exhausted(aiAnalysis)) {
+                        var _aiExMsg = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
+                        if ($api.getStorage('upgradeQRCode') !== '0') {
                             api.toast({
-                                msg: '截图失败：' + error,
+                                msg: _aiExMsg,
                                 duration: 2000,
                                 location: 'bottom'
                             });
+                        } else {
+                            api.openFrame({
+                                name: 'frame-number-exhausted',
+                                url: '../../frame-number-exhausted.html',
+                            })
+                        }
+                        return;
+                    }
+                    var runAiAnalysisDeduction = async function () {
+                        api.showProgress({
+                            title: '正在请求AI',
+                            text: '请稍后...',
+                            modal: true
                         });
-                    });
+                        try{
+                            const ret = await new Promise((resolve, reject) => {
+                                apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostPayfeeOperationLog, {
+                                    body: $api.jsonToStr({
+                                        schoolid: $api.getStorage('schoolid'),
+                                        type: 'ai_analysis',
+                                        resource_id: vm.data.xtid,
+                                        count: payfeeQuotaHelper.operationCount(aiAnalysis),
+                                        card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null,
+                                        ...(aiAnalysis.card_id !== undefined && {card_id: aiAnalysis.card_id}),
+                                    })
+                                }, function (ret, err) {
+                                    if (ret) {
+                                        resolve(ret);
+                                    } else {
+                                        reject(err);
+                                    }
+                                })
+                            });
+                            if ((ret.ret === 0 && ret.data === 'nonumber')|| ret.ret !== 0) {
+                                api.hideProgress()
+                                var _aiExMsgPost = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
+                                if ($api.getStorage('upgradeQRCode') !== '0') {
+                                    api.toast({
+                                        msg: _aiExMsgPost,
+                                        duration: 2000,
+                                        location: 'bottom'
+                                    });
+                                } else {
+                                    api.openFrame({
+                                        name: 'frame-number-exhausted',
+                                        url: '../../frame-number-exhausted.html',
+                                    })
+                                }
+                                return
+                            }
+                            if(ret.ret === 0 && ret.data === ''){
+                                api.execScript({
+                                    name: 'win-groupStudy-taskDetail-pad',
+                                    script: 'postAddOperationLog()'
+                                });
+                            }
+                        }catch (e){
+                            console.error(e);
+                            api.hideProgress()
+                            alert('网络错误')
+                            return
+                        }
+                        const tgContent = document.querySelector('.tg_content');
+                        const needPics = document.querySelectorAll('.needpic');
+                        const allElements = [tgContent, ...needPics];
+                        const imageUrls = [];
+                        let processedCount = 0;
+                        // 处理每个元素的截图
+                        allElements.forEach((element, index) => {
+                            if (!element) return;
+                            html2canvas(element, {
+                                backgroundColor: '#ffffff',
+                                scale: 2,
+                                useCORS: true
+                            }).then(canvas => {
+                                const imgUrl = canvas.toDataURL('image/png');
+                                // const base64Data = imgUrl.replace(/^data:image\/\w+;base64,/, '');
+                                // var imageName = 'screenshot_'+ index + vm.data.xtid + '.png';
+                                imageUrls[index] = imgUrl;
+                                processedCount++;
+                                if (processedCount == allElements.length) {
+                                    api.hideProgress();
+                                    api.openFrame({
+                                        name: 'frame_liushi',
+                                        url: '../../newHomework/frame_liushi.html',
+                                        rect: {
+                                            x: 0,
+                                            y: 0,
+                                            w: 'auto',
+                                            h: api.winHeight
+                                        },
+                                        pageParam: {
+                                            xtid: vm.data.xtid,
+                                            imagePaths: imageUrls,
+                                            classroom: true,
+                                        },
+                                        bounces: false
+                                    });
+                                }
+                            }).catch(error => {
+                                api.hideProgress();
+                                api.toast({
+                                    msg: '截图失败：' + error,
+                                    duration: 2000,
+                                    location: 'bottom'
+                                });
+                            });
+                        });
+                    };
+                    if (typeof errorNotebookPointConfirm !== 'undefined' && errorNotebookPointConfirm.needsPointConfirm(aiAnalysis)) {
+                        errorNotebookPointConfirm.request({
+                            noPromptScope: 'newClass',
+                            action: 'ai_analysis',
+                            quota: aiAnalysis,
+                            frameUrl: '../../errorNewEx/frame_error_point_confirm.html',
+                            onConfirm: function () {
+                                return runAiAnalysisDeduction();
+                            }
+                        });
+                        return;
+                    }
+                    await runAiAnalysisDeduction();
                 }
             }
         });

@@ -1,5 +1,6 @@
 .class public Lcom/apicloud/third/gif/GifDrawable;
 .super Landroid/graphics/drawable/Drawable;
+.source "SourceFile"
 
 # interfaces
 .implements Landroid/graphics/drawable/Animatable;
@@ -70,6 +71,7 @@
         }
     .end annotation
 
+    .line 13
     invoke-static {p1, p2}, Lcom/apicloud/third/gif/GifInfoHandle;->openUri(Landroid/content/ContentResolver;Landroid/net/Uri;)Lcom/apicloud/third/gif/GifInfoHandle;
 
     move-result-object p1
@@ -91,6 +93,7 @@
         }
     .end annotation
 
+    .line 9
     new-instance v0, Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;-><init>(Landroid/content/res/AssetFileDescriptor;)V
@@ -112,6 +115,7 @@
         }
     .end annotation
 
+    .line 5
     invoke-virtual {p1, p2}, Landroid/content/res/AssetManager;->openFd(Ljava/lang/String;)Landroid/content/res/AssetFileDescriptor;
 
     move-result-object p1
@@ -130,16 +134,19 @@
         }
     .end annotation
 
+    .line 1
     invoke-virtual {p1, p2}, Landroid/content/res/Resources;->openRawResourceFd(I)Landroid/content/res/AssetFileDescriptor;
 
     move-result-object v0
 
     invoke-direct {p0, v0}, Lcom/apicloud/third/gif/GifDrawable;-><init>(Landroid/content/res/AssetFileDescriptor;)V
 
+    .line 2
     invoke-static {p1, p2}, Lcom/apicloud/third/gif/GifViewUtils;->getDensityScale(Landroid/content/res/Resources;I)F
 
     move-result p1
 
+    .line 3
     iget-object p2, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {p2}, Lcom/apicloud/third/gif/GifInfoHandle;->getHeight()I
@@ -154,6 +161,7 @@
 
     iput p2, p0, Lcom/apicloud/third/gif/GifDrawable;->mScaledHeight:I
 
+    .line 4
     iget-object p2, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {p2}, Lcom/apicloud/third/gif/GifInfoHandle;->getWidth()I
@@ -172,24 +180,29 @@
 .end method
 
 .method constructor <init>(Lcom/apicloud/third/gif/GifInfoHandle;Lcom/apicloud/third/gif/GifDrawable;Ljava/util/concurrent/ScheduledThreadPoolExecutor;Z)V
-    .locals 4
+    .locals 5
 
+    .line 15
     invoke-direct {p0}, Landroid/graphics/drawable/Drawable;-><init>()V
 
     const/4 v0, 0x1
 
+    .line 16
     iput-boolean v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mIsRunning:Z
 
     const-wide/high16 v1, -0x8000000000000000L
 
+    .line 17
     iput-wide v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mNextFrameRenderTime:J
 
+    .line 19
     new-instance v1, Landroid/graphics/Rect;
 
     invoke-direct {v1}, Landroid/graphics/Rect;-><init>()V
 
     iput-object v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mDstRect:Landroid/graphics/Rect;
 
+    .line 23
     new-instance v1, Landroid/graphics/Paint;
 
     const/4 v2, 0x6
@@ -198,24 +211,28 @@
 
     iput-object v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mPaint:Landroid/graphics/Paint;
 
+    .line 29
     new-instance v1, Ljava/util/concurrent/ConcurrentLinkedQueue;
 
     invoke-direct {v1}, Ljava/util/concurrent/ConcurrentLinkedQueue;-><init>()V
 
     iput-object v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mListeners:Ljava/util/concurrent/ConcurrentLinkedQueue;
 
+    .line 36
     new-instance v1, Lcom/apicloud/third/gif/RenderTask;
 
     invoke-direct {v1, p0}, Lcom/apicloud/third/gif/RenderTask;-><init>(Lcom/apicloud/third/gif/GifDrawable;)V
 
     iput-object v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mRenderTask:Lcom/apicloud/third/gif/RenderTask;
 
+    .line 189
     iput-boolean p4, p0, Lcom/apicloud/third/gif/GifDrawable;->mIsRenderingTriggeredOnDraw:Z
 
     if-eqz p3, :cond_0
 
     goto :goto_0
 
+    .line 190
     :cond_0
     invoke-static {}, Lcom/apicloud/third/gif/GifRenderingExecutor;->getInstance()Lcom/apicloud/third/gif/GifRenderingExecutor;
 
@@ -224,6 +241,7 @@
     :goto_0
     iput-object p3, p0, Lcom/apicloud/third/gif/GifDrawable;->mExecutor:Ljava/util/concurrent/ScheduledThreadPoolExecutor;
 
+    .line 191
     iput-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     const/4 p3, 0x0
@@ -232,64 +250,68 @@
 
     if-eqz p2, :cond_2
 
-    iget-object v1, p2, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
+    .line 194
+    iget-object v2, p2, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
-    monitor-enter v1
+    monitor-enter v2
 
+    .line 195
     :try_start_0
-    iget-object v2, p2, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
+    iget-object v3, p2, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
-    invoke-virtual {v2}, Lcom/apicloud/third/gif/GifInfoHandle;->isRecycled()Z
+    invoke-virtual {v3}, Lcom/apicloud/third/gif/GifInfoHandle;->isRecycled()Z
 
-    move-result v2
+    move-result v3
 
-    if-nez v2, :cond_1
+    if-nez v3, :cond_1
 
-    iget-object v2, p2, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
+    iget-object v3, p2, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
-    invoke-virtual {v2}, Lcom/apicloud/third/gif/GifInfoHandle;->getHeight()I
-
-    move-result v2
-
-    iget-object v3, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
-
+    .line 196
     invoke-virtual {v3}, Lcom/apicloud/third/gif/GifInfoHandle;->getHeight()I
 
     move-result v3
 
-    if-lt v2, v3, :cond_1
+    invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getHeight()I
 
-    iget-object v2, p2, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
+    move-result v4
 
-    invoke-virtual {v2}, Lcom/apicloud/third/gif/GifInfoHandle;->getWidth()I
+    if-lt v3, v4, :cond_1
 
-    move-result v2
+    iget-object v3, p2, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
-    iget-object v3, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
-
+    .line 197
     invoke-virtual {v3}, Lcom/apicloud/third/gif/GifInfoHandle;->getWidth()I
 
     move-result v3
 
-    if-lt v2, v3, :cond_1
+    invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getWidth()I
 
+    move-result v4
+
+    if-lt v3, v4, :cond_1
+
+    .line 198
     invoke-direct {p2}, Lcom/apicloud/third/gif/GifDrawable;->shutdown()V
 
+    .line 199
     iget-object p2, p2, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
+    .line 200
     invoke-virtual {p2, p4}, Landroid/graphics/Bitmap;->eraseColor(I)V
 
     move-object p3, p2
 
+    .line 202
     :cond_1
-    monitor-exit v1
+    monitor-exit v2
 
     goto :goto_1
 
     :catchall_0
     move-exception p1
 
-    monitor-exit v1
+    monitor-exit v2
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
@@ -299,21 +321,18 @@
     :goto_1
     if-nez p3, :cond_3
 
-    iget-object p2, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
-
-    invoke-virtual {p2}, Lcom/apicloud/third/gif/GifInfoHandle;->getWidth()I
+    .line 206
+    invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getWidth()I
 
     move-result p2
 
-    iget-object p3, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
-
-    invoke-virtual {p3}, Lcom/apicloud/third/gif/GifInfoHandle;->getHeight()I
+    invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getHeight()I
 
     move-result p3
 
-    sget-object v1, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
+    sget-object v2, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
 
-    invoke-static {p2, p3, v1}, Landroid/graphics/Bitmap;->createBitmap(IILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
+    invoke-static {p2, p3, v2}, Landroid/graphics/Bitmap;->createBitmap(IILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
 
     move-result-object p2
 
@@ -321,58 +340,55 @@
 
     goto :goto_2
 
+    .line 208
     :cond_3
     iput-object p3, p0, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
+    .line 210
     :goto_2
     iget-object p2, p0, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
     invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->isOpaque()Z
 
-    move-result p1
-
-    xor-int/2addr p1, v0
-
-    invoke-virtual {p2, p1}, Landroid/graphics/Bitmap;->setHasAlpha(Z)V
-
-    new-instance p1, Landroid/graphics/Rect;
-
-    iget-object p2, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
-
-    invoke-virtual {p2}, Lcom/apicloud/third/gif/GifInfoHandle;->getWidth()I
-
-    move-result p2
-
-    iget-object p3, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
-
-    invoke-virtual {p3}, Lcom/apicloud/third/gif/GifInfoHandle;->getHeight()I
-
     move-result p3
 
-    invoke-direct {p1, p4, p4, p2, p3}, Landroid/graphics/Rect;-><init>(IIII)V
+    xor-int/2addr p3, v0
 
-    iput-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mSrcRect:Landroid/graphics/Rect;
+    invoke-virtual {p2, p3}, Landroid/graphics/Bitmap;->setHasAlpha(Z)V
 
-    new-instance p1, Lcom/apicloud/third/gif/InvalidationHandler;
-
-    invoke-direct {p1, p0}, Lcom/apicloud/third/gif/InvalidationHandler;-><init>(Lcom/apicloud/third/gif/GifDrawable;)V
-
-    iput-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mInvalidationHandler:Lcom/apicloud/third/gif/InvalidationHandler;
-
-    iget-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mRenderTask:Lcom/apicloud/third/gif/RenderTask;
-
-    invoke-virtual {p1}, Lcom/apicloud/third/gif/RenderTask;->doWork()V
-
-    iget-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
+    .line 211
+    new-instance p2, Landroid/graphics/Rect;
 
     invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getWidth()I
 
-    move-result p1
+    move-result p3
 
-    iput p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mScaledWidth:I
+    invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getHeight()I
 
-    iget-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
+    move-result v0
 
+    invoke-direct {p2, p4, p4, p3, v0}, Landroid/graphics/Rect;-><init>(IIII)V
+
+    iput-object p2, p0, Lcom/apicloud/third/gif/GifDrawable;->mSrcRect:Landroid/graphics/Rect;
+
+    .line 212
+    new-instance p2, Lcom/apicloud/third/gif/InvalidationHandler;
+
+    invoke-direct {p2, p0}, Lcom/apicloud/third/gif/InvalidationHandler;-><init>(Lcom/apicloud/third/gif/GifDrawable;)V
+
+    iput-object p2, p0, Lcom/apicloud/third/gif/GifDrawable;->mInvalidationHandler:Lcom/apicloud/third/gif/InvalidationHandler;
+
+    .line 213
+    invoke-virtual {v1}, Lcom/apicloud/third/gif/RenderTask;->doWork()V
+
+    .line 214
+    invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getWidth()I
+
+    move-result p2
+
+    iput p2, p0, Lcom/apicloud/third/gif/GifDrawable;->mScaledWidth:I
+
+    .line 215
     invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getHeight()I
 
     move-result p1
@@ -390,6 +406,7 @@
         }
     .end annotation
 
+    .line 14
     invoke-virtual {p1, p5}, Lcom/apicloud/third/gif/InputSource;->createHandleWith(Lcom/apicloud/third/gif/GifOptions;)Lcom/apicloud/third/gif/GifInfoHandle;
 
     move-result-object p1
@@ -407,6 +424,7 @@
         }
     .end annotation
 
+    .line 7
     invoke-virtual {p1}, Ljava/io/File;->getPath()Ljava/lang/String;
 
     move-result-object p1
@@ -424,6 +442,7 @@
         }
     .end annotation
 
+    .line 10
     new-instance v0, Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;-><init>(Ljava/io/FileDescriptor;)V
@@ -445,6 +464,7 @@
         }
     .end annotation
 
+    .line 8
     new-instance v0, Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;-><init>(Ljava/io/InputStream;)V
@@ -466,6 +486,7 @@
         }
     .end annotation
 
+    .line 6
     new-instance v0, Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;-><init>(Ljava/lang/String;)V
@@ -487,6 +508,7 @@
         }
     .end annotation
 
+    .line 12
     new-instance v0, Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;-><init>(Ljava/nio/ByteBuffer;)V
@@ -508,6 +530,7 @@
         }
     .end annotation
 
+    .line 11
     new-instance v0, Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;-><init>([B)V
@@ -524,20 +547,23 @@
 .method private cancelPendingRenderTask()V
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mRenderTaskSchedule:Ljava/util/concurrent/ScheduledFuture;
 
     if-eqz v0, :cond_0
 
     const/4 v1, 0x0
 
-    invoke-interface {v0, v1}, Ljava/util/concurrent/ScheduledFuture;->cancel(Z)Z
+    .line 2
+    invoke-interface {v0, v1}, Ljava/util/concurrent/Future;->cancel(Z)Z
 
+    .line 4
     :cond_0
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mInvalidationHandler:Lcom/apicloud/third/gif/InvalidationHandler;
 
     const/4 v1, -0x1
 
-    invoke-virtual {v0, v1}, Lcom/apicloud/third/gif/InvalidationHandler;->removeMessages(I)V
+    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeMessages(I)V
 
     return-void
 .end method
@@ -545,6 +571,7 @@
 .method public static createFromResource(Landroid/content/res/Resources;I)Lcom/apicloud/third/gif/GifDrawable;
     .locals 1
 
+    .line 1
     :try_start_0
     new-instance v0, Lcom/apicloud/third/gif/GifDrawable;
 
@@ -561,8 +588,9 @@
 .end method
 
 .method private scheduleNextRender()V
-    .locals 8
+    .locals 6
 
+    .line 1
     iget-boolean v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mIsRenderingTriggeredOnDraw:Z
 
     if-eqz v0, :cond_0
@@ -579,26 +607,30 @@
 
     if-eqz v4, :cond_0
 
-    const-wide/16 v4, 0x0
-
+    .line 2
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
-    move-result-wide v6
+    move-result-wide v4
 
-    sub-long/2addr v0, v6
+    sub-long/2addr v0, v4
+
+    const-wide/16 v4, 0x0
 
     invoke-static {v4, v5, v0, v1}, Ljava/lang/Math;->max(JJ)J
 
     move-result-wide v0
 
+    .line 3
     iput-wide v2, p0, Lcom/apicloud/third/gif/GifDrawable;->mNextFrameRenderTime:J
 
+    .line 4
     iget-object v2, p0, Lcom/apicloud/third/gif/GifDrawable;->mExecutor:Ljava/util/concurrent/ScheduledThreadPoolExecutor;
 
     iget-object v3, p0, Lcom/apicloud/third/gif/GifDrawable;->mRenderTask:Lcom/apicloud/third/gif/RenderTask;
 
-    invoke-virtual {v2, v3}, Ljava/util/concurrent/ScheduledThreadPoolExecutor;->remove(Ljava/lang/Runnable;)Z
+    invoke-virtual {v2, v3}, Ljava/util/concurrent/ThreadPoolExecutor;->remove(Ljava/lang/Runnable;)Z
 
+    .line 5
     iget-object v2, p0, Lcom/apicloud/third/gif/GifDrawable;->mExecutor:Ljava/util/concurrent/ScheduledThreadPoolExecutor;
 
     iget-object v3, p0, Lcom/apicloud/third/gif/GifDrawable;->mRenderTask:Lcom/apicloud/third/gif/RenderTask;
@@ -620,14 +652,17 @@
 
     const/4 v0, 0x0
 
+    .line 1
     iput-boolean v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mIsRunning:Z
 
+    .line 2
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mInvalidationHandler:Lcom/apicloud/third/gif/InvalidationHandler;
 
     const/4 v1, -0x1
 
-    invoke-virtual {v0, v1}, Lcom/apicloud/third/gif/InvalidationHandler;->removeMessages(I)V
+    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeMessages(I)V
 
+    .line 3
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->recycle()V
@@ -644,8 +679,9 @@
 
     goto :goto_0
 
+    .line 1
     :cond_0
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->getState()[I
+    invoke-virtual {p0}, Landroid/graphics/drawable/Drawable;->getState()[I
 
     move-result-object v0
 
@@ -655,6 +691,7 @@
 
     move-result p1
 
+    .line 2
     new-instance v0, Landroid/graphics/PorterDuffColorFilter;
 
     invoke-direct {v0, p1, p2}, Landroid/graphics/PorterDuffColorFilter;-><init>(ILandroid/graphics/PorterDuff$Mode;)V
@@ -673,6 +710,7 @@
 .method public addAnimationListener(Lcom/apicloud/third/gif/AnimationListener;)V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mListeners:Ljava/util/concurrent/ConcurrentLinkedQueue;
 
     invoke-virtual {v0, p1}, Ljava/util/concurrent/ConcurrentLinkedQueue;->add(Ljava/lang/Object;)Z
@@ -691,6 +729,7 @@
 .method public canSeekBackward()Z
     .locals 2
 
+    .line 1
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->getNumberOfFrames()I
 
     move-result v0
@@ -710,6 +749,7 @@
 .method public canSeekForward()Z
     .locals 2
 
+    .line 1
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->getNumberOfFrames()I
 
     move-result v0
@@ -729,6 +769,7 @@
 .method public draw(Landroid/graphics/Canvas;)V
     .locals 5
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mTintFilter:Landroid/graphics/PorterDuffColorFilter;
 
     if-eqz v0, :cond_0
@@ -741,6 +782,7 @@
 
     if-nez v0, :cond_0
 
+    .line 2
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mPaint:Landroid/graphics/Paint;
 
     iget-object v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mTintFilter:Landroid/graphics/PorterDuffColorFilter;
@@ -754,11 +796,13 @@
     :cond_0
     const/4 v0, 0x0
 
+    .line 7
     :goto_0
     iget-object v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mTransform:Lcom/apicloud/third/gif/transforms/Transform;
 
     if-nez v1, :cond_1
 
+    .line 8
     iget-object v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
     iget-object v2, p0, Lcom/apicloud/third/gif/GifDrawable;->mSrcRect:Landroid/graphics/Rect;
@@ -771,6 +815,7 @@
 
     goto :goto_1
 
+    .line 10
     :cond_1
     iget-object v2, p0, Lcom/apicloud/third/gif/GifDrawable;->mPaint:Landroid/graphics/Paint;
 
@@ -781,6 +826,7 @@
     :goto_1
     if-eqz v0, :cond_2
 
+    .line 13
     iget-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mPaint:Landroid/graphics/Paint;
 
     const/4 v0, 0x0
@@ -794,28 +840,24 @@
 .method public getAllocationByteCount()J
     .locals 4
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getAllocationByteCount()J
 
     move-result-wide v0
 
+    .line 2
     sget v2, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v3, 0x13
 
     if-lt v2, v3, :cond_0
 
+    .line 3
     iget-object v2, p0, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
     invoke-virtual {v2}, Landroid/graphics/Bitmap;->getAllocationByteCount()I
-
-    move-result v2
-
-    goto :goto_0
-
-    :cond_0
-    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->getFrameByteCount()I
 
     move-result v2
 
@@ -825,11 +867,20 @@
     add-long/2addr v0, v2
 
     return-wide v0
+
+    .line 5
+    :cond_0
+    invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->getFrameByteCount()I
+
+    move-result v2
+
+    goto :goto_0
 .end method
 
 .method public getAlpha()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mPaint:Landroid/graphics/Paint;
 
     invoke-virtual {v0}, Landroid/graphics/Paint;->getAlpha()I
@@ -858,6 +909,7 @@
 .method public getColorFilter()Landroid/graphics/ColorFilter;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mPaint:Landroid/graphics/Paint;
 
     invoke-virtual {v0}, Landroid/graphics/Paint;->getColorFilter()Landroid/graphics/ColorFilter;
@@ -870,6 +922,7 @@
 .method public getComment()Ljava/lang/String;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getComment()Ljava/lang/String;
@@ -882,12 +935,14 @@
 .method public getCornerRadius()F
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mTransform:Lcom/apicloud/third/gif/transforms/Transform;
 
     instance-of v1, v0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;
 
     if-eqz v1, :cond_0
 
+    .line 2
     check-cast v0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;->getCornerRadius()F
@@ -905,6 +960,7 @@
 .method public getCurrentFrame()Landroid/graphics/Bitmap;
     .locals 3
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
     invoke-virtual {v0}, Landroid/graphics/Bitmap;->getConfig()Landroid/graphics/Bitmap$Config;
@@ -921,6 +977,7 @@
 
     move-result-object v0
 
+    .line 2
     iget-object v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
     invoke-virtual {v1}, Landroid/graphics/Bitmap;->hasAlpha()Z
@@ -935,6 +992,7 @@
 .method public getCurrentFrameIndex()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getCurrentFrameIndex()I
@@ -947,6 +1005,7 @@
 .method public getCurrentLoop()I
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getCurrentLoop()I
@@ -955,6 +1014,7 @@
 
     if-eqz v0, :cond_1
 
+    .line 2
     iget-object v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v1}, Lcom/apicloud/third/gif/GifInfoHandle;->getLoopCount()I
@@ -976,6 +1036,7 @@
 .method public getCurrentPosition()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getCurrentPosition()I
@@ -988,6 +1049,7 @@
 .method public getDuration()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getDuration()I
@@ -1000,6 +1062,7 @@
 .method public getError()Lcom/apicloud/third/gif/GifError;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getNativeErrorCode()I
@@ -1016,6 +1079,7 @@
 .method public getFrameByteCount()I
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
     invoke-virtual {v0}, Landroid/graphics/Bitmap;->getRowBytes()I
@@ -1036,6 +1100,7 @@
 .method public getFrameDuration(I)I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getFrameDuration(I)I
@@ -1048,6 +1113,7 @@
 .method public getInputSourceByteCount()J
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getSourceLength()J
@@ -1060,6 +1126,7 @@
 .method public getIntrinsicHeight()I
     .locals 1
 
+    .line 1
     iget v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mScaledHeight:I
 
     return v0
@@ -1068,6 +1135,7 @@
 .method public getIntrinsicWidth()I
     .locals 1
 
+    .line 1
     iget v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mScaledWidth:I
 
     return v0
@@ -1076,6 +1144,7 @@
 .method public getLoopCount()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getLoopCount()I
@@ -1088,6 +1157,7 @@
 .method public getMetadataAllocationByteCount()J
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getMetadataByteCount()J
@@ -1100,6 +1170,7 @@
 .method public getNumberOfFrames()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getNumberOfFrames()I
@@ -1112,6 +1183,7 @@
 .method public getOpacity()I
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->isOpaque()Z
@@ -1147,6 +1219,7 @@
 .method public final getPaint()Landroid/graphics/Paint;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mPaint:Landroid/graphics/Paint;
 
     return-object v0
@@ -1155,6 +1228,7 @@
 .method public getPixel(II)I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getWidth()I
@@ -1163,6 +1237,7 @@
 
     if-ge p1, v0, :cond_1
 
+    .line 4
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->getHeight()I
@@ -1171,6 +1246,7 @@
 
     if-ge p2, v0, :cond_0
 
+    .line 7
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
     invoke-virtual {v0, p1, p2}, Landroid/graphics/Bitmap;->getPixel(II)I
@@ -1179,6 +1255,7 @@
 
     return p1
 
+    .line 8
     :cond_0
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -1188,6 +1265,7 @@
 
     throw p1
 
+    .line 9
     :cond_1
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -1201,6 +1279,7 @@
 .method public getPixels([I)V
     .locals 8
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
     iget-object v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
@@ -1237,6 +1316,7 @@
 .method public getTransform()Lcom/apicloud/third/gif/transforms/Transform;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mTransform:Lcom/apicloud/third/gif/transforms/Transform;
 
     return-object v0
@@ -1245,8 +1325,10 @@
 .method public invalidateSelf()V
     .locals 0
 
+    .line 1
     invoke-super {p0}, Landroid/graphics/drawable/Drawable;->invalidateSelf()V
 
+    .line 2
     invoke-direct {p0}, Lcom/apicloud/third/gif/GifDrawable;->scheduleNextRender()V
 
     return-void
@@ -1255,6 +1337,7 @@
 .method public isAnimationCompleted()Z
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->isAnimationCompleted()Z
@@ -1267,6 +1350,7 @@
 .method public isPlaying()Z
     .locals 1
 
+    .line 1
     iget-boolean v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mIsRunning:Z
 
     return v0
@@ -1275,6 +1359,7 @@
 .method public isRecycled()Z
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->isRecycled()Z
@@ -1287,6 +1372,7 @@
 .method public isRunning()Z
     .locals 1
 
+    .line 1
     iget-boolean v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mIsRunning:Z
 
     return v0
@@ -1295,6 +1381,7 @@
 .method public isStateful()Z
     .locals 1
 
+    .line 1
     invoke-super {p0}, Landroid/graphics/drawable/Drawable;->isStateful()Z
 
     move-result v0
@@ -1309,7 +1396,9 @@
 
     move-result v0
 
-    if-nez v0, :cond_1
+    if-eqz v0, :cond_0
+
+    goto :goto_0
 
     :cond_0
     const/4 v0, 0x0
@@ -1317,6 +1406,7 @@
     return v0
 
     :cond_1
+    :goto_0
     const/4 v0, 0x1
 
     return v0
@@ -1325,14 +1415,17 @@
 .method protected onBoundsChange(Landroid/graphics/Rect;)V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mDstRect:Landroid/graphics/Rect;
 
     invoke-virtual {v0, p1}, Landroid/graphics/Rect;->set(Landroid/graphics/Rect;)V
 
+    .line 2
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mTransform:Lcom/apicloud/third/gif/transforms/Transform;
 
     if-eqz v0, :cond_0
 
+    .line 3
     invoke-interface {v0, p1}, Lcom/apicloud/third/gif/transforms/Transform;->onBoundsChange(Landroid/graphics/Rect;)V
 
     :cond_0
@@ -1342,6 +1435,7 @@
 .method protected onStateChange([I)Z
     .locals 1
 
+    .line 1
     iget-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mTint:Landroid/content/res/ColorStateList;
 
     if-eqz p1, :cond_0
@@ -1350,6 +1444,7 @@
 
     if-eqz v0, :cond_0
 
+    .line 2
     invoke-direct {p0, p1, v0}, Lcom/apicloud/third/gif/GifDrawable;->updateTintFilter(Landroid/content/res/ColorStateList;Landroid/graphics/PorterDuff$Mode;)Landroid/graphics/PorterDuffColorFilter;
 
     move-result-object p1
@@ -1369,6 +1464,7 @@
 .method public pause()V
     .locals 0
 
+    .line 1
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->stop()V
 
     return-void
@@ -1377,8 +1473,10 @@
 .method public recycle()V
     .locals 1
 
+    .line 1
     invoke-direct {p0}, Lcom/apicloud/third/gif/GifDrawable;->shutdown()V
 
+    .line 2
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
     invoke-virtual {v0}, Landroid/graphics/Bitmap;->recycle()V
@@ -1389,6 +1487,7 @@
 .method public removeAnimationListener(Lcom/apicloud/third/gif/AnimationListener;)Z
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mListeners:Ljava/util/concurrent/ConcurrentLinkedQueue;
 
     invoke-virtual {v0, p1}, Ljava/util/concurrent/ConcurrentLinkedQueue;->remove(Ljava/lang/Object;)Z
@@ -1401,6 +1500,7 @@
 .method public reset()V
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mExecutor:Ljava/util/concurrent/ScheduledThreadPoolExecutor;
 
     new-instance v1, Lcom/apicloud/third/gif/GifDrawable$1;
@@ -1417,6 +1517,7 @@
 
     if-ltz p1, :cond_0
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mExecutor:Ljava/util/concurrent/ScheduledThreadPoolExecutor;
 
     new-instance v1, Lcom/apicloud/third/gif/GifDrawable$2;
@@ -1427,6 +1528,7 @@
 
     return-void
 
+    .line 2
     :cond_0
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -1442,10 +1544,12 @@
 
     if-ltz p1, :cond_0
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     monitor-enter v0
 
+    .line 2
     :try_start_0
     iget-object v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
@@ -1453,23 +1557,26 @@
 
     invoke-virtual {v1, p1, v2}, Lcom/apicloud/third/gif/GifInfoHandle;->seekToTime(ILandroid/graphics/Bitmap;)V
 
+    .line 3
     monitor-exit v0
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
+    .line 4
     iget-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mInvalidationHandler:Lcom/apicloud/third/gif/InvalidationHandler;
 
     const/4 v0, -0x1
 
     const-wide/16 v1, 0x0
 
-    invoke-virtual {p1, v0, v1, v2}, Lcom/apicloud/third/gif/InvalidationHandler;->sendEmptyMessageAtTime(IJ)Z
+    invoke-virtual {p1, v0, v1, v2}, Landroid/os/Handler;->sendEmptyMessageAtTime(IJ)Z
 
     return-void
 
     :catchall_0
     move-exception p1
 
+    .line 5
     :try_start_1
     monitor-exit v0
     :try_end_1
@@ -1477,6 +1584,7 @@
 
     throw p1
 
+    .line 6
     :cond_0
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -1492,6 +1600,7 @@
 
     if-ltz p1, :cond_0
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mExecutor:Ljava/util/concurrent/ScheduledThreadPoolExecutor;
 
     new-instance v1, Lcom/apicloud/third/gif/GifDrawable$3;
@@ -1502,6 +1611,7 @@
 
     return-void
 
+    .line 2
     :cond_0
     new-instance p1, Ljava/lang/IndexOutOfBoundsException;
 
@@ -1517,10 +1627,12 @@
 
     if-ltz p1, :cond_0
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     monitor-enter v0
 
+    .line 2
     :try_start_0
     iget-object v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
@@ -1528,27 +1640,31 @@
 
     invoke-virtual {v1, p1, v2}, Lcom/apicloud/third/gif/GifInfoHandle;->seekToFrame(ILandroid/graphics/Bitmap;)V
 
+    .line 3
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->getCurrentFrame()Landroid/graphics/Bitmap;
 
     move-result-object p1
 
+    .line 4
     monitor-exit v0
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
+    .line 5
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mInvalidationHandler:Lcom/apicloud/third/gif/InvalidationHandler;
 
     const/4 v1, -0x1
 
     const-wide/16 v2, 0x0
 
-    invoke-virtual {v0, v1, v2, v3}, Lcom/apicloud/third/gif/InvalidationHandler;->sendEmptyMessageAtTime(IJ)Z
+    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->sendEmptyMessageAtTime(IJ)Z
 
     return-object p1
 
     :catchall_0
     move-exception p1
 
+    .line 6
     :try_start_1
     monitor-exit v0
     :try_end_1
@@ -1556,6 +1672,7 @@
 
     throw p1
 
+    .line 7
     :cond_0
     new-instance p1, Ljava/lang/IndexOutOfBoundsException;
 
@@ -1571,10 +1688,12 @@
 
     if-ltz p1, :cond_0
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     monitor-enter v0
 
+    .line 2
     :try_start_0
     iget-object v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
@@ -1582,27 +1701,31 @@
 
     invoke-virtual {v1, p1, v2}, Lcom/apicloud/third/gif/GifInfoHandle;->seekToTime(ILandroid/graphics/Bitmap;)V
 
+    .line 3
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->getCurrentFrame()Landroid/graphics/Bitmap;
 
     move-result-object p1
 
+    .line 4
     monitor-exit v0
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
+    .line 5
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mInvalidationHandler:Lcom/apicloud/third/gif/InvalidationHandler;
 
     const/4 v1, -0x1
 
     const-wide/16 v2, 0x0
 
-    invoke-virtual {v0, v1, v2, v3}, Lcom/apicloud/third/gif/InvalidationHandler;->sendEmptyMessageAtTime(IJ)Z
+    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->sendEmptyMessageAtTime(IJ)Z
 
     return-object p1
 
     :catchall_0
     move-exception p1
 
+    .line 6
     :try_start_1
     monitor-exit v0
     :try_end_1
@@ -1610,6 +1733,7 @@
 
     throw p1
 
+    .line 7
     :cond_0
     new-instance p1, Ljava/lang/IllegalArgumentException;
 
@@ -1623,6 +1747,7 @@
 .method public setAlpha(I)V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mPaint:Landroid/graphics/Paint;
 
     invoke-virtual {v0, p1}, Landroid/graphics/Paint;->setAlpha(I)V
@@ -1633,6 +1758,7 @@
 .method public setColorFilter(Landroid/graphics/ColorFilter;)V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mPaint:Landroid/graphics/Paint;
 
     invoke-virtual {v0, p1}, Landroid/graphics/Paint;->setColorFilter(Landroid/graphics/ColorFilter;)Landroid/graphics/ColorFilter;
@@ -1643,12 +1769,14 @@
 .method public setCornerRadius(F)V
     .locals 1
 
+    .line 1
     new-instance v0, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/transforms/CornerRadiusTransform;-><init>(F)V
 
     iput-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mTransform:Lcom/apicloud/third/gif/transforms/Transform;
 
+    .line 2
     iget-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mDstRect:Landroid/graphics/Rect;
 
     invoke-interface {v0, p1}, Lcom/apicloud/third/gif/transforms/Transform;->onBoundsChange(Landroid/graphics/Rect;)V
@@ -1659,10 +1787,12 @@
 .method public setDither(Z)V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mPaint:Landroid/graphics/Paint;
 
     invoke-virtual {v0, p1}, Landroid/graphics/Paint;->setDither(Z)V
 
+    .line 2
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->invalidateSelf()V
 
     return-void
@@ -1671,10 +1801,12 @@
 .method public setFilterBitmap(Z)V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mPaint:Landroid/graphics/Paint;
 
     invoke-virtual {v0, p1}, Landroid/graphics/Paint;->setFilterBitmap(Z)V
 
+    .line 2
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->invalidateSelf()V
 
     return-void
@@ -1683,6 +1815,7 @@
 .method public setLoopCount(I)V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;->setLoopCount(I)V
@@ -1693,6 +1826,7 @@
 .method public setSpeed(F)V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;->setSpeedFactor(F)V
@@ -1703,8 +1837,10 @@
 .method public setTintList(Landroid/content/res/ColorStateList;)V
     .locals 1
 
+    .line 1
     iput-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mTint:Landroid/content/res/ColorStateList;
 
+    .line 2
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mTintMode:Landroid/graphics/PorterDuff$Mode;
 
     invoke-direct {p0, p1, v0}, Lcom/apicloud/third/gif/GifDrawable;->updateTintFilter(Landroid/content/res/ColorStateList;Landroid/graphics/PorterDuff$Mode;)Landroid/graphics/PorterDuffColorFilter;
@@ -1713,6 +1849,7 @@
 
     iput-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mTintFilter:Landroid/graphics/PorterDuffColorFilter;
 
+    .line 3
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->invalidateSelf()V
 
     return-void
@@ -1721,8 +1858,10 @@
 .method public setTintMode(Landroid/graphics/PorterDuff$Mode;)V
     .locals 1
 
+    .line 1
     iput-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mTintMode:Landroid/graphics/PorterDuff$Mode;
 
+    .line 2
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mTint:Landroid/content/res/ColorStateList;
 
     invoke-direct {p0, v0, p1}, Lcom/apicloud/third/gif/GifDrawable;->updateTintFilter(Landroid/content/res/ColorStateList;Landroid/graphics/PorterDuff$Mode;)Landroid/graphics/PorterDuffColorFilter;
@@ -1731,6 +1870,7 @@
 
     iput-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mTintFilter:Landroid/graphics/PorterDuffColorFilter;
 
+    .line 3
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->invalidateSelf()V
 
     return-void
@@ -1739,10 +1879,12 @@
 .method public setTransform(Lcom/apicloud/third/gif/transforms/Transform;)V
     .locals 1
 
+    .line 1
     iput-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mTransform:Lcom/apicloud/third/gif/transforms/Transform;
 
     if-eqz p1, :cond_0
 
+    .line 3
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mDstRect:Landroid/graphics/Rect;
 
     invoke-interface {p1, v0}, Lcom/apicloud/third/gif/transforms/Transform;->onBoundsChange(Landroid/graphics/Rect;)V
@@ -1754,10 +1896,12 @@
 .method public setVisible(ZZ)Z
     .locals 2
 
+    .line 1
     invoke-super {p0, p1, p2}, Landroid/graphics/drawable/Drawable;->setVisible(ZZ)Z
 
     move-result v0
 
+    .line 2
     iget-boolean v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mIsRenderingTriggeredOnDraw:Z
 
     if-nez v1, :cond_2
@@ -1766,35 +1910,40 @@
 
     if-eqz p2, :cond_0
 
+    .line 5
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->reset()V
 
     :cond_0
     if-eqz v0, :cond_2
 
+    .line 8
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->start()V
 
-    goto :goto_0
+    return v0
 
     :cond_1
     if-eqz v0, :cond_2
 
+    .line 11
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifDrawable;->stop()V
 
     :cond_2
-    :goto_0
     return v0
 .end method
 
 .method public start()V
     .locals 2
 
+    .line 1
     monitor-enter p0
 
+    .line 2
     :try_start_0
     iget-boolean v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mIsRunning:Z
 
     if-eqz v0, :cond_0
 
+    .line 3
     monitor-exit p0
 
     return-void
@@ -1802,18 +1951,22 @@
     :cond_0
     const/4 v0, 0x1
 
+    .line 5
     iput-boolean v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mIsRunning:Z
 
+    .line 6
     monitor-exit p0
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
+    .line 7
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->restoreRemainder()J
 
     move-result-wide v0
 
+    .line 8
     invoke-virtual {p0, v0, v1}, Lcom/apicloud/third/gif/GifDrawable;->startAnimation(J)V
 
     return-void
@@ -1821,6 +1974,7 @@
     :catchall_0
     move-exception v0
 
+    .line 9
     :try_start_1
     monitor-exit p0
     :try_end_1
@@ -1832,25 +1986,30 @@
 .method startAnimation(J)V
     .locals 4
 
+    .line 1
     iget-boolean v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mIsRenderingTriggeredOnDraw:Z
 
     const-wide/16 v1, 0x0
 
     if-eqz v0, :cond_0
 
+    .line 2
     iput-wide v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mNextFrameRenderTime:J
 
+    .line 3
     iget-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mInvalidationHandler:Lcom/apicloud/third/gif/InvalidationHandler;
 
     const/4 p2, -0x1
 
-    invoke-virtual {p1, p2, v1, v2}, Lcom/apicloud/third/gif/InvalidationHandler;->sendEmptyMessageAtTime(IJ)Z
+    invoke-virtual {p1, p2, v1, v2}, Landroid/os/Handler;->sendEmptyMessageAtTime(IJ)Z
 
-    goto :goto_0
+    return-void
 
+    .line 5
     :cond_0
     invoke-direct {p0}, Lcom/apicloud/third/gif/GifDrawable;->cancelPendingRenderTask()V
 
+    .line 6
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mExecutor:Ljava/util/concurrent/ScheduledThreadPoolExecutor;
 
     iget-object v3, p0, Lcom/apicloud/third/gif/GifDrawable;->mRenderTask:Lcom/apicloud/third/gif/RenderTask;
@@ -1867,20 +2026,22 @@
 
     iput-object p1, p0, Lcom/apicloud/third/gif/GifDrawable;->mRenderTaskSchedule:Ljava/util/concurrent/ScheduledFuture;
 
-    :goto_0
     return-void
 .end method
 
 .method public stop()V
     .locals 1
 
+    .line 1
     monitor-enter p0
 
+    .line 2
     :try_start_0
     iget-boolean v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mIsRunning:Z
 
     if-nez v0, :cond_0
 
+    .line 3
     monitor-exit p0
 
     return-void
@@ -1888,14 +2049,18 @@
     :cond_0
     const/4 v0, 0x0
 
+    .line 5
     iput-boolean v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mIsRunning:Z
 
+    .line 6
     monitor-exit p0
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
+    .line 8
     invoke-direct {p0}, Lcom/apicloud/third/gif/GifDrawable;->cancelPendingRenderTask()V
 
+    .line 9
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-virtual {v0}, Lcom/apicloud/third/gif/GifInfoHandle;->saveRemainder()V
@@ -1905,6 +2070,7 @@
     :catchall_0
     move-exception v0
 
+    .line 10
     :try_start_1
     monitor-exit p0
     :try_end_1
@@ -1914,27 +2080,21 @@
 .end method
 
 .method public toString()Ljava/lang/String;
-    .locals 4
+    .locals 7
 
+    .line 1
     sget-object v0, Ljava/util/Locale;->ENGLISH:Ljava/util/Locale;
 
-    const/4 v1, 0x4
+    iget-object v1, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
-    new-array v1, v1, [Ljava/lang/Object;
+    .line 2
+    invoke-virtual {v1}, Lcom/apicloud/third/gif/GifInfoHandle;->getWidth()I
 
-    iget-object v2, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
+    move-result v1
 
-    invoke-virtual {v2}, Lcom/apicloud/third/gif/GifInfoHandle;->getWidth()I
+    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    move-result v2
-
-    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-
-    move-result-object v2
-
-    const/4 v3, 0x0
-
-    aput-object v2, v1, v3
+    move-result-object v1
 
     iget-object v2, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
@@ -1946,41 +2106,50 @@
 
     move-result-object v2
 
-    const/4 v3, 0x1
+    iget-object v3, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
-    aput-object v2, v1, v3
+    invoke-virtual {v3}, Lcom/apicloud/third/gif/GifInfoHandle;->getNumberOfFrames()I
 
-    iget-object v2, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
+    move-result v3
 
-    invoke-virtual {v2}, Lcom/apicloud/third/gif/GifInfoHandle;->getNumberOfFrames()I
+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    move-result v2
+    move-result-object v3
 
-    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    iget-object v4, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
-    move-result-object v2
+    invoke-virtual {v4}, Lcom/apicloud/third/gif/GifInfoHandle;->getNativeErrorCode()I
 
-    const/4 v3, 0x2
+    move-result v4
 
-    aput-object v2, v1, v3
+    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    iget-object v2, p0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
+    move-result-object v4
 
-    invoke-virtual {v2}, Lcom/apicloud/third/gif/GifInfoHandle;->getNativeErrorCode()I
+    const/4 v5, 0x4
 
-    move-result v2
+    new-array v5, v5, [Ljava/lang/Object;
 
-    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    const/4 v6, 0x0
 
-    move-result-object v2
+    aput-object v1, v5, v6
 
-    const/4 v3, 0x3
+    const/4 v1, 0x1
 
-    aput-object v2, v1, v3
+    aput-object v2, v5, v1
 
-    const-string v2, "GIF: size: %dx%d, frames: %d, error: %d"
+    const/4 v1, 0x2
 
-    invoke-static {v0, v2, v1}, Ljava/lang/String;->format(Ljava/util/Locale;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    aput-object v3, v5, v1
+
+    const/4 v1, 0x3
+
+    aput-object v4, v5, v1
+
+    const-string v1, "GIF: size: %dx%d, frames: %d, error: %d"
+
+    .line 3
+    invoke-static {v0, v1, v5}, Ljava/lang/String;->format(Ljava/util/Locale;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 
     move-result-object v0
 

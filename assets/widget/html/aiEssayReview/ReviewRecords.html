@@ -40,22 +40,6 @@
             height: 10vh;
         }
 
-        .title-container .pull_right {
-            margin-left: auto;
-        }
-
-        .title-container .pull_middle {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            text-align: center;
-            width: 100%;
-            font-size: 1.4vw;
-            color: gray;
-            z-index: 0;
-            pointer-events: none;
-        }
-
         .remaining-text {
             color: #4bc7c7;
             font-weight: bold;
@@ -125,10 +109,6 @@
             margin-right: 0.625vw;
             font-weight: normal;
             line-height: 1;
-        }
-
-        .pull_middle {
-            color: gray;
         }
 
         .report-btn {
@@ -307,6 +287,7 @@
             /* 按钮之间的间距 */
             box-shadow: 0 0.5vw 1.5vw rgba(0, 0, 0, 0.15);
         }
+
         .modal-button {
             background-color: #4bc7c7;
             color: white;
@@ -319,6 +300,7 @@
             text-align: center;
             /* margin-top: 5vh; */
         }
+
         .modal-button1 {
             background-color: #4bc7c7;
             color: white;
@@ -339,77 +321,71 @@
 </head>
 
 <body>
-    <div class="vue-app" v-cloak id="a">
-        <header class="app-header">
-            <div class="title-container">
-                <div class="winTitle" @click="closeWin()">
-                    <img class="winTitleBack" src="../../image/aiEssayReview/back.png" alt="返回">
-                    <span class="winTitleTextBefore">批阅记录</span>
-                </div>
-                <div class="pull_middle">
-                    本月剩余AI批阅次数：<span class="remaining-text"
-                        :style="remaining_Show.count !== 0 ? {'color': '#4BC7C7'} : {'color': '#F82A1A'}">{{remaining_Show.count}}</span>
-                </div>
-                <div class="pull_right">
-                </div>
+<div class="vue-app" v-cloak id="a">
+    <header class="app-header">
+        <div class="title-container">
+            <div class="winTitle" @click="closeWin()">
+                <img class="winTitleBack" src="../../image/aiEssayReview/back.png" alt="返回">
+                <span class="winTitleTextBefore">批阅记录</span>
             </div>
-            <!-- 学段和科目选择 -->
-            <div class="select-container">
-                <button class="select-button" @click="showLevelModal">{{ levelText }} ▼</button>
-                <button class="select-button" @click="showSubjectModal">{{ subjectText }} ▼</button>
+        </div>
+        <!-- 学段和科目选择 -->
+        <div class="select-container">
+            <button class="select-button" @click="showLevelModal">{{ levelText }} ▼</button>
+            <button class="select-button" @click="showSubjectModal">{{ subjectText }} ▼</button>
+        </div>
+    </header>
+
+    <div class="app-content">
+        <div class="reports-container">
+            <div v-if="filteredReports.length === 0" class="no-report">
+                <img src="../../image/aiEssayReview/norecords.png" style="height: 50vh;"/>
             </div>
-        </header>
+            <div v-else>
+                <div class="unit-item" v-for="(report, index) in filteredReports" :key="index"
+                     @click="gotoReportDetail(report)"
+                     :class="{ 'unit-item-in-progress': report.status === '1' || report.status === '-1' }"
+                     :style="(report.status ==='1' || report.status === '-1') ? 'pointer-events: none;' : ''">
 
-        <div class="app-content">
-            <div class="reports-container">
-                <div v-if="filteredReports.length === 0" class="no-report">
-                    <img src="../../image/aiEssayReview/norecords.png" style="height: 50vh;" />
-                </div>
-                <div v-else>
-                    <div class="unit-item" v-for="(report, index) in filteredReports" :key="index"
-                        @click="gotoReportDetail(report)"
-                        :class="{ 'unit-item-in-progress': report.status === '1' || report.status === '-1' }"
-                        :style="(report.status ==='1' || report.status === '-1') ? 'pointer-events: none;' : ''">
-
-                        <div class="unit-item-content">
-                            <div class="unit-title">{{report.name}}</div>
-                            <div class="unit-time">生成时间：{{report.submit_time}}</div>
-                        </div>
-                        <div class="status-container">
-                            <div class="status-badge" :class="getStatusClass(report)">
-                                {{ getStatusText(report) }}
-                            </div>
+                    <div class="unit-item-content">
+                        <div class="unit-title">{{report.name}}</div>
+                        <div class="unit-time">生成时间：{{report.submit_time}}</div>
+                    </div>
+                    <div class="status-container">
+                        <div class="status-badge" :class="getStatusClass(report)">
+                            {{ getStatusText(report) }}
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
-        <!-- 弹窗对话框 -->
-        <div v-if="isLevelModalVisible || isSubjectModalVisible" class="modal-overlay" @click="closeModals">
-            <div class="modal-content" @click.stop>
-                <!-- 学段选择 -->
-                <template v-if="isLevelModalVisible">
-                    <button class="modal-button" @click="selectLevel('chuzhong')">初中</button>
-                    <button class="modal-button1" @click="selectLevel('gaozhong')">高中</button>
-                </template>
-                <!-- 科目选择 -->
-                <template v-if="isSubjectModalVisible">
-                    <button class="modal-button" @click="selectSubject('chinese')">语文</button>
-                    <button class="modal-button1" @click="selectSubject('english')">英语</button>
-                </template>
-            </div>
-        </div>
-
     </div>
 
-    <script type="text/javascript" src="../../script/api.js"></script>
-    <script type="text/javascript" src="../../script/12XueApi_SDK.js"></script>
-    <script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
-    <script type="text/javascript" src="../../script/vue.global.prod-3.5.18.js"></script>
+    <!-- 弹窗对话框 -->
+    <div v-if="isLevelModalVisible || isSubjectModalVisible" class="modal-overlay" @click="closeModals">
+        <div class="modal-content" @click.stop>
+            <!-- 学段选择 -->
+            <template v-if="isLevelModalVisible">
+                <button class="modal-button" @click="selectLevel('chuzhong')">初中</button>
+                <button class="modal-button1" @click="selectLevel('gaozhong')">高中</button>
+            </template>
+            <!-- 科目选择 -->
+            <template v-if="isSubjectModalVisible">
+                <button class="modal-button" @click="selectSubject('chinese')">语文</button>
+                <button class="modal-button1" @click="selectSubject('english')">英语</button>
+            </template>
+        </div>
+    </div>
+
+</div>
+
+<script type="text/javascript" src="../../script/api.js"></script>
+<script type="text/javascript" src="../../script/12XueApi_SDK.js"></script>
+<script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
+<script type="text/javascript" src="../../script/vue.global.prod-3.5.18.js"></script>
 </body>
 <script>
-    const { createApp, computed } = Vue
+    const {createApp, computed} = Vue
     let apiObj;
     let pageParam;
     apiready = function () {
@@ -428,7 +404,7 @@
                         // { name: '我的校园生活', submit_time: '2025-09-08', status: '0', xd: 31, km: 'yw' },
 
                     ],
-                    remaining_Show: { count: 0 },
+                    remaining_Show: {count: 0, card_type: "points", points_delta: 1, point_remain: 0},
                     selected: "chuzhong", // 默认选中"初中"
                     selected1: "chinese", // 默认选中"语文"
                     isLevelModalVisible: false, // 控制学段选择弹窗
@@ -457,7 +433,7 @@
 
             },
             // mounted: 当 Vue 应用创建好并挂载到页面上之后，会自动执行这里的代码
-            async  beforeMount() {
+            async beforeMount() {
                 console.log("Vue app has been mounted. Initializing data...");
                 this.loadReportsData();
                 await new Promise((resolve, reject) => {
@@ -470,8 +446,6 @@
                         if (ret && ret.ret === 0) {
                             this.remaining_Show = ret.data;
                             resolve();
-                        } else {
-                            this.remaining_Show = { count: 0 };
                         }
                     })
                 })
@@ -483,7 +457,7 @@
                     api.closeWin();
                 },
                 loadReportsData: function () {
-                    api.showProgress({ title: '加载中...', text: '请稍候...' });
+                    api.showProgress({title: '加载中...', text: '请稍候...'});
                     // const xd_code = this.selected === 'chuzhong' ? 31 : 34;
                     // const km_code = this.selected1 === 'chinese' ? 'yw' : 'yy';
 
@@ -580,7 +554,7 @@
                         } else {
                             this.reportsList = [];
                             console.error('获取成绩报告失败:', JSON.stringify(err || ret));
-                            api.toast({ msg: (ret && ret.msg) || '加载失败，请重试', duration: 2000 });
+                            api.toast({msg: (ret && ret.msg) || '加载失败，请重试', duration: 2000});
                         }
 
                     });
@@ -596,6 +570,7 @@
                             academicStage: this.selected === 'chuzhong' ? '初中' : '高中',
                             subject: this.selected1 === 'chinese' ? '语文' : '英语',
                             content: report.originalData.content,
+                            iframe_url: report.originalData.iframe_url,
                         },
                         reload: true,
                         slidBackEnabled: false
@@ -647,8 +622,7 @@
                         return 'in-progress';
                     } else if (report.status === '-1') {
                         return 'in-progress1';
-                    }
-                    else {
+                    } else {
                         return 'completed';
                     }
                 },

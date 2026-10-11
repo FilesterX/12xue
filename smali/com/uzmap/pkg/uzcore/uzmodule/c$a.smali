@@ -1,5 +1,6 @@
 .class Lcom/uzmap/pkg/uzcore/uzmodule/c$a;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations
@@ -8,56 +9,53 @@
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
-    accessFlags = 0x2
+    accessFlags = 0xa
     name = "a"
 .end annotation
 
 
 # instance fields
-.field public final a:Ljava/lang/reflect/Method;
+.field public a:Ljava/lang/String;
 
-.field public final b:Z
+.field public b:Ljava/lang/String;
 
-.field final synthetic c:Lcom/uzmap/pkg/uzcore/uzmodule/c;
+.field public c:Z
 
 
 # direct methods
-.method constructor <init>(Lcom/uzmap/pkg/uzcore/uzmodule/c;ZLjava/lang/reflect/Method;)V
-    .locals 0
+.method public constructor <init>(Ljava/lang/String;Ljava/lang/String;)V
+    .locals 1
 
-    iput-object p1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/c$a;->c:Lcom/uzmap/pkg/uzcore/uzmodule/c;
-
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    iput-object p3, p0, Lcom/uzmap/pkg/uzcore/uzmodule/c$a;->a:Ljava/lang/reflect/Method;
+    const/4 v0, 0x1
 
-    iput-boolean p2, p0, Lcom/uzmap/pkg/uzcore/uzmodule/c$a;->b:Z
+    .line 2
+    iput-boolean v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/c$a;->c:Z
+
+    .line 5
+    iput-object p1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/c$a;->a:Ljava/lang/String;
+
+    .line 6
+    iput-object p2, p0, Lcom/uzmap/pkg/uzcore/uzmodule/c$a;->b:Ljava/lang/String;
 
     return-void
 .end method
 
 
 # virtual methods
-.method public varargs a(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+.method public final a()V
     .locals 1
 
-    :try_start_0
-    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/c$a;->a:Ljava/lang/reflect/Method;
+    .line 1
+    iget-object v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/c$a;->b:Ljava/lang/String;
 
-    invoke-virtual {v0, p1, p2}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-static {v0}, Lcom/uzmap/pkg/uzcore/uzmodule/c;->c(Ljava/lang/String;)Z
 
-    move-result-object p1
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+    move-result v0
 
-    return-object p1
+    iput-boolean v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/c$a;->c:Z
 
-    :catch_0
-    move-exception p1
-
-    invoke-virtual {p1}, Ljava/lang/Exception;->printStackTrace()V
-
-    const/4 p1, 0x0
-
-    return-object p1
+    return-void
 .end method

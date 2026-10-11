@@ -1,5 +1,6 @@
 .class Lcom/apicloud/third/gif/GifDrawable$3;
 .super Lcom/apicloud/third/gif/SafeRunnable;
+.source "SourceFile"
 
 
 # annotations
@@ -16,13 +17,14 @@
 # instance fields
 .field final synthetic this$0:Lcom/apicloud/third/gif/GifDrawable;
 
-.field private final synthetic val$frameIndex:I
+.field final synthetic val$frameIndex:I
 
 
 # direct methods
 .method constructor <init>(Lcom/apicloud/third/gif/GifDrawable;Lcom/apicloud/third/gif/GifDrawable;I)V
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/apicloud/third/gif/GifDrawable$3;->this$0:Lcom/apicloud/third/gif/GifDrawable;
 
     iput p3, p0, Lcom/apicloud/third/gif/GifDrawable$3;->val$frameIndex:I
@@ -37,18 +39,18 @@
 .method public doWork()V
     .locals 4
 
+    .line 1
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable$3;->this$0:Lcom/apicloud/third/gif/GifDrawable;
 
-    iget-object v0, v0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
+    iget-object v1, v0, Lcom/apicloud/third/gif/GifDrawable;->mNativeInfoHandle:Lcom/apicloud/third/gif/GifInfoHandle;
 
-    iget v1, p0, Lcom/apicloud/third/gif/GifDrawable$3;->val$frameIndex:I
+    iget v2, p0, Lcom/apicloud/third/gif/GifDrawable$3;->val$frameIndex:I
 
-    iget-object v2, p0, Lcom/apicloud/third/gif/GifDrawable$3;->this$0:Lcom/apicloud/third/gif/GifDrawable;
+    iget-object v0, v0, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
-    iget-object v2, v2, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
+    invoke-virtual {v1, v2, v0}, Lcom/apicloud/third/gif/GifInfoHandle;->seekToFrame(ILandroid/graphics/Bitmap;)V
 
-    invoke-virtual {v0, v1, v2}, Lcom/apicloud/third/gif/GifInfoHandle;->seekToFrame(ILandroid/graphics/Bitmap;)V
-
+    .line 2
     iget-object v0, p0, Lcom/apicloud/third/gif/GifDrawable$3;->this$0:Lcom/apicloud/third/gif/GifDrawable;
 
     iget-object v0, v0, Lcom/apicloud/third/gif/GifDrawable;->mInvalidationHandler:Lcom/apicloud/third/gif/InvalidationHandler;
@@ -57,7 +59,7 @@
 
     const-wide/16 v2, 0x0
 
-    invoke-virtual {v0, v1, v2, v3}, Lcom/apicloud/third/gif/InvalidationHandler;->sendEmptyMessageAtTime(IJ)Z
+    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->sendEmptyMessageAtTime(IJ)Z
 
     return-void
 .end method

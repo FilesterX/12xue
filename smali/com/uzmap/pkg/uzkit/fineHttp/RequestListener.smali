@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/uzmap/pkg/uzkit/fineHttp/RequestListener;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # virtual methods

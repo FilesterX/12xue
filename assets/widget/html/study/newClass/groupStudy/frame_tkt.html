@@ -96,6 +96,7 @@
                                     max='10'>
                                 <p v-if="answer[index].is_txt==2" class="fileTimeP" v-text="item.filetime"></p>
                                 <img class="noImgClick" v-if="answer[index].is_txt==3"
+                                    :url="item.serverpath+item.savename" tapmode onclick="vm.videoZYPlay(this)"
                                     src="../../../../image/video_bg2.png ">
                                 <div class="chacha" tapmode onclick="vm.deletePic(this);" :id="index2" :topid="index">
                                     <img class="noImgClick" src="../../../../image/newhomework/cha.png">
@@ -138,6 +139,9 @@
                                 <div v-if="answer[index].is_txt==1" v-text="item"></div>
                                 <img v-if="answer[index].is_txt==0"
                                     :src="item.serverpath + item.savename + '?imageView2/1/w/300/h/200'" />
+                                <img class="noImgClick" v-if="answer[index].is_txt==3"
+                                    src="../../../../image/newhomework/shipin.jpg" :url="item.serverpath+item.savename"
+                                    :filetime="item.filetime" tapmode onclick="vm.videoZYPlay(this)">
                             </li>
                             <li class="tktzi" v-if="answer[index].is_unable==1">
                                 <div>未答</div>
@@ -169,6 +173,8 @@
 <script type="text/javascript" src="../../../../script/api.js"></script>
 <script type="text/javascript" src="../../../../script/12XueApi_SDK.js"></script>
 <script type="text/javascript" src="../../../../script/12XueApi_Router.js"></script>
+<script type="text/javascript" src="../../../../script/payfeeQuotaHelper.js"></script>
+<script type="text/javascript" src="../../../../script/errorNotebookPointConfirm.js"></script>
 <script type="text/javascript" src="../../../../script/jquery-1.11.3.min.js"></script>
 <script type="text/javascript" src="../../../../script/vue.js"></script>
 <script type="text/javascript" src="../../../../script/dealwithanswer.js"></script>
@@ -188,6 +194,8 @@
     var xtgroup = {};
     var answerBody;
     var answerStatus; //该任务是否已完成 0未完成 1已完成
+    var video_url;//保存录制的视频地址 用于重新上传视频
+    var reupload_index;//
     apiready = function () {
         apiObj = new GridOpenApi(UrlDomain, source, version);
         apiObj.SetAuthToken($api.getStorage('token'));
@@ -252,6 +260,11 @@
             name: 'checkAnswerState'
         }, function (ret, err) {
             vm.checkAnswerState();
+        });
+        api.addEventListener({
+            name: 'reuploadVideo'
+        }, function (ret, err) {
+            vm.qiniuUpVideo(video_url, reupload_index);
         });
 
     };
@@ -672,7 +685,8 @@
                     }
 
                     var tkindex = $(context).attr('id');
-                    moduleDialog.showDialog(vm.anniuparam, function (ret, err) {
+                    var answerType = vm.getAnswerTypeDialog();
+                    moduleDialog.showDialog(answerType, function (ret, err) {
                         if (ret.state == 'success' && ret.clickID) {
                             if (ret.clickID == 'input') {//输入
                                 if (vm.answer[tkindex].descript.length > 0 && vm.answer[tkindex].is_txt == 1) {
@@ -743,6 +757,11 @@
                                         slidBackEnabled: false
                                     });
                                     dismissDialog();
+                                } else if (ret.clickID == 'shipin') {//视频
+                                    if ($api.getStorage('is_leader') == $api.getStorage('uid')) {
+                                        vm.recordVideo(tkindex);
+                                    }
+                                    dismissDialog();
                                 }
                         } else {
 
@@ -806,6 +825,104 @@
                         }
                     }
                     return num;
+                },
+                getAnswerTypeDialog: function () {
+                    var isLeader = $api.getStorage('is_leader') == $api.getStorage('uid');
+                    var dialogHeight = isLeader ? 236 : 186;
+                    var dialogTop = $api.getStorage('padHeight') / 2 - dialogHeight / 2;
+                    var answerType = JSON.parse(JSON.stringify(vm.anniuparam));
+                    answerType.data[0].y = dialogTop;
+                    answerType.data[0].h = dialogHeight;
+                    answerType.data[1].y = dialogTop + 40;
+                    answerType.data[2].y = dialogTop + 100;
+                    if (isLeader) {
+                        answerType.data.push({
+                            "viewType": 104,
+                            "x": api.winWidth / 2 - 150 + 75,
+                            "y": dialogTop + 160,
+                            "h": 38,
+                            "w": 150,
+                            "clickID": "shipin",
+                            "img": 'widget://image/newhomework/os_08.png',
+                            "img_down": 'widget://image/newhomework/20_08.png'
+                        });
+                    }
+                    return answerType;
+                },
+                recordVideo: function (tkindex) {
+                    if (vm.getFileNum(tkindex, 3) >= 2) {
+                        api.toast({
+                            msg: "最多只能选择2个视频！",
+                            duration: 2000,
+                            location: 'bottom'
+                        });
+                        return;
+                    }
+                    api.confirm({
+                        title: '提示',
+                        msg: '只能上传3分钟以内的视频，超过3分钟将无法提交。',
+                        buttons: ['开始录制', '取消']
+                    }, function (ret, err) {
+                        if (!ret || ret.buttonIndex != 1) {
+                            return;
+                        }
+                    if (api.systemType == 'ios' || (api.systemType == 'android' && $api.getStorage('padType') != '1')) {
+                        api.getPicture({
+                            sourceType: 'camera',
+                            mediaValue: 'video',
+                            destinationType: 'url',
+                            allowEdit: true,
+                            videoQuality: 'high',
+                            duration: 180,
+                            targetWidth: 100,
+                            targetHeight: 100
+                        }, function (ret, err) {
+                            if (ret && ret.data) {
+                                if (ret.duration > 180) {
+                                    alert('请选择3分钟之内的视频！');
+                                } else if (ret.duration != 0) {
+                                    vm.prepareVideoAnswer(ret.data, tkindex);
+                                } else {
+                                    alert('拍摄时间过短，请重新拍摄');
+                                }
+                            }
+                        });
+                    } else {
+                        var cameraModule = api.require('cameraModule');
+                        cameraModule.openCamera({
+                            time: 181,
+                            quality: 'high'
+                        }, function (ret, err) {
+                            if (ret && ret.ret == 0) {
+                                vm.prepareVideoAnswer(ret.videoUrl, tkindex);
+                            } else {
+                                api.toast({
+                                    msg: '拍摄失败，请重新拍摄',
+                                    duration: 2000,
+                                    location: 'bottom'
+                                });
+                            }
+                        });
+                    }
+                    });
+                },
+                prepareVideoAnswer: function (url, tkindex) {
+                    if (vm.answer[tkindex].is_txt == 1) {
+                        vm.answer[tkindex].is_txt = 3;
+                        vm.answer[tkindex].descript = [];
+                        vm.answer[tkindex].value = [];
+                    } else {
+                        vm.answer[tkindex].is_txt = 3;
+                    }
+                    vm.answer[tkindex].is_unable = 0;
+                    api.showProgress({
+                        title: '正在加载视频',
+                        text: '请稍后',
+                        modal: true
+                    });
+                    video_url = url;
+                    reupload_index = tkindex;
+                    vm.qiniuUpVideo(url, tkindex);
                 },
                 openMediaScanner: function (tkindex, max) {// 选择相册图片 可多选
                     if (!uiMediaScanner) {
@@ -1013,6 +1130,99 @@
                     }
                     );
                 },
+                qiniuUpVideo: function (VideoUrl, tkindex) {
+                    api.showProgress({
+                        title: '正在上传视频',
+                        text: '请稍后',
+                        modal: true
+                    });
+                    var fileKey = (new Date()).valueOf() + VideoUrl;
+                    apiObj.Get(UrlRouter.GetQiNiuToken, {
+                        values: {
+                            uid: $api.getStorage('uid'),
+                            bucket: 'vodresource',
+                            key: fileKey
+                        }
+                    }, function (ret, err) {
+                        if (ret) {
+                            if (ret.ret == 0) {
+                                var qiniuStorage = api.require("qiniuStorage");
+                                qiniuStorage.configUploader({
+                                    params: {},
+                                    checkCrc: false,
+                                    mimeType: '',
+                                    zone: $api.getStorage('qiniuZone')
+                                });
+                                qiniuStorage.start({
+                                    token: ret.data.token,
+                                    path: VideoUrl,
+                                    key: fileKey
+                                });
+                                qiniuStorage.addEventListener(function (ret) {
+                                    if (ret.eventType == 'complete') {
+                                        if ((api.systemType == 'ios' ? ret.info.statusCode : ret.statusCode) == 200) {
+                                            var answerlist = {
+                                                'serverpath': QINIU_DOMAIN,
+                                                'savename': ret.key,
+                                                'filetime': 0,
+                                                'Local_address': QINIU_DOMAIN + ret.key,
+                                                'descript': '<video src=\'' + QINIU_DOMAIN + ret.key + '\'></video>',
+                                                'is_txt': 3,
+                                                'is_unable': 0
+                                            };
+                                            vm.answer[tkindex].descript.push(answerlist);
+                                            vm.answer[tkindex].value.push(answerlist);
+                                            api.hideProgress();
+                                        } else {
+                                            api.hideProgress();
+                                            api.openFrame({
+                                                name: 'frame_reupload',
+                                                url: '../../newHomework/frame_reupload.html',
+                                                rect: {
+                                                    x: 0,
+                                                    y: 0,
+                                                    w: api.winWidth,
+                                                    h: api.winHeight
+                                                },
+                                                pageParam: { frameName: api.frameName, tx: 'sytj' },
+                                                bounces: false
+                                            });
+                                        }
+                                    }
+                                });
+                            } else {
+                                api.hideProgress();
+                                api.toast({
+                                    msg: ret.msg,
+                                    duration: 2000,
+                                    location: 'bottom'
+                                });
+                            }
+                        } else {
+                            api.hideProgress();
+                            api.toast({
+                                msg: '视频上传失败，请重新提交答案',
+                                duration: 2000,
+                                location: 'bottom'
+                            });
+                        }
+                    });
+                },
+                videoZYPlay: function (context) {
+                    var url = $api.attr(context, 'url');
+                    var filetime = $api.attr(context, 'filetime');
+                    api.openWin({
+                        name: 'win_video_view',
+                        url: '../../../win_video_view.html',
+                        slidBackEnabled: false,
+                        pageParam: {
+                            path: url,
+                            title: '',
+                            isMp3: false,
+                            filetime: filetime
+                        }
+                    });
+                },
                 checkAnswerState: function () {
                     //提交之前 检测当前的答题情况
                     for (var i = 0; i < vm.answer.length; i++) {
@@ -1099,109 +1309,141 @@
                     }
                 },
                 PostAIBtn: async function () {
-                    const aiAnalysis = $api.getStorage('aiAnalysis');
-                    if (aiAnalysis && aiAnalysis.disabled === true) {
+                    const aiAnalysis = payfeeQuotaHelper.merge($api.getStorage('aiAnalysis') || {});
+                    if (payfeeQuotaHelper.isDisabled(aiAnalysis)) {
                         alert(aiAnalysis.info || 'AI批阅功能暂不可用');
                         return;
                     }
-                    api.showProgress({
-                        title: '正在请求AI',
-                        text: '请稍后...',
-                        modal: true
-                    });
-                    try{
-                        const ret = await new Promise((resolve, reject) => {
-                            apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostPayfeeOperationLog, {
-                                body: $api.jsonToStr({
-                                    schoolid: $api.getStorage('schoolid'),
-                                    type: 'ai_analysis',
-                                    resource_id: vm.data.xtid,
-                                    count: aiAnalysis.count,
-                                    card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null,
-                                    ...(aiAnalysis.card_id !== undefined && {card_id: aiAnalysis.card_id}),
-                                })
-                            }, function (ret, err) {
-                                if (ret) {
-                                    resolve(ret);
-                                } else {
-                                    reject(err);
-                                }
-                            })
-                        });
-                        if ((aiAnalysis.count <= 0 && ret.ret === 0 && ret.data === 'nonumber')|| ret.ret !== 0) {
-                            api.hideProgress()
-                            if ($api.getStorage('upgradeQRCode') !== '0') {
-                                api.toast({
-                                    msg: '本月剩余AI解析次数已耗尽',
-                                    duration: 2000,
-                                    location: 'bottom'
-                                });
-                            } else {
-                                api.openFrame({
-                                    name: 'frame-number-exhausted',
-                                    url: '../../frame-number-exhausted.html',
-                                })
-                            }
-                            return
-                        }
-                        if(ret.ret === 0 && ret.data === ''){
-                            api.execScript({
-                                name: 'win-groupStudy-taskDetail-pad',
-                                script: 'postAddOperationLog()'
-                            });
-                        }
-                    }catch (e){
-                        console.error(e);
-                        api.hideProgress()
-                        alert('网络错误')
-                        return
-                    }
-                    const tgContent = document.querySelector('.tg_content');
-                    const needPics = document.querySelectorAll('.needpic');
-                    const allElements = [tgContent, ...needPics];
-                    const imageUrls = [];
-                    let processedCount = 0;
-                    // 处理每个元素的截图
-                    allElements.forEach((element, index) => {
-                        if (!element) return;
-                        html2canvas(element, {
-                            backgroundColor: '#ffffff',
-                            scale: 2,
-                            useCORS: true
-                        }).then(canvas => {
-                            const imgUrl = canvas.toDataURL('image/png');
-                            // const base64Data = imgUrl.replace(/^data:image\/\w+;base64,/, '');
-                            // var imageName = 'screenshot_'+ index + vm.data.xtid + '.png';
-                            imageUrls[index] = imgUrl;
-                            processedCount++;
-                            if (processedCount == allElements.length) {
-                                api.hideProgress();
-                                api.openFrame({
-                                    name: 'frame_liushi',
-                                    url: '../../newHomework/frame_liushi.html',
-                                    rect: {
-                                        x: 0,
-                                        y: 0,
-                                        w: 'auto',
-                                        h: api.winHeight
-                                    },
-                                    pageParam: {
-                                        xtid: vm.data.xtid,
-                                        imagePaths: imageUrls,
-                                        classroom: true,
-                                    },
-                                    bounces: false
-                                });
-                            }
-                        }).catch(error => {
-                            api.hideProgress();
+                    if (payfeeQuotaHelper.exhausted(aiAnalysis)) {
+                        var _aiExMsg = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
+                        if ($api.getStorage('upgradeQRCode') !== '0') {
                             api.toast({
-                                msg: '截图失败：' + error,
+                                msg: _aiExMsg,
                                 duration: 2000,
                                 location: 'bottom'
                             });
+                        } else {
+                            api.openFrame({
+                                name: 'frame-number-exhausted',
+                                url: '../../frame-number-exhausted.html',
+                            })
+                        }
+                        return;
+                    }
+                    var runAiAnalysisDeduction = async function () {
+                        api.showProgress({
+                            title: '正在请求AI',
+                            text: '请稍后...',
+                            modal: true
                         });
-                    });
+                        try{
+                            const ret = await new Promise((resolve, reject) => {
+                                apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostPayfeeOperationLog, {
+                                    body: $api.jsonToStr({
+                                        schoolid: $api.getStorage('schoolid'),
+                                        type: 'ai_analysis',
+                                        resource_id: vm.data.xtid,
+                                        count: payfeeQuotaHelper.operationCount(aiAnalysis),
+                                        card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null,
+                                        ...(aiAnalysis.card_id !== undefined && {card_id: aiAnalysis.card_id}),
+                                    })
+                                }, function (ret, err) {
+                                    if (ret) {
+                                        resolve(ret);
+                                    } else {
+                                        reject(err);
+                                    }
+                                })
+                            });
+                            if ((ret.ret === 0 && ret.data === 'nonumber')|| ret.ret !== 0) {
+                                api.hideProgress()
+                                var _aiExMsgPost = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
+                                if ($api.getStorage('upgradeQRCode') !== '0') {
+                                    api.toast({
+                                        msg: _aiExMsgPost,
+                                        duration: 2000,
+                                        location: 'bottom'
+                                    });
+                                } else {
+                                    api.openFrame({
+                                        name: 'frame-number-exhausted',
+                                        url: '../../frame-number-exhausted.html',
+                                    })
+                                }
+                                return
+                            }
+                            if(ret.ret === 0 && ret.data === ''){
+                                api.execScript({
+                                    name: 'win-groupStudy-taskDetail-pad',
+                                    script: 'postAddOperationLog()'
+                                });
+                            }
+                        }catch (e){
+                            console.error(e);
+                            api.hideProgress()
+                            alert('网络错误')
+                            return
+                        }
+                        const tgContent = document.querySelector('.tg_content');
+                        const needPics = document.querySelectorAll('.needpic');
+                        const allElements = [tgContent, ...needPics];
+                        const imageUrls = [];
+                        let processedCount = 0;
+                        // 处理每个元素的截图
+                        allElements.forEach((element, index) => {
+                            if (!element) return;
+                            html2canvas(element, {
+                                backgroundColor: '#ffffff',
+                                scale: 2,
+                                useCORS: true
+                            }).then(canvas => {
+                                const imgUrl = canvas.toDataURL('image/png');
+                                // const base64Data = imgUrl.replace(/^data:image\/\w+;base64,/, '');
+                                // var imageName = 'screenshot_'+ index + vm.data.xtid + '.png';
+                                imageUrls[index] = imgUrl;
+                                processedCount++;
+                                if (processedCount == allElements.length) {
+                                    api.hideProgress();
+                                    api.openFrame({
+                                        name: 'frame_liushi',
+                                        url: '../../newHomework/frame_liushi.html',
+                                        rect: {
+                                            x: 0,
+                                            y: 0,
+                                            w: 'auto',
+                                            h: api.winHeight
+                                        },
+                                        pageParam: {
+                                            xtid: vm.data.xtid,
+                                            imagePaths: imageUrls,
+                                            classroom: true,
+                                        },
+                                        bounces: false
+                                    });
+                                }
+                            }).catch(error => {
+                                api.hideProgress();
+                                api.toast({
+                                    msg: '截图失败：' + error,
+                                    duration: 2000,
+                                    location: 'bottom'
+                                });
+                            });
+                        });
+                    };
+                    if (typeof errorNotebookPointConfirm !== 'undefined' && errorNotebookPointConfirm.needsPointConfirm(aiAnalysis)) {
+                        errorNotebookPointConfirm.request({
+                            noPromptScope: 'newClass',
+                            action: 'ai_analysis',
+                            quota: aiAnalysis,
+                            frameUrl: '../../errorNewEx/frame_error_point_confirm.html',
+                            onConfirm: function () {
+                                return runAiAnalysisDeduction();
+                            }
+                        });
+                        return;
+                    }
+                    await runAiAnalysisDeduction();
                 }
             }
         });

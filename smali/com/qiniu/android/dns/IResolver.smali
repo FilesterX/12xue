@@ -3,6 +3,10 @@
 .source "IResolver.java"
 
 
+# static fields
+.field public static final DNS_DEFAULT_TIMEOUT:I = 0xa
+
+
 # virtual methods
 .method public abstract resolve(Lcom/qiniu/android/dns/Domain;Lcom/qiniu/android/dns/NetworkInfo;)[Lcom/qiniu/android/dns/Record;
     .annotation system Ldalvik/annotation/Throws;

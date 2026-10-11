@@ -1,5 +1,6 @@
 .class public Lcom/uzmap/pkg/uzkit/request/HttpPatch;
 .super Lcom/uzmap/pkg/uzkit/request/HttpPost;
+.source "SourceFile"
 
 
 # direct methods
@@ -8,6 +9,7 @@
 
     const/4 v0, 0x7
 
+    .line 1
     invoke-direct {p0, v0, p1, p2}, Lcom/uzmap/pkg/uzkit/request/HttpPost;-><init>(ILjava/lang/String;Lcom/uzmap/pkg/uzkit/request/Params;)V
 
     return-void

@@ -125,5 +125,6 @@
     :goto_3
     invoke-virtual {v0}, Ljava/io/FileInputStream;->close()V
 
+    .line 57
     throw p0
 .end method

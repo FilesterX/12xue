@@ -14,15 +14,15 @@
 
 
 # static fields
-.field public static final radius_circle_3fa6a6:I = 0x7f0600eb
+.field public static final radius_circle_3fa6a6:I = 0x7f0600de
 
-.field public static final radius_circle_4bc7c7:I = 0x7f0600ec
+.field public static final radius_circle_4bc7c7:I = 0x7f0600df
 
-.field public static final radius_radius_3fa6a6:I = 0x7f0600ed
+.field public static final radius_radius_3fa6a6:I = 0x7f0600e0
 
-.field public static final radius_radius_4bc7c7:I = 0x7f0600ee
+.field public static final radius_radius_4bc7c7:I = 0x7f0600e1
 
-.field public static final radius_white:I = 0x7f0600ef
+.field public static final radius_white:I = 0x7f0600e2
 
 
 # direct methods

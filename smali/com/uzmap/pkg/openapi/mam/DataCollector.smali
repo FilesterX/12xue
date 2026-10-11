@@ -1,11 +1,13 @@
 .class public Lcom/uzmap/pkg/openapi/mam/DataCollector;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # direct methods
 .method public constructor <init>()V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -18,12 +20,13 @@
 
     monitor-enter v0
 
+    .line 1
     :try_start_0
-    invoke-static {}, Lcom/deepe/b/a/a;->a()Lcom/deepe/b/a/a;
+    invoke-static {}, Lcom/deepe/stable/v2/a;->d()Lcom/deepe/stable/v2/a;
 
     move-result-object v1
 
-    invoke-virtual {v1, p0}, Lcom/deepe/b/a/a;->d(Ljava/lang/String;)V
+    invoke-virtual {v1, p0}, Lcom/deepe/stable/v2/a;->a(Ljava/lang/String;)V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
@@ -46,12 +49,13 @@
 
     monitor-enter v0
 
+    .line 1
     :try_start_0
-    invoke-static {}, Lcom/deepe/b/a/a;->a()Lcom/deepe/b/a/a;
+    invoke-static {}, Lcom/deepe/stable/v2/a;->d()Lcom/deepe/stable/v2/a;
 
     move-result-object v1
 
-    invoke-virtual {v1}, Lcom/deepe/b/a/a;->d()V
+    invoke-virtual {v1}, Lcom/deepe/stable/v2/a;->a()V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
@@ -74,12 +78,13 @@
 
     monitor-enter v0
 
+    .line 1
     :try_start_0
-    invoke-static {}, Lcom/deepe/b/a/a;->a()Lcom/deepe/b/a/a;
+    invoke-static {}, Lcom/deepe/stable/v2/a;->d()Lcom/deepe/stable/v2/a;
 
     move-result-object v1
 
-    invoke-virtual {v1}, Lcom/deepe/b/a/a;->c()V
+    invoke-virtual {v1}, Lcom/deepe/stable/v2/a;->b()V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
@@ -102,12 +107,13 @@
 
     monitor-enter v0
 
+    .line 1
     :try_start_0
-    invoke-static {}, Lcom/deepe/b/a/a;->a()Lcom/deepe/b/a/a;
+    invoke-static {}, Lcom/deepe/stable/v2/a;->d()Lcom/deepe/stable/v2/a;
 
     move-result-object v1
 
-    invoke-virtual {v1}, Lcom/deepe/b/a/a;->b()V
+    invoke-virtual {v1}, Lcom/deepe/stable/v2/a;->c()V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
@@ -130,12 +136,13 @@
 
     monitor-enter v0
 
+    .line 1
     :try_start_0
-    invoke-static {}, Lcom/deepe/b/a/a;->a()Lcom/deepe/b/a/a;
+    invoke-static {}, Lcom/deepe/stable/v2/a;->d()Lcom/deepe/stable/v2/a;
 
     move-result-object v1
 
-    invoke-virtual {v1, p0}, Lcom/deepe/b/a/a;->c(Ljava/lang/String;)V
+    invoke-virtual {v1, p0}, Lcom/deepe/stable/v2/a;->b(Ljava/lang/String;)V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
@@ -158,12 +165,13 @@
 
     monitor-enter v0
 
+    .line 1
     :try_start_0
-    invoke-static {}, Lcom/deepe/b/a/a;->a()Lcom/deepe/b/a/a;
+    invoke-static {}, Lcom/deepe/stable/v2/a;->d()Lcom/deepe/stable/v2/a;
 
     move-result-object v1
 
-    invoke-virtual {v1, p0}, Lcom/deepe/b/a/a;->b(Ljava/lang/String;)V
+    invoke-virtual {v1, p0}, Lcom/deepe/stable/v2/a;->c(Ljava/lang/String;)V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
@@ -186,12 +194,13 @@
 
     monitor-enter v0
 
+    .line 1
     :try_start_0
-    invoke-static {}, Lcom/deepe/b/a/a;->a()Lcom/deepe/b/a/a;
+    invoke-static {}, Lcom/deepe/stable/v2/a;->d()Lcom/deepe/stable/v2/a;
 
     move-result-object v1
 
-    invoke-virtual {v1, p0}, Lcom/deepe/b/a/a;->a(Ljava/lang/String;)V
+    invoke-virtual {v1, p0}, Lcom/deepe/stable/v2/a;->d(Ljava/lang/String;)V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 

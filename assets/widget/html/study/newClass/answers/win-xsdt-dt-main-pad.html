@@ -62,6 +62,10 @@
             color: #4bc7c7;
         }
 
+        .nh-hide-payfee-quota-display {
+            display: none !important;
+        }
+
     </style>
 </head>
 <body>
@@ -73,15 +77,57 @@
     <!--<div style="float: right" tapmode onclick="nextXt()" class="jxdt aui-hide">-->
     <!--<span class="nav-spanBtn" style="font-size: 0.7rem">继续答题</span>-->
     <!--</div>-->
-    <div v-if="isDisplayAiAnalysis"
-         style="display: flex; flex-direction: row; position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.6rem;">
-        <div style="color: black;">本月剩余</div>
-        <div style="color: #999999; margin-left: 10px;">AI解析次数:&nbsp;
-            <span style="font-weight: bold;"
-                  :style="{'color': aiAnalysis.count > 0 ? '#4BC7C7': '#F82A1A'}">{{ aiAnalysis.count }}</span></div>
-        <div style="color: #999999; margin-left: 10px;">变式题推送次数:&nbsp;
-            <span style="font-weight: bold;"
-                  :style="{'color': aiPush.count > 0 ? '#4BC7C7': '#F82A1A'}">{{ aiPush.count }}</span></div>
+    <div v-if="isDisplayAiAnalysis" class="nh-hide-payfee-quota-display"
+         style="position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.62rem; line-height: 1.35; color:#333; text-align: center; max-width: 52vw;">
+        <template v-if="sharedPointsPoolBilling">
+            <template v-if="pointsPoolRemainShowFullQuotaLine">
+                <span>{{ pointsPoolRemainTitlePrefix }}AI功能{{ pointsPoolRemainLabel }}:&nbsp;</span>
+                <span style="font-weight: bold;" :style="{'color': pointsPoolRemainColor}">{{ pointsPoolRemainValue }}</span>
+            </template>
+            <template v-else>
+                <span style="font-weight: bold;color:#333">{{ pointsPoolRemainCompactCenterText }}</span>
+            </template>
+        </template>
+        <template v-else-if="mixedCountAndPointBilling">
+            <div>
+                <template v-if="mixedCountRemainShowFullQuotaLine">
+                    <span>{{ mixedCountRemainTitlePrefix }}<span v-if="mixedCountLineIsPush">变式题推送</span><span v-else>AI解析</span>{{ mixedCountRemainLabel }}:&nbsp;</span>
+                    <span style="font-weight: bold;" :style="{'color': mixedCountRemainColor}">{{ mixedCountRemainValue }}</span>
+                </template>
+                <template v-else>
+                    <span style="font-weight: bold;color:#F82A1A">{{ mixedCountRemainCompactCenterText }}</span>
+                </template>
+            </div>
+            <div style="margin-top:2px;">
+                <template v-if="mixedPointRemainShowFullQuotaLine">
+                    <span>{{ mixedPointRemainTitlePrefix }}AI功能{{ mixedPointRemainLabel }}:&nbsp;</span>
+                    <span style="font-weight: bold;" :style="{'color': mixedPointRemainColor}">{{ mixedPointRemainValue }}</span>
+                </template>
+                <template v-else>
+                    <span style="font-weight: bold;color:#333">{{ mixedPointRemainCompactCenterText }}</span>
+                </template>
+            </div>
+        </template>
+        <template v-else>
+            <div>
+                <template v-if="aiPushRemainShowFullQuotaLine">
+                    <span>{{ aiPushRemainTitlePrefix }}变式题推送{{ aiPushRemainLabel }}:&nbsp;</span>
+                    <span style="font-weight: bold;" :style="{'color': aiPushRemainColor}">{{ aiPushRemainValue }}</span>
+                </template>
+                <template v-else>
+                    <span style="font-weight: bold;color:#F82A1A">{{ aiPushRemainCompactCenterText }}</span>
+                </template>
+            </div>
+            <div style="margin-top:2px;">
+                <template v-if="aiAnalysisRemainShowFullQuotaLine">
+                    <span>{{ aiAnalysisRemainTitlePrefix }}AI解析{{ aiAnalysisRemainLabel }}:&nbsp;</span>
+                    <span style="font-weight: bold;" :style="{'color': aiAnalysisRemainColor}">{{ aiAnalysisRemainValue }}</span>
+                </template>
+                <template v-else>
+                    <span style="font-weight: bold;color:#F82A1A">{{ aiAnalysisRemainCompactCenterText }}</span>
+                </template>
+            </div>
+        </template>
     </div>
 
     <div id="win-right" class="aui-hide"
@@ -107,6 +153,8 @@
 <script type="text/javascript" src="../../../../script/api.js"></script>
 <script type="text/javascript" src="../../../../script/12XueApi_SDK.js"></script>
 <script type="text/javascript" src="../../../../script/12XueApi_Router.js"></script>
+<script type="text/javascript" src="../../../../script/payfeeQuotaHelper.js"></script>
+<script type="text/javascript" src="../../../../script/errorNotebookPointConfirm.js"></script>
 <script type="text/javascript" src="../../../../script/vue.global.prod-3.5.18.js"></script>
 <script type="text/javascript" src="../../../../script/class_score.js"></script>
 <script type="text/javascript" src="../../../../script/jquery-3.7.1.min.js"></script>
@@ -118,6 +166,11 @@
     var headerH;
     var frameH;
     var heart;//标志心跳服务的请求计时
+    var heartLoading = false;
+    var currentSessionKey = '';
+    var lanClassDisconnected = false;
+    var resumeClassStateTimer = null;
+    var answerPageInactive = false;
 
     var is_commit = 0; //是否已提交
     let app;
@@ -136,6 +189,7 @@
         headerH = $api.offset(header).h;
         frameH = padWinHeight - headerH;
         xtinfo = api.pageParam.xtinfo;
+        currentSessionKey = getAnswerSessionKey(xtinfo);
         api.addEventListener({
             name: 'keyback'
         }, function (ret, err) {
@@ -162,6 +216,7 @@
         api.addEventListener({
             name: 'viewdisappear'
         }, function (ret, err) {
+            answerPageInactive = true;
             api.sendEvent({
                 name: 'yinpinCLose'
             });
@@ -169,9 +224,37 @@
         api.addEventListener({
             name: 'pause'
         }, function (ret, err) {
+            answerPageInactive = true;
             api.sendEvent({
                 name: 'yinpinCLose'
             });
+        });
+
+        api.addEventListener({
+            name: 'viewappear'
+        }, function (ret, err) {
+            scheduleResumeClassStateSync();
+        });
+        api.addEventListener({
+            name: 'resume'
+        }, function (ret, err) {
+            scheduleResumeClassStateSync();
+        });
+        api.addEventListener({
+            name: 'resumeClassStateSync'
+        }, function (ret, err) {
+            scheduleResumeClassStateSync();
+        });
+
+        api.addEventListener({
+            name: 'lanClassDisconnected'
+        }, function (ret, err) {
+            var reason = ret && ret.value ? ret.value.reason : '';
+            if (reason == 'socket_close') {
+                checkLanClassAfterSocketClose();
+            } else {
+                markLanClassDisconnected();
+            }
         });
 
 
@@ -190,16 +273,95 @@
             name: 'win-xsdt-xtz-main-pad'
         });
 
-        const {createApp, ref, onBeforeMount, watch} = Vue
+        const {createApp, ref, onBeforeMount, watch, computed} = Vue
         app = createApp({
             setup() {
                 const isDisplayAiAnalysis = ref(false)
-                const aiAnalysis = ref({count: 0})
-                const aiPush = ref({count: 0})
+                const aiAnalysis = ref({ count: 0, card_type: 'points', points_delta: 1, point_remain: 0 })
+                const aiPush = ref({ count: 0, card_type: 'points', points_delta: 1, point_remain: 0 })
                 const aiPushAbandon = ref(0)
                 const aiAnalysisAbandon = ref(0)
                 const aipushTsc = ref('')
                 const aiAnalysisTsc = ref('')
+
+                const aiPushRemainTitlePrefix = computed(() => payfeeQuotaHelper.remainTitlePrefix(aiPush.value))
+                const aiPushRemainLabel = computed(() => payfeeQuotaHelper.label(aiPush.value))
+                const aiPushRemainValue = computed(() => String(payfeeQuotaHelper.displayValue(aiPush.value)))
+                const aiPushRemainShowFullQuotaLine = computed(() => payfeeQuotaHelper.hasPositive(aiPush.value) && !payfeeQuotaHelper.isSchoolPackageCountZero(aiPush.value))
+                const aiPushRemainCompactCenterText = computed(() => {
+                    if (payfeeQuotaHelper.hasPositive(aiPush.value) && payfeeQuotaHelper.isSchoolPackageCountZero(aiPush.value)) {
+                        return payfeeQuotaHelper.schoolPackageCountZeroShortMsg();
+                    }
+                    return payfeeQuotaHelper.headerExhaustedBanner(aiPush.value);
+                })
+                const aiPushRemainColor = computed(() => {
+                    var q = payfeeQuotaHelper.merge(aiPush.value || {});
+                    if (q.card_type === 'point') return '#4bc7c7';
+                    return payfeeQuotaHelper.hasPositive(aiPush.value) ? '#4BC7C7' : '#F82A1A';
+                })
+                const aiAnalysisRemainTitlePrefix = computed(() => payfeeQuotaHelper.remainTitlePrefix(aiAnalysis.value))
+                const aiAnalysisRemainLabel = computed(() => payfeeQuotaHelper.label(aiAnalysis.value))
+                const aiAnalysisRemainValue = computed(() => String(payfeeQuotaHelper.displayValue(aiAnalysis.value)))
+                const aiAnalysisRemainShowFullQuotaLine = computed(() => payfeeQuotaHelper.hasPositive(aiAnalysis.value) && !payfeeQuotaHelper.isSchoolPackageCountZero(aiAnalysis.value))
+                const aiAnalysisRemainCompactCenterText = computed(() => {
+                    if (payfeeQuotaHelper.hasPositive(aiAnalysis.value) && payfeeQuotaHelper.isSchoolPackageCountZero(aiAnalysis.value)) {
+                        return payfeeQuotaHelper.schoolPackageCountZeroShortMsg();
+                    }
+                    return payfeeQuotaHelper.headerExhaustedBanner(aiAnalysis.value);
+                })
+                const aiAnalysisRemainColor = computed(() => {
+                    var q = payfeeQuotaHelper.merge(aiAnalysis.value || {});
+                    if (q.card_type === 'point') return '#4bc7c7';
+                    return payfeeQuotaHelper.hasPositive(aiAnalysis.value) ? '#4BC7C7' : '#F82A1A';
+                })
+                const sharedPointsPoolBilling = computed(() => {
+                    var p = payfeeQuotaHelper.merge(aiPush.value || {});
+                    var a = payfeeQuotaHelper.merge(aiAnalysis.value || {});
+                    return p.card_type === 'point' && a.card_type === 'point';
+                })
+                const aiPushIsPointBilling = computed(() => payfeeQuotaHelper.merge(aiPush.value || {}).card_type === 'point')
+                const mixedCountAndPointBilling = computed(() => {
+                    var p = payfeeQuotaHelper.merge(aiPush.value || {});
+                    var a = payfeeQuotaHelper.merge(aiAnalysis.value || {});
+                    return (p.card_type === 'point') !== (a.card_type === 'point');
+                })
+                const mixedCountLineQuota = computed(() => mixedCountAndPointBilling.value ? (aiPushIsPointBilling.value ? aiAnalysis.value : aiPush.value) : aiPush.value)
+                const mixedPointLineQuota = computed(() => mixedCountAndPointBilling.value ? (aiPushIsPointBilling.value ? aiPush.value : aiAnalysis.value) : aiAnalysis.value)
+                const mixedCountLineIsPush = computed(() => !aiPushIsPointBilling.value)
+                const mixedCountRemainTitlePrefix = computed(() => payfeeQuotaHelper.remainTitlePrefix(mixedCountLineQuota.value))
+                const mixedCountRemainLabel = computed(() => payfeeQuotaHelper.label(mixedCountLineQuota.value))
+                const mixedCountRemainValue = computed(() => String(payfeeQuotaHelper.displayValue(mixedCountLineQuota.value)))
+                const mixedCountRemainShowFullQuotaLine = computed(() => payfeeQuotaHelper.hasPositive(mixedCountLineQuota.value) && !payfeeQuotaHelper.isSchoolPackageCountZero(mixedCountLineQuota.value))
+                const mixedCountRemainCompactCenterText = computed(() => {
+                    if (payfeeQuotaHelper.hasPositive(mixedCountLineQuota.value) && payfeeQuotaHelper.isSchoolPackageCountZero(mixedCountLineQuota.value)) {
+                        return payfeeQuotaHelper.schoolPackageCountZeroShortMsg();
+                    }
+                    return payfeeQuotaHelper.headerExhaustedBanner(mixedCountLineQuota.value);
+                })
+                const mixedCountRemainColor = computed(() => payfeeQuotaHelper.hasPositive(mixedCountLineQuota.value) ? '#4BC7C7' : '#F82A1A')
+                const mixedPointRemainTitlePrefix = computed(() => payfeeQuotaHelper.remainTitlePrefix(mixedPointLineQuota.value))
+                const mixedPointRemainLabel = computed(() => payfeeQuotaHelper.label(mixedPointLineQuota.value))
+                const mixedPointRemainValue = computed(() => String(payfeeQuotaHelper.displayValue(mixedPointLineQuota.value)))
+                const mixedPointRemainShowFullQuotaLine = computed(() => payfeeQuotaHelper.hasPositive(mixedPointLineQuota.value) && !payfeeQuotaHelper.isSchoolPackageCountZero(mixedPointLineQuota.value))
+                const mixedPointRemainCompactCenterText = computed(() => {
+                    if (payfeeQuotaHelper.hasPositive(mixedPointLineQuota.value) && payfeeQuotaHelper.isSchoolPackageCountZero(mixedPointLineQuota.value)) {
+                        return payfeeQuotaHelper.schoolPackageCountZeroShortMsg();
+                    }
+                    return payfeeQuotaHelper.headerExhaustedBanner(mixedPointLineQuota.value);
+                })
+                const mixedPointRemainColor = computed(() => '#4bc7c7')
+                const pointsPoolQuota = computed(() => payfeeQuotaHelper.merge(aiAnalysis.value || aiPush.value || {}))
+                const pointsPoolRemainTitlePrefix = computed(() => payfeeQuotaHelper.remainTitlePrefix(pointsPoolQuota.value))
+                const pointsPoolRemainLabel = computed(() => payfeeQuotaHelper.label(pointsPoolQuota.value))
+                const pointsPoolRemainValue = computed(() => String(payfeeQuotaHelper.displayValue(pointsPoolQuota.value)))
+                const pointsPoolRemainShowFullQuotaLine = computed(() => payfeeQuotaHelper.hasPositive(pointsPoolQuota.value) && !payfeeQuotaHelper.isSchoolPackageCountZero(pointsPoolQuota.value))
+                const pointsPoolRemainCompactCenterText = computed(() => {
+                    if (payfeeQuotaHelper.hasPositive(pointsPoolQuota.value) && payfeeQuotaHelper.isSchoolPackageCountZero(pointsPoolQuota.value)) {
+                        return payfeeQuotaHelper.schoolPackageCountZeroShortMsg();
+                    }
+                    return payfeeQuotaHelper.headerExhaustedBanner(pointsPoolQuota.value);
+                })
+                const pointsPoolRemainColor = computed(() => '#4bc7c7')
 
                 onBeforeMount(() => {
                     const apiObj = new GridOpenApi(UrlDomain, source, version)
@@ -211,8 +373,12 @@
                     api.addEventListener({
                         name: 'aiAnalysis.count--'
                     }, () => {
-                        if(aiAnalysis.value.count > 0){
-                            aiAnalysis.value.count -= 1;
+                        var q = payfeeQuotaHelper.merge(aiAnalysis.value || {});
+                        if (!payfeeQuotaHelper.hasPositive(q)) return;
+                        Object.assign(aiAnalysis.value, payfeeQuotaHelper.consumeOne(q));
+                        if (sharedPointsPoolBilling.value) {
+                            Object.assign(aiPush.value, { point_remain: aiAnalysis.value.point_remain });
+                            $api.setStorage('aiPush', aiPush.value);
                         }
                     })
 
@@ -225,12 +391,12 @@
                             }
                         }, (ret) => {
                             if (ret && ret.ret === 0) {
-                                aiAnalysis.value = ret.data;
-                                aiAnalysisAbandon.value = (ret.data && ret.data.disabled === true) ? 1 : 0;
+                                aiAnalysis.value = payfeeQuotaHelper.merge(ret.data);
+                                aiAnalysisAbandon.value = (ret.data && (ret.data.disabled === true || ret.data.disable === true)) ? 1 : 0;
                                 aiAnalysisTsc.value = (ret.data && ret.data.info) ? ret.data.info : '';
                             } else {
-                                aiAnalysis.value = {count: 0};
-                                aiAnalysisAbandon.value = (ret && ret.data && ret.data.disabled === true) ? 1 : 0;
+                                aiAnalysis.value = payfeeQuotaHelper.merge({ count: 0 });
+                                aiAnalysisAbandon.value = (ret && ret.data && (ret.data.disabled === true || ret.data.disable === true)) ? 1 : 0;
                                 aiAnalysisTsc.value = (ret && ret.data && ret.data.info) ? ret.data.info : '';
                             }
                             $api.setStorage('aiAnalysis', aiAnalysis.value);
@@ -247,12 +413,12 @@
                             }
                         }, (ret) => {
                             if (ret && ret.ret === 0) {
-                                aiPush.value = ret.data;
-                                aiPushAbandon.value = (ret.data && ret.data.disabled === true) ? 1 : 0;
+                                aiPush.value = payfeeQuotaHelper.merge(ret.data);
+                                aiPushAbandon.value = (ret.data && (ret.data.disabled === true || ret.data.disable === true)) ? 1 : 0;
                                 aipushTsc.value = (ret.data && ret.data.info) ? ret.data.info : '';
                             } else {
-                                aiPush.value = {count: 0};
-                                aiPushAbandon.value = (ret && ret.data && ret.data.disabled === true) ? 1 : 0;
+                                aiPush.value = payfeeQuotaHelper.merge({ count: 0 });
+                                aiPushAbandon.value = (ret && ret.data && (ret.data.disabled === true || ret.data.disable === true)) ? 1 : 0;
                                 aipushTsc.value = (ret && ret.data && ret.data.info) ? ret.data.info : '';
                                 console.log("获取用户付费信息失败");
                             }
@@ -267,8 +433,17 @@
                 })
 
                 async function openAiPush() {
-                    if (aiPushAbandon.value === 1) {
+                    if (aiPushAbandon.value === 1 || payfeeQuotaHelper.isDisabled(aiPush.value)) {
                         alert(aipushTsc.value || 'AI变式题功能暂不可用');
+                        return;
+                    }
+                    if (payfeeQuotaHelper.exhausted(aiPush.value)) {
+                        var _pushExMsg = payfeeQuotaHelper.exhaustedToastMsg(aiPush.value);
+                        if ($api.getStorage('upgradeQRCode') === '1') {
+                            api.toast({ msg: _pushExMsg, duration: 2000, location: 'bottom' });
+                        } else {
+                            api.openFrame({ name: 'number-exhausted', url: '../../frame-number-exhausted.html' })
+                        }
                         return;
                     }
                     if (xtinfo.zsd === '无') {
@@ -278,60 +453,114 @@
                         return;
                     }
                     const apiObj = new GridOpenApi(UrlDomain, source, version)
-                    const ret = await new Promise((resolve, reject) => {
-                        apiObj.SetAuthToken($api.getStorage('token'));
-                        apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostPayfeeOperationLog, {
-                            body: $api.jsonToStr({
-                                uid: $api.getStorage("uid"),
-                                schoolid: $api.getStorage("schoolid"),
-                                type: 'ai_push',
-                                resource_id: xtinfo.id,  //本题的id
-                                count: aiPush.value['count'],
-                                card_type: aiPush.value['card_type'] !== undefined ? aiPush.value['card_type'] : null,
-                                ...(aiPush.value['card_id'] !== undefined && {card_id: aiPush.value['card_id']}),
-                            })
-                        }, function (ret, err) {
-                            if (ret) {
-                                resolve(ret);
+                    var doAiPushPost = async function () {
+                        const ret = await new Promise((resolve, reject) => {
+                            apiObj.SetAuthToken($api.getStorage('token'));
+                            apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostPayfeeOperationLog, {
+                                body: $api.jsonToStr({
+                                    uid: $api.getStorage("uid"),
+                                    schoolid: $api.getStorage("schoolid"),
+                                    type: 'ai_push',
+                                    resource_id: xtinfo.id,  //本题的id
+                                    count: payfeeQuotaHelper.operationCount(aiPush.value),
+                                    card_type: aiPush.value['card_type'] !== undefined ? aiPush.value['card_type'] : null,
+                                    ...(aiPush.value['card_id'] !== undefined && {card_id: aiPush.value['card_id']}),
+                                })
+                            }, function (ret, err) {
+                                if (ret) {
+                                    resolve(ret);
+                                } else {
+                                    reject(err);
+                                }
+                            });
+                        });
+                        if ((ret.ret === 0 && ret.data === 'nonumber') || ret.ret === -1) {
+                            var _pushExMsgPost = payfeeQuotaHelper.exhaustedToastMsg(aiPush.value);
+                            if ($api.getStorage('upgradeQRCode') === '1') {
+                                api.toast({
+                                    msg: _pushExMsgPost,
+                                    duration: 2000,
+                                    location: 'bottom'
+                                });
                             } else {
-                                reject(err);
+                                api.openFrame({
+                                    name: 'number-exhausted',
+                                    url: '../../frame-number-exhausted.html',
+                                })
+                            }
+                            return
+                        }
+                        if(ret.ret === 0 && ret.data === '') {
+                            var np = payfeeQuotaHelper.consumeOne(aiPush.value);
+                            aiPush.value = Object.assign({}, aiPush.value, np);
+                            if (sharedPointsPoolBilling.value) {
+                                aiAnalysis.value = Object.assign({}, aiAnalysis.value, { point_remain: aiPush.value.point_remain });
+                                $api.setStorage('aiAnalysis', aiAnalysis.value);
+                            }
+                        }
+
+                        api.openWin({
+                            name: 'win_bst.html',
+                            url: '../AIbst/win_bst.html',
+                            pageParam: {
+                                xtid: xtinfo.id,
+                                kcid: xtinfo.kcid,
+                            },
+                            bounces: false
+                        });
+                    };
+                    if (typeof errorNotebookPointConfirm !== 'undefined' && errorNotebookPointConfirm.needsPointConfirm(aiPush.value)) {
+                        errorNotebookPointConfirm.request({
+                            noPromptScope: 'newClass',
+                            action: 'ai_push',
+                            quota: aiPush.value,
+                            frameUrl: '../../errorNewEx/frame_error_point_confirm.html',
+                            onConfirm: function () {
+                                return doAiPushPost();
                             }
                         });
-                    });
-                    if ((aiPush.value.count <= 0 && ret.ret === 0 && ret.data === 'nonumber') || ret.ret === -1) {
-                        if ($api.getStorage('upgradeQRCode') === '1') {
-                            api.toast({
-                                msg: '本月剩余变式题推送次数已耗尽',
-                                duration: 2000,
-                                location: 'bottom'
-                            });
-                        } else {
-                            api.openFrame({
-                                name: 'number-exhausted',
-                                url: '../../frame-number-exhausted.html',
-                            })
-                        }
-                        return
+                        return;
                     }
-                    if(ret.ret === 0 && ret.data === '') {
-                        aiPush.value.count -= 1;
-                    }
-
-                    api.openWin({
-                        name: 'win_bst.html',
-                        url: '../AIbst/win_bst.html',
-                        pageParam: {
-                            xtid: xtinfo.id,
-                            kcid: xtinfo.kcid,
-                        },
-                        bounces: false
-                    });
+                    await doAiPushPost();
                 }
 
                 return {
                     isDisplayAiAnalysis,
                     aiAnalysis,
+                    aiAnalysisRemainTitlePrefix,
+                    aiAnalysisRemainLabel,
+                    aiAnalysisRemainValue,
+                    aiAnalysisRemainShowFullQuotaLine,
+                    aiAnalysisRemainCompactCenterText,
+                    aiAnalysisRemainColor,
                     aiPush,
+                    aiPushRemainTitlePrefix,
+                    aiPushRemainLabel,
+                    aiPushRemainValue,
+                    aiPushRemainShowFullQuotaLine,
+                    aiPushRemainCompactCenterText,
+                    aiPushRemainColor,
+                    sharedPointsPoolBilling,
+                    mixedCountAndPointBilling,
+                    mixedCountLineIsPush,
+                    mixedCountRemainTitlePrefix,
+                    mixedCountRemainLabel,
+                    mixedCountRemainValue,
+                    mixedCountRemainShowFullQuotaLine,
+                    mixedCountRemainCompactCenterText,
+                    mixedCountRemainColor,
+                    mixedPointRemainTitlePrefix,
+                    mixedPointRemainLabel,
+                    mixedPointRemainValue,
+                    mixedPointRemainShowFullQuotaLine,
+                    mixedPointRemainCompactCenterText,
+                    mixedPointRemainColor,
+                    pointsPoolRemainTitlePrefix,
+                    pointsPoolRemainLabel,
+                    pointsPoolRemainValue,
+                    pointsPoolRemainShowFullQuotaLine,
+                    pointsPoolRemainCompactCenterText,
+                    pointsPoolRemainColor,
                     openAiPush
                 }
             }
@@ -339,9 +568,15 @@
     };
 
     function postAddOperationLog() {
-        if (app.aiAnalysis.count > 0) {
-            app.aiAnalysis.count--;
+        var q = payfeeQuotaHelper.merge(app.aiAnalysis || {});
+        if (!payfeeQuotaHelper.hasPositive(q)) return;
+        Object.assign(app.aiAnalysis, payfeeQuotaHelper.consumeOne(q));
+        var pushQ = payfeeQuotaHelper.merge(app.aiPush || {});
+        if (pushQ.card_type === 'point' && q.card_type === 'point') {
+            Object.assign(app.aiPush, { point_remain: app.aiAnalysis.point_remain });
+            $api.setStorage('aiPush', app.aiPush);
         }
+        $api.setStorage('aiAnalysis', app.aiAnalysis);
     }
 
     function initFrameAfterPayfee() {
@@ -457,7 +692,7 @@
                         location: 'bottom'
                     });
                 }
-            });
+            }, null, false);
         } else {
             api.addEventListener({
                 name: 'ReceiveMessage_18'
@@ -568,7 +803,7 @@
                         location: 'bottom'
                     });
                 }
-            });
+            }, null, false);
         } else {
             api.addEventListener({
                 name: 'ReceiveMessage_20'
@@ -601,6 +836,7 @@
     function ProcessRet4(ret) {
         api.hideProgress();
         if (ret) {
+            currentSessionKey = getAnswerSessionKey(ret);
             if (ret.xtgroup) {
                 //是习题组
                 api.openWin({
@@ -633,9 +869,11 @@
     //开启心跳请求，一秒一次
     function getHeart() {
         //区分云端课堂
-        heart = setTimeout("getHeart()", 1000);
         if ($api.getStorage('connectType') == 'Lan') {
-            classObj.CancleAjax('timeHeart');
+            if (heartLoading) {
+                return;
+            }
+            heartLoading = true;
             classObj.Get(UrlRouter.GetCmdToPc, {
                 values: {
                     cmdname: 'dtstate',
@@ -643,9 +881,15 @@
                     classid: classid
                 }
             }, function (ret, err) {
+                heartLoading = false;
                 if (ret) {
-                    ProcessRet2(ret);
+                    if (ProcessRet2(ret) !== false) {
+                        heart = setTimeout(function () {
+                            getHeart();
+                        }, 1000);
+                    }
                 } else {
+                    clearTimeout(heart);
                     api.toast({
                         msg: '请求失败',
                         duration: 1500,
@@ -657,8 +901,9 @@
                         });
                     }, 1500);
                 }
-            }, 'timeHeart');
+            }, 'timeHeart', false);
         } else {
+            heart = setTimeout("getHeart()", 1000);
             api.addEventListener({
                 name: 'ReceiveMessage_9'
             }, function (ret, err) {
@@ -694,8 +939,131 @@
         }
     }
 
+    function markLanClassDisconnected() {
+        lanClassDisconnected = true;
+        heartLoading = false;
+        clearTimeout(heart);
+    }
+
+    function scheduleResumeClassStateSync() {
+        if ($api.getStorage('connectType') != 'Lan') {
+            return;
+        }
+        if (!answerPageInactive && !lanClassDisconnected) {
+            return;
+        }
+        answerPageInactive = false;
+        clearTimeout(resumeClassStateTimer);
+        resumeClassStateTimer = setTimeout(function () {
+            syncLanClassStateOnResume();
+        }, 500);
+    }
+
+    function syncLanClassStateOnResume() {
+        if ($api.getStorage('connectType') != 'Lan') {
+            return;
+        }
+        api.sendEvent({
+            name: 'reconnectLanSocket'
+        });
+        clearTimeout(heart);
+        heartLoading = true;
+        classObj.Get(UrlRouter.GetCmdToPc, {
+            values: {
+                cmdname: 'dtstate',
+                stu: 1,
+                classid: classid
+            }
+        }, function (ret, err) {
+            heartLoading = false;
+            if (ret && (ret.status == '1' || ret.status == '2')) {
+                lanClassDisconnected = false;
+            }
+            if (ret && ret.status == '1') {
+                syncCurrentQuestionAfterResume();
+            } else if (ret) {
+                ProcessRet2(ret);
+            } else {
+                markLanClassDisconnected();
+                api.toast({
+                    msg: '设备断开连接',
+                    duration: 1500,
+                    location: 'bottom'
+                });
+                setTimeout(function () {
+                    api.closeToWin({
+                        name: 'win-interaction-home-pad'
+                    });
+                }, 1500);
+            }
+        }, 'timeHeartResume', false);
+    }
+
+    function syncCurrentQuestionAfterResume() {
+        classObj.Get(UrlRouter.GetCmdToPc, {
+            values: {
+                cmdname: 'xtinfo',
+                classid: classid
+            }
+        }, function (ret, err) {
+            if (ret && getAnswerSessionKey(ret) != currentSessionKey) {
+                clearTimeout(heart);
+                heartLoading = false;
+                api.toast({
+                    msg: '课堂题目已更新',
+                    duration: 1500,
+                    location: 'bottom'
+                });
+                ProcessRet4(ret);
+            } else {
+                getHeart();
+            }
+        }, 'xtinfoResume', false);
+    }
+
+    function checkLanClassAfterSocketClose() {
+        if ($api.getStorage('connectType') != 'Lan') {
+            markLanClassDisconnected();
+            return;
+        }
+        markLanClassDisconnected();
+        classObj.Get(UrlRouter.GetCmdToPc, {
+            values: {
+                cmdname: 'dtstate',
+                stu: 1,
+                classid: classid
+            }
+        }, function (ret, err) {
+            heartLoading = false;
+            if (ret && (ret.status == '1' || ret.status == '2')) {
+                lanClassDisconnected = false;
+                api.sendEvent({
+                    name: 'reconnectLanSocket'
+                });
+            }
+            if (ret && ret.status == '1') {
+                getHeart();
+            } else if (ret) {
+                ProcessRet2(ret);
+            } else {
+                clearTimeout(heart);
+                api.toast({
+                    msg: '设备断开连接',
+                    duration: 1500,
+                    location: 'bottom'
+                });
+                setTimeout(function () {
+                    api.closeToWin({
+                        name: 'win-interaction-home-pad'
+                    });
+                }, 1500);
+            }
+        }, 'timeHeartSocketClose', false);
+    }
+
     function ProcessRet2(ret) {
         if (ret.status == '1') {
+            return true;
         } else if (ret.status == '2') {
             clearTimeout(heart);
             if (is_commit == 1) {
@@ -725,6 +1093,7 @@
                     name: 'win-interaction-home-pad'
                 });
             }
+            return false;
         } else if (ret.status == '-1' || ret.status == '0') {
             clearTimeout(heart);
             api.toast({
@@ -735,6 +1104,7 @@
             api.closeToWin({
                 name: 'win-interaction-home-pad'
             });
+            return false;
         } else {
             clearTimeout(heart);
             api.toast({
@@ -745,25 +1115,80 @@
             api.closeToWin({
                 name: 'win-interaction-home-pad'
             });
+            return false;
         }
+    }
+
+    function getAnswerSessionKey(data) {
+        if (!data) {
+            return '';
+        }
+        if (data.xtgroup && data.xitiinfo) {
+            return getGroupSessionKey(data.xitiinfo);
+        }
+        return [data.kcid || '', data.xtid || '', data.tx || '', data.tx_code || ''].join('_');
+    }
+
+    function getGroupSessionKey(list) {
+        if (!list || !list.length) {
+            return '';
+        }
+        var keys = [];
+        for (var i = 0; i < list.length; i++) {
+            keys.push([list[i].kcid || '', list[i].xtid || '', list[i].tx || '', list[i].tx_code || ''].join('_'));
+        }
+        return keys.join('|');
+    }
+
+    function confirmBackToHome() {
+        api.confirm({
+            title: '提示',
+            msg: '返回后将丢失本次作答记录，重新进入需要重新作答，是否确认返回？',
+            buttons: ['确认返回', '继续答题']
+        }, function (ret, err) {
+            if (ret && ret.buttonIndex == 1) {
+                clearTimeout(heart);
+                heartLoading = false;
+                api.closeToWin({
+                    name: 'win-interaction-home-pad'
+                });
+            }
+        });
+    }
+
+    function checkCurrentQuestionBeforeBack() {
+        if ($api.getStorage('connectType') != 'Lan') {
+            api.toast({
+                msg: '老师没有结束答题，请耐心等待~',
+                duration: 2000,
+                location: 'bottom'
+            });
+            return;
+        }
+        classObj.Get(UrlRouter.GetCmdToPc, {
+            values: {
+                cmdname: 'xtinfo',
+                classid: classid
+            }
+        }, function (ret, err) {
+            if (ret && getAnswerSessionKey(ret) != currentSessionKey) {
+                confirmBackToHome();
+            } else {
+                api.toast({
+                    msg: '老师没有结束答题，请耐心等待~',
+                    duration: 2000,
+                    location: 'bottom'
+                });
+            }
+        }, null, false);
     }
 
 
     function closeWin() {
-        if (is_commit == 0) {
-            api.confirm({
-                title: '',
-                msg: '尚未完成答题，是否退出?',
-                buttons: ['退出', '继续答题']
-            }, function (ret, err) {
-                if (ret) {
-                    if (ret.buttonIndex == 1) {
-                        api.closeToWin({
-                            name: 'win-interaction-home-pad'
-                        });
-                    }
-                }
-            });
+        if (lanClassDisconnected) {
+            confirmBackToHome();
+        } else if (is_commit == 0) {
+            confirmBackToHome();
         } else {
             checkBack();
         }
@@ -793,7 +1218,7 @@
                         });
                     }, 1500);
                 }
-            });
+            }, null, false);
 
         } else {
             api.addEventListener({
@@ -834,15 +1259,9 @@
 
     function ProcessRet1(ret) {
         if (ret.status == '1') {
-            api.toast({
-                msg: '老师没有结束答题，请耐心等待~',
-                duration: 2000,
-                location: 'bottom'
-            });
+            checkCurrentQuestionBeforeBack();
         } else {
-            api.closeToWin({
-                name: 'win-interaction-home-pad'
-            });
+            confirmBackToHome();
         }
     }
 

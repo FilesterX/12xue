@@ -1,5 +1,6 @@
 .class Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Ljava/lang/Runnable;
@@ -26,6 +27,7 @@
 .method private constructor <init>(Lcom/eclipsesource/v8/debug/V8DebugServer;)V
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -33,9 +35,10 @@
     return-void
 .end method
 
-.method synthetic constructor <init>(Lcom/eclipsesource/v8/debug/V8DebugServer;Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;)V
+.method synthetic constructor <init>(Lcom/eclipsesource/v8/debug/V8DebugServer;Lcom/eclipsesource/v8/debug/V8DebugServer$1;)V
     .locals 0
 
+    .line 2
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;-><init>(Lcom/eclipsesource/v8/debug/V8DebugServer;)V
 
     return-void
@@ -44,68 +47,70 @@
 .method private indexOf([B[BII)I
     .locals 4
 
+    .line 1
     array-length v0, p1
 
     :goto_0
-    if-lt p3, p4, :cond_0
+    if-ge p3, p4, :cond_3
 
-    const/4 p1, -0x1
-
-    return p1
-
-    :cond_0
     const/4 v1, 0x0
 
     :goto_1
-    if-le v1, v0, :cond_1
+    if-gt v1, v0, :cond_2
 
-    goto :goto_2
-
-    :cond_1
-    if-ne v1, v0, :cond_2
+    if-ne v1, v0, :cond_0
 
     return p3
 
-    :cond_2
+    :cond_0
     add-int v2, p3, v1
 
-    if-ge v2, p4, :cond_4
+    if-ge v2, p4, :cond_2
 
+    .line 8
     aget-byte v2, p2, v2
 
     aget-byte v3, p1, v1
 
-    if-eq v2, v3, :cond_3
+    if-eq v2, v3, :cond_1
 
     goto :goto_2
 
-    :cond_3
+    :cond_1
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_1
 
-    :cond_4
+    :cond_2
     :goto_2
     add-int/lit8 p3, p3, 0x1
 
     goto :goto_0
+
+    :cond_3
+    const/4 p1, -0x1
+
+    return p1
 .end method
 
 .method private join([B[BII)[B
     .locals 3
 
+    .line 1
     array-length v0, p1
 
     add-int/2addr v0, p4
 
     new-array v0, v0, [B
 
+    .line 2
     array-length v1, p1
 
     const/4 v2, 0x0
 
     invoke-static {p1, v2, v0, v2, v1}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
 
+    .line 3
     array-length p1, p1
 
     invoke-static {p2, p3, v0, p1, p4}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
@@ -129,18 +134,20 @@
 
     new-array v3, v2, [B
 
+    .line 13
     iget-object v4, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
-    invoke-static {v4}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$5(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/lang/Object;
+    invoke-static {v4}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$700(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/lang/Object;
 
     move-result-object v4
 
     monitor-enter v4
 
+    .line 14
     :try_start_0
     iget-object v5, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
-    invoke-static {v5}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$8(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/net/Socket;
+    invoke-static {v5}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$800(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/net/Socket;
 
     move-result-object v5
 
@@ -148,160 +155,179 @@
 
     move-result-object v5
 
+    .line 15
     monitor-exit v4
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_1
 
-    const/4 v6, -0x1
+    const/4 v4, -0x1
 
-    move v4, v0
+    move v6, v0
 
-    move v7, v4
+    move v7, v6
 
-    move-object v8, v1
+    move-object v9, v1
 
-    move v9, v6
+    move v8, v4
 
     :goto_0
-    rsub-int v10, v4, 0x1000
+    rsub-int v10, v6, 0x1000
 
-    invoke-virtual {v5, v3, v4, v10}, Ljava/io/InputStream;->read([BII)I
+    .line 17
+    invoke-virtual {v5, v3, v6, v10}, Ljava/io/InputStream;->read([BII)I
 
     move-result v10
 
-    if-gtz v10, :cond_0
+    if-lez v10, :cond_5
 
-    return-void
+    add-int/2addr v10, v6
 
-    :cond_0
-    add-int/2addr v10, v4
-
+    .line 19
     iput v0, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->from:I
 
-    :cond_1
-    if-gez v9, :cond_2
+    :cond_0
+    if-gez v8, :cond_1
 
+    .line 22
     invoke-direct {p0, v3, v10}, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->readContentLength([BI)I
 
-    move-result v9
+    move-result v8
 
-    if-gez v9, :cond_2
+    if-gez v8, :cond_1
 
     goto :goto_2
 
-    :cond_2
-    if-nez v7, :cond_3
+    :cond_1
+    if-nez v7, :cond_2
 
+    .line 28
     invoke-direct {p0, v3, v10}, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->skipToolInfo([BI)Z
 
     move-result v7
 
-    if-nez v7, :cond_3
+    if-nez v7, :cond_2
 
     goto :goto_2
 
-    :cond_3
-    array-length v4, v8
+    .line 33
+    :cond_2
+    array-length v6, v9
 
-    sub-int v4, v9, v4
+    sub-int v6, v8, v6
 
     iget v11, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->from:I
 
     sub-int v11, v10, v11
 
-    invoke-static {v4, v11}, Ljava/lang/Math;->min(II)I
+    invoke-static {v6, v11}, Ljava/lang/Math;->min(II)I
 
-    move-result v4
+    move-result v6
 
+    .line 34
     iget v11, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->from:I
 
-    invoke-direct {p0, v8, v3, v11, v4}, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->join([B[BII)[B
+    invoke-direct {p0, v9, v3, v11, v6}, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->join([B[BII)[B
 
-    move-result-object v8
+    move-result-object v9
 
+    .line 35
     iget v11, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->from:I
 
-    add-int/2addr v11, v4
+    add-int/2addr v11, v6
 
     iput v11, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->from:I
 
-    array-length v4, v8
+    .line 36
+    array-length v6, v9
 
-    if-ne v4, v9, :cond_4
+    if-ne v6, v8, :cond_3
 
-    new-instance v4, Ljava/lang/String;
+    .line 37
+    new-instance v6, Ljava/lang/String;
 
-    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$10()Ljava/nio/charset/Charset;
+    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$1100()Ljava/nio/charset/Charset;
 
     move-result-object v7
 
-    invoke-direct {v4, v8, v7}, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
+    invoke-direct {v6, v9, v7}, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
 
+    .line 38
     iget-object v7, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
-    invoke-static {v7}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$11(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/util/List;
+    invoke-static {v7}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$1200(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/util/List;
 
     move-result-object v11
 
     monitor-enter v11
 
+    .line 39
     :try_start_1
     iget-object v7, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
-    invoke-static {v7}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$11(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/util/List;
+    invoke-static {v7}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$1200(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/util/List;
 
     move-result-object v7
 
-    invoke-interface {v7, v4}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+    invoke-interface {v7, v6}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
+    .line 40
     monitor-exit v11
 
     move v7, v0
 
-    move-object v8, v1
+    move-object v9, v1
 
-    move v9, v6
+    move v8, v4
 
     goto :goto_1
 
     :catchall_0
     move-exception v0
 
+    .line 41
     monitor-exit v11
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
     throw v0
 
-    :cond_4
+    .line 46
+    :cond_3
     :goto_1
-    iget v4, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->from:I
+    iget v6, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->from:I
 
-    if-lt v4, v10, :cond_1
+    if-lt v6, v10, :cond_0
 
+    .line 47
     :goto_2
-    iget v4, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->from:I
+    iget v6, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->from:I
 
-    if-ge v4, v10, :cond_5
+    if-ge v6, v10, :cond_4
 
-    sub-int v11, v10, v4
+    sub-int v11, v10, v6
 
-    invoke-static {v3, v4, v3, v0, v11}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+    .line 48
+    invoke-static {v3, v6, v3, v0, v11}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
 
-    iget v4, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->from:I
+    .line 49
+    iget v6, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->from:I
 
-    sub-int v4, v10, v4
+    sub-int v6, v10, v6
+
+    goto :goto_0
+
+    :cond_4
+    move v6, v0
 
     goto :goto_0
 
     :cond_5
-    move v4, v0
-
-    goto :goto_0
+    return-void
 
     :catchall_1
     move-exception v0
 
+    .line 50
     :try_start_2
     monitor-exit v4
     :try_end_2
@@ -318,7 +344,8 @@
         }
     .end annotation
 
-    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$12()[B
+    .line 1
+    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$1300()[B
 
     move-result-object v0
 
@@ -334,8 +361,9 @@
 
     return v1
 
+    .line 5
     :cond_0
-    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$12()[B
+    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$1300()[B
 
     move-result-object v2
 
@@ -343,7 +371,8 @@
 
     add-int/2addr v0, v2
 
-    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$13()[B
+    .line 6
+    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$1400()[B
 
     move-result-object v2
 
@@ -355,17 +384,19 @@
 
     return v1
 
+    .line 10
     :cond_1
     new-instance v1, Ljava/lang/String;
 
     sub-int v2, p2, v0
 
-    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$10()Ljava/nio/charset/Charset;
+    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$1100()Ljava/nio/charset/Charset;
 
     move-result-object v3
 
     invoke-direct {v1, p1, v0, v2, v3}, Ljava/lang/String;-><init>([BIILjava/nio/charset/Charset;)V
 
+    .line 13
     :try_start_0
     invoke-virtual {v1}, Ljava/lang/String;->trim()Ljava/lang/String;
 
@@ -377,7 +408,8 @@
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
-    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$13()[B
+    .line 18
+    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$1400()[B
 
     move-result-object v0
 
@@ -389,14 +421,17 @@
 
     return p1
 
+    .line 19
     :catch_0
     new-instance p2, Ljava/io/IOException;
 
     new-instance v0, Ljava/lang/StringBuilder;
 
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v2, "Invalid content length header: \'"
 
-    invoke-direct {v0, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -406,7 +441,8 @@
 
     new-instance v1, Ljava/lang/String;
 
-    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$10()Ljava/nio/charset/Charset;
+    .line 20
+    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$1100()Ljava/nio/charset/Charset;
 
     move-result-object v2
 
@@ -426,7 +462,8 @@
 .method private skipToolInfo([BI)Z
     .locals 2
 
-    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$13()[B
+    .line 1
+    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$1400()[B
 
     move-result-object v0
 
@@ -442,8 +479,9 @@
 
     return p1
 
+    .line 5
     :cond_0
-    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$13()[B
+    invoke-static {}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$1400()[B
 
     move-result-object p2
 
@@ -466,56 +504,71 @@
         }
     .end annotation
 
+    .line 1
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
     const-string v1, "V8-Version: "
 
+    .line 3
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v1, "4.10.253"
 
+    .line 4
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v1, "\r\n"
 
+    .line 5
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v2, "Protocol-Version: "
 
+    .line 7
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v2, "1"
 
+    .line 8
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
+    .line 9
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v2, "Embedding-Host: "
 
+    .line 11
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v2, "j2v8 "
 
+    .line 12
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v2, "4.0.0"
 
+    .line 13
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
+    .line 14
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v2, "Type: "
 
+    .line 16
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v2, "connect"
 
+    .line 17
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
+    .line 18
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
+    .line 20
     iget-object v1, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
@@ -524,7 +577,7 @@
 
     const-string v2, ""
 
-    invoke-static {v1, v0, v2}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$9(Lcom/eclipsesource/v8/debug/V8DebugServer;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {v1, v0, v2}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$1000(Lcom/eclipsesource/v8/debug/V8DebugServer;Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
 .end method
@@ -534,11 +587,12 @@
 .method public run()V
     .locals 4
 
+    .line 1
     :goto_0
     :try_start_0
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
-    invoke-static {v0}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$4(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/net/ServerSocket;
+    invoke-static {v0}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$600(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/net/ServerSocket;
 
     move-result-object v0
 
@@ -548,11 +602,13 @@
 
     const/4 v1, 0x1
 
+    .line 2
     invoke-virtual {v0, v1}, Ljava/net/Socket;->setTcpNoDelay(Z)V
 
+    .line 3
     iget-object v1, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
-    invoke-static {v1}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$5(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/lang/Object;
+    invoke-static {v1}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$700(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/lang/Object;
 
     move-result-object v1
 
@@ -560,32 +616,38 @@
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
+    .line 4
     :try_start_1
     iget-object v2, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
-    invoke-static {v2, v0}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$6(Lcom/eclipsesource/v8/debug/V8DebugServer;Ljava/net/Socket;)V
+    invoke-static {v2, v0}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$802(Lcom/eclipsesource/v8/debug/V8DebugServer;Ljava/net/Socket;)Ljava/net/Socket;
 
+    .line 5
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
     const/4 v2, 0x0
 
-    invoke-static {v0, v2}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$7(Lcom/eclipsesource/v8/debug/V8DebugServer;Z)V
+    invoke-static {v0, v2}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$902(Lcom/eclipsesource/v8/debug/V8DebugServer;Z)Z
 
+    .line 6
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
-    invoke-static {v0}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$5(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/lang/Object;
+    invoke-static {v0}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$700(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/lang/Object;
 
     move-result-object v0
 
     invoke-virtual {v0}, Ljava/lang/Object;->notifyAll()V
 
+    .line 7
     monitor-exit v1
     :try_end_1
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
+    .line 8
     :try_start_2
     invoke-direct {p0}, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->startHandshake()V
 
+    .line 9
     invoke-direct {p0}, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->processClientRequests()V
     :try_end_2
     .catch Ljava/lang/Exception; {:try_start_2 .. :try_end_2} :catch_0
@@ -595,6 +657,7 @@
     :catchall_0
     move-exception v0
 
+    .line 10
     :try_start_3
     monitor-exit v1
     :try_end_3
@@ -608,18 +671,20 @@
     :catch_0
     move-exception v0
 
+    .line 14
     iget-object v1, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
-    invoke-static {v1}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$5(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/lang/Object;
+    invoke-static {v1}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$700(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/lang/Object;
 
     move-result-object v1
 
     monitor-enter v1
 
+    .line 15
     :try_start_5
     iget-object v2, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
-    invoke-static {v2}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$8(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/net/Socket;
+    invoke-static {v2}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$800(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/net/Socket;
 
     move-result-object v2
     :try_end_5
@@ -627,10 +692,11 @@
 
     if-eqz v2, :cond_0
 
+    .line 17
     :try_start_6
     iget-object v2, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
-    invoke-static {v2}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$8(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/net/Socket;
+    invoke-static {v2}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$800(Lcom/eclipsesource/v8/debug/V8DebugServer;)Ljava/net/Socket;
 
     move-result-object v2
 
@@ -639,19 +705,22 @@
     .catch Ljava/io/IOException; {:try_start_6 .. :try_end_6} :catch_1
     .catchall {:try_start_6 .. :try_end_6} :catchall_1
 
+    .line 21
     :catch_1
     :try_start_7
     iget-object v2, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
     const/4 v3, 0x0
 
-    invoke-static {v2, v3}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$6(Lcom/eclipsesource/v8/debug/V8DebugServer;Ljava/net/Socket;)V
+    invoke-static {v2, v3}, Lcom/eclipsesource/v8/debug/V8DebugServer;->access$802(Lcom/eclipsesource/v8/debug/V8DebugServer;Ljava/net/Socket;)Ljava/net/Socket;
 
+    .line 23
     :cond_0
     monitor-exit v1
     :try_end_7
     .catchall {:try_start_7 .. :try_end_7} :catchall_1
 
+    .line 24
     iget-object v1, p0, Lcom/eclipsesource/v8/debug/V8DebugServer$ClientLoop;->this$0:Lcom/eclipsesource/v8/debug/V8DebugServer;
 
     invoke-virtual {v1, v0}, Lcom/eclipsesource/v8/debug/V8DebugServer;->logError(Ljava/lang/Throwable;)V
@@ -661,6 +730,7 @@
     :catchall_1
     move-exception v0
 
+    .line 25
     :try_start_8
     monitor-exit v1
     :try_end_8

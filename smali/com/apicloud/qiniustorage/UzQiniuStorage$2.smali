@@ -25,7 +25,7 @@
 .method constructor <init>(Lcom/apicloud/qiniustorage/UzQiniuStorage;)V
     .locals 0
 
-    .line 55
+    .line 54
     iput-object p1, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage$2;->this$0:Lcom/apicloud/qiniustorage/UzQiniuStorage;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,7 +38,7 @@
 .method public isCancelled()Z
     .locals 1
 
-    .line 59
+    .line 58
     iget-object v0, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage$2;->this$0:Lcom/apicloud/qiniustorage/UzQiniuStorage;
 
     invoke-static {v0}, Lcom/apicloud/qiniustorage/UzQiniuStorage;->access$100(Lcom/apicloud/qiniustorage/UzQiniuStorage;)Z

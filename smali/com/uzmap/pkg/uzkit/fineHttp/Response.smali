@@ -1,5 +1,6 @@
 .class public Lcom/uzmap/pkg/uzkit/fineHttp/Response;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # static fields
@@ -34,10 +35,13 @@
 .method public constructor <init>(I)V
     .locals 1
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 2
     iput p1, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->statusCode:I
 
+    .line 3
     invoke-static {p1}, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->unAuth(I)Z
 
     move-result p1
@@ -65,6 +69,7 @@
     :cond_1
     const/4 p1, 0x0
 
+    .line 4
     :goto_1
     iput-object p1, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->error:Ljava/lang/String;
 
@@ -118,48 +123,50 @@
 .method public getHttpDuration()J
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->mRequest:Lcom/uzmap/pkg/uzkit/request/Request;
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzkit/request/Request;->getMarker()Lcom/deepe/c/j/s$a;
+    invoke-virtual {v0}, Lcom/deepe/stable/s3/l;->getMarker()Lcom/deepe/stable/s3/s$a;
 
     move-result-object v0
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0}, Lcom/deepe/c/j/s$a;->a()J
+    .line 2
+    invoke-virtual {v0}, Lcom/deepe/stable/s3/s$a;->a()J
 
     move-result-wide v0
 
-    goto :goto_0
+    return-wide v0
 
     :cond_0
     const-wide/16 v0, 0x0
 
-    :goto_0
     return-wide v0
 .end method
 
 .method public getPendingDuration()J
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->mRequest:Lcom/uzmap/pkg/uzkit/request/Request;
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzkit/request/Request;->getMarker()Lcom/deepe/c/j/s$a;
+    invoke-virtual {v0}, Lcom/deepe/stable/s3/l;->getMarker()Lcom/deepe/stable/s3/s$a;
 
     move-result-object v0
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0}, Lcom/deepe/c/j/s$a;->b()J
+    .line 2
+    invoke-virtual {v0}, Lcom/deepe/stable/s3/s$a;->b()J
 
     move-result-wide v0
 
-    goto :goto_0
+    return-wide v0
 
     :cond_0
     const-wide/16 v0, 0x0
 
-    :goto_0
     return-wide v0
 .end method
 
@@ -177,18 +184,17 @@
 
     const/4 v0, 0x0
 
+    .line 1
     :try_start_0
     iget-object v1, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->mRequest:Lcom/uzmap/pkg/uzkit/request/Request;
 
     if-eqz v1, :cond_0
 
-    iget-object v1, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->mRequest:Lcom/uzmap/pkg/uzkit/request/Request;
-
-    invoke-virtual {v1}, Lcom/uzmap/pkg/uzkit/request/Request;->getHeaders()Ljava/util/Map;
+    invoke-virtual {v1}, Lcom/deepe/stable/x3/d;->getHeaders()Ljava/util/Map;
 
     move-result-object v0
     :try_end_0
-    .catch Lcom/deepe/c/j/a/a; {:try_start_0 .. :try_end_0} :catch_0
+    .catch Lcom/deepe/stable/t3/a; {:try_start_0 .. :try_end_0} :catch_0
 
     :cond_0
     return-object v0
@@ -196,7 +202,8 @@
     :catch_0
     move-exception v1
 
-    invoke-virtual {v1}, Lcom/deepe/c/j/a/a;->printStackTrace()V
+    .line 3
+    invoke-virtual {v1}, Ljava/lang/Throwable;->printStackTrace()V
 
     return-object v0
 .end method
@@ -204,30 +211,32 @@
 .method public getTotalDuration()J
     .locals 2
 
+    .line 1
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->mRequest:Lcom/uzmap/pkg/uzkit/request/Request;
 
-    invoke-virtual {v0}, Lcom/uzmap/pkg/uzkit/request/Request;->getMarker()Lcom/deepe/c/j/s$a;
+    invoke-virtual {v0}, Lcom/deepe/stable/s3/l;->getMarker()Lcom/deepe/stable/s3/s$a;
 
     move-result-object v0
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0}, Lcom/deepe/c/j/s$a;->c()J
+    .line 2
+    invoke-virtual {v0}, Lcom/deepe/stable/s3/s$a;->c()J
 
     move-result-wide v0
 
-    goto :goto_0
+    return-wide v0
 
     :cond_0
     const-wide/16 v0, 0x0
 
-    :goto_0
     return-wide v0
 .end method
 
 .method public setContent(Ljava/lang/String;)Lcom/uzmap/pkg/uzkit/fineHttp/Response;
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->content:Ljava/lang/String;
 
     return-object p0
@@ -236,6 +245,7 @@
 .method public setError(Ljava/lang/String;)Lcom/uzmap/pkg/uzkit/fineHttp/Response;
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->error:Ljava/lang/String;
 
     return-object p0
@@ -244,16 +254,19 @@
 .method public setHeader(Ljava/lang/String;Ljava/lang/String;)Lcom/uzmap/pkg/uzkit/fineHttp/Response;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->headers:Lorg/json/JSONObject;
 
     if-nez v0, :cond_0
 
+    .line 2
     new-instance v0, Lorg/json/JSONObject;
 
     invoke-direct {v0}, Lorg/json/JSONObject;-><init>()V
 
     iput-object v0, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->headers:Lorg/json/JSONObject;
 
+    .line 5
     :cond_0
     :try_start_0
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->headers:Lorg/json/JSONObject;
@@ -262,20 +275,21 @@
     :try_end_0
     .catch Lorg/json/JSONException; {:try_start_0 .. :try_end_0} :catch_0
 
-    goto :goto_0
+    return-object p0
 
     :catch_0
     move-exception p1
 
-    invoke-virtual {p1}, Lorg/json/JSONException;->printStackTrace()V
+    .line 7
+    invoke-virtual {p1}, Ljava/lang/Throwable;->printStackTrace()V
 
-    :goto_0
     return-object p0
 .end method
 
 .method public setHeaders(Lorg/json/JSONObject;)Lcom/uzmap/pkg/uzkit/fineHttp/Response;
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->headers:Lorg/json/JSONObject;
 
     return-object p0
@@ -284,6 +298,7 @@
 .method public setRawError(Ljava/lang/String;)Lcom/uzmap/pkg/uzkit/fineHttp/Response;
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->errRaw:Ljava/lang/String;
 
     return-object p0
@@ -292,6 +307,7 @@
 .method public setRequest(Lcom/uzmap/pkg/uzkit/request/Request;)Lcom/uzmap/pkg/uzkit/fineHttp/Response;
     .locals 0
 
+    .line 1
     iput-object p1, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->mRequest:Lcom/uzmap/pkg/uzkit/request/Request;
 
     return-object p0
@@ -304,10 +320,12 @@
 
     const/4 p1, 0x1
 
+    .line 1
     iput p1, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->errorCode:I
 
     const-string p1, "\u7f51\u7edc\u8bf7\u6c42\u8d85\u65f6\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5"
 
+    .line 2
     iput-object p1, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->error:Ljava/lang/String;
 
     :cond_0
@@ -317,6 +335,7 @@
 .method public success()Z
     .locals 1
 
+    .line 2
     iget v0, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->statusCode:I
 
     invoke-static {v0}, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->success(I)Z
@@ -329,6 +348,7 @@
 .method public toString()Ljava/lang/String;
     .locals 1
 
+    .line 1
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->success()Z
 
     move-result v0
@@ -337,12 +357,11 @@
 
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->error:Ljava/lang/String;
 
-    goto :goto_0
+    return-object v0
 
     :cond_0
     iget-object v0, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->content:Ljava/lang/String;
 
-    :goto_0
     return-object v0
 .end method
 
@@ -351,8 +370,10 @@
 
     const/16 v0, 0xc8
 
+    .line 1
     iput v0, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->statusCode:I
 
+    .line 2
     iput-object p1, p0, Lcom/uzmap/pkg/uzkit/fineHttp/Response;->content:Ljava/lang/String;
 
     return-object p0

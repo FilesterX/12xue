@@ -14,9 +14,9 @@
 
 
 # static fields
-.field public static final imgClipView:I = 0x7f0700b4
+.field public static final imgClipView:I = 0x7f0700b2
 
-.field public static final imgView:I = 0x7f0700b5
+.field public static final imgView:I = 0x7f0700b3
 
 
 # direct methods

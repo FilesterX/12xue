@@ -1,8 +1,9 @@
 .class Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
-.implements Lcom/deepe/c/c/q;
+.implements Lcom/deepe/stable/j3/q;
 
 
 # annotations
@@ -17,22 +18,28 @@
 
 
 # instance fields
-.field final synthetic a:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
+.field final synthetic a:Landroid/widget/ImageView;
 
-.field private final synthetic b:Landroid/widget/ImageView;
+.field final synthetic b:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;
 
-.field private final synthetic c:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;
+.field final synthetic c:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
 
 
 # direct methods
 .method constructor <init>(Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;Landroid/widget/ImageView;Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
-    iput-object p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->a:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
+    .line 1
+    iput-object p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->c:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
 
-    iput-object p2, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->b:Landroid/widget/ImageView;
+    iput-object p2, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->a:Landroid/widget/ImageView;
 
-    iput-object p3, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->c:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;
+    iput-object p3, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->b:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -41,41 +48,41 @@
 
 
 # virtual methods
-.method public onGetError(Lcom/deepe/c/c/d;)V
+.method public onGetError(Lcom/deepe/stable/j3/d;)V
     .locals 1
 
-    iget-object p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->c:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;
+    .line 1
+    iget-object p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->b:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;
 
     iget p1, p1, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;->errorImageResId:I
 
     if-eqz p1, :cond_0
 
-    iget-object p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->b:Landroid/widget/ImageView;
+    .line 2
+    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->a:Landroid/widget/ImageView;
 
-    iget-object v0, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->c:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;
-
-    iget v0, v0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$ImageOption;->errorImageResId:I
-
-    invoke-virtual {p1, v0}, Landroid/widget/ImageView;->setImageResource(I)V
+    invoke-virtual {v0, p1}, Landroid/widget/ImageView;->setImageResource(I)V
 
     :cond_0
     return-void
 .end method
 
-.method public onGetSuccess(Lcom/deepe/c/c/m;)V
+.method public onGetSuccess(Lcom/deepe/stable/j3/m;)V
     .locals 2
 
-    invoke-virtual {p1}, Lcom/deepe/c/c/m;->b()Z
+    .line 1
+    invoke-virtual {p1}, Lcom/deepe/stable/j3/m;->e()Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
-    new-instance v0, Lcom/deepe/c/c/ae;
+    .line 3
+    new-instance v0, Lcom/deepe/stable/j3/e0;
 
-    iget-object v1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->a:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
+    iget-object v1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->c:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
 
-    invoke-static {v1}, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;->access$0(Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;)Landroid/content/Context;
+    invoke-static {v1}, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;->access$000(Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;)Landroid/content/Context;
 
     move-result-object v1
 
@@ -83,24 +90,25 @@
 
     move-result-object v1
 
-    invoke-virtual {p1}, Lcom/deepe/c/c/m;->e()[B
+    invoke-virtual {p1}, Lcom/deepe/stable/j3/m;->c()[B
 
     move-result-object p1
 
-    invoke-static {p1}, Lcom/deepe/c/c/w;->c([B)Landroid/graphics/Bitmap;
+    invoke-static {p1}, Lcom/deepe/stable/j3/w;->b([B)Landroid/graphics/Bitmap;
 
     move-result-object p1
 
-    invoke-direct {v0, v1, p1}, Lcom/deepe/c/c/ae;-><init>(Landroid/content/res/Resources;Landroid/graphics/Bitmap;)V
+    invoke-direct {v0, v1, p1}, Lcom/deepe/stable/j3/e0;-><init>(Landroid/content/res/Resources;Landroid/graphics/Bitmap;)V
 
     goto :goto_0
 
+    .line 5
     :cond_0
-    new-instance v0, Lcom/deepe/c/c/ae;
+    new-instance v0, Lcom/deepe/stable/j3/e0;
 
-    iget-object v1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->a:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
+    iget-object v1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->c:Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;
 
-    invoke-static {v1}, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;->access$0(Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;)Landroid/content/Context;
+    invoke-static {v1}, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;->access$000(Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient;)Landroid/content/Context;
 
     move-result-object v1
 
@@ -108,14 +116,15 @@
 
     move-result-object v1
 
-    invoke-virtual {p1}, Lcom/deepe/c/c/m;->d()Landroid/graphics/Bitmap;
+    invoke-virtual {p1}, Lcom/deepe/stable/j3/m;->a()Landroid/graphics/Bitmap;
 
     move-result-object p1
 
-    invoke-direct {v0, v1, p1}, Lcom/deepe/c/c/ae;-><init>(Landroid/content/res/Resources;Landroid/graphics/Bitmap;)V
+    invoke-direct {v0, v1, p1}, Lcom/deepe/stable/j3/e0;-><init>(Landroid/content/res/Resources;Landroid/graphics/Bitmap;)V
 
+    .line 7
     :goto_0
-    iget-object p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->b:Landroid/widget/ImageView;
+    iget-object p1, p0, Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$2;->a:Landroid/widget/ImageView;
 
     invoke-virtual {p1, v0}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
 

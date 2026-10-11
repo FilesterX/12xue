@@ -578,7 +578,37 @@
 
                     var tkindex = $(context).attr('id');
                     var type = $(context).attr('type');
-                    var answerType = vm.anniuparam;
+                    var answerType = {
+                        "data": [
+                            {
+                                "viewType": 100,
+                                "x": api.winWidth / 2 - 150,
+                                "y": 0,
+                                "h": 0,
+                                "w": 300
+                            },
+                            {
+                                "viewType": 104,
+                                "x": api.winWidth / 2 - 150 + 75,
+                                "y": 0,
+                                "h": 38,
+                                "w": 150,
+                                "clickID": "img",
+                                "img": 'widget://image/newhomework/os_06.png',
+                                "img_down": 'widget://image/newhomework/20_06.png'
+                            },
+                            {
+                                "viewType": 104,
+                                "x": api.winWidth / 2 - 150 + 75,
+                                "y": 0,
+                                "h": 38,
+                                "w": 150,
+                                "clickID": "input",
+                                "img": 'widget://image/newhomework/os_03.png',
+                                "img_down": 'widget://image/newhomework/20_03.png'
+                            }
+                        ]
+                    };
                     if (vm.material.tx == 'syytj' || vm.material.tx == 'zhtj') {
                         answerType.data[0] = {
                             "viewType": 100,
@@ -589,10 +619,7 @@
                         };
                         answerType.data[1].y = $api.getStorage('padHeight') / 2 - 148 + 40;
                         answerType.data[2].y = $api.getStorage('padHeight') / 2 - 148 + 100;
-                        if (answerType.data[3]) {
-                            answerType.data[3].y = $api.getStorage('padHeight') / 2 - 148 + 160;
-                        }
-                        answerType.data[4] = {
+                        answerType.data[3] = {
                             "viewType": 104,
                             "x": api.winWidth / 2 - 150 + 75,
                             "y": $api.getStorage('padHeight') / 2 - 148 + 160,
@@ -612,17 +639,6 @@
                         };
                         answerType.data[1].y = $api.getStorage('padHeight') / 2 - 118 + 40;
                         answerType.data[2].y = $api.getStorage('padHeight') / 2 - 118 + 100;
-                        if (answerType.data[3]) {
-                            answerType.data[3].y = $api.getStorage('padHeight') / 2 - 118 + 160;
-                        }
-                        // 仅从索引 4 起删除（如刚从综合题切回）；不要对仅 3 项的 data 先写 data[4] 再 splice，否则会在索引 3 留下空洞
-                        if (answerType.data.length > 4) {
-                            answerType.data.splice(4);
-                        }
-                        // 去掉稀疏数组空槽（含从综合题返回后 data[3] 缺失的情况），否则原生 moduleDialog 遍历失败、不弹窗
-                        answerType.data = answerType.data.filter(function (item) {
-                            return item != null;
-                        });
                     }
                     if (type == '1' || type == 1) {//普通问答（datatype 可能为数字）
                         // if (vm.material.tx == 'syytj' || vm.material.tx == 'zhtj') {

@@ -105,11 +105,14 @@
 
         $api.setStorage('padHeight', api.winHeight);
 
-        if ($api.getStorage('padType') != '1' && !$api.getStorage('isFirst_12xuePad')) {
-            //        if (false) {
+        var needPrivacyNotice = $api.getStorage('padType') != '1' && (
+            !$api.getStorage('isFirst_12xuePad') ||
+            (typeof api.isAgreePrivacy === 'function' && !api.isAgreePrivacy())
+        );
+        if (needPrivacyNotice) {
             api.openFrame({
                 name: 'frame-user-notice',
-                url: '../frame-user-notice.html',
+                url: 'privacyNotice/frame-user-notice.html',
                 rect: {
                     x: 0,
                     y: 0,

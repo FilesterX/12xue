@@ -1929,12 +1929,66 @@
     }])
 });
 
+function VClassDebugLog(step, data) {
+    try {
+        var msg = '[互动课堂VClass][' + step + ']';
+        if (typeof data != 'undefined') {
+            msg += ' ' + (typeof data == 'string' ? data : JSON.stringify(data));
+        }
+        console.log(msg);
+    } catch (e) {
+        console.log('[互动课堂VClass][' + step + '] 日志输出失败');
+    }
+}
+
+function VClassTokenBrief(token) {
+    if (!token) {
+        return '';
+    }
+    token = String(token);
+    if (token.length <= 10) {
+        return token + '(' + token.length + ')';
+    }
+    return token.substring(0, 6) + '...' + token.substring(token.length - 4) + '(' + token.length + ')';
+}
+
 function VClass(netip, netport, uid, private_token, vclass_token) {
-    var socket = io.connect("http://" + netip + ":" + netport + "/vclass");
+    var socketUrl = "http://" + netip + ":" + netport + "/vclass";
+    var socket = io.connect(socketUrl);
     this._socket = socket;
     this._uid = uid;
     this._private_token = private_token;
     this._vclass_token = vclass_token;
+    VClassDebugLog('create', {
+        socketUrl: socketUrl,
+        uid: uid,
+        socketConnected: socket && socket.connected,
+        socketId: socket && socket.id,
+        vclassToken: VClassTokenBrief(vclass_token),
+        privateToken: VClassTokenBrief(private_token)
+    });
+    socket.on('connect', function () {
+        VClassDebugLog('connect', {
+            socketUrl: socketUrl,
+            uid: uid,
+            socketConnected: socket && socket.connected,
+            socketId: socket && socket.id
+        });
+    });
+    socket.on('connect_error', function (err) {
+        VClassDebugLog('connect_error', {
+            socketUrl: socketUrl,
+            uid: uid,
+            err: err
+        });
+    });
+    socket.on('disconnect', function (reason) {
+        VClassDebugLog('disconnect', {
+            socketUrl: socketUrl,
+            uid: uid,
+            reason: reason
+        });
+    });
 };
 /**
  * 发送给老师
@@ -1965,7 +2019,19 @@ VClass.prototype.SendToTeacher = function (to_uid, payload) {
  */
 VClass.prototype.StuJoinClass = function () {
     var $this=this;
+    VClassDebugLog('StuJoinClass called', {
+        uid: $this._uid,
+        socketConnected: $this._socket && $this._socket.connected,
+        socketId: $this._socket && $this._socket.id,
+        vclassToken: VClassTokenBrief($this._vclass_token),
+        privateToken: VClassTokenBrief($this._private_token)
+    });
     this._socket.on('connect',function () {
+        VClassDebugLog('StudentJoin emit on connect', {
+            uid: $this._uid,
+            socketConnected: $this._socket && $this._socket.connected,
+            socketId: $this._socket && $this._socket.id
+        });
         $this._socket.emit('StudentJoin', ({
             vclass_token: $this._vclass_token,
             private_token: $this._private_token,
@@ -2023,6 +2089,7 @@ VClass.prototype.onJoinClass = function (fn) {
     this._fnOnJoinClass = fn;
     var $this = this;
     this._socket.on('JoinClassEvent', function (data) {
+        VClassDebugLog('JoinClassEvent', data);
         $this._fnOnJoinClass && $this._fnOnJoinClass(data);
     })
 }

@@ -1,5 +1,6 @@
 .class public Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # static fields
@@ -28,23 +29,31 @@
 
     const/4 v0, 0x0
 
+    .line 1
     invoke-direct {p0, v0}, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;-><init>(Ljava/lang/String;)V
 
     return-void
 .end method
 
 .method public constructor <init>(F)V
-    .locals 1
+    .locals 2
 
+    .line 5
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const/4 v0, 0x4
 
+    .line 6
     iput v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->dataType:I
 
+    .line 7
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, ""
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
 
@@ -58,17 +67,24 @@
 .end method
 
 .method public constructor <init>(I)V
-    .locals 1
+    .locals 2
 
+    .line 2
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const/4 v0, 0x4
 
+    .line 3
     iput v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->dataType:I
 
+    .line 4
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, ""
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
@@ -82,17 +98,24 @@
 .end method
 
 .method public constructor <init>(J)V
-    .locals 1
+    .locals 2
 
+    .line 8
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const/4 v0, 0x4
 
+    .line 9
     iput v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->dataType:I
 
+    .line 10
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, ""
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v0, p1, p2}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
 
@@ -106,28 +129,31 @@
 .end method
 
 .method public constructor <init>(Ljava/lang/Object;)V
-    .locals 1
+    .locals 2
 
+    .line 23
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 24
     instance-of v0, p1, Ljava/lang/String;
 
     if-eqz v0, :cond_0
 
     const/4 v0, 0x1
 
-    :goto_0
+    .line 25
     iput v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->dataType:I
 
+    .line 26
     invoke-virtual {p1}, Ljava/lang/Object;->toString()Ljava/lang/String;
 
     move-result-object p1
 
-    :goto_1
     iput-object p1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->data:Ljava/lang/String;
 
-    goto :goto_2
+    return-void
 
+    .line 27
     :cond_0
     instance-of v0, p1, Lorg/json/JSONObject;
 
@@ -135,8 +161,19 @@
 
     const/4 v0, 0x2
 
-    goto :goto_0
+    .line 28
+    iput v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->dataType:I
 
+    .line 29
+    invoke-virtual {p1}, Ljava/lang/Object;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    iput-object p1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->data:Ljava/lang/String;
+
+    return-void
+
+    .line 30
     :cond_1
     instance-of v0, p1, Lorg/json/JSONArray;
 
@@ -144,8 +181,19 @@
 
     const/4 v0, 0x3
 
-    goto :goto_0
+    .line 31
+    iput v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->dataType:I
 
+    .line 32
+    invoke-virtual {p1}, Ljava/lang/Object;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    iput-object p1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->data:Ljava/lang/String;
+
+    return-void
+
+    .line 33
     :cond_2
     instance-of v0, p1, Ljava/lang/Number;
 
@@ -153,11 +201,17 @@
 
     const/4 v0, 0x4
 
+    .line 34
     iput v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->dataType:I
 
+    .line 35
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, ""
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 
@@ -165,8 +219,11 @@
 
     move-result-object p1
 
-    goto :goto_1
+    iput-object p1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->data:Ljava/lang/String;
 
+    return-void
+
+    .line 50
     :cond_3
     instance-of v0, p1, Ljava/lang/Boolean;
 
@@ -174,8 +231,10 @@
 
     const/4 v0, 0x5
 
+    .line 51
     iput v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->dataType:I
 
+    .line 52
     check-cast p1, Ljava/lang/Boolean;
 
     invoke-virtual {p1}, Ljava/lang/Boolean;->booleanValue()Z
@@ -186,11 +245,11 @@
 
     move-result-object p1
 
-    goto :goto_1
+    iput-object p1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->data:Ljava/lang/String;
 
-    :goto_2
     return-void
 
+    .line 54
     :cond_4
     new-instance p1, Ljava/lang/RuntimeException;
 
@@ -204,6 +263,7 @@
 .method public constructor <init>(Ljava/lang/String;)V
     .locals 1
 
+    .line 14
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     if-nez p1, :cond_0
@@ -215,9 +275,11 @@
     :cond_0
     const/4 v0, 0x1
 
+    .line 15
     :goto_0
     iput v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->dataType:I
 
+    .line 16
     iput-object p1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->data:Ljava/lang/String;
 
     return-void
@@ -226,12 +288,15 @@
 .method public constructor <init>(Lorg/json/JSONArray;)V
     .locals 1
 
+    .line 20
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const/4 v0, 0x3
 
+    .line 21
     iput v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->dataType:I
 
+    .line 22
     invoke-virtual {p1}, Lorg/json/JSONArray;->toString()Ljava/lang/String;
 
     move-result-object p1
@@ -244,12 +309,15 @@
 .method public constructor <init>(Lorg/json/JSONObject;)V
     .locals 1
 
+    .line 17
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const/4 v0, 0x2
 
+    .line 18
     iput v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->dataType:I
 
+    .line 19
     invoke-virtual {p1}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
 
     move-result-object p1
@@ -262,12 +330,15 @@
 .method public constructor <init>(Z)V
     .locals 1
 
+    .line 11
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     const/4 v0, 0x5
 
+    .line 12
     iput v0, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->dataType:I
 
+    .line 13
     invoke-static {p1}, Ljava/lang/Boolean;->toString(Z)Ljava/lang/String;
 
     move-result-object p1
@@ -282,10 +353,12 @@
 .method public final quote()Ljava/lang/String;
     .locals 3
 
+    .line 1
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
+    .line 2
     iget v1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->dataType:I
 
     const/4 v2, 0x1
@@ -306,13 +379,25 @@
 
     const/16 v1, 0x4a
 
-    goto :goto_1
+    .line 20
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    .line 21
+    iget-object v1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->data:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    goto :goto_0
 
     :cond_0
     const/16 v1, 0x4e
 
+    .line 22
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
     goto :goto_0
 
+    .line 23
     :cond_1
     iget-object v1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->data:Ljava/lang/String;
 
@@ -322,27 +407,36 @@
 
     move-result v1
 
-    :goto_0
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
-    goto :goto_2
+    goto :goto_0
 
     :cond_2
     const/16 v1, 0x6e
 
-    goto :goto_1
-
-    :cond_3
-    const/16 v1, 0x73
-
-    :goto_1
+    .line 29
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
+    .line 30
     iget-object v1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->data:Ljava/lang/String;
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    :goto_2
+    goto :goto_0
+
+    :cond_3
+    const/16 v1, 0x73
+
+    .line 33
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    .line 34
+    iget-object v1, p0, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->data:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 42
+    :goto_0
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
@@ -353,6 +447,7 @@
 .method public toString()Ljava/lang/String;
     .locals 1
 
+    .line 1
     invoke-virtual {p0}, Lcom/uzmap/pkg/uzcore/uzmodule/ModuleResult;->quote()Ljava/lang/String;
 
     move-result-object v0

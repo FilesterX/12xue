@@ -27,7 +27,7 @@
     return-void
 .end method
 
-.method synthetic constructor <init>(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/InactivityTimer$DaemonThreadFactory;)V
+.method synthetic constructor <init>(Lcom/uzmap/pkg/uzmodules/uzFNScanner/Zxing/decoding/InactivityTimer$1;)V
     .locals 0
 
     .line 63

@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/utils/TypedArray;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # instance fields
@@ -10,12 +11,15 @@
 .method public constructor <init>(Lcom/eclipsesource/v8/V8;Lcom/eclipsesource/v8/utils/ArrayBuffer;III)V
     .locals 7
 
+    .line 3
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 4
     invoke-virtual {p2}, Lcom/eclipsesource/v8/utils/ArrayBuffer;->getV8ArrayBuffer()Lcom/eclipsesource/v8/V8ArrayBuffer;
 
     move-result-object p2
 
+    .line 5
     new-instance v6, Lcom/eclipsesource/v8/V8TypedArray;
 
     move-object v0, v6
@@ -32,12 +36,13 @@
 
     invoke-direct/range {v0 .. v5}, Lcom/eclipsesource/v8/V8TypedArray;-><init>(Lcom/eclipsesource/v8/V8;Lcom/eclipsesource/v8/V8ArrayBuffer;III)V
 
+    .line 7
     :try_start_0
-    invoke-virtual {v6}, Lcom/eclipsesource/v8/V8TypedArray;->twin()Lcom/eclipsesource/v8/V8Array;
+    invoke-virtual {v6}, Lcom/eclipsesource/v8/V8Array;->twin()Lcom/eclipsesource/v8/V8Array;
 
     move-result-object p1
 
-    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Array;->setWeak()Lcom/eclipsesource/v8/V8Value;
+    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Value;->setWeak()Lcom/eclipsesource/v8/V8Value;
 
     move-result-object p1
 
@@ -47,32 +52,39 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8ArrayBuffer;->close()V
+    .line 9
+    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Value;->close()V
 
-    invoke-virtual {v6}, Lcom/eclipsesource/v8/V8TypedArray;->close()V
+    .line 10
+    invoke-virtual {v6}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     return-void
 
     :catchall_0
     move-exception p1
 
-    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8ArrayBuffer;->close()V
+    .line 11
+    invoke-virtual {p2}, Lcom/eclipsesource/v8/V8Value;->close()V
 
-    invoke-virtual {v6}, Lcom/eclipsesource/v8/V8TypedArray;->close()V
+    .line 12
+    invoke-virtual {v6}, Lcom/eclipsesource/v8/V8Value;->close()V
 
+    .line 13
     throw p1
 .end method
 
 .method constructor <init>(Lcom/eclipsesource/v8/V8TypedArray;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8TypedArray;->twin()Lcom/eclipsesource/v8/V8Array;
+    .line 2
+    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Array;->twin()Lcom/eclipsesource/v8/V8Array;
 
     move-result-object p1
 
-    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Array;->setWeak()Lcom/eclipsesource/v8/V8Value;
+    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Value;->setWeak()Lcom/eclipsesource/v8/V8Value;
 
     move-result-object p1
 
@@ -88,9 +100,10 @@
 .method public getV8TypedArray()Lcom/eclipsesource/v8/V8TypedArray;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/utils/TypedArray;->typedArray:Lcom/eclipsesource/v8/V8TypedArray;
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8TypedArray;->twin()Lcom/eclipsesource/v8/V8Array;
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->twin()Lcom/eclipsesource/v8/V8Array;
 
     move-result-object v0
 
@@ -102,9 +115,10 @@
 .method public isAvailable()Z
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/utils/TypedArray;->typedArray:Lcom/eclipsesource/v8/V8TypedArray;
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8TypedArray;->isReleased()Z
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->isReleased()Z
 
     move-result v0
 

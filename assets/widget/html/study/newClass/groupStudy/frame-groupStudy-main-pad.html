@@ -552,13 +552,27 @@
                     if (ret.data[i].status == 1) {
                         for (var j = 0; j < ret.data[i].res_list.length; j++) {
                             if (ret.data[i].res_list[j].zyqf == '2') {
-                                var deleteSqll = 'DELETE FROM groupAnsweredEx WHERE xtid = ' + ret.data[i].res_list[j].id;
+                                var returnData = ret.data[i].res_list[j].return_data;
+                                if (typeof returnData == 'undefined' || returnData === null || returnData === '' || returnData === 'undefined') {
+                                    console.warn('[分组学习] 作答缓存数据为空，跳过写入', ret.data[i].res_list[j].id);
+                                    continue;
+                                }
+                                try {
+                                    if (!($api.strToJson(returnData) instanceof Array)) {
+                                        console.warn('[分组学习] 作答缓存数据结构异常，跳过写入', ret.data[i].res_list[j].id);
+                                        continue;
+                                    }
+                                } catch (e) {
+                                    console.warn('[分组学习] 作答缓存数据解析失败，跳过写入', ret.data[i].res_list[j].id, e);
+                                    continue;
+                                }
+                                var xsdaobj = btoa(encodeURIComponent(returnData));
+                                var deleteSqll = 'DELETE FROM groupAnsweredEx WHERE xtid = "' + ret.data[i].res_list[j].id + '" and myuid = "' + $api.getStorage('uid') + '" and kcid = "' + ret.data[i].kcid + '"';
                                 db.executeSqlSync({
                                     name: dbName,
                                     sql: deleteSqll
                                 });
-                                var xsdaobj = btoa(encodeURIComponent(ret.data[i].res_list[j].return_data));
-                                var insertSqll = 'INSERT INTO groupAnsweredEx(xtid,sxda,myuid,kcid,xsdaobj) VALUES(\'' + ret.data[i].res_list[j].id + '\',\'' + ret.data[i].res_list[j].sxda + '\',\'' + $api.getStorage('uid') + '\',\'' + ret.data[i].kcid + '\',\'' + xsdaobj +'\')';
+                                var insertSqll = 'INSERT INTO groupAnsweredEx(xtid,sxda,myuid,kcid,xsdaobj) VALUES(\'' + ret.data[i].res_list[j].id + '\',\'' + (ret.data[i].res_list[j].sxda || '') + '\',\'' + $api.getStorage('uid') + '\',\'' + ret.data[i].kcid + '\',\'' + xsdaobj +'\')';
                                 db.executeSqlSync({
                                     name: dbName,
                                     sql: insertSqll

@@ -1,9 +1,10 @@
 .class public Lcom/apicloud/third/gif/GifAnimationMetaData;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
-.implements Landroid/os/Parcelable;
 .implements Ljava/io/Serializable;
+.implements Landroid/os/Parcelable;
 
 
 # static fields
@@ -40,6 +41,7 @@
 .method static constructor <clinit>()V
     .locals 1
 
+    .line 1
     new-instance v0, Lcom/apicloud/third/gif/GifAnimationMetaData$1;
 
     invoke-direct {v0}, Lcom/apicloud/third/gif/GifAnimationMetaData$1;-><init>()V
@@ -57,6 +59,7 @@
         }
     .end annotation
 
+    .line 11
     invoke-static {p1, p2}, Lcom/apicloud/third/gif/GifInfoHandle;->openUri(Landroid/content/ContentResolver;Landroid/net/Uri;)Lcom/apicloud/third/gif/GifInfoHandle;
 
     move-result-object p1
@@ -74,6 +77,7 @@
         }
     .end annotation
 
+    .line 7
     new-instance v0, Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;-><init>(Landroid/content/res/AssetFileDescriptor;)V
@@ -91,6 +95,7 @@
         }
     .end annotation
 
+    .line 3
     invoke-virtual {p1, p2}, Landroid/content/res/AssetManager;->openFd(Ljava/lang/String;)Landroid/content/res/AssetFileDescriptor;
 
     move-result-object p1
@@ -109,6 +114,7 @@
         }
     .end annotation
 
+    .line 2
     invoke-virtual {p1, p2}, Landroid/content/res/Resources;->openRawResourceFd(I)Landroid/content/res/AssetFileDescriptor;
 
     move-result-object p1
@@ -121,44 +127,52 @@
 .method private constructor <init>(Landroid/os/Parcel;)V
     .locals 2
 
+    .line 21
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 22
     invoke-virtual {p1}, Landroid/os/Parcel;->readInt()I
 
     move-result v0
 
     iput v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mLoopCount:I
 
+    .line 23
     invoke-virtual {p1}, Landroid/os/Parcel;->readInt()I
 
     move-result v0
 
     iput v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mDuration:I
 
+    .line 24
     invoke-virtual {p1}, Landroid/os/Parcel;->readInt()I
 
     move-result v0
 
     iput v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mHeight:I
 
+    .line 25
     invoke-virtual {p1}, Landroid/os/Parcel;->readInt()I
 
     move-result v0
 
     iput v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mWidth:I
 
+    .line 26
     invoke-virtual {p1}, Landroid/os/Parcel;->readInt()I
 
     move-result v0
 
     iput v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mImageCount:I
 
+    .line 27
     invoke-virtual {p1}, Landroid/os/Parcel;->readLong()J
 
     move-result-wide v0
 
     iput-wide v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mMetadataBytesCount:J
 
+    .line 28
     invoke-virtual {p1}, Landroid/os/Parcel;->readLong()J
 
     move-result-wide v0
@@ -168,9 +182,10 @@
     return-void
 .end method
 
-.method synthetic constructor <init>(Landroid/os/Parcel;Lcom/apicloud/third/gif/GifAnimationMetaData;)V
+.method synthetic constructor <init>(Landroid/os/Parcel;Lcom/apicloud/third/gif/GifAnimationMetaData$1;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/apicloud/third/gif/GifAnimationMetaData;-><init>(Landroid/os/Parcel;)V
 
     return-void
@@ -179,50 +194,59 @@
 .method private constructor <init>(Lcom/apicloud/third/gif/GifInfoHandle;)V
     .locals 2
 
+    .line 12
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 13
     invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getLoopCount()I
 
     move-result v0
 
     iput v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mLoopCount:I
 
+    .line 14
     invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getDuration()I
 
     move-result v0
 
     iput v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mDuration:I
 
+    .line 15
     invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getWidth()I
 
     move-result v0
 
     iput v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mWidth:I
 
+    .line 16
     invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getHeight()I
 
     move-result v0
 
     iput v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mHeight:I
 
+    .line 17
     invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getNumberOfFrames()I
 
     move-result v0
 
     iput v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mImageCount:I
 
+    .line 18
     invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getMetadataByteCount()J
 
     move-result-wide v0
 
     iput-wide v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mMetadataBytesCount:J
 
+    .line 19
     invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->getAllocationByteCount()J
 
     move-result-wide v0
 
     iput-wide v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mPixelsBytesCount:J
 
+    .line 20
     invoke-virtual {p1}, Lcom/apicloud/third/gif/GifInfoHandle;->recycle()V
 
     return-void
@@ -236,6 +260,7 @@
         }
     .end annotation
 
+    .line 5
     invoke-virtual {p1}, Ljava/io/File;->getPath()Ljava/lang/String;
 
     move-result-object p1
@@ -253,6 +278,7 @@
         }
     .end annotation
 
+    .line 8
     new-instance v0, Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;-><init>(Ljava/io/FileDescriptor;)V
@@ -270,6 +296,7 @@
         }
     .end annotation
 
+    .line 6
     new-instance v0, Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;-><init>(Ljava/io/InputStream;)V
@@ -287,6 +314,7 @@
         }
     .end annotation
 
+    .line 4
     new-instance v0, Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;-><init>(Ljava/lang/String;)V
@@ -304,6 +332,7 @@
         }
     .end annotation
 
+    .line 10
     new-instance v0, Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;-><init>(Ljava/nio/ByteBuffer;)V
@@ -321,6 +350,7 @@
         }
     .end annotation
 
+    .line 9
     new-instance v0, Lcom/apicloud/third/gif/GifInfoHandle;
 
     invoke-direct {v0, p1}, Lcom/apicloud/third/gif/GifInfoHandle;-><init>([B)V
@@ -343,6 +373,7 @@
 .method public getAllocationByteCount()J
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mPixelsBytesCount:J
 
     return-wide v0
@@ -363,6 +394,7 @@
 
     if-eqz p1, :cond_1
 
+    .line 1
     iget-object v0, p1, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
     invoke-virtual {v0}, Landroid/graphics/Bitmap;->isRecycled()Z
@@ -371,12 +403,14 @@
 
     if-nez v0, :cond_1
 
+    .line 2
     sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v1, 0x13
 
     if-lt v0, v1, :cond_0
 
+    .line 3
     iget-object p1, p1, Lcom/apicloud/third/gif/GifDrawable;->mBuffer:Landroid/graphics/Bitmap;
 
     invoke-virtual {p1}, Landroid/graphics/Bitmap;->getAllocationByteCount()I
@@ -385,13 +419,18 @@
 
     goto :goto_0
 
+    .line 5
     :cond_0
     invoke-virtual {p1}, Lcom/apicloud/third/gif/GifDrawable;->getFrameByteCount()I
 
     move-result p1
 
-    goto :goto_0
+    :goto_0
+    int-to-long v0, p1
 
+    goto :goto_1
+
+    .line 8
     :cond_1
     iget p1, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mWidth:I
 
@@ -399,13 +438,18 @@
 
     mul-int/2addr p1, v0
 
-    mul-int/lit8 p1, p1, 0x4
-
-    div-int/2addr p1, p2
-
-    :goto_0
     int-to-long v0, p1
 
+    const-wide/16 v2, 0x4
+
+    mul-long/2addr v0, v2
+
+    int-to-long v2, p2
+
+    div-long/2addr v0, v2
+
+    .line 10
+    :goto_1
     iget-wide v2, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mPixelsBytesCount:J
 
     int-to-long p1, p2
@@ -416,14 +460,17 @@
 
     return-wide v2
 
+    .line 11
     :cond_2
     new-instance p1, Ljava/lang/IllegalStateException;
 
     new-instance v1, Ljava/lang/StringBuilder;
 
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v2, "Sample size "
 
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
@@ -449,6 +496,7 @@
 .method public getDuration()I
     .locals 1
 
+    .line 1
     iget v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mDuration:I
 
     return v0
@@ -457,6 +505,7 @@
 .method public getHeight()I
     .locals 1
 
+    .line 1
     iget v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mHeight:I
 
     return v0
@@ -465,6 +514,7 @@
 .method public getLoopCount()I
     .locals 1
 
+    .line 1
     iget v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mLoopCount:I
 
     return v0
@@ -473,6 +523,7 @@
 .method public getMetadataAllocationByteCount()J
     .locals 2
 
+    .line 1
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mMetadataBytesCount:J
 
     return-wide v0
@@ -481,6 +532,7 @@
 .method public getNumberOfFrames()I
     .locals 1
 
+    .line 1
     iget v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mImageCount:I
 
     return v0
@@ -489,6 +541,7 @@
 .method public getWidth()I
     .locals 1
 
+    .line 1
     iget v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mWidth:I
 
     return v0
@@ -497,6 +550,7 @@
 .method public isAnimated()Z
     .locals 2
 
+    .line 1
     iget v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mImageCount:I
 
     const/4 v1, 0x1
@@ -516,8 +570,9 @@
 .end method
 
 .method public toString()Ljava/lang/String;
-    .locals 5
+    .locals 8
 
+    .line 1
     iget v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mLoopCount:I
 
     if-nez v0, :cond_0
@@ -531,34 +586,21 @@
 
     move-result-object v0
 
+    .line 2
     :goto_0
     sget-object v1, Ljava/util/Locale;->ENGLISH:Ljava/util/Locale;
 
-    const/4 v2, 0x5
+    iget v2, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mWidth:I
 
-    new-array v2, v2, [Ljava/lang/Object;
+    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    const/4 v3, 0x0
+    move-result-object v2
 
-    iget v4, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mWidth:I
+    iget v3, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mHeight:I
 
-    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    move-result-object v4
-
-    aput-object v4, v2, v3
-
-    const/4 v3, 0x1
-
-    iget v4, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mHeight:I
-
-    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-
-    move-result-object v4
-
-    aput-object v4, v2, v3
-
-    const/4 v3, 0x2
+    move-result-object v3
 
     iget v4, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mImageCount:I
 
@@ -566,28 +608,43 @@
 
     move-result-object v4
 
-    aput-object v4, v2, v3
+    iget v5, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mDuration:I
 
-    const/4 v3, 0x3
+    invoke-static {v5}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    aput-object v0, v2, v3
+    move-result-object v5
+
+    const/4 v6, 0x5
+
+    new-array v6, v6, [Ljava/lang/Object;
+
+    const/4 v7, 0x0
+
+    aput-object v2, v6, v7
+
+    const/4 v2, 0x1
+
+    aput-object v3, v6, v2
+
+    const/4 v2, 0x2
+
+    aput-object v4, v6, v2
+
+    const/4 v2, 0x3
+
+    aput-object v0, v6, v2
 
     const/4 v0, 0x4
 
-    iget v3, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mDuration:I
-
-    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-
-    move-result-object v3
-
-    aput-object v3, v2, v0
+    aput-object v5, v6, v0
 
     const-string v0, "GIF: size: %dx%d, frames: %d, loops: %s, duration: %d"
 
-    invoke-static {v1, v0, v2}, Ljava/lang/String;->format(Ljava/util/Locale;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    invoke-static {v1, v0, v6}, Ljava/lang/String;->format(Ljava/util/Locale;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
 
     move-result-object v0
 
+    .line 3
     invoke-virtual {p0}, Lcom/apicloud/third/gif/GifAnimationMetaData;->isAnimated()Z
 
     move-result v1
@@ -596,9 +653,11 @@
 
     new-instance v1, Ljava/lang/StringBuilder;
 
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v2, "Animated "
 
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -613,30 +672,37 @@
 .method public writeToParcel(Landroid/os/Parcel;I)V
     .locals 2
 
+    .line 1
     iget p2, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mLoopCount:I
 
     invoke-virtual {p1, p2}, Landroid/os/Parcel;->writeInt(I)V
 
+    .line 2
     iget p2, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mDuration:I
 
     invoke-virtual {p1, p2}, Landroid/os/Parcel;->writeInt(I)V
 
+    .line 3
     iget p2, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mHeight:I
 
     invoke-virtual {p1, p2}, Landroid/os/Parcel;->writeInt(I)V
 
+    .line 4
     iget p2, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mWidth:I
 
     invoke-virtual {p1, p2}, Landroid/os/Parcel;->writeInt(I)V
 
+    .line 5
     iget p2, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mImageCount:I
 
     invoke-virtual {p1, p2}, Landroid/os/Parcel;->writeInt(I)V
 
+    .line 6
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mMetadataBytesCount:J
 
     invoke-virtual {p1, v0, v1}, Landroid/os/Parcel;->writeLong(J)V
 
+    .line 7
     iget-wide v0, p0, Lcom/apicloud/third/gif/GifAnimationMetaData;->mPixelsBytesCount:J
 
     invoke-virtual {p1, v0, v1}, Landroid/os/Parcel;->writeLong(J)V

@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/eclipsesource/v8/JavaVoidCallback;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # virtual methods

@@ -13,5 +13,9 @@
 	       <string>gridinfo</string>
 	       <string>gridinfo-callback</string>
 	</array>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>本应用集成的第三方 SDK 需要使用蓝牙权限，以提供消息推送等相关服务。</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>本应用集成的第三方 SDK 需要使用蓝牙权限，以提供消息推送等相关服务。</string>
 </dict>
 </plist>

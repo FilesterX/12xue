@@ -1,19 +1,9 @@
-.class public final Lcom/qiniu/android/storage/UploadManager;
+.class public Lcom/qiniu/android/storage/UploadManager;
 .super Ljava/lang/Object;
 .source "UploadManager.java"
 
 
-# annotations
-.annotation system Ldalvik/annotation/MemberClasses;
-    value = {
-        Lcom/qiniu/android/storage/UploadManager$WarpHandler;
-    }
-.end annotation
-
-
 # instance fields
-.field private final client:Lcom/qiniu/android/http/Client;
-
 .field private final config:Lcom/qiniu/android/storage/Configuration;
 
 
@@ -21,7 +11,7 @@
 .method public constructor <init>()V
     .locals 1
 
-    .line 26
+    .line 47
     new-instance v0, Lcom/qiniu/android/storage/Configuration$Builder;
 
     invoke-direct {v0}, Lcom/qiniu/android/storage/Configuration$Builder;-><init>()V
@@ -36,32 +26,36 @@
 .end method
 
 .method public constructor <init>(Lcom/qiniu/android/storage/Configuration;)V
-    .locals 7
+    .locals 0
 
-    .line 29
+    .line 53
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 30
+    if-eqz p1, :cond_0
+
+    goto :goto_0
+
+    .line 54
+    :cond_0
+    new-instance p1, Lcom/qiniu/android/storage/Configuration$Builder;
+
+    invoke-direct {p1}, Lcom/qiniu/android/storage/Configuration$Builder;-><init>()V
+
+    invoke-virtual {p1}, Lcom/qiniu/android/storage/Configuration$Builder;->build()Lcom/qiniu/android/storage/Configuration;
+
+    move-result-object p1
+
+    :goto_0
     iput-object p1, p0, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
 
-    .line 31
-    new-instance v6, Lcom/qiniu/android/http/Client;
+    .line 55
+    invoke-static {}, Lcom/qiniu/android/http/dns/DnsPrefetchTransaction;->addDnsLocalLoadTransaction()Z
 
-    iget-object v1, p1, Lcom/qiniu/android/storage/Configuration;->proxy:Lcom/qiniu/android/http/ProxyConfiguration;
+    .line 56
+    invoke-static {}, Lcom/qiniu/android/http/dns/DnsPrefetchTransaction;->setDnsCheckWhetherCachedValidTransactionAction()Z
 
-    iget v2, p1, Lcom/qiniu/android/storage/Configuration;->connectTimeout:I
-
-    iget v3, p1, Lcom/qiniu/android/storage/Configuration;->responseTimeout:I
-
-    iget-object v4, p1, Lcom/qiniu/android/storage/Configuration;->urlConverter:Lcom/qiniu/android/http/UrlConverter;
-
-    iget-object v5, p1, Lcom/qiniu/android/storage/Configuration;->dns:Lcom/qiniu/android/dns/DnsManager;
-
-    move-object v0, v6
-
-    invoke-direct/range {v0 .. v5}, Lcom/qiniu/android/http/Client;-><init>(Lcom/qiniu/android/http/ProxyConfiguration;IILcom/qiniu/android/http/UrlConverter;Lcom/qiniu/android/dns/DnsManager;)V
-
-    iput-object v6, p0, Lcom/qiniu/android/storage/UploadManager;->client:Lcom/qiniu/android/http/Client;
+    .line 57
+    invoke-static {}, Lcom/qiniu/android/storage/serverConfig/ServerConfigMonitor;->startMonitor()V
 
     return-void
 .end method
@@ -71,7 +65,7 @@
 
     const/4 v0, 0x0
 
-    .line 40
+    .line 36
     invoke-direct {p0, p1, v0}, Lcom/qiniu/android/storage/UploadManager;-><init>(Lcom/qiniu/android/storage/Recorder;Lcom/qiniu/android/storage/KeyGenerator;)V
 
     return-void
@@ -80,7 +74,7 @@
 .method public constructor <init>(Lcom/qiniu/android/storage/Recorder;Lcom/qiniu/android/storage/KeyGenerator;)V
     .locals 1
 
-    .line 36
+    .line 40
     new-instance v0, Lcom/qiniu/android/storage/Configuration$Builder;
 
     invoke-direct {v0}, Lcom/qiniu/android/storage/Configuration$Builder;-><init>()V
@@ -98,295 +92,324 @@
     return-void
 .end method
 
-.method static synthetic access$000(Lcom/qiniu/android/storage/UploadManager;)Lcom/qiniu/android/http/Client;
+.method static synthetic access$000(Lcom/qiniu/android/storage/UploadManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/http/ResponseInfo;Lorg/json/JSONObject;Lcom/qiniu/android/http/metrics/UploadTaskMetrics;Lcom/qiniu/android/storage/UpCompletionHandler;)V
     .locals 0
 
-    .line 21
-    iget-object p0, p0, Lcom/qiniu/android/storage/UploadManager;->client:Lcom/qiniu/android/http/Client;
+    .line 30
+    invoke-direct/range {p0 .. p7}, Lcom/qiniu/android/storage/UploadManager;->completeAction(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/http/ResponseInfo;Lorg/json/JSONObject;Lcom/qiniu/android/http/metrics/UploadTaskMetrics;Lcom/qiniu/android/storage/UpCompletionHandler;)V
 
-    return-object p0
+    return-void
 .end method
 
-.method static synthetic access$100(Lcom/qiniu/android/storage/UploadManager;)Lcom/qiniu/android/storage/Configuration;
-    .locals 0
+.method private checkAndNotifyError(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/storage/UpCompletionHandler;)Z
+    .locals 9
 
-    .line 21
-    iget-object p0, p0, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
-
-    return-object p0
-.end method
-
-.method static synthetic access$200(Lcom/qiniu/android/storage/UpCompletionHandler;J)Lcom/qiniu/android/storage/UploadManager$WarpHandler;
-    .locals 0
-
-    .line 21
-    invoke-static {p0, p1, p2}, Lcom/qiniu/android/storage/UploadManager;->warpHandler(Lcom/qiniu/android/storage/UpCompletionHandler;J)Lcom/qiniu/android/storage/UploadManager$WarpHandler;
-
-    move-result-object p0
-
-    return-object p0
-.end method
-
-.method private static areInvalidArg(Ljava/lang/String;[BLjava/io/File;Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/ResponseInfo;
-    .locals 2
-
-    const/4 p0, 0x0
-
-    if-nez p2, :cond_0
-
-    if-nez p1, :cond_0
-
-    const-string p3, "no input data"
-
-    goto :goto_1
-
-    :cond_0
-    if-eqz p3, :cond_2
-
-    const-string v0, ""
-
-    .line 77
-    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p3
-
-    if-eqz p3, :cond_1
-
-    goto :goto_0
-
-    :cond_1
-    move-object p3, p0
-
-    goto :goto_1
-
-    :cond_2
-    :goto_0
-    const-string p3, "no token"
-
-    :goto_1
-    if-eqz p3, :cond_3
-
-    .line 82
-    invoke-static {p3, p4}, Lcom/qiniu/android/http/ResponseInfo;->invalidArgument(Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/ResponseInfo;
-
-    move-result-object p0
-
-    return-object p0
-
-    .line 85
-    :cond_3
-    sget-object p3, Lcom/qiniu/android/storage/UpToken;->NULL:Lcom/qiniu/android/storage/UpToken;
-
-    if-eq p4, p3, :cond_8
-
-    if-nez p4, :cond_4
-
-    goto :goto_2
-
-    :cond_4
-    if-eqz p2, :cond_5
-
-    .line 89
-    invoke-virtual {p2}, Ljava/io/File;->length()J
-
-    move-result-wide p2
-
-    const-wide/16 v0, 0x0
-
-    cmp-long p2, p2, v0
-
-    if-eqz p2, :cond_6
-
-    :cond_5
-    if-eqz p1, :cond_7
-
-    array-length p1, p1
-
-    if-nez p1, :cond_7
-
-    .line 90
-    :cond_6
-    invoke-static {p4}, Lcom/qiniu/android/http/ResponseInfo;->zeroSize(Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/ResponseInfo;
-
-    move-result-object p0
-
-    :cond_7
-    return-object p0
-
-    :cond_8
-    :goto_2
-    const-string p0, "invalid token"
-
-    .line 86
-    invoke-static {p0}, Lcom/qiniu/android/http/ResponseInfo;->invalidToken(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
-
-    move-result-object p0
-
-    return-object p0
-.end method
-
-.method private static areInvalidArg(Ljava/lang/String;[BLjava/io/File;Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;Lcom/qiniu/android/storage/UpCompletionHandler;)Z
-    .locals 3
-
-    if-eqz p5, :cond_a
+    if-eqz p4, :cond_7
 
     const/4 v0, 0x0
 
-    if-nez p2, :cond_0
+    const-string v1, "no input data"
 
-    if-nez p1, :cond_0
+    if-nez p3, :cond_1
 
-    const-string p3, "no input data"
+    .line 431
+    invoke-static {v1}, Lcom/qiniu/android/http/ResponseInfo;->zeroSize(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object v0
+
+    :cond_0
+    :goto_0
+    move-object v5, v0
 
     goto :goto_1
 
-    :cond_0
-    if-eqz p3, :cond_2
+    .line 432
+    :cond_1
+    instance-of v2, p3, [B
 
-    const-string v1, ""
+    if-eqz v2, :cond_2
 
-    .line 51
-    invoke-virtual {p3, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-object v2, p3
 
-    move-result p3
+    check-cast v2, [B
 
-    if-eqz p3, :cond_1
+    array-length v2, v2
+
+    if-nez v2, :cond_2
+
+    .line 433
+    invoke-static {v1}, Lcom/qiniu/android/http/ResponseInfo;->zeroSize(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object v0
 
     goto :goto_0
 
-    :cond_1
-    move-object p3, v0
-
-    goto :goto_1
-
+    .line 434
     :cond_2
-    :goto_0
-    const-string p3, "no token"
+    instance-of v1, p3, Ljava/io/File;
 
-    :goto_1
-    if-eqz p3, :cond_3
+    const-string v2, "file is empty"
 
-    .line 57
-    invoke-static {p3, p4}, Lcom/qiniu/android/http/ResponseInfo;->invalidArgument(Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/ResponseInfo;
+    const-wide/16 v3, 0x0
 
-    move-result-object p1
+    if-eqz v1, :cond_3
 
-    goto :goto_3
+    move-object v1, p3
 
-    .line 58
+    check-cast v1, Ljava/io/File;
+
+    invoke-virtual {v1}, Ljava/io/File;->length()J
+
+    move-result-wide v5
+
+    cmp-long v1, v5, v3
+
+    if-nez v1, :cond_3
+
+    .line 435
+    invoke-static {v2}, Lcom/qiniu/android/http/ResponseInfo;->zeroSize(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object v0
+
+    goto :goto_0
+
+    .line 436
     :cond_3
-    sget-object p3, Lcom/qiniu/android/storage/UpToken;->NULL:Lcom/qiniu/android/storage/UpToken;
+    instance-of v1, p3, Lcom/qiniu/android/storage/UploadSource;
 
-    if-eq p4, p3, :cond_8
+    if-eqz v1, :cond_4
 
-    if-nez p4, :cond_4
+    check-cast p3, Lcom/qiniu/android/storage/UploadSource;
 
-    goto :goto_2
+    invoke-virtual {p3}, Lcom/qiniu/android/storage/UploadSource;->getSize()J
+
+    move-result-wide v5
+
+    cmp-long p3, v5, v3
+
+    if-nez p3, :cond_4
+
+    .line 437
+    invoke-static {v2}, Lcom/qiniu/android/http/ResponseInfo;->zeroSize(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object v0
+
+    goto :goto_0
 
     :cond_4
     if-eqz p2, :cond_5
 
-    .line 60
-    invoke-virtual {p2}, Ljava/io/File;->length()J
+    .line 438
+    invoke-virtual {p2}, Ljava/lang/String;->length()I
 
-    move-result-wide p2
+    move-result p3
 
-    const-wide/16 v1, 0x0
-
-    cmp-long p2, p2, v1
-
-    if-eqz p2, :cond_6
+    if-nez p3, :cond_0
 
     :cond_5
-    if-eqz p1, :cond_7
+    const-string p3, "no token"
 
-    array-length p1, p1
+    .line 439
+    invoke-static {p3}, Lcom/qiniu/android/http/ResponseInfo;->invalidToken(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
 
-    if-nez p1, :cond_7
+    move-result-object v0
 
-    .line 61
+    goto :goto_0
+
+    :goto_1
+    if-eqz v5, :cond_6
+
+    const/4 v4, 0x0
+
+    .line 442
+    iget-object v6, v5, Lcom/qiniu/android/http/ResponseInfo;->response:Lorg/json/JSONObject;
+
+    const/4 v7, 0x0
+
+    move-object v1, p0
+
+    move-object v2, p2
+
+    move-object v3, p1
+
+    move-object v8, p4
+
+    invoke-direct/range {v1 .. v8}, Lcom/qiniu/android/storage/UploadManager;->completeAction(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/http/ResponseInfo;Lorg/json/JSONObject;Lcom/qiniu/android/http/metrics/UploadTaskMetrics;Lcom/qiniu/android/storage/UpCompletionHandler;)V
+
+    const/4 p1, 0x1
+
+    return p1
+
     :cond_6
-    invoke-static {p4}, Lcom/qiniu/android/http/ResponseInfo;->zeroSize(Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/ResponseInfo;
+    const/4 p1, 0x0
 
-    move-result-object p1
+    return p1
 
-    goto :goto_3
-
+    .line 426
     :cond_7
-    move-object p1, v0
+    new-instance p1, Ljava/lang/NullPointerException;
 
-    goto :goto_3
+    const-string p2, "complete handler is null"
 
-    :cond_8
-    :goto_2
-    const-string p1, "invalid token"
+    invoke-direct {p1, p2}, Ljava/lang/NullPointerException;-><init>(Ljava/lang/String;)V
 
-    .line 59
-    invoke-static {p1}, Lcom/qiniu/android/http/ResponseInfo;->invalidToken(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
-
-    move-result-object p1
-
-    :goto_3
-    if-eqz p1, :cond_9
-
-    .line 65
-    invoke-interface {p5, p0, p1, v0}, Lcom/qiniu/android/storage/UpCompletionHandler;->complete(Ljava/lang/String;Lcom/qiniu/android/http/ResponseInfo;Lorg/json/JSONObject;)V
-
-    const/4 p0, 0x1
-
-    return p0
-
-    :cond_9
-    const/4 p0, 0x0
-
-    return p0
-
-    .line 46
-    :cond_a
-    new-instance p0, Ljava/lang/IllegalArgumentException;
-
-    const-string p1, "no UpCompletionHandler"
-
-    invoke-direct {p0, p1}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
-
-    throw p0
+    throw p1
 .end method
 
-.method private static warpHandler(Lcom/qiniu/android/storage/UpCompletionHandler;J)Lcom/qiniu/android/storage/UploadManager$WarpHandler;
-    .locals 1
+.method private completeAction(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/http/ResponseInfo;Lorg/json/JSONObject;Lcom/qiniu/android/http/metrics/UploadTaskMetrics;Lcom/qiniu/android/storage/UpCompletionHandler;)V
+    .locals 8
 
-    .line 97
-    new-instance v0, Lcom/qiniu/android/storage/UploadManager$WarpHandler;
+    move-object v0, p0
 
-    invoke-direct {v0, p0, p1, p2}, Lcom/qiniu/android/storage/UploadManager$WarpHandler;-><init>(Lcom/qiniu/android/storage/UpCompletionHandler;J)V
+    move-object v1, p2
 
-    return-object v0
-.end method
+    move-object v2, p3
 
+    move-object v3, p4
 
-# virtual methods
-.method public put(Ljava/io/File;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UpCompletionHandler;Lcom/qiniu/android/storage/UploadOptions;)V
-    .locals 9
+    move-object v4, p6
 
-    .line 159
-    invoke-static {p3}, Lcom/qiniu/android/storage/UpToken;->parse(Ljava/lang/String;)Lcom/qiniu/android/storage/UpToken;
+    move-object v5, p1
 
-    move-result-object v6
+    .line 457
+    invoke-direct/range {v0 .. v5}, Lcom/qiniu/android/storage/UploadManager;->reportQuality(Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/http/ResponseInfo;Lcom/qiniu/android/http/metrics/UploadTaskMetrics;Ljava/lang/String;)V
 
-    const/4 v1, 0x0
+    if-eqz p7, :cond_0
 
-    move-object v0, p2
+    .line 459
+    new-instance p1, Lcom/qiniu/android/utils/Wait;
 
-    move-object v2, p1
+    invoke-direct {p1}, Lcom/qiniu/android/utils/Wait;-><init>()V
 
-    move-object v3, p3
+    .line 460
+    new-instance p3, Lcom/qiniu/android/storage/UploadManager$5;
 
-    move-object v4, v6
+    move-object v1, p3
+
+    move-object v2, p0
+
+    move-object v3, p7
+
+    move-object v4, p2
 
     move-object v5, p4
 
-    .line 160
-    invoke-static/range {v0 .. v5}, Lcom/qiniu/android/storage/UploadManager;->areInvalidArg(Ljava/lang/String;[BLjava/io/File;Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;Lcom/qiniu/android/storage/UpCompletionHandler;)Z
+    move-object v6, p5
+
+    move-object v7, p1
+
+    invoke-direct/range {v1 .. v7}, Lcom/qiniu/android/storage/UploadManager$5;-><init>(Lcom/qiniu/android/storage/UploadManager;Lcom/qiniu/android/storage/UpCompletionHandler;Ljava/lang/String;Lcom/qiniu/android/http/ResponseInfo;Lorg/json/JSONObject;Lcom/qiniu/android/utils/Wait;)V
+
+    invoke-static {p3}, Lcom/qiniu/android/utils/AsyncRun;->runInMain(Ljava/lang/Runnable;)V
+
+    .line 467
+    invoke-virtual {p1}, Lcom/qiniu/android/utils/Wait;->startWait()V
+
+    :cond_0
+    return-void
+.end method
+
+.method private putData([BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;Lcom/qiniu/android/storage/UpCompletionHandler;)V
+    .locals 8
+
+    .line 343
+    invoke-static {p4}, Lcom/qiniu/android/storage/UpToken;->parse(Ljava/lang/String;)Lcom/qiniu/android/storage/UpToken;
+
+    move-result-object v4
+
+    if-eqz v4, :cond_1
+
+    .line 344
+    invoke-virtual {v4}, Lcom/qiniu/android/storage/UpToken;->isValid()Z
+
+    move-result v0
+
+    if-nez v0, :cond_0
+
+    goto :goto_0
+
+    .line 350
+    :cond_0
+    iget-object v0, p0, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
+
+    iget-object v0, v0, Lcom/qiniu/android/storage/Configuration;->zone:Lcom/qiniu/android/common/Zone;
+
+    invoke-static {v0, v4}, Lcom/qiniu/android/http/dns/DnsPrefetchTransaction;->addDnsCheckAndPrefetchTransaction(Lcom/qiniu/android/common/Zone;Lcom/qiniu/android/storage/UpToken;)Z
+
+    .line 351
+    invoke-static {p4}, Lcom/qiniu/android/storage/serverConfig/ServerConfigMonitor;->setToken(Ljava/lang/String;)V
+
+    .line 353
+    new-instance v7, Lcom/qiniu/android/storage/UploadManager$3;
+
+    invoke-direct {v7, p0, p4, p1, p6}, Lcom/qiniu/android/storage/UploadManager$3;-><init>(Lcom/qiniu/android/storage/UploadManager;Ljava/lang/String;[BLcom/qiniu/android/storage/UpCompletionHandler;)V
+
+    .line 359
+    new-instance p4, Lcom/qiniu/android/storage/FormUpload;
+
+    iget-object v6, p0, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
+
+    move-object v0, p4
+
+    move-object v1, p1
+
+    move-object v2, p3
+
+    move-object v3, p2
+
+    move-object v5, p5
+
+    invoke-direct/range {v0 .. v7}, Lcom/qiniu/android/storage/FormUpload;-><init>([BLjava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;Lcom/qiniu/android/storage/UploadOptions;Lcom/qiniu/android/storage/Configuration;Lcom/qiniu/android/storage/BaseUpload$UpTaskCompletionHandler;)V
+
+    .line 360
+    invoke-static {p4}, Lcom/qiniu/android/utils/AsyncRun;->runInBack(Ljava/lang/Runnable;)V
+
+    return-void
+
+    :cond_1
+    :goto_0
+    const-string p2, "invalid token"
+
+    .line 345
+    invoke-static {p2}, Lcom/qiniu/android/http/ResponseInfo;->invalidToken(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object v4
+
+    const/4 v5, 0x0
+
+    const/4 v6, 0x0
+
+    move-object v0, p0
+
+    move-object v1, p4
+
+    move-object v2, p3
+
+    move-object v3, p1
+
+    move-object v7, p6
+
+    .line 346
+    invoke-direct/range {v0 .. v7}, Lcom/qiniu/android/storage/UploadManager;->completeAction(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/http/ResponseInfo;Lorg/json/JSONObject;Lcom/qiniu/android/http/metrics/UploadTaskMetrics;Lcom/qiniu/android/storage/UpCompletionHandler;)V
+
+    return-void
+.end method
+
+.method private putSource(Lcom/qiniu/android/storage/UploadSource;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;Lcom/qiniu/android/storage/UpCompletionHandler;)V
+    .locals 19
+
+    move-object/from16 v9, p0
+
+    move-object/from16 v4, p1
+
+    move-object/from16 v5, p2
+
+    move-object/from16 v6, p3
+
+    move-object/from16 v8, p5
+
+    .line 369
+    invoke-direct {v9, v5, v6, v4, v8}, Lcom/qiniu/android/storage/UploadManager;->checkAndNotifyError(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/storage/UpCompletionHandler;)Z
 
     move-result v0
 
@@ -394,81 +417,777 @@
 
     return-void
 
-    .line 164
+    .line 373
     :cond_0
-    iget-object v0, p0, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
+    invoke-static/range {p3 .. p3}, Lcom/qiniu/android/storage/UpToken;->parse(Ljava/lang/String;)Lcom/qiniu/android/storage/UpToken;
 
-    iget-object v7, v0, Lcom/qiniu/android/storage/Configuration;->zone:Lcom/qiniu/android/common/Zone;
+    move-result-object v13
 
-    .line 165
-    new-instance v8, Lcom/qiniu/android/storage/UploadManager$2;
+    if-eqz v13, :cond_6
 
-    move-object v0, v8
+    .line 374
+    invoke-virtual {v13}, Lcom/qiniu/android/storage/UpToken;->isValid()Z
 
-    move-object v1, p0
+    move-result v0
 
-    move-object v2, p1
+    if-nez v0, :cond_1
 
-    move-object v3, p2
+    goto/16 :goto_5
 
-    move-object v4, v6
+    .line 380
+    :cond_1
+    iget-object v0, v9, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
 
-    move-object v5, p4
+    iget-object v0, v0, Lcom/qiniu/android/storage/Configuration;->zone:Lcom/qiniu/android/common/Zone;
 
-    move-object v6, p5
+    invoke-static {v0, v13}, Lcom/qiniu/android/http/dns/DnsPrefetchTransaction;->addDnsCheckAndPrefetchTransaction(Lcom/qiniu/android/common/Zone;Lcom/qiniu/android/storage/UpToken;)Z
 
-    invoke-direct/range {v0 .. v6}, Lcom/qiniu/android/storage/UploadManager$2;-><init>(Lcom/qiniu/android/storage/UploadManager;Ljava/io/File;Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;Lcom/qiniu/android/storage/UpCompletionHandler;Lcom/qiniu/android/storage/UploadOptions;)V
+    .line 381
+    invoke-static/range {p3 .. p3}, Lcom/qiniu/android/storage/serverConfig/ServerConfigMonitor;->setToken(Ljava/lang/String;)V
 
-    invoke-virtual {v7, p3, v8}, Lcom/qiniu/android/common/Zone;->preQuery(Ljava/lang/String;Lcom/qiniu/android/common/Zone$QueryHandler;)V
+    .line 383
+    invoke-virtual/range {p1 .. p1}, Lcom/qiniu/android/storage/UploadSource;->getSize()J
+
+    move-result-wide v0
+
+    const-wide/16 v2, 0x0
+
+    cmp-long v0, v0, v2
+
+    if-lez v0, :cond_3
+
+    invoke-virtual/range {p1 .. p1}, Lcom/qiniu/android/storage/UploadSource;->getSize()J
+
+    move-result-wide v0
+
+    iget-object v7, v9, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
+
+    iget v7, v7, Lcom/qiniu/android/storage/Configuration;->putThreshold:I
+
+    int-to-long v10, v7
+
+    cmp-long v0, v0, v10
+
+    if-gtz v0, :cond_3
+
+    const/4 v1, 0x0
+
+    .line 387
+    :try_start_0
+    invoke-virtual/range {p1 .. p1}, Lcom/qiniu/android/storage/UploadSource;->getSize()J
+
+    move-result-wide v10
+
+    long-to-int v0, v10
+
+    invoke-virtual {v4, v0, v2, v3}, Lcom/qiniu/android/storage/UploadSource;->readData(IJ)[B
+
+    move-result-object v0
+    :try_end_0
+    .catch Ljava/io/IOException; {:try_start_0 .. :try_end_0} :catch_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    .line 391
+    invoke-virtual/range {p1 .. p1}, Lcom/qiniu/android/storage/UploadSource;->close()V
+
+    move-object v2, v0
+
+    move-object v0, v1
+
+    goto :goto_0
+
+    :catchall_0
+    move-exception v0
+
+    goto :goto_2
+
+    :catch_0
+    move-exception v0
+
+    .line 389
+    :try_start_1
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "get upload file data error:"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/io/IOException;->getMessage()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/qiniu/android/http/ResponseInfo;->localIOError(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object v0
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
+
+    .line 391
+    invoke-virtual/range {p1 .. p1}, Lcom/qiniu/android/storage/UploadSource;->close()V
+
+    move-object v2, v1
+
+    :goto_0
+    if-nez v0, :cond_2
+
+    .line 394
+    invoke-virtual/range {p1 .. p1}, Lcom/qiniu/android/storage/UploadSource;->getFileName()Ljava/lang/String;
+
+    move-result-object v3
+
+    move-object/from16 v1, p0
+
+    move-object/from16 v4, p2
+
+    move-object/from16 v5, p3
+
+    move-object/from16 v6, p4
+
+    move-object/from16 v7, p5
+
+    invoke-direct/range {v1 .. v7}, Lcom/qiniu/android/storage/UploadManager;->putData([BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;Lcom/qiniu/android/storage/UpCompletionHandler;)V
+
+    goto :goto_1
+
+    :cond_2
+    const/4 v7, 0x0
+
+    const/4 v10, 0x0
+
+    move-object/from16 v1, p0
+
+    move-object/from16 v2, p3
+
+    move-object/from16 v3, p2
+
+    move-object/from16 v4, p1
+
+    move-object v5, v0
+
+    move-object v6, v7
+
+    move-object v7, v10
+
+    move-object/from16 v8, p5
+
+    .line 396
+    invoke-direct/range {v1 .. v8}, Lcom/qiniu/android/storage/UploadManager;->completeAction(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/http/ResponseInfo;Lorg/json/JSONObject;Lcom/qiniu/android/http/metrics/UploadTaskMetrics;Lcom/qiniu/android/storage/UpCompletionHandler;)V
+
+    :goto_1
+    return-void
+
+    .line 391
+    :goto_2
+    invoke-virtual/range {p1 .. p1}, Lcom/qiniu/android/storage/UploadSource;->close()V
+
+    .line 392
+    throw v0
+
+    .line 402
+    :cond_3
+    iget-object v0, v9, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
+
+    iget-object v0, v0, Lcom/qiniu/android/storage/Configuration;->recorder:Lcom/qiniu/android/storage/Recorder;
+
+    if-eqz v0, :cond_4
+
+    iget-object v0, v9, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
+
+    iget-object v0, v0, Lcom/qiniu/android/storage/Configuration;->keyGen:Lcom/qiniu/android/storage/KeyGenerator;
+
+    if-eqz v0, :cond_4
+
+    .line 403
+    iget-object v0, v9, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
+
+    iget-object v0, v0, Lcom/qiniu/android/storage/Configuration;->keyGen:Lcom/qiniu/android/storage/KeyGenerator;
+
+    invoke-virtual/range {p1 .. p1}, Lcom/qiniu/android/storage/UploadSource;->getId()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-interface {v0, v5, v1}, Lcom/qiniu/android/storage/KeyGenerator;->gen(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    move-object/from16 v17, v0
+
+    goto :goto_3
+
+    :cond_4
+    move-object/from16 v17, v5
+
+    .line 406
+    :goto_3
+    new-instance v0, Lcom/qiniu/android/storage/UploadManager$4;
+
+    invoke-direct {v0, v9, v6, v4, v8}, Lcom/qiniu/android/storage/UploadManager$4;-><init>(Lcom/qiniu/android/storage/UploadManager;Ljava/lang/String;Lcom/qiniu/android/storage/UploadSource;Lcom/qiniu/android/storage/UpCompletionHandler;)V
+
+    .line 412
+    iget-object v1, v9, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
+
+    iget-boolean v1, v1, Lcom/qiniu/android/storage/Configuration;->useConcurrentResumeUpload:Z
+
+    if-eqz v1, :cond_5
+
+    .line 413
+    new-instance v1, Lcom/qiniu/android/storage/ConcurrentResumeUpload;
+
+    iget-object v15, v9, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
+
+    iget-object v2, v15, Lcom/qiniu/android/storage/Configuration;->recorder:Lcom/qiniu/android/storage/Recorder;
+
+    move-object v10, v1
+
+    move-object/from16 v11, p1
+
+    move-object/from16 v12, p2
+
+    move-object/from16 v14, p4
+
+    move-object/from16 v16, v2
+
+    move-object/from16 v18, v0
+
+    invoke-direct/range {v10 .. v18}, Lcom/qiniu/android/storage/ConcurrentResumeUpload;-><init>(Lcom/qiniu/android/storage/UploadSource;Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;Lcom/qiniu/android/storage/UploadOptions;Lcom/qiniu/android/storage/Configuration;Lcom/qiniu/android/storage/Recorder;Ljava/lang/String;Lcom/qiniu/android/storage/BaseUpload$UpTaskCompletionHandler;)V
+
+    .line 414
+    invoke-static {v1}, Lcom/qiniu/android/utils/AsyncRun;->runInBack(Ljava/lang/Runnable;)V
+
+    goto :goto_4
+
+    .line 416
+    :cond_5
+    new-instance v1, Lcom/qiniu/android/storage/PartsUpload;
+
+    iget-object v15, v9, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
+
+    iget-object v2, v15, Lcom/qiniu/android/storage/Configuration;->recorder:Lcom/qiniu/android/storage/Recorder;
+
+    move-object v10, v1
+
+    move-object/from16 v11, p1
+
+    move-object/from16 v12, p2
+
+    move-object/from16 v14, p4
+
+    move-object/from16 v16, v2
+
+    move-object/from16 v18, v0
+
+    invoke-direct/range {v10 .. v18}, Lcom/qiniu/android/storage/PartsUpload;-><init>(Lcom/qiniu/android/storage/UploadSource;Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;Lcom/qiniu/android/storage/UploadOptions;Lcom/qiniu/android/storage/Configuration;Lcom/qiniu/android/storage/Recorder;Ljava/lang/String;Lcom/qiniu/android/storage/BaseUpload$UpTaskCompletionHandler;)V
+
+    .line 417
+    invoke-static {v1}, Lcom/qiniu/android/utils/AsyncRun;->runInBack(Ljava/lang/Runnable;)V
+
+    :goto_4
+    return-void
+
+    :cond_6
+    :goto_5
+    const-string v0, "invalid token"
+
+    .line 375
+    invoke-static {v0}, Lcom/qiniu/android/http/ResponseInfo;->invalidToken(Ljava/lang/String;)Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object v0
+
+    const/4 v7, 0x0
+
+    const/4 v10, 0x0
+
+    move-object/from16 v1, p0
+
+    move-object/from16 v2, p3
+
+    move-object/from16 v3, p2
+
+    move-object/from16 v4, p1
+
+    move-object v5, v0
+
+    move-object v6, v7
+
+    move-object v7, v10
+
+    move-object/from16 v8, p5
+
+    .line 376
+    invoke-direct/range {v1 .. v8}, Lcom/qiniu/android/storage/UploadManager;->completeAction(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/http/ResponseInfo;Lorg/json/JSONObject;Lcom/qiniu/android/http/metrics/UploadTaskMetrics;Lcom/qiniu/android/storage/UpCompletionHandler;)V
 
     return-void
 .end method
 
-.method public put(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UpCompletionHandler;Lcom/qiniu/android/storage/UploadOptions;)V
-    .locals 6
+.method private reportQuality(Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/http/ResponseInfo;Lcom/qiniu/android/http/metrics/UploadTaskMetrics;Ljava/lang/String;)V
+    .locals 7
 
-    .line 145
-    new-instance v1, Ljava/io/File;
+    .line 477
+    invoke-static {p5}, Lcom/qiniu/android/storage/UpToken;->parse(Ljava/lang/String;)Lcom/qiniu/android/storage/UpToken;
 
-    invoke-direct {v1, p1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+    move-result-object v0
 
-    move-object v0, p0
+    if-eqz v0, :cond_9
 
-    move-object v2, p2
+    .line 478
+    invoke-virtual {v0}, Lcom/qiniu/android/storage/UpToken;->isValid()Z
+
+    move-result v1
+
+    if-nez v1, :cond_0
+
+    goto/16 :goto_3
+
+    :cond_0
+    if-eqz p4, :cond_1
+
+    move-object v1, p4
+
+    goto :goto_0
+
+    .line 482
+    :cond_1
+    new-instance v1, Lcom/qiniu/android/http/metrics/UploadTaskMetrics;
+
+    const/4 v2, 0x0
+
+    invoke-direct {v1, v2}, Lcom/qiniu/android/http/metrics/UploadTaskMetrics;-><init>(Ljava/lang/String;)V
+
+    .line 484
+    :goto_0
+    new-instance v2, Lcom/qiniu/android/collect/ReportItem;
+
+    invoke-direct {v2}, Lcom/qiniu/android/collect/ReportItem;-><init>()V
+
+    const-string v3, "quality"
+
+    const-string v4, "log_type"
+
+    .line 485
+    invoke-virtual {v2, v3, v4}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 486
+    invoke-virtual {v1}, Lcom/qiniu/android/http/metrics/UploadTaskMetrics;->getUpType()Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "up_type"
+
+    invoke-virtual {v2, v3, v4}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 487
+    invoke-static {}, Lcom/qiniu/android/utils/Utils;->currentTimestamp()J
+
+    move-result-wide v3
+
+    const-wide/16 v5, 0x3e8
+
+    div-long/2addr v3, v5
+
+    invoke-static {v3, v4}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+
+    move-result-object v3
+
+    const-string v4, "up_time"
+
+    invoke-virtual {v2, v3, v4}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 488
+    invoke-static {p3}, Lcom/qiniu/android/collect/ReportItem;->qualityResult(Lcom/qiniu/android/http/ResponseInfo;)Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "result"
+
+    invoke-virtual {v2, v3, v4}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    const-string v3, "target_key"
+
+    .line 489
+    invoke-virtual {v2, p1, v3}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 490
+    iget-object p1, v0, Lcom/qiniu/android/storage/UpToken;->bucket:Ljava/lang/String;
+
+    const-string v0, "target_bucket"
+
+    invoke-virtual {v2, p1, v0}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 491
+    invoke-virtual {v1}, Lcom/qiniu/android/http/metrics/UploadTaskMetrics;->totalElapsedTime()J
+
+    move-result-wide v3
+
+    invoke-static {v3, v4}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+
+    move-result-object p1
+
+    const-string v0, "total_elapsed_time"
+
+    invoke-virtual {v2, p1, v0}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 492
+    invoke-virtual {v1}, Lcom/qiniu/android/http/metrics/UploadTaskMetrics;->getUcQueryMetrics()Lcom/qiniu/android/http/metrics/UploadRegionRequestMetrics;
+
+    move-result-object p1
+
+    if-eqz p1, :cond_2
+
+    .line 493
+    invoke-virtual {v1}, Lcom/qiniu/android/http/metrics/UploadTaskMetrics;->getUcQueryMetrics()Lcom/qiniu/android/http/metrics/UploadRegionRequestMetrics;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Lcom/qiniu/android/http/metrics/UploadRegionRequestMetrics;->totalElapsedTime()J
+
+    move-result-wide v3
+
+    invoke-static {v3, v4}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+
+    move-result-object p1
+
+    const-string v0, "uc_query_elapsed_time"
+
+    invoke-virtual {v2, p1, v0}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 495
+    :cond_2
+    invoke-virtual {v1}, Lcom/qiniu/android/http/metrics/UploadTaskMetrics;->requestCount()Ljava/lang/Long;
+
+    move-result-object p1
+
+    const-string v0, "requests_count"
+
+    invoke-virtual {v2, p1, v0}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 496
+    invoke-virtual {v1}, Lcom/qiniu/android/http/metrics/UploadTaskMetrics;->regionCount()Ljava/lang/Long;
+
+    move-result-object p1
+
+    const-string v0, "regions_count"
+
+    invoke-virtual {v2, p1, v0}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 497
+    invoke-virtual {v1}, Lcom/qiniu/android/http/metrics/UploadTaskMetrics;->bytesSend()Ljava/lang/Long;
+
+    move-result-object p1
+
+    const-string v0, "bytes_sent"
+
+    invoke-virtual {v2, p1, v0}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 499
+    invoke-static {}, Lcom/qiniu/android/utils/Utils;->systemName()Ljava/lang/String;
+
+    move-result-object p1
+
+    const-string v0, "os_name"
+
+    invoke-virtual {v2, p1, v0}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 500
+    invoke-static {}, Lcom/qiniu/android/utils/Utils;->systemVersion()Ljava/lang/String;
+
+    move-result-object p1
+
+    const-string v0, "os_version"
+
+    invoke-virtual {v2, p1, v0}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 501
+    invoke-static {}, Lcom/qiniu/android/utils/Utils;->sdkLanguage()Ljava/lang/String;
+
+    move-result-object p1
+
+    const-string v0, "sdk_name"
+
+    invoke-virtual {v2, p1, v0}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 502
+    invoke-static {}, Lcom/qiniu/android/utils/Utils;->sdkVerion()Ljava/lang/String;
+
+    move-result-object p1
+
+    const-string v0, "sdk_version"
+
+    invoke-virtual {v2, p1, v0}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 504
+    invoke-virtual {v1}, Lcom/qiniu/android/http/metrics/UploadTaskMetrics;->lastMetrics()Lcom/qiniu/android/http/metrics/UploadRegionRequestMetrics;
+
+    move-result-object p1
+
+    if-eqz p1, :cond_3
+
+    .line 506
+    invoke-virtual {p1}, Lcom/qiniu/android/http/metrics/UploadRegionRequestMetrics;->lastMetrics()Lcom/qiniu/android/http/metrics/UploadSingleRequestMetrics;
+
+    move-result-object p1
+
+    if-eqz p1, :cond_3
+
+    .line 508
+    invoke-virtual {p1}, Lcom/qiniu/android/http/metrics/UploadSingleRequestMetrics;->getHijacked()Ljava/lang/String;
+
+    move-result-object p1
+
+    const-string v0, "hijacking"
+
+    invoke-virtual {v2, p1, v0}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 512
+    :cond_3
+    invoke-static {p3}, Lcom/qiniu/android/collect/ReportItem;->requestReportErrorType(Lcom/qiniu/android/http/ResponseInfo;)Ljava/lang/String;
+
+    move-result-object p1
+
+    const-string v0, "error_type"
+
+    .line 513
+    invoke-virtual {v2, p1, v0}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    if-eqz p3, :cond_5
+
+    if-eqz p1, :cond_5
+
+    .line 515
+    iget-object p1, p3, Lcom/qiniu/android/http/ResponseInfo;->error:Ljava/lang/String;
+
+    if-eqz p1, :cond_4
+
+    iget-object p1, p3, Lcom/qiniu/android/http/ResponseInfo;->error:Ljava/lang/String;
+
+    goto :goto_1
+
+    :cond_4
+    iget-object p1, p3, Lcom/qiniu/android/http/ResponseInfo;->message:Ljava/lang/String;
+
+    :goto_1
+    const-string v0, "error_description"
+
+    .line 516
+    invoke-virtual {v2, p1, v0}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 520
+    :cond_5
+    instance-of p1, p2, Lcom/qiniu/android/storage/UploadSource;
+
+    const-wide/16 v0, 0x0
+
+    if-eqz p1, :cond_6
+
+    .line 521
+    move-object p1, p2
+
+    check-cast p1, Lcom/qiniu/android/storage/UploadSource;
+
+    invoke-virtual {p1}, Lcom/qiniu/android/storage/UploadSource;->getSize()J
+
+    move-result-wide v3
+
+    goto :goto_2
+
+    .line 522
+    :cond_6
+    instance-of p1, p2, [B
+
+    if-eqz p1, :cond_7
+
+    .line 523
+    move-object p1, p2
+
+    check-cast p1, [B
+
+    array-length p1, p1
+
+    int-to-long v3, p1
+
+    goto :goto_2
+
+    :cond_7
+    move-wide v3, v0
+
+    .line 525
+    :goto_2
+    invoke-static {v3, v4}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+
+    move-result-object p1
+
+    const-string v5, "file_size"
+
+    invoke-virtual {v2, p1, v5}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    if-eqz p2, :cond_8
+
+    .line 528
+    invoke-virtual {p3}, Lcom/qiniu/android/http/ResponseInfo;->isOK()Z
+
+    move-result p1
+
+    if-eqz p1, :cond_8
+
+    invoke-virtual {p4}, Lcom/qiniu/android/http/metrics/UploadTaskMetrics;->totalElapsedTime()J
+
+    move-result-wide p1
+
+    cmp-long p1, p1, v0
+
+    if-lez p1, :cond_8
+
+    cmp-long p1, v3, v0
+
+    if-lez p1, :cond_8
+
+    .line 530
+    invoke-static {v3, v4}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+
+    move-result-object p1
+
+    invoke-virtual {p4}, Lcom/qiniu/android/http/metrics/UploadTaskMetrics;->totalElapsedTime()J
+
+    move-result-wide p2
+
+    invoke-static {p2, p3}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+
+    move-result-object p2
+
+    invoke-static {p1, p2}, Lcom/qiniu/android/utils/Utils;->calculateSpeed(Ljava/lang/Long;Ljava/lang/Long;)Ljava/lang/Long;
+
+    move-result-object p1
+
+    const-string p2, "perceptive_speed"
+
+    invoke-virtual {v2, p1, p2}, Lcom/qiniu/android/collect/ReportItem;->setReport(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 534
+    :cond_8
+    invoke-static {}, Lcom/qiniu/android/collect/UploadInfoReporter;->getInstance()Lcom/qiniu/android/collect/UploadInfoReporter;
+
+    move-result-object p1
+
+    invoke-virtual {p1, v2, p5}, Lcom/qiniu/android/collect/UploadInfoReporter;->report(Lcom/qiniu/android/collect/ReportItem;Ljava/lang/String;)V
+
+    :cond_9
+    :goto_3
+    return-void
+.end method
+
+.method private syncPut(Lcom/qiniu/android/storage/UploadSource;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 8
+
+    .line 311
+    new-instance v0, Lcom/qiniu/android/utils/Wait;
+
+    invoke-direct {v0}, Lcom/qiniu/android/utils/Wait;-><init>()V
+
+    .line 312
+    new-instance v1, Ljava/util/ArrayList;
+
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+
+    .line 313
+    new-instance v7, Lcom/qiniu/android/storage/UploadManager$2;
+
+    invoke-direct {v7, p0, v1, v0}, Lcom/qiniu/android/storage/UploadManager$2;-><init>(Lcom/qiniu/android/storage/UploadManager;Ljava/util/ArrayList;Lcom/qiniu/android/utils/Wait;)V
+
+    .line 323
+    invoke-direct {p0, p2, p3, p1, v7}, Lcom/qiniu/android/storage/UploadManager;->checkAndNotifyError(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/storage/UpCompletionHandler;)Z
+
+    move-result v2
+
+    if-nez v2, :cond_0
+
+    move-object v2, p0
+
+    move-object v3, p1
+
+    move-object v4, p2
+
+    move-object v5, p3
+
+    move-object v6, p4
+
+    .line 324
+    invoke-direct/range {v2 .. v7}, Lcom/qiniu/android/storage/UploadManager;->putSource(Lcom/qiniu/android/storage/UploadSource;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;Lcom/qiniu/android/storage/UpCompletionHandler;)V
+
+    .line 327
+    :cond_0
+    invoke-virtual {v0}, Lcom/qiniu/android/utils/Wait;->startWait()V
+
+    .line 329
+    invoke-virtual {v1}, Ljava/util/ArrayList;->size()I
+
+    move-result p1
+
+    if-lez p1, :cond_1
+
+    const/4 p1, 0x0
+
+    .line 330
+    invoke-virtual {v1, p1}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+
+    move-result-object p1
+
+    check-cast p1, Lcom/qiniu/android/http/ResponseInfo;
+
+    return-object p1
+
+    :cond_1
+    const/4 p1, 0x0
+
+    return-object p1
+.end method
+
+
+# virtual methods
+.method public put(Landroid/net/Uri;Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UpCompletionHandler;Lcom/qiniu/android/storage/UploadOptions;)V
+    .locals 7
+
+    .line 139
+    invoke-direct {p0, p3, p4, p1, p5}, Lcom/qiniu/android/storage/UploadManager;->checkAndNotifyError(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/storage/UpCompletionHandler;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    return-void
+
+    .line 142
+    :cond_0
+    new-instance v2, Lcom/qiniu/android/storage/UploadSourceUri;
+
+    invoke-direct {v2, p1, p2}, Lcom/qiniu/android/storage/UploadSourceUri;-><init>(Landroid/net/Uri;Landroid/content/ContentResolver;)V
+
+    move-object v1, p0
 
     move-object v3, p3
 
     move-object v4, p4
 
-    move-object v5, p5
+    move-object v5, p6
 
-    invoke-virtual/range {v0 .. v5}, Lcom/qiniu/android/storage/UploadManager;->put(Ljava/io/File;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UpCompletionHandler;Lcom/qiniu/android/storage/UploadOptions;)V
+    move-object v6, p5
+
+    invoke-direct/range {v1 .. v6}, Lcom/qiniu/android/storage/UploadManager;->putSource(Lcom/qiniu/android/storage/UploadSource;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;Lcom/qiniu/android/storage/UpCompletionHandler;)V
 
     return-void
 .end method
 
-.method public put([BLjava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UpCompletionHandler;Lcom/qiniu/android/storage/UploadOptions;)V
-    .locals 9
+.method public put(Ljava/io/File;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UpCompletionHandler;Lcom/qiniu/android/storage/UploadOptions;)V
+    .locals 7
 
-    .line 111
-    invoke-static {p3}, Lcom/qiniu/android/storage/UpToken;->parse(Ljava/lang/String;)Lcom/qiniu/android/storage/UpToken;
-
-    move-result-object v6
-
-    const/4 v2, 0x0
-
-    move-object v0, p2
-
-    move-object v1, p1
-
-    move-object v3, p3
-
-    move-object v4, v6
-
-    move-object v5, p4
-
-    .line 112
-    invoke-static/range {v0 .. v5}, Lcom/qiniu/android/storage/UploadManager;->areInvalidArg(Ljava/lang/String;[BLjava/io/File;Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;Lcom/qiniu/android/storage/UpCompletionHandler;)Z
+    .line 115
+    invoke-direct {p0, p2, p3, p1, p4}, Lcom/qiniu/android/storage/UploadManager;->checkAndNotifyError(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/storage/UpCompletionHandler;)Z
 
     move-result v0
 
@@ -476,68 +1195,201 @@
 
     return-void
 
-    .line 116
+    .line 118
     :cond_0
-    iget-object v0, p0, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
+    new-instance v2, Lcom/qiniu/android/storage/UploadSourceFile;
 
-    iget-object v7, v0, Lcom/qiniu/android/storage/Configuration;->zone:Lcom/qiniu/android/common/Zone;
-
-    .line 117
-    new-instance v8, Lcom/qiniu/android/storage/UploadManager$1;
-
-    move-object v0, v8
+    invoke-direct {v2, p1}, Lcom/qiniu/android/storage/UploadSourceFile;-><init>(Ljava/io/File;)V
 
     move-object v1, p0
 
-    move-object v2, p1
+    move-object v3, p2
+
+    move-object v4, p3
+
+    move-object v5, p5
+
+    move-object v6, p4
+
+    invoke-direct/range {v1 .. v6}, Lcom/qiniu/android/storage/UploadManager;->putSource(Lcom/qiniu/android/storage/UploadSource;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;Lcom/qiniu/android/storage/UpCompletionHandler;)V
+
+    return-void
+.end method
+
+.method public put(Ljava/io/InputStream;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UpCompletionHandler;Lcom/qiniu/android/storage/UploadOptions;)V
+    .locals 9
+
+    move-object v0, p1
+
+    move-object v6, p0
+
+    move-object v2, p6
+
+    move-object/from16 v3, p7
+
+    move-object/from16 v5, p8
+
+    .line 166
+    invoke-direct {p0, p6, v3, p1, v5}, Lcom/qiniu/android/storage/UploadManager;->checkAndNotifyError(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/storage/UpCompletionHandler;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_0
+
+    return-void
+
+    .line 169
+    :cond_0
+    new-instance v1, Lcom/qiniu/android/storage/UploadSourceStream;
+
+    invoke-direct {v1, p1}, Lcom/qiniu/android/storage/UploadSourceStream;-><init>(Ljava/io/InputStream;)V
+
+    move-object v0, p2
+
+    .line 170
+    invoke-virtual {v1, p2}, Lcom/qiniu/android/storage/UploadSourceStream;->setId(Ljava/lang/String;)V
+
+    move-wide v7, p3
+
+    .line 171
+    invoke-virtual {v1, p3, p4}, Lcom/qiniu/android/storage/UploadSourceStream;->setSize(J)V
+
+    move-object v0, p5
+
+    .line 172
+    invoke-virtual {v1, p5}, Lcom/qiniu/android/storage/UploadSourceStream;->setFileName(Ljava/lang/String;)V
+
+    move-object v0, p0
+
+    move-object v2, p6
+
+    move-object/from16 v3, p7
+
+    move-object/from16 v4, p9
+
+    move-object/from16 v5, p8
+
+    .line 173
+    invoke-direct/range {v0 .. v5}, Lcom/qiniu/android/storage/UploadManager;->putSource(Lcom/qiniu/android/storage/UploadSource;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;Lcom/qiniu/android/storage/UpCompletionHandler;)V
+
+    return-void
+.end method
+
+.method public put(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UpCompletionHandler;Lcom/qiniu/android/storage/UploadOptions;)V
+    .locals 7
+
+    .line 94
+    invoke-direct {p0, p2, p3, p1, p4}, Lcom/qiniu/android/storage/UploadManager;->checkAndNotifyError(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/storage/UpCompletionHandler;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    return-void
+
+    .line 97
+    :cond_0
+    new-instance v2, Ljava/io/File;
+
+    invoke-direct {v2, p1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    move-object v1, p0
 
     move-object v3, p2
 
-    move-object v4, v6
+    move-object v4, p3
 
     move-object v5, p4
 
     move-object v6, p5
 
-    invoke-direct/range {v0 .. v6}, Lcom/qiniu/android/storage/UploadManager$1;-><init>(Lcom/qiniu/android/storage/UploadManager;[BLjava/lang/String;Lcom/qiniu/android/storage/UpToken;Lcom/qiniu/android/storage/UpCompletionHandler;Lcom/qiniu/android/storage/UploadOptions;)V
-
-    invoke-virtual {v7, p3, v8}, Lcom/qiniu/android/common/Zone;->preQuery(Ljava/lang/String;Lcom/qiniu/android/common/Zone$QueryHandler;)V
+    invoke-virtual/range {v1 .. v6}, Lcom/qiniu/android/storage/UploadManager;->put(Ljava/io/File;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UpCompletionHandler;Lcom/qiniu/android/storage/UploadOptions;)V
 
     return-void
 .end method
 
-.method public syncPut(Ljava/io/File;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;)Lcom/qiniu/android/http/ResponseInfo;
-    .locals 6
+.method public put([BLjava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UpCompletionHandler;Lcom/qiniu/android/storage/UploadOptions;)V
+    .locals 8
 
-    .line 220
-    invoke-static {p3}, Lcom/qiniu/android/storage/UpToken;->parse(Ljava/lang/String;)Lcom/qiniu/android/storage/UpToken;
+    .line 74
+    invoke-direct {p0, p2, p3, p1, p4}, Lcom/qiniu/android/storage/UploadManager;->checkAndNotifyError(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/storage/UpCompletionHandler;)Z
 
-    move-result-object v4
+    move-result v0
 
-    const/4 v0, 0x0
+    if-eqz v0, :cond_0
 
-    .line 221
-    invoke-static {p2, v0, p1, p3, v4}, Lcom/qiniu/android/storage/UploadManager;->areInvalidArg(Ljava/lang/String;[BLjava/io/File;Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/ResponseInfo;
+    return-void
 
-    move-result-object p3
-
-    if-eqz p3, :cond_0
-
-    return-object p3
-
-    .line 225
     :cond_0
-    iget-object v0, p0, Lcom/qiniu/android/storage/UploadManager;->client:Lcom/qiniu/android/http/Client;
+    const/4 v3, 0x0
 
-    iget-object v1, p0, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
+    move-object v1, p0
 
     move-object v2, p1
 
-    move-object v3, p2
+    move-object v4, p2
 
-    move-object v5, p4
+    move-object v5, p3
 
-    invoke-static/range {v0 .. v5}, Lcom/qiniu/android/storage/FormUploader;->syncUpload(Lcom/qiniu/android/http/Client;Lcom/qiniu/android/storage/Configuration;Ljava/io/File;Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;Lcom/qiniu/android/storage/UploadOptions;)Lcom/qiniu/android/http/ResponseInfo;
+    move-object v6, p5
+
+    move-object v7, p4
+
+    .line 77
+    invoke-direct/range {v1 .. v7}, Lcom/qiniu/android/storage/UploadManager;->putData([BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;Lcom/qiniu/android/storage/UpCompletionHandler;)V
+
+    return-void
+.end method
+
+.method public syncPut(Landroid/net/Uri;Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 1
+
+    .line 264
+    new-instance v0, Lcom/qiniu/android/storage/UploadSourceUri;
+
+    invoke-direct {v0, p1, p2}, Lcom/qiniu/android/storage/UploadSourceUri;-><init>(Landroid/net/Uri;Landroid/content/ContentResolver;)V
+
+    invoke-direct {p0, v0, p3, p4, p5}, Lcom/qiniu/android/storage/UploadManager;->syncPut(Lcom/qiniu/android/storage/UploadSource;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;)Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object p1
+
+    return-object p1
+.end method
+
+.method public syncPut(Ljava/io/File;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 1
+
+    .line 242
+    new-instance v0, Lcom/qiniu/android/storage/UploadSourceFile;
+
+    invoke-direct {v0, p1}, Lcom/qiniu/android/storage/UploadSourceFile;-><init>(Ljava/io/File;)V
+
+    invoke-direct {p0, v0, p2, p3, p4}, Lcom/qiniu/android/storage/UploadManager;->syncPut(Lcom/qiniu/android/storage/UploadSource;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;)Lcom/qiniu/android/http/ResponseInfo;
+
+    move-result-object p1
+
+    return-object p1
+.end method
+
+.method public syncPut(Ljava/io/InputStream;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;)Lcom/qiniu/android/http/ResponseInfo;
+    .locals 1
+
+    .line 289
+    new-instance v0, Lcom/qiniu/android/storage/UploadSourceStream;
+
+    invoke-direct {v0, p1}, Lcom/qiniu/android/storage/UploadSourceStream;-><init>(Ljava/io/InputStream;)V
+
+    .line 290
+    invoke-virtual {v0, p2}, Lcom/qiniu/android/storage/UploadSourceStream;->setId(Ljava/lang/String;)V
+
+    .line 291
+    invoke-virtual {v0, p3, p4}, Lcom/qiniu/android/storage/UploadSourceStream;->setSize(J)V
+
+    .line 292
+    invoke-virtual {v0, p5}, Lcom/qiniu/android/storage/UploadSourceStream;->setFileName(Ljava/lang/String;)V
+
+    .line 293
+    invoke-direct {p0, v0, p6, p7, p8}, Lcom/qiniu/android/storage/UploadManager;->syncPut(Lcom/qiniu/android/storage/UploadSource;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;)Lcom/qiniu/android/http/ResponseInfo;
 
     move-result-object p1
 
@@ -547,7 +1399,7 @@
 .method public syncPut(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;)Lcom/qiniu/android/http/ResponseInfo;
     .locals 1
 
-    .line 238
+    .line 228
     new-instance v0, Ljava/io/File;
 
     invoke-direct {v0, p1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
@@ -560,39 +1412,69 @@
 .end method
 
 .method public syncPut([BLjava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;)Lcom/qiniu/android/http/ResponseInfo;
-    .locals 6
+    .locals 9
 
-    .line 202
-    invoke-static {p3}, Lcom/qiniu/android/storage/UpToken;->parse(Ljava/lang/String;)Lcom/qiniu/android/storage/UpToken;
+    .line 191
+    new-instance v0, Lcom/qiniu/android/utils/Wait;
 
-    move-result-object v4
+    invoke-direct {v0}, Lcom/qiniu/android/utils/Wait;-><init>()V
 
-    const/4 v0, 0x0
+    .line 193
+    new-instance v1, Ljava/util/ArrayList;
 
-    .line 203
-    invoke-static {p2, p1, v0, p3, v4}, Lcom/qiniu/android/storage/UploadManager;->areInvalidArg(Ljava/lang/String;[BLjava/io/File;Ljava/lang/String;Lcom/qiniu/android/storage/UpToken;)Lcom/qiniu/android/http/ResponseInfo;
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
 
-    move-result-object p3
+    .line 194
+    new-instance v8, Lcom/qiniu/android/storage/UploadManager$1;
 
-    if-eqz p3, :cond_0
+    invoke-direct {v8, p0, v1, v0}, Lcom/qiniu/android/storage/UploadManager$1;-><init>(Lcom/qiniu/android/storage/UploadManager;Ljava/util/ArrayList;Lcom/qiniu/android/utils/Wait;)V
 
-    return-object p3
+    .line 204
+    invoke-direct {p0, p2, p3, p1, v8}, Lcom/qiniu/android/storage/UploadManager;->checkAndNotifyError(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Lcom/qiniu/android/storage/UpCompletionHandler;)Z
 
-    .line 207
+    move-result v2
+
+    if-nez v2, :cond_0
+
+    const/4 v4, 0x0
+
+    move-object v2, p0
+
+    move-object v3, p1
+
+    move-object v5, p2
+
+    move-object v6, p3
+
+    move-object v7, p4
+
+    .line 205
+    invoke-direct/range {v2 .. v8}, Lcom/qiniu/android/storage/UploadManager;->putData([BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/qiniu/android/storage/UploadOptions;Lcom/qiniu/android/storage/UpCompletionHandler;)V
+
+    .line 208
     :cond_0
-    iget-object v0, p0, Lcom/qiniu/android/storage/UploadManager;->client:Lcom/qiniu/android/http/Client;
+    invoke-virtual {v0}, Lcom/qiniu/android/utils/Wait;->startWait()V
 
-    iget-object v1, p0, Lcom/qiniu/android/storage/UploadManager;->config:Lcom/qiniu/android/storage/Configuration;
+    .line 210
+    invoke-virtual {v1}, Ljava/util/ArrayList;->size()I
 
-    move-object v2, p1
+    move-result p1
 
-    move-object v3, p2
+    if-lez p1, :cond_1
 
-    move-object v5, p4
+    const/4 p1, 0x0
 
-    invoke-static/range {v0 .. v5}, Lcom/qiniu/android/storage/FormUploader;->syncUpload(Lcom/qiniu/android/http/Client;Lcom/qiniu/android/storage/Configuration;[BLjava/lang/String;Lcom/qiniu/android/storage/UpToken;Lcom/qiniu/android/storage/UploadOptions;)Lcom/qiniu/android/http/ResponseInfo;
+    .line 211
+    invoke-virtual {v1, p1}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
 
     move-result-object p1
+
+    check-cast p1, Lcom/qiniu/android/http/ResponseInfo;
+
+    return-object p1
+
+    :cond_1
+    const/4 p1, 0x0
 
     return-object p1
 .end method

@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/debug/mirror/FunctionMirror;
 .super Lcom/eclipsesource/v8/debug/mirror/ObjectMirror;
+.source "SourceFile"
 
 
 # static fields
@@ -12,6 +13,7 @@
 .method constructor <init>(Lcom/eclipsesource/v8/V8Object;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/debug/mirror/ObjectMirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
 
     return-void
@@ -22,7 +24,8 @@
 .method public getName()Ljava/lang/String;
     .locals 3
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/FunctionMirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v1, "name"
 
@@ -38,7 +41,8 @@
 .method public getScriptName()Ljava/lang/String;
     .locals 3
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/FunctionMirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const/4 v1, 0x0
 
@@ -51,21 +55,25 @@
     :try_start_0
     const-string v2, "name"
 
+    .line 3
     invoke-virtual {v0, v2, v1}, Lcom/eclipsesource/v8/V8Object;->executeStringFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Ljava/lang/String;
 
     move-result-object v1
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Object;->close()V
+    .line 5
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     return-object v1
 
     :catchall_0
     move-exception v1
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Object;->close()V
+    .line 6
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
+    .line 7
     throw v1
 .end method
 

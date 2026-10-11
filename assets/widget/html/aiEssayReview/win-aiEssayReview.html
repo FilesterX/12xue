@@ -75,12 +75,47 @@
             -webkit-user-drag: none; /* 禁止 iOS safari 拖拽图片 */
             user-select: none; /* 禁止文字选中 */
         }
+
+        .confirm-checkbox {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            justify-content: center;
+        }
+
+        .confirm-checkbox-box {
+            width: calc(24 * var(--wrem));
+            height: calc(24 * var(--wrem));
+            border: calc(2 * var(--wrem)) solid #4BC7C7;
+            border-radius: calc(3 * var(--wrem));
+            box-sizing: border-box;
+            position: relative;
+            background: #FFFFFF;
+        }
+
+        .confirm-checkbox-box.checked {
+            background: #4BC7C7;
+        }
+
+        .confirm-checkbox-box.checked::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 45%;
+            width: 25%;
+            height: 45%;
+            border: solid #FFFFFF;
+            border-width: 0 calc(3 * var(--wrem)) calc(3 * var(--wrem)) 0;
+            transform: translate(-50%, -50%) rotate(45deg);
+        }
     </style>
 </head>
 <body>
 <div id="main">
     <div style="display: grid; grid-template-rows: auto auto 1fr auto; width: 100%; height: 100%; background: url('../../image/aiEssayReview/background.jpg') no-repeat center center; background-size: 100% 100%;">
-        <div style="display: grid; grid-template-columns: 1fr auto 1fr; width: 100%; margin-top: calc(65 * var(--hrem)); padding: 0 calc(40 * var(--wrem)); align-items: center; box-sizing: border-box;">
+        <div style="display: grid; grid-template-columns: 1fr auto; width: 100%; margin-top: calc(65 * var(--hrem)); padding: 0 calc(40 * var(--wrem)); align-items: center; box-sizing: border-box;">
             <div style="display: flex; align-items: center;">
                 <img src="../../image/aiEssayReview/back.png" @click.stop="close"
                      style="width: calc(40 * var(--wrem)); height: calc(40 * var(--wrem)); margin-right: calc(17 * var(--wrem));"
@@ -91,12 +126,6 @@
                         内容由AI生成
                     </span>
                 </div>
-            </div>
-            <div style="color: #888888; font-size: calc(28 * var(--wrem))">本月剩余AI批阅次数:
-                <span style="margin-left: calc(15 * var(--wrem)); font-weight: bold;"
-                      :style="aiReview.count !== 0 ? {'color': '#4BC7C7'} : {'color': '#F82A1A'}">
-                    {{ aiReview.count }}
-                </span>
             </div>
             <div @click.stop="openReviewRecords"
                  style="position: relative; margin-left: auto; display: flex; flex-direction: row; align-items: center;justify-content: center; border: calc(2 * var(--wrem)) solid #4BC7C7; border-radius: calc(6 * var(--wrem)); padding: calc(5 * var(--hrem)) calc(10 * var(--wrem))">
@@ -342,6 +371,33 @@
                              style="position: absolute; left: 50%; top: 0; transform: translate(-50%, -75%); width: calc(153 * var(--wrem)); height: auto; object-fit: contain;">
                     </div>
                 </div>
+                <div v-if="isPointConfirmVisible"
+                     style="position: fixed; background: rgba(0, 0, 0, 0.6); display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; z-index: 11">
+                    <div style="background: white; display: flex; flex-direction: column; align-items: center; width: calc(663 * var(--wrem)); min-height: calc(349 * var(--hrem)); padding: calc(64 * var(--hrem)) calc(82 * var(--wrem)) calc(35 * var(--hrem)); border-radius: calc(12 * var(--wrem)); box-sizing: border-box;">
+                        <div style="color: #333333; font-size: calc(27 * var(--wrem)); line-height: 1.7; text-align: center;">
+                            本次批改将消耗<span
+                                style="color: #4BC7C7; font-weight: bold; font-size: calc(30 * var(--wrem));">{{ pointConfirmConsume }}</span>点<br>
+                            您当前剩余<span
+                                style="color: #4BC7C7; font-weight: bold; font-size: calc(30 * var(--wrem));">{{ pointConfirmRemain }}</span>点，是否批改？
+                        </div>
+                        <div style="display: flex; flex-direction: row; justify-content: center; column-gap: calc(73 * var(--wrem)); margin-top: calc(36 * var(--hrem)); width: 100%;">
+                            <button @click.stop="cancelPointConfirm"
+                                    style="width: calc(212 * var(--wrem)); height: calc(60 * var(--hrem)); border: calc(2 * var(--wrem)) solid #4BC7C7; border-radius: calc(30 * var(--wrem)); background: white; color: #4BC7C7; font-size: calc(28 * var(--wrem));">
+                                否
+                            </button>
+                            <button @click.stop="confirmPointReview"
+                                    style="width: calc(212 * var(--wrem)); height: calc(60 * var(--hrem)); border: none; border-radius: calc(30 * var(--wrem)); background: #61C6C6; color: white; font-size: calc(28 * var(--wrem));">
+                                是
+                            </button>
+                        </div>
+                        <div style="display: flex; width: 100%; justify-content: center; margin-top: calc(50 * var(--hrem));">
+                            <div class="confirm-checkbox" @click.stop="togglePointConfirmSkip">
+                                <div class="confirm-checkbox-box" :class="{'checked': pointConfirmSkip}"></div>
+                                <div style="margin-left: calc(15 * var(--wrem)); color: #999999; font-size: calc(24 * var(--wrem));">不再提醒</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </template>
         </template>
     </div>
@@ -352,7 +408,7 @@
     </div>
 </div>
 <script>
-    const {createApp, onBeforeMount, onMounted, ref, computed} = Vue
+    const {createApp, onBeforeMount, onMounted, ref, computed, nextTick} = Vue
     const app = createApp({
         setup() {
             const academicStage = ref('') //学段
@@ -374,14 +430,29 @@
             const imageEditIndex = ref(0)
             const isCorrectingTip = ref(false)
             const apiObj = new GridOpenApi(UrlDomain, source, version)
-            const aiReview = ref({count: 0}) //AI批阅
+            const aiReview = ref({count: 0, card_type: "point", points_delta: 1, point_remain: 0, daily_limit_reached: false}) //AI批阅
             const isUpload = ref(false) //上传图片
             const isRedDot = ref(false) //红点提示
             const result = ref('') //批阅结果
             const isDisplayImage = ref(false) //图片展示
             const displayImageUrl = ref('') //图片展示路径
+            const isPointConfirmVisible = ref(false)
+            const pointConfirmSkip = ref(false)
+            const pointConfirmConsume = ref(0)
+            const pointConfirmRemain = ref(0)
             let scale = 1 //图片展示缩放
             let x = 0, y = 0 //图片展示移动
+            let pointConfirmResolver = null
+            let pageParams = {}
+            let mountedResolve
+            let pageParamReadyResolve
+            const mountedReady = new Promise(resolve => {
+                mountedResolve = resolve
+            })
+            const pageParamReady = new Promise(resolve => {
+                pageParamReadyResolve = resolve
+            })
+            let reviewDetailFrameOpened = false
 
             const nextButtonStyle = computed(() => {
                 switch (status.value) {
@@ -475,7 +546,8 @@
                 });
 
                 apiObj.SetAuthToken($api.getStorage('token'))
-                const params = api.pageParam || {}
+                pageParams = api.pageParam || {}
+                // 将打开页面时传入的 pageParam 同步到当前页面的 Vue 响应式状态中。
                 const mapping = {
                     status: status,
                     academicStage: academicStage,
@@ -484,91 +556,51 @@
                 }
 
                 for (const key in mapping) {
-                    if (params[key] !== undefined) {
-                        mapping[key].value = params[key]
+                    if (pageParams[key] !== undefined) {
+                        mapping[key].value = pageParams[key]
                     }
                 }
+                pageParamReadyResolve()
 
-                if (status.value === 4) {
-                    api.showProgress({
-                        title: '加载中...',
-                        text: '请稍后...',
-                        modal: true,
-                    })
-                    try {
-                        await new Promise((resolve, reject) => {
-                            api.writeFile({
-                                path: 'fs://frame-aiEssayReviewResult.html',
-                                data: result.value
-                            }, function (ret, err) {
-                                if (ret.status) {
-                                    resolve()
-                                } else {
-                                    console.error(JSON.stringify(err))
-                                    reject(err)
+                try {
+                    apiObj.Get(UrlRouter.GetPayfeeCountByType, {
+                        values: {
+                            type: 'ai_review',
+                            schoolid: $api.getStorage('schoolid')
+                        }
+                    }, function (ret, err) {
+                        if (ret) {
+                            if (ret.ret === 0) {
+                                aiReview.value = ret.data
+                            } else {
+                                if (ret.ret === 1104) {
+                                    alert(ret.msg)
+                                    close()
                                 }
-                            })
-                        })
-                        const rect = $('#frame-aiEssayReviewResult')[0].getBoundingClientRect()
-                        api.openFrame({
-                            name: 'frame-aiEssayReviewResult',
-                            url: 'fs://frame-aiEssayReviewResult.html',
-                            rect: {
-                                x: rect.left,
-                                y: rect.top,
-                                w: rect.width,
-                                h: rect.height
-                            },
-                            reload: true
-                        })
-                    } catch (e) {
-                        console.error(e)
-                    }
-                    api.hideProgress()
+                                console.error(new Error(ret.msg || JSON.stringify(ret)))
+                            }
+                        } else {
+                            console.error(err)
+                        }
+                    })
+                } catch (e) {
+                    console.error(e)
                 }
 
                 try {
-                    await Promise.all([
-                        new Promise((resolve, reject) => {
-                            apiObj.Get(UrlRouter.GetPayfeeCountByType, {
-                                values: {
-                                    type: 'ai_review',
-                                    schoolid: $api.getStorage('schoolid')
-                                }
-                            }, function (ret, err) {
-                                if (ret) {
-                                    if (ret.ret === 0) {
-                                        aiReview.value = ret.data
-                                    } else {
-                                        if (ret.ret === 1104) {
-                                            alert(ret.msg)
-                                            close()
-                                        }
-                                        aiReview.value = {count: 0}
-                                    }
-                                    resolve()
-                                } else {
-                                    reject(err)
-                                }
-                            })
-                        }),
-                        new Promise((resolve, reject) => {
-                            apiObj.Get(UrlRouter.GetFindOfflineRedTip, {}, function (ret, err) {
-                                if (ret) {
-                                    isRedDot.value = ret.ret === 0 && Object.keys(ret.data).length > 0;
-                                    resolve()
-                                } else {
-                                    reject(err)
-                                }
-                            })
-                        })
-                    ])
+                    apiObj.Get(UrlRouter.GetFindOfflineRedTip, {}, function (ret, err) {
+                        if (ret) {
+                            isRedDot.value = ret.ret === 0 && Object.keys(ret.data).length > 0;
+                        } else {
+                            console.error(err)
+                        }
+                    })
                 } catch (e) {
                     console.error(e)
                 }
             })
 
-            onMounted(() => {
+            onMounted(async () => {
                 interact('#displayImage')
                     .draggable({
                         listeners: {
@@ -595,7 +627,69 @@
                             }
                         }
                     })
+                mountedResolve()
             })
+
+            openReviewDetailFrameWhenReady()
+
+            async function openReviewDetailFrameWhenReady() {
+                await Promise.all([mountedReady, pageParamReady])
+                await nextTick()
+                if (reviewDetailFrameOpened || status.value !== 4) {
+                    return
+                }
+                await openReviewDetailFrame(pageParams)
+            }
+
+            async function openReviewDetailFrame(params) {
+                api.showProgress({
+                    title: '加载中...',
+                    text: '请稍后...',
+                    modal: true,
+                })
+                try {
+                    const iframeUrl = params.iframe_url && String(params.iframe_url).trim()
+                    let frameUrl = 'fs://frame-aiEssayReviewResult.html'
+                    if (iframeUrl) {
+                        frameUrl = iframeUrl
+                    } else {
+                        await new Promise((resolve, reject) => {
+                            api.writeFile({
+                                path: frameUrl,
+                                data: result.value
+                            }, function (ret, err) {
+                                if (ret.status) {
+                                    resolve()
+                                } else {
+                                    console.error(JSON.stringify(err))
+                                    reject(err)
+                                }
+                            })
+                        })
+                    }
+                    const frameEl = document.getElementById('frame-aiEssayReviewResult')
+                    if (!frameEl) {
+                        throw new Error('批阅结果容器加载失败，请重试')
+                    }
+                    const rect = frameEl.getBoundingClientRect()
+                    api.openFrame({
+                        name: 'frame-aiEssayReviewResult',
+                        url: frameUrl,
+                        rect: {
+                            x: rect.left,
+                            y: rect.top,
+                            w: rect.width,
+                            h: rect.height
+                        },
+                        reload: true
+                    })
+                    reviewDetailFrameOpened = true
+                } catch (e) {
+                    alert(getErrorMessage(e, '批阅详情加载失败，请重试'))
+                    console.error(e)
+                }
+                api.hideProgress()
+            }
 
             function close() {
                 if (isUpload.value) {
@@ -935,6 +1029,212 @@
                 });
             }
 
+            function getPointConfirmStorageKey() {
+                return 'aiEssayReview.pointConfirmSkip.' + ($api.getStorage('token') || '');
+            }
+
+            function isPointsBilling() {
+                return aiReview.value.card_type === 'point';
+            }
+
+            function shouldUsePointsForReview() {
+                return isPointsBilling() || (aiReview.value.card_type === 'school' && Number(aiReview.value.count) === 0);
+            }
+
+            function shouldSkipPointConfirm() {
+                return $api.getStorage(getPointConfirmStorageKey()) === '1';
+            }
+
+            function togglePointConfirmSkip() {
+                pointConfirmSkip.value = !pointConfirmSkip.value;
+            }
+
+            function closePointConfirm(result) {
+                isPointConfirmVisible.value = false;
+                if (pointConfirmResolver) {
+                    pointConfirmResolver(result);
+                    pointConfirmResolver = null;
+                }
+            }
+
+            function cancelPointConfirm() {
+                closePointConfirm(false);
+            }
+
+            function confirmPointReview() {
+                if (pointConfirmSkip.value) {
+                    $api.setStorage(getPointConfirmStorageKey(), '1');
+                } else {
+                    $api.rmStorage(getPointConfirmStorageKey());
+                }
+                closePointConfirm(true);
+            }
+
+            function openPointConfirm() {
+                pointConfirmConsume.value = Number(aiReview.value.points_delta) || 0;
+                pointConfirmRemain.value = Number(aiReview.value.point_remain) || 0;
+                pointConfirmSkip.value = shouldSkipPointConfirm();
+                isPointConfirmVisible.value = true;
+                return new Promise(resolve => {
+                    pointConfirmResolver = resolve;
+                });
+            }
+
+            function getErrorMessage(error, defaultMessage) {
+                if (!error) {
+                    return defaultMessage;
+                }
+                if (typeof error === 'string') {
+                    return error;
+                }
+                return error.msg || error.message || defaultMessage;
+            }
+
+            function withTimeout(promise, message, timeout = 30000) {
+                return new Promise((resolve, reject) => {
+                    const timer = setTimeout(() => {
+                        reject(new Error(message));
+                    }, timeout);
+                    promise.then((res) => {
+                        clearTimeout(timer);
+                        resolve(res);
+                    }).catch((err) => {
+                        clearTimeout(timer);
+                        reject(err);
+                    });
+                });
+            }
+
+            async function performCorrectingEssays() {
+                const tempImageList = [imageRequireUrl.value, ...imageCompositionUrlList.value];
+                isUpload.value = true
+                try {
+                    const qiniuImageList = await Promise.all(tempImageList.map(async (image) => {
+                        const fileKey = Date.now() + '_' + generateUUID()
+                        let res = await withTimeout(new Promise((resolve, reject) => {
+                            apiObj.Get(UrlRouter.GetQiNiuToken, {
+                                values: {
+                                    uid: $api.getStorage('uid'),
+                                    bucket: 'vodresource',
+                                    key: fileKey
+                                }
+                            }, function (ret, err) {
+                                if (ret) {
+                                    resolve(ret)
+                                } else {
+                                    reject(new Error(getErrorMessage(err, '获取七牛云token失败')))
+                                }
+                            })
+                        }), '获取七牛云token超时，请检查网络后重试')
+                        if (res.ret !== 0) {
+                            throw new Error(getErrorMessage(res, '获取七牛云token失败'));
+                        }
+                        const token = res.data.token
+                        if (!/^data:image/.test(image)) {
+                            const trans = api.require('trans')
+                            res = await withTimeout(new Promise((resolve, reject) => {
+                                trans.decodeImgToBase64({
+                                    imgPath: image
+                                }, function (ret, err) {
+                                    if (ret) {
+                                        resolve(ret)
+                                    } else {
+                                        reject(new Error(getErrorMessage(err, '图片转码失败')))
+                                    }
+                                })
+                            }), '图片转码超时，请重试')
+                            if (!res.status) {
+                                throw new Error('图片转码失败');
+                            }
+                            image = res.base64Str
+                        }
+                        const blob = b64ImgToBlob(image)
+                        const observable = qiniu.upload(blob, fileKey, token)
+                        res = await withTimeout(new Promise((resolve, reject) => {
+                            observable.subscribe({
+                                next(res) {
+                                },
+                                error(err) {
+                                    console.error(err)
+                                    reject(new Error(getErrorMessage(err, '图片上传失败')))
+                                },
+                                complete(res) {
+                                    resolve(QINIU_DOMAIN + res.key)
+                                }
+                            })
+                        }), '图片上传超时，请检查网络后重试', 60000)
+                        return res
+                    }))
+                    const res = await withTimeout(new Promise((resolve, reject) => {
+                        apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostAIofflineAiCorrect, {
+                            body: {
+                                'question': qiniuImageList[0],
+                                'xkid': subject.value === '语文' ? '1071' : '2887',
+                                'xd': academicStage.value === '初中' ? '31' : '34',
+                                'answer': qiniuImageList.slice(1),
+                            }
+                        }, function (ret, err) {
+                            if (ret) {
+                                resolve(ret)
+                            } else {
+                                reject(new Error(getErrorMessage(err, '请求AI批阅失败')))
+                            }
+                        })
+                    }), '请求AI批阅超时，请稍后重试')
+                    if (res.ret !== 0) {
+                        throw new Error(getErrorMessage(res, '请求AI批阅失败'))
+                    }
+                    const ret = await withTimeout(new Promise((resolve, reject) => {
+                        apiObj.Post(UrlRouter.PostPayfeeOperationLog, {
+                            values: {
+                                schoolid: $api.getStorage('schoolid'),
+                                type: 'ai_review',
+                                count: aiReview.value.card_type === 'school' && aiReview.value.count > 0 ? aiReview.value.count : aiReview.value.point_remain,
+                                card_type: aiReview.value.card_type !== undefined ? aiReview.value.card_type : null,
+                                ...(aiReview.value.card_id !== undefined && {card_id: aiReview.value.card_id}),
+                                data: res.data.id
+                            }
+                        }, function (ret, err) {
+                            if (ret) {
+                                resolve(ret)
+                            } else {
+                                reject(new Error(getErrorMessage(err, '次数扣除失败')))
+                            }
+                        })
+                    }), '次数扣除超时，请稍后查看批阅记录')
+                    if (ret.ret === 0) {
+                        apiObj.Get(UrlRouter.GetPayfeeCountByType, {
+                            values: {
+                                type: 'ai_review',
+                                schoolid: $api.getStorage('schoolid')
+                            }
+                        }, function (ret, err) {
+                            if (ret) {
+                                if (ret.ret === 0) {
+                                    aiReview.value = ret.data
+                                } else {
+                                    if (ret.ret === 1104) {
+                                        alert(ret.msg)
+                                        close()
+                                    }
+                                    throw new Error(ret.msg)
+                                }
+                            } else {
+                                throw err
+                            }
+                        })
+                    } else {
+                        throw new Error(getErrorMessage(ret, '次数扣除失败'))
+                    }
+                    isCorrectingTip.value = true
+                } catch (e) {
+                    alert(getErrorMessage(e, '上传出错'))
+                    console.error(e)
+                } finally {
+                    isUpload.value = false
+                }
+            }
+
             async function correctingEssays() {
                 try {
                     await new Promise((resolve, reject) => {
@@ -951,9 +1251,8 @@
                                     if (ret.ret === 1104) {
                                         alert(ret.msg)
                                         close()
-                                        reject(new Error(ret.msg))
                                     }
-                                    aiReview.value = {count: 0}
+                                    reject(new Error(ret))
                                 }
                                 resolve()
                             } else {
@@ -962,18 +1261,25 @@
                         })
                     })
                 } catch (e) {
-                    console.error(e)
+                    console.error(JSON.stringify(e))
                     return
                 }
 
-                if(aiReview.value.disabled){
+                if (aiReview.value.disabled) {
                     api.toast({
                         msg: aiReview.value.info,
                     })
                     return
                 }
 
-                if (aiReview.value.count <= 0) {
+                if(aiReview.value.card_type === 'school' && !aiReview.value.daily_limit_reached){
+                    api.toast({
+                        msg: '今日已达AI作文批阅上限',
+                    })
+                    return
+                }
+
+                if ((aiReview.value.card_type === 'school' && aiReview.value.count === 0 && aiReview.value.point_remain < aiReview.value.points_delta) || (aiReview.value.card_type === 'point' && aiReview.value.point_remain < aiReview.value.points_delta)) {
                     if ($api.getStorage('upgradeQRCode') !== '0') {
                         api.toast({
                             msg: '本月剩余AI批阅次数已耗尽',
@@ -988,126 +1294,13 @@
                     }
                     return
                 }
-                try {
-                    const tempImageList = [imageRequireUrl.value, ...imageCompositionUrlList.value];
-                    isUpload.value = true
-                    const qiniuImageList = await Promise.all(tempImageList.map(async (image) => {
-                        const fileKey = Date.now() + '_' + generateUUID()
-                        let res = await new Promise((resolve, reject) => {
-                            apiObj.Get(UrlRouter.GetQiNiuToken, {
-                                values: {
-                                    uid: $api.getStorage('uid'),
-                                    bucket: 'vodresource',
-                                    key: fileKey
-                                }
-                            }, function (ret, err) {
-                                if (ret) {
-                                    resolve(ret)
-                                } else {
-                                    alert('获取七牛云token失败')
-                                    reject(err)
-                                }
-                            })
-                        })
-                        if (res.ret !== 0) {
-                            alert('获取七牛云token失败')
-                            throw new Error('获取七牛云token失败');
-                        }
-                        const token = res.data.token
-                        if (!/^data:image/.test(image)) {
-                            const trans = api.require('trans')
-                            res = await new Promise((resolve, reject) => {
-                                trans.decodeImgToBase64({
-                                    imgPath: image
-                                }, function (ret, err) {
-                                    if (ret) {
-                                        resolve(ret)
-                                    } else {
-                                        alert('图片转码失败')
-                                        reject(err)
-                                    }
-                                })
-                            })
-                            if (!res.status) {
-                                alert('图片转码失败')
-                                throw new Error('图片转码失败');
-                            }
-                            image = res.base64Str
-                        }
-                        const blob = b64ImgToBlob(image)
-                        const observable = qiniu.upload(blob, fileKey, token)
-                        res = await new Promise((resolve, reject) => {
-                            observable.subscribe({
-                                next(res) {
-                                },
-                                error(err) {
-                                    alert('图片上传失败')
-                                    console.error(err)
-                                    reject(err)
-                                },
-                                complete(res) {
-                                    // console.log('上传完成', JSON.stringify(res))
-                                    resolve(QINIU_DOMAIN + res.key)
-                                }
-                            })
-                        })
-                        return res
-                    }))
-                    //语文学科id  1071  英语 2887
-                    //学段  34高中    31初中
-                    const res = await new Promise((resolve, reject) => {
-                        apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostAIofflineAiCorrect, {
-                            body: {
-                                'question': qiniuImageList[0],
-                                'xkid': subject.value === '语文' ? '1071' : '2887',
-                                'xd': academicStage.value === '初中' ? '31' : '34',
-                                'answer': qiniuImageList.slice(1),
-                            }
-                        }, function (ret, err) {
-                            if (ret) {
-                                resolve(ret)
-                            } else {
-                                alert('请求AI批阅失败')
-                                reject(err)
-                            }
-                        })
-                    })
-                    if (res.ret !== 0) {
-                        alert(JSON.stringify(res.msg))
-                        return
+                if (shouldUsePointsForReview() && !shouldSkipPointConfirm()) {
+                    const confirmed = await openPointConfirm();
+                    if (!confirmed) {
+                        return;
                     }
-                    const ret = await new Promise((resolve, reject) => {
-                        apiObj.Post(UrlRouter.PostPayfeeOperationLog, {
-                            values: {
-                                schoolid: $api.getStorage('schoolid'),
-                                type: 'ai_review',
-                                count: aiReview.value.count,
-                                card_type: aiReview.value.card_type !== undefined ? aiReview.value.card_type : null,
-                                ...(aiReview.value.card_id !== undefined && {card_id: aiReview.value.card_id}),
-                                data: res.data.id
-                            }
-                        }, function (ret, err) {
-                            if (ret) {
-                                resolve(ret)
-                            } else {
-                                alert('次数扣除失败')
-                                reject(err)
-                            }
-                        })
-                    })
-                    if (ret.ret !== 0) {
-                        alert(JSON.stringify(ret.msg))
-                        return
-                    }
-                    aiReview.value.count--
-                } catch (e) {
-                    isUpload.value = false
-                    alert('上传出错')
-                    console.error(e)
-                    return
                 }
-                isUpload.value = false
-                isCorrectingTip.value = true
+                await performCorrectingEssays()
             }
 
             function correctingTip() {
@@ -1250,6 +1443,10 @@
                 isRedDot,
                 isDisplayImage,
                 displayImageUrl,
+                isPointConfirmVisible,
+                pointConfirmSkip,
+                pointConfirmConsume,
+                pointConfirmRemain,
                 prevButton,
                 nextButton,
                 imageEdit,
@@ -1259,6 +1456,9 @@
                 imageRemove,
                 correctingEssays,
                 correctingTip,
+                togglePointConfirmSkip,
+                cancelPointConfirm,
+                confirmPointReview,
                 close,
                 getPicture,
                 openReviewRecords,

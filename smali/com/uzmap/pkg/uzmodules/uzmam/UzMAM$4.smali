@@ -17,23 +17,22 @@
 # instance fields
 .field final synthetic this$0:Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM;
 
-.field private final synthetic val$moduleContext:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
+.field final synthetic val$moduleContext:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
 
-.field private final synthetic val$server:Lcom/uzmap/pkg/uzmodules/uzmam/ServerConfig;
+.field final synthetic val$server:Lcom/uzmap/pkg/uzmodules/uzmam/ServerConfig;
 
 
 # direct methods
 .method constructor <init>(Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM;Lcom/uzmap/pkg/uzmodules/uzmam/ServerConfig;Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;)V
     .locals 0
 
-    .line 1
+    .line 184
     iput-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM$4;->this$0:Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM;
 
     iput-object p2, p0, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM$4;->val$server:Lcom/uzmap/pkg/uzmodules/uzmam/ServerConfig;
 
     iput-object p3, p0, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM$4;->val$moduleContext:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
 
-    .line 184
     invoke-direct {p0}, Lcom/uzmap/pkg/openapi/mam/SmartUpdateCallback;-><init>()V
 
     return-void
@@ -116,7 +115,7 @@
 
     invoke-direct {v0}, Lorg/json/JSONArray;-><init>()V
 
-    if-eqz p1, :cond_1
+    if-eqz p1, :cond_0
 
     .line 192
     :try_start_0
@@ -129,11 +128,8 @@
 
     move-result v1
 
-    if-nez v1, :cond_0
+    if-eqz v1, :cond_0
 
-    goto :goto_1
-
-    :cond_0
     invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v1
@@ -185,8 +181,7 @@
 
     goto :goto_0
 
-    :cond_1
-    :goto_1
+    :cond_0
     const-string p1, "packages"
 
     .line 202
@@ -197,7 +192,7 @@
     .line 203
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM$4;->val$server:Lcom/uzmap/pkg/uzmodules/uzmam/ServerConfig;
 
-    if-eqz v0, :cond_2
+    if-eqz v0, :cond_1
 
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM$4;->val$server:Lcom/uzmap/pkg/uzmodules/uzmam/ServerConfig;
 
@@ -205,21 +200,21 @@
 
     move-result-object v0
 
-    goto :goto_2
+    goto :goto_1
 
-    :cond_2
+    :cond_1
     iget-object v0, p0, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM$4;->this$0:Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM;
 
     invoke-virtual {v0}, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM;->noConfig()Lorg/json/JSONObject;
 
     move-result-object v0
 
-    :goto_2
+    :goto_1
     invoke-virtual {p2, p1, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
     :try_end_0
     .catch Lorg/json/JSONException; {:try_start_0 .. :try_end_0} :catch_0
 
-    goto :goto_3
+    goto :goto_2
 
     :catch_0
     move-exception p1
@@ -228,7 +223,7 @@
     invoke-virtual {p1}, Lorg/json/JSONException;->printStackTrace()V
 
     .line 207
-    :goto_3
+    :goto_2
     iget-object p1, p0, Lcom/uzmap/pkg/uzmodules/uzmam/UzMAM$4;->val$moduleContext:Lcom/uzmap/pkg/uzcore/uzmodule/UZModuleContext;
 
     const/4 v0, 0x1

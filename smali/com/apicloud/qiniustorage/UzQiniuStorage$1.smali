@@ -38,7 +38,7 @@
 .method public progress(Ljava/lang/String;D)V
     .locals 6
 
-    .line 53
+    .line 52
     iget-object v0, p0, Lcom/apicloud/qiniustorage/UzQiniuStorage$1;->this$0:Lcom/apicloud/qiniustorage/UzQiniuStorage;
 
     const-string v1, "uploading"

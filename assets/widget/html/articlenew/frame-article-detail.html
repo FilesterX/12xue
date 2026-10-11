@@ -442,25 +442,6 @@
         }, function (ret, err) {
             if (ret) {
                 if (ret.ret == 0) {
-                    //
-                    // setTimeout(function () {
-                    //     $api.removeCls($api.dom('.Xin'), 'xin1');
-                    //     $api.addCls($api.dom('.Xin'), 'xin');
-                    //     $api.css($api.dom('.badge2'), 'display:block');
-                    //     $(".xin").attr('src', '../../image/redZan.png');
-                    //     var containter = $api.closest($api.dom('.xin'), '.dibuDiv');
-                    //     var goodEl = $api.dom(containter, '.badge2');
-                    //     var good = $api.text(goodEl);
-                    //     var goodnum = parseInt(good);
-                    //     goodnum = goodnum + 1;
-                    //     $(".badge2").text(goodnum);
-                    //     $api.attr($api.dom('.xin'), 'isZan', '1');
-                    // }, 100);
-                    // $api.css($api.dom('.badge2'), 'display:none');
-                    // $api.removeCls($api.dom('.Xin'), 'xin');
-                    // $api.addCls($api.dom('.Xin'), 'xin1');
-                    // $(".Xin").attr('src', '../../image/redBZan.png');
-
                     setTimeout(function(){
                         $api.css($api.dom('.Xin'),'display:block');
                         $api.removeCls($api.dom('.Xin'),'xin1');
@@ -534,16 +515,6 @@
                 $api.css(videoArr[i], 'height:' + parseInt($api.offset(videoArr[i]).w * (9 / 16)) + 'px !important;');
             }
         }
-//        var videos = document.querySelectorAll('video');
-//        videos.forEach(function(video){
-//            if(api.systemType == 'ios'){
-//                $api.css(video, 'height: auto !important;');
-//            }else {
-//                $api.attr(video, 'poster','../../image/video/videoBac.png');
-//                $api.attr(video, 'controlsList','nodownload');
-//                $api.css(video, 'height:'+parseInt($api.offset(video).w*(9/16))+'px !important;');
-//            }
-//        });
     }
 </script>
 </html>

@@ -95,6 +95,7 @@
 <script type="text/javascript" src="../../../script/jquery-1.11.3.min.js"></script>
 <script type="text/javascript" src="../../../script/vue.js"></script>
 <script type="text/javascript" src="../../../script/common.js"></script>
+<script type="text/javascript" src="../../../script/payfeeQuotaHelper.js"></script>
 <script type="text/javascript" src="../../../script/fastclick.js"></script>
 <script type="text/javascript" src="../../../script/html2canvas.js"></script>
 <script>
@@ -385,14 +386,40 @@
                         alert(api.pageParam.aiAnalysisTsc || 'AI批阅功能暂不可用');
                         return;
                     }
-                    const aiAnalysis = $api.getStorage('aiAnalysis');
+                    const aiAnalysis = payfeeQuotaHelper.merge($api.getStorage('aiAnalysis') || {});
+                    if (payfeeQuotaHelper.isDisabled(aiAnalysis)) {
+                        alert((aiAnalysis.info || api.pageParam.aiAnalysisTsc) || 'AI批阅功能暂不可用');
+                        return;
+                    }
+                    if (payfeeQuotaHelper.exhausted(aiAnalysis)) {
+                        var _aiExMsg = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
+                        if (payfeeQuotaHelper.isSchoolDailyLimitBlocked(aiAnalysis)) {
+                            api.toast({
+                                msg: _aiExMsg,
+                                duration: 4000,
+                                location: 'bottom'
+                            });
+                        } else if ($api.getStorage('upgradeQRCode') === '1') {
+                            api.toast({
+                                msg: _aiExMsg,
+                                duration: 2000,
+                                location: 'bottom'
+                            });
+                        } else {
+                            api.openFrame({
+                                name: 'frame-number-exhausted',
+                                url: '../../study/frame-number-exhausted.html',
+                            })
+                        }
+                        return;
+                    }
                     const ret = await new Promise((resolve, reject) => {
                         apiObj.Header({'Content-Type': 'application/json'}).Post(UrlRouter.PostPayfeeOperationLog, {
                             body: $api.jsonToStr({
                                 schoolid: $api.getStorage('schoolid'),
                                 type: 'ai_analysis',
                                 resource_id: vm.material.zyid,
-                                count: aiAnalysis.count,
+                                count: payfeeQuotaHelper.operationCount(aiAnalysis),
                                 card_type: aiAnalysis.card_type !== undefined ? aiAnalysis.card_type : null,
                                 ...(aiAnalysis.card_id !== undefined && {card_id: aiAnalysis.card_id}),
                             })
@@ -404,10 +431,17 @@
                             }
                         })
                     });
-                    if ((aiAnalysis.count <= 0 && ret.ret === 0 && ret.data === 'nonumber')|| ret.ret === -1) {
-                        if ($api.getStorage('upgradeQRCode') === '1') {
+                    if ((ret.ret === 0 && ret.data === 'nonumber') || ret.ret === -1) {
+                        var _aiExMsgPost = payfeeQuotaHelper.exhaustedToastMsg(aiAnalysis);
+                        if (payfeeQuotaHelper.isSchoolDailyLimitBlocked(aiAnalysis)) {
                             api.toast({
-                                msg: '本月剩余AI解析次数已耗尽',
+                                msg: _aiExMsgPost,
+                                duration: 4000,
+                                location: 'bottom'
+                            });
+                        } else if ($api.getStorage('upgradeQRCode') === '1') {
+                            api.toast({
+                                msg: _aiExMsgPost,
                                 duration: 2000,
                                 location: 'bottom'
                             });

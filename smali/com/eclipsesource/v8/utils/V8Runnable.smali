@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/eclipsesource/v8/utils/V8Runnable;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # virtual methods

@@ -1,5 +1,6 @@
 .class public interface abstract Lcom/uzmap/pkg/uzkit/request/APICloudHttpClient$BitmapListener;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations

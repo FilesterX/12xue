@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/debug/mirror/Frame;
 .super Lcom/eclipsesource/v8/debug/mirror/Mirror;
+.source "SourceFile"
 
 
 # static fields
@@ -40,6 +41,7 @@
 .method public constructor <init>(Lcom/eclipsesource/v8/V8Object;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/debug/mirror/Mirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
 
     return-void
@@ -50,7 +52,8 @@
 .method public getArgumentCount()I
     .locals 3
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v1, "argumentCount"
 
@@ -66,20 +69,23 @@
 .method public getArgumentName(I)Ljava/lang/String;
     .locals 2
 
+    .line 1
     new-instance v0, Lcom/eclipsesource/v8/V8Array;
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
-    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8Object;->getRuntime()Lcom/eclipsesource/v8/V8;
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8Value;->getRuntime()Lcom/eclipsesource/v8/V8;
 
     move-result-object v1
 
     invoke-direct {v0, v1}, Lcom/eclipsesource/v8/V8Array;-><init>(Lcom/eclipsesource/v8/V8;)V
 
+    .line 2
     invoke-virtual {v0, p1}, Lcom/eclipsesource/v8/V8Array;->push(I)Lcom/eclipsesource/v8/V8Array;
 
+    .line 4
     :try_start_0
-    iget-object p1, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    iget-object p1, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v1, "argumentName"
 
@@ -89,37 +95,43 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 6
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     return-object p1
 
     :catchall_0
     move-exception p1
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 7
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
+    .line 8
     throw p1
 .end method
 
 .method public getArgumentValue(I)Lcom/eclipsesource/v8/debug/mirror/ValueMirror;
     .locals 3
 
+    .line 1
     new-instance v0, Lcom/eclipsesource/v8/V8Array;
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
-    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8Object;->getRuntime()Lcom/eclipsesource/v8/V8;
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8Value;->getRuntime()Lcom/eclipsesource/v8/V8;
 
     move-result-object v1
 
     invoke-direct {v0, v1}, Lcom/eclipsesource/v8/V8Array;-><init>(Lcom/eclipsesource/v8/V8;)V
 
+    .line 2
     invoke-virtual {v0, p1}, Lcom/eclipsesource/v8/V8Array;->push(I)Lcom/eclipsesource/v8/V8Array;
 
     const/4 p1, 0x0
 
+    .line 5
     :try_start_0
-    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v2, "argumentValue"
 
@@ -127,27 +139,32 @@
 
     move-result-object p1
 
-    invoke-static {p1}, Lcom/eclipsesource/v8/debug/mirror/Frame;->isValue(Lcom/eclipsesource/v8/V8Object;)Z
+    .line 6
+    invoke-static {p1}, Lcom/eclipsesource/v8/debug/mirror/Mirror;->isValue(Lcom/eclipsesource/v8/V8Object;)Z
 
     move-result v1
 
     if-eqz v1, :cond_1
 
+    .line 9
     new-instance v1, Lcom/eclipsesource/v8/debug/mirror/ValueMirror;
 
     invoke-direct {v1, p1}, Lcom/eclipsesource/v8/debug/mirror/ValueMirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 11
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     if-eqz p1, :cond_0
 
-    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Object;->close()V
+    .line 13
+    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     :cond_0
     return-object v1
 
+    .line 14
     :cond_1
     :try_start_1
     new-instance v1, Ljava/lang/IllegalStateException;
@@ -163,12 +180,15 @@
     :catchall_0
     move-exception v1
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 18
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     if-eqz p1, :cond_2
 
-    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Object;->close()V
+    .line 20
+    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Value;->close()V
 
+    .line 22
     :cond_2
     throw v1
 .end method
@@ -178,8 +198,9 @@
 
     const/4 v0, 0x0
 
+    .line 1
     :try_start_0
-    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v2, "func"
 
@@ -187,6 +208,7 @@
 
     move-result-object v0
 
+    .line 2
     new-instance v1, Lcom/eclipsesource/v8/debug/mirror/FunctionMirror;
 
     invoke-direct {v1, v0}, Lcom/eclipsesource/v8/debug/mirror/FunctionMirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
@@ -195,7 +217,8 @@
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Object;->close()V
+    .line 5
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     :cond_0
     return-object v1
@@ -205,8 +228,10 @@
 
     if-eqz v0, :cond_1
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Object;->close()V
+    .line 6
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
+    .line 8
     :cond_1
     throw v1
 .end method
@@ -214,7 +239,8 @@
 .method public getLocalCount()I
     .locals 3
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v1, "localCount"
 
@@ -230,20 +256,23 @@
 .method public getLocalName(I)Ljava/lang/String;
     .locals 2
 
+    .line 1
     new-instance v0, Lcom/eclipsesource/v8/V8Array;
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
-    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8Object;->getRuntime()Lcom/eclipsesource/v8/V8;
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8Value;->getRuntime()Lcom/eclipsesource/v8/V8;
 
     move-result-object v1
 
     invoke-direct {v0, v1}, Lcom/eclipsesource/v8/V8Array;-><init>(Lcom/eclipsesource/v8/V8;)V
 
+    .line 2
     invoke-virtual {v0, p1}, Lcom/eclipsesource/v8/V8Array;->push(I)Lcom/eclipsesource/v8/V8Array;
 
+    .line 4
     :try_start_0
-    iget-object p1, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    iget-object p1, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v1, "localName"
 
@@ -253,37 +282,43 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 6
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     return-object p1
 
     :catchall_0
     move-exception p1
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 7
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
+    .line 8
     throw p1
 .end method
 
 .method public getLocalValue(I)Lcom/eclipsesource/v8/debug/mirror/ValueMirror;
     .locals 3
 
+    .line 1
     new-instance v0, Lcom/eclipsesource/v8/V8Array;
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
-    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8Object;->getRuntime()Lcom/eclipsesource/v8/V8;
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8Value;->getRuntime()Lcom/eclipsesource/v8/V8;
 
     move-result-object v1
 
     invoke-direct {v0, v1}, Lcom/eclipsesource/v8/V8Array;-><init>(Lcom/eclipsesource/v8/V8;)V
 
+    .line 2
     invoke-virtual {v0, p1}, Lcom/eclipsesource/v8/V8Array;->push(I)Lcom/eclipsesource/v8/V8Array;
 
     const/4 p1, 0x0
 
+    .line 5
     :try_start_0
-    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v2, "localValue"
 
@@ -291,27 +326,32 @@
 
     move-result-object p1
 
-    invoke-static {p1}, Lcom/eclipsesource/v8/debug/mirror/Frame;->isValue(Lcom/eclipsesource/v8/V8Object;)Z
+    .line 6
+    invoke-static {p1}, Lcom/eclipsesource/v8/debug/mirror/Mirror;->isValue(Lcom/eclipsesource/v8/V8Object;)Z
 
     move-result v1
 
     if-eqz v1, :cond_1
 
-    invoke-static {p1}, Lcom/eclipsesource/v8/debug/mirror/Frame;->createMirror(Lcom/eclipsesource/v8/V8Object;)Lcom/eclipsesource/v8/debug/mirror/ValueMirror;
+    .line 9
+    invoke-static {p1}, Lcom/eclipsesource/v8/debug/mirror/Mirror;->createMirror(Lcom/eclipsesource/v8/V8Object;)Lcom/eclipsesource/v8/debug/mirror/ValueMirror;
 
     move-result-object v1
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 11
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     if-eqz p1, :cond_0
 
-    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Object;->close()V
+    .line 13
+    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     :cond_0
     return-object v1
 
+    .line 14
     :cond_1
     :try_start_1
     new-instance v1, Ljava/lang/IllegalStateException;
@@ -327,12 +367,15 @@
     :catchall_0
     move-exception v1
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 18
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     if-eqz p1, :cond_2
 
-    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Object;->close()V
+    .line 20
+    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Value;->close()V
 
+    .line 22
     :cond_2
     throw v1
 .end method
@@ -340,22 +383,25 @@
 .method public getScope(I)Lcom/eclipsesource/v8/debug/mirror/Scope;
     .locals 3
 
+    .line 1
     new-instance v0, Lcom/eclipsesource/v8/V8Array;
 
-    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
-    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8Object;->getRuntime()Lcom/eclipsesource/v8/V8;
+    invoke-virtual {v1}, Lcom/eclipsesource/v8/V8Value;->getRuntime()Lcom/eclipsesource/v8/V8;
 
     move-result-object v1
 
     invoke-direct {v0, v1}, Lcom/eclipsesource/v8/V8Array;-><init>(Lcom/eclipsesource/v8/V8;)V
 
+    .line 2
     invoke-virtual {v0, p1}, Lcom/eclipsesource/v8/V8Array;->push(I)Lcom/eclipsesource/v8/V8Array;
 
     const/4 p1, 0x0
 
+    .line 5
     :try_start_0
-    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    iget-object v1, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v2, "scope"
 
@@ -363,17 +409,20 @@
 
     move-result-object p1
 
+    .line 6
     new-instance v1, Lcom/eclipsesource/v8/debug/mirror/Scope;
 
     invoke-direct {v1, p1}, Lcom/eclipsesource/v8/debug/mirror/Scope;-><init>(Lcom/eclipsesource/v8/V8Object;)V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 8
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     if-eqz p1, :cond_0
 
-    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Object;->close()V
+    .line 10
+    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     :cond_0
     return-object v1
@@ -381,12 +430,15 @@
     :catchall_0
     move-exception v1
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Array;->close()V
+    .line 11
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     if-eqz p1, :cond_1
 
-    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Object;->close()V
+    .line 13
+    invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Value;->close()V
 
+    .line 15
     :cond_1
     throw v1
 .end method
@@ -394,7 +446,8 @@
 .method public getScopeCount()I
     .locals 3
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v1, "scopeCount"
 
@@ -410,7 +463,8 @@
 .method public getSourceLocation()Lcom/eclipsesource/v8/debug/mirror/SourceLocation;
     .locals 10
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Frame;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const/4 v1, 0x0
 
@@ -420,10 +474,12 @@
 
     move-result-object v0
 
+    .line 2
     invoke-virtual {p0}, Lcom/eclipsesource/v8/debug/mirror/Frame;->getFunction()Lcom/eclipsesource/v8/debug/mirror/FunctionMirror;
 
     move-result-object v2
 
+    .line 3
     invoke-virtual {v2}, Lcom/eclipsesource/v8/debug/mirror/FunctionMirror;->getScriptName()Ljava/lang/String;
 
     move-result-object v3
@@ -431,6 +487,7 @@
     :try_start_0
     const-string v4, "script"
 
+    .line 6
     invoke-virtual {v0, v4}, Lcom/eclipsesource/v8/V8Object;->get(Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v4
@@ -441,11 +498,13 @@
 
     const-string v1, "name"
 
+    .line 8
     invoke-virtual {v4, v1}, Lcom/eclipsesource/v8/V8Object;->getString(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
 
-    invoke-virtual {v4}, Lcom/eclipsesource/v8/V8Object;->close()V
+    .line 9
+    invoke-virtual {v4}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     :cond_0
     if-nez v1, :cond_1
@@ -460,28 +519,33 @@
     :goto_0
     move-object v5, v3
 
+    .line 16
     new-instance v1, Lcom/eclipsesource/v8/debug/mirror/SourceLocation;
 
     const-string v3, "position"
 
+    .line 17
     invoke-virtual {v0, v3}, Lcom/eclipsesource/v8/V8Object;->getInteger(Ljava/lang/String;)I
 
     move-result v6
 
     const-string v3, "line"
 
+    .line 18
     invoke-virtual {v0, v3}, Lcom/eclipsesource/v8/V8Object;->getInteger(Ljava/lang/String;)I
 
     move-result v7
 
     const-string v3, "column"
 
+    .line 19
     invoke-virtual {v0, v3}, Lcom/eclipsesource/v8/V8Object;->getInteger(Ljava/lang/String;)I
 
     move-result v8
 
     const-string v3, "sourceText"
 
+    .line 20
     invoke-virtual {v0, v3}, Lcom/eclipsesource/v8/V8Object;->getString(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v9
@@ -492,19 +556,24 @@
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    invoke-virtual {v2}, Lcom/eclipsesource/v8/debug/mirror/FunctionMirror;->close()V
+    .line 22
+    invoke-virtual {v2}, Lcom/eclipsesource/v8/debug/mirror/Mirror;->close()V
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Object;->close()V
+    .line 23
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     return-object v1
 
     :catchall_0
     move-exception v1
 
-    invoke-virtual {v2}, Lcom/eclipsesource/v8/debug/mirror/FunctionMirror;->close()V
+    .line 24
+    invoke-virtual {v2}, Lcom/eclipsesource/v8/debug/mirror/Mirror;->close()V
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Object;->close()V
+    .line 25
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
+    .line 26
     throw v1
 .end method
 

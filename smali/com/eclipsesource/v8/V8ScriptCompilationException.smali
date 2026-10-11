@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/V8ScriptCompilationException;
 .super Lcom/eclipsesource/v8/V8ScriptException;
+.source "SourceFile"
 
 
 # direct methods
@@ -24,6 +25,7 @@
 
     move v6, p6
 
+    .line 1
     invoke-direct/range {v0 .. v8}, Lcom/eclipsesource/v8/V8ScriptException;-><init>(Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;IILjava/lang/String;Ljava/lang/Throwable;)V
 
     return-void

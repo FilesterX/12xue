@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/utils/MemoryManager;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 
 # annotations
@@ -34,8 +35,10 @@
 .method public constructor <init>(Lcom/eclipsesource/v8/V8;)V
     .locals 2
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 2
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
@@ -44,36 +47,43 @@
 
     const/4 v0, 0x0
 
+    .line 3
     iput-boolean v0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->releasing:Z
 
+    .line 4
     iput-boolean v0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->released:Z
 
+    .line 13
     iput-object p1, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->v8:Lcom/eclipsesource/v8/V8;
 
+    .line 14
     new-instance v0, Lcom/eclipsesource/v8/utils/MemoryManager$MemoryManagerReferenceHandler;
 
     const/4 v1, 0x0
 
-    invoke-direct {v0, p0, v1}, Lcom/eclipsesource/v8/utils/MemoryManager$MemoryManagerReferenceHandler;-><init>(Lcom/eclipsesource/v8/utils/MemoryManager;Lcom/eclipsesource/v8/utils/MemoryManager$MemoryManagerReferenceHandler;)V
+    invoke-direct {v0, p0, v1}, Lcom/eclipsesource/v8/utils/MemoryManager$MemoryManagerReferenceHandler;-><init>(Lcom/eclipsesource/v8/utils/MemoryManager;Lcom/eclipsesource/v8/utils/MemoryManager$1;)V
 
     iput-object v0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->memoryManagerReferenceHandler:Lcom/eclipsesource/v8/utils/MemoryManager$MemoryManagerReferenceHandler;
 
+    .line 15
     invoke-virtual {p1, v0}, Lcom/eclipsesource/v8/V8;->addReferenceHandler(Lcom/eclipsesource/v8/ReferenceHandler;)V
 
     return-void
 .end method
 
-.method static synthetic access$0(Lcom/eclipsesource/v8/utils/MemoryManager;)Ljava/util/ArrayList;
+.method static synthetic access$100(Lcom/eclipsesource/v8/utils/MemoryManager;)Ljava/util/ArrayList;
     .locals 0
 
+    .line 1
     iget-object p0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->references:Ljava/util/ArrayList;
 
     return-object p0
 .end method
 
-.method static synthetic access$1(Lcom/eclipsesource/v8/utils/MemoryManager;)Z
+.method static synthetic access$200(Lcom/eclipsesource/v8/utils/MemoryManager;)Z
     .locals 0
 
+    .line 1
     iget-boolean p0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->releasing:Z
 
     return p0
@@ -82,12 +92,14 @@
 .method private checkReleased()V
     .locals 2
 
+    .line 1
     iget-boolean v0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->released:Z
 
     if-nez v0, :cond_0
 
     return-void
 
+    .line 2
     :cond_0
     new-instance v0, Ljava/lang/IllegalStateException;
 
@@ -103,8 +115,10 @@
 .method public getObjectReferenceCount()I
     .locals 1
 
+    .line 1
     invoke-direct {p0}, Lcom/eclipsesource/v8/utils/MemoryManager;->checkReleased()V
 
+    .line 2
     iget-object v0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->references:Ljava/util/ArrayList;
 
     invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
@@ -117,6 +131,7 @@
 .method public isReleased()Z
     .locals 1
 
+    .line 1
     iget-boolean v0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->released:Z
 
     return v0
@@ -125,6 +140,7 @@
 .method public persist(Lcom/eclipsesource/v8/V8Value;)V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getLocker()Lcom/eclipsesource/v8/V8Locker;
@@ -133,8 +149,10 @@
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Locker;->checkThread()V
 
+    .line 2
     invoke-direct {p0}, Lcom/eclipsesource/v8/utils/MemoryManager;->checkReleased()V
 
+    .line 3
     iget-object v0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->references:Ljava/util/ArrayList;
 
     invoke-virtual {v0, p1}, Ljava/util/ArrayList;->remove(Ljava/lang/Object;)Z
@@ -145,6 +163,7 @@
 .method public release()V
     .locals 4
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->v8:Lcom/eclipsesource/v8/V8;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8;->getLocker()Lcom/eclipsesource/v8/V8Locker;
@@ -153,6 +172,7 @@
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Locker;->checkThread()V
 
+    .line 2
     iget-boolean v0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->released:Z
 
     if-eqz v0, :cond_0
@@ -162,10 +182,12 @@
     :cond_0
     const/4 v0, 0x1
 
+    .line 5
     iput-boolean v0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->releasing:Z
 
     const/4 v1, 0x0
 
+    .line 7
     :try_start_0
     iget-object v2, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->references:Ljava/util/ArrayList;
 
@@ -178,44 +200,48 @@
 
     move-result v3
 
-    if-nez v3, :cond_1
+    if-eqz v3, :cond_1
 
-    iget-object v2, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->v8:Lcom/eclipsesource/v8/V8;
-
-    iget-object v3, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->memoryManagerReferenceHandler:Lcom/eclipsesource/v8/utils/MemoryManager$MemoryManagerReferenceHandler;
-
-    invoke-virtual {v2, v3}, Lcom/eclipsesource/v8/V8;->removeReferenceHandler(Lcom/eclipsesource/v8/ReferenceHandler;)V
-
-    iget-object v2, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->references:Ljava/util/ArrayList;
-
-    invoke-virtual {v2}, Ljava/util/ArrayList;->clear()V
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
-
-    iput-boolean v1, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->releasing:Z
-
-    iput-boolean v0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->released:Z
-
-    return-void
-
-    :cond_1
-    :try_start_1
     invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v3
 
     check-cast v3, Lcom/eclipsesource/v8/V8Value;
 
+    .line 8
     invoke-virtual {v3}, Lcom/eclipsesource/v8/V8Value;->close()V
-    :try_end_1
-    .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
     goto :goto_0
+
+    .line 10
+    :cond_1
+    iget-object v2, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->v8:Lcom/eclipsesource/v8/V8;
+
+    iget-object v3, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->memoryManagerReferenceHandler:Lcom/eclipsesource/v8/utils/MemoryManager$MemoryManagerReferenceHandler;
+
+    invoke-virtual {v2, v3}, Lcom/eclipsesource/v8/V8;->removeReferenceHandler(Lcom/eclipsesource/v8/ReferenceHandler;)V
+
+    .line 11
+    iget-object v2, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->references:Ljava/util/ArrayList;
+
+    invoke-virtual {v2}, Ljava/util/ArrayList;->clear()V
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    .line 13
+    iput-boolean v1, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->releasing:Z
+
+    .line 15
+    iput-boolean v0, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->released:Z
+
+    return-void
 
     :catchall_0
     move-exception v0
 
+    .line 16
     iput-boolean v1, p0, Lcom/eclipsesource/v8/utils/MemoryManager;->releasing:Z
 
+    .line 17
     throw v0
 .end method

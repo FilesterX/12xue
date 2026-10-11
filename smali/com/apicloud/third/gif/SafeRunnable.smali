@@ -1,5 +1,6 @@
 .class abstract Lcom/apicloud/third/gif/SafeRunnable;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Ljava/lang/Runnable;
@@ -13,8 +14,10 @@
 .method constructor <init>(Lcom/apicloud/third/gif/GifDrawable;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 2
     iput-object p1, p0, Lcom/apicloud/third/gif/SafeRunnable;->mGifDrawable:Lcom/apicloud/third/gif/GifDrawable;
 
     return-void
@@ -28,6 +31,7 @@
 .method public final run()V
     .locals 3
 
+    .line 1
     :try_start_0
     iget-object v0, p0, Lcom/apicloud/third/gif/SafeRunnable;->mGifDrawable:Lcom/apicloud/third/gif/GifDrawable;
 
@@ -37,6 +41,7 @@
 
     if-nez v0, :cond_0
 
+    .line 2
     invoke-virtual {p0}, Lcom/apicloud/third/gif/SafeRunnable;->doWork()V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
@@ -47,18 +52,21 @@
     :catchall_0
     move-exception v0
 
+    .line 5
     invoke-static {}, Ljava/lang/Thread;->getDefaultUncaughtExceptionHandler()Ljava/lang/Thread$UncaughtExceptionHandler;
 
     move-result-object v1
 
     if-eqz v1, :cond_1
 
+    .line 7
     invoke-static {}, Ljava/lang/Thread;->currentThread()Ljava/lang/Thread;
 
     move-result-object v2
 
     invoke-interface {v1, v2, v0}, Ljava/lang/Thread$UncaughtExceptionHandler;->uncaughtException(Ljava/lang/Thread;Ljava/lang/Throwable;)V
 
+    .line 9
     :cond_1
     throw v0
 .end method

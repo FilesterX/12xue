@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/debug/mirror/Mirror;
 .super Ljava/lang/Object;
+.source "SourceFile"
 
 # interfaces
 .implements Lcom/eclipsesource/v8/Releasable;
@@ -33,8 +34,10 @@
 .method constructor <init>(Lcom/eclipsesource/v8/V8Object;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
+    .line 2
     invoke-virtual {p1}, Lcom/eclipsesource/v8/V8Object;->twin()Lcom/eclipsesource/v8/V8Object;
 
     move-result-object p1
@@ -47,18 +50,21 @@
 .method protected static createMirror(Lcom/eclipsesource/v8/V8Object;)Lcom/eclipsesource/v8/debug/mirror/ValueMirror;
     .locals 1
 
+    .line 1
     invoke-static {p0}, Lcom/eclipsesource/v8/debug/mirror/Mirror;->isNull(Lcom/eclipsesource/v8/V8Object;)Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
+    .line 2
     new-instance v0, Lcom/eclipsesource/v8/debug/mirror/NullMirror;
 
     invoke-direct {v0, p0}, Lcom/eclipsesource/v8/debug/mirror/NullMirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
 
     return-object v0
 
+    .line 3
     :cond_0
     invoke-static {p0}, Lcom/eclipsesource/v8/debug/mirror/Mirror;->isUndefined(Lcom/eclipsesource/v8/V8Object;)Z
 
@@ -66,12 +72,14 @@
 
     if-eqz v0, :cond_1
 
+    .line 4
     new-instance v0, Lcom/eclipsesource/v8/debug/mirror/UndefinedMirror;
 
     invoke-direct {v0, p0}, Lcom/eclipsesource/v8/debug/mirror/UndefinedMirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
 
     return-object v0
 
+    .line 5
     :cond_1
     invoke-static {p0}, Lcom/eclipsesource/v8/debug/mirror/Mirror;->isFunction(Lcom/eclipsesource/v8/V8Object;)Z
 
@@ -79,12 +87,14 @@
 
     if-eqz v0, :cond_2
 
+    .line 6
     new-instance v0, Lcom/eclipsesource/v8/debug/mirror/FunctionMirror;
 
     invoke-direct {v0, p0}, Lcom/eclipsesource/v8/debug/mirror/FunctionMirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
 
     return-object v0
 
+    .line 7
     :cond_2
     invoke-static {p0}, Lcom/eclipsesource/v8/debug/mirror/Mirror;->isArray(Lcom/eclipsesource/v8/V8Object;)Z
 
@@ -92,12 +102,14 @@
 
     if-eqz v0, :cond_3
 
+    .line 8
     new-instance v0, Lcom/eclipsesource/v8/debug/mirror/ArrayMirror;
 
     invoke-direct {v0, p0}, Lcom/eclipsesource/v8/debug/mirror/ArrayMirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
 
     return-object v0
 
+    .line 9
     :cond_3
     invoke-static {p0}, Lcom/eclipsesource/v8/debug/mirror/Mirror;->isObject(Lcom/eclipsesource/v8/V8Object;)Z
 
@@ -105,12 +117,14 @@
 
     if-eqz v0, :cond_4
 
+    .line 10
     new-instance v0, Lcom/eclipsesource/v8/debug/mirror/ObjectMirror;
 
     invoke-direct {v0, p0}, Lcom/eclipsesource/v8/debug/mirror/ObjectMirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
 
     return-object v0
 
+    .line 11
     :cond_4
     invoke-static {p0}, Lcom/eclipsesource/v8/debug/mirror/Mirror;->isString(Lcom/eclipsesource/v8/V8Object;)Z
 
@@ -118,12 +132,14 @@
 
     if-eqz v0, :cond_5
 
+    .line 12
     new-instance v0, Lcom/eclipsesource/v8/debug/mirror/StringMirror;
 
     invoke-direct {v0, p0}, Lcom/eclipsesource/v8/debug/mirror/StringMirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
 
     return-object v0
 
+    .line 13
     :cond_5
     invoke-static {p0}, Lcom/eclipsesource/v8/debug/mirror/Mirror;->isNumber(Lcom/eclipsesource/v8/V8Object;)Z
 
@@ -131,12 +147,14 @@
 
     if-eqz v0, :cond_6
 
+    .line 14
     new-instance v0, Lcom/eclipsesource/v8/debug/mirror/NumberMirror;
 
     invoke-direct {v0, p0}, Lcom/eclipsesource/v8/debug/mirror/NumberMirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
 
     return-object v0
 
+    .line 15
     :cond_6
     invoke-static {p0}, Lcom/eclipsesource/v8/debug/mirror/Mirror;->isBoolean(Lcom/eclipsesource/v8/V8Object;)Z
 
@@ -144,12 +162,14 @@
 
     if-eqz v0, :cond_7
 
+    .line 16
     new-instance v0, Lcom/eclipsesource/v8/debug/mirror/BooleanMirror;
 
     invoke-direct {v0, p0}, Lcom/eclipsesource/v8/debug/mirror/BooleanMirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
 
     return-object v0
 
+    .line 18
     :cond_7
     new-instance v0, Lcom/eclipsesource/v8/debug/mirror/ValueMirror;
 
@@ -166,6 +186,7 @@
 
     const/4 v1, 0x0
 
+    .line 2
     invoke-virtual {p0, v0, v1}, Lcom/eclipsesource/v8/V8Object;->executeBooleanFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Z
 
     move-result p0
@@ -188,6 +209,7 @@
 
     const/4 v1, 0x0
 
+    .line 2
     invoke-virtual {p0, v0, v1}, Lcom/eclipsesource/v8/V8Object;->executeBooleanFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Z
 
     move-result p0
@@ -210,6 +232,7 @@
 
     const/4 v1, 0x0
 
+    .line 2
     invoke-virtual {p0, v0, v1}, Lcom/eclipsesource/v8/V8Object;->executeBooleanFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Z
 
     move-result p0
@@ -232,6 +255,7 @@
 
     const/4 v1, 0x0
 
+    .line 2
     invoke-virtual {p0, v0, v1}, Lcom/eclipsesource/v8/V8Object;->executeBooleanFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Z
 
     move-result p0
@@ -254,6 +278,7 @@
 
     const/4 v1, 0x0
 
+    .line 2
     invoke-virtual {p0, v0, v1}, Lcom/eclipsesource/v8/V8Object;->executeBooleanFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Z
 
     move-result p0
@@ -276,6 +301,7 @@
 
     const/4 v1, 0x0
 
+    .line 2
     invoke-virtual {p0, v0, v1}, Lcom/eclipsesource/v8/V8Object;->executeBooleanFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Z
 
     move-result p0
@@ -298,6 +324,7 @@
 
     const/4 v1, 0x0
 
+    .line 2
     invoke-virtual {p0, v0, v1}, Lcom/eclipsesource/v8/V8Object;->executeBooleanFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Z
 
     move-result p0
@@ -320,6 +347,7 @@
 
     const/4 v1, 0x0
 
+    .line 2
     invoke-virtual {p0, v0, v1}, Lcom/eclipsesource/v8/V8Object;->executeBooleanFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Z
 
     move-result p0
@@ -342,6 +370,7 @@
 
     const/4 v1, 0x0
 
+    .line 2
     invoke-virtual {p0, v0, v1}, Lcom/eclipsesource/v8/V8Object;->executeBooleanFunction(Ljava/lang/String;Lcom/eclipsesource/v8/V8Array;)Z
 
     move-result p0
@@ -361,22 +390,25 @@
 .method public close()V
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Object;->isReleased()Z
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->isReleased()Z
 
     move-result v0
 
     if-nez v0, :cond_0
 
+    .line 2
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Object;->close()V
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->close()V
 
     const/4 v0, 0x0
 
+    .line 3
     iput-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     :cond_0
@@ -392,6 +424,7 @@
 
     return v0
 
+    .line 1
     :cond_0
     instance-of v1, p1, Lcom/eclipsesource/v8/debug/mirror/Mirror;
 
@@ -399,6 +432,7 @@
 
     return v0
 
+    .line 4
     :cond_1
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
@@ -406,7 +440,7 @@
 
     iget-object p1, p1, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
-    invoke-virtual {v0, p1}, Lcom/eclipsesource/v8/V8Object;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v0, p1}, Lcom/eclipsesource/v8/V8Value;->equals(Ljava/lang/Object;)Z
 
     move-result p1
 
@@ -416,9 +450,10 @@
 .method public hashCode()I
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
-    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Object;->hashCode()I
+    invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Value;->hashCode()I
 
     move-result v0
 
@@ -500,6 +535,7 @@
 .method public isUndefined()Z
     .locals 3
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v1, "isUndefined"
@@ -526,6 +562,7 @@
     .annotation runtime Ljava/lang/Deprecated;
     .end annotation
 
+    .line 1
     invoke-virtual {p0}, Lcom/eclipsesource/v8/debug/mirror/Mirror;->close()V
 
     return-void
@@ -534,6 +571,7 @@
 .method public toString()Ljava/lang/String;
     .locals 1
 
+    .line 1
     iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     invoke-virtual {v0}, Lcom/eclipsesource/v8/V8Object;->toString()Ljava/lang/String;

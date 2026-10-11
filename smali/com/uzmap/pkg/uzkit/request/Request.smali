@@ -1,23 +1,25 @@
 .class public Lcom/uzmap/pkg/uzkit/request/Request;
-.super Lcom/deepe/c/j/e/f;
+.super Lcom/deepe/stable/x3/f;
+.source "SourceFile"
 
 # interfaces
 .implements Ljava/lang/Runnable;
 
 
 # static fields
-.field static c:Lcom/uzmap/pkg/uzkit/request/RequestCallback;
+.field static P:Lcom/uzmap/pkg/uzkit/request/RequestCallback;
 
 
 # direct methods
 .method static constructor <clinit>()V
     .locals 1
 
+    .line 1
     new-instance v0, Lcom/uzmap/pkg/uzkit/request/Request$1;
 
     invoke-direct {v0}, Lcom/uzmap/pkg/uzkit/request/Request$1;-><init>()V
 
-    sput-object v0, Lcom/uzmap/pkg/uzkit/request/Request;->c:Lcom/uzmap/pkg/uzkit/request/RequestCallback;
+    sput-object v0, Lcom/uzmap/pkg/uzkit/request/Request;->P:Lcom/uzmap/pkg/uzkit/request/RequestCallback;
 
     return-void
 .end method
@@ -25,7 +27,8 @@
 .method public constructor <init>(ILjava/lang/String;)V
     .locals 0
 
-    invoke-direct {p0, p1, p2}, Lcom/deepe/c/j/e/f;-><init>(ILjava/lang/String;)V
+    .line 1
+    invoke-direct {p0, p1, p2}, Lcom/deepe/stable/x3/f;-><init>(ILjava/lang/String;)V
 
     return-void
 .end method
@@ -35,7 +38,8 @@
 .method public addCallback(Lcom/uzmap/pkg/uzkit/request/RequestCallback;)V
     .locals 0
 
-    invoke-super {p0, p1}, Lcom/deepe/c/j/e/f;->addCallback(Lcom/deepe/c/j/e/j;)V
+    .line 1
+    invoke-super {p0, p1}, Lcom/deepe/stable/x3/f;->addCallback(Lcom/deepe/stable/x3/j;)V
 
     return-void
 .end method
@@ -43,7 +47,8 @@
 .method public addHeader(Ljava/lang/String;Ljava/lang/String;)V
     .locals 0
 
-    invoke-super {p0, p1, p2}, Lcom/deepe/c/j/e/f;->addHeader(Ljava/lang/String;Ljava/lang/String;)V
+    .line 1
+    invoke-super {p0, p1, p2}, Lcom/deepe/stable/x3/d;->addHeader(Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
 .end method
@@ -60,7 +65,8 @@
         }
     .end annotation
 
-    invoke-super {p0, p1}, Lcom/deepe/c/j/e/f;->addHeader(Ljava/util/Map;)V
+    .line 2
+    invoke-super {p0, p1}, Lcom/deepe/stable/x3/d;->addHeader(Ljava/util/Map;)V
 
     return-void
 .end method
@@ -68,31 +74,35 @@
 .method public run()V
     .locals 2
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/Request;->hasConnectioned()Z
+    .line 1
+    invoke-virtual {p0}, Lcom/deepe/stable/s3/l;->hasConnectioned()Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/Request;->isFinished()Z
+    invoke-virtual {p0}, Lcom/deepe/stable/s3/l;->isFinished()Z
 
     move-result v0
 
     if-nez v0, :cond_0
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/Request;->isConnectioned()Z
+    invoke-virtual {p0}, Lcom/deepe/stable/s3/l;->isConnectioned()Z
 
     move-result v0
 
     if-nez v0, :cond_0
 
+    .line 2
     new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
     const-string v1, "request accurate timeout: "
 
-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/Request;->getTag()Ljava/lang/Object;
+    invoke-virtual {p0}, Lcom/deepe/stable/s3/l;->getTag()Ljava/lang/Object;
 
     move-result-object v1
 
@@ -102,7 +112,7 @@
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/Request;->getTimeoutMs()I
+    invoke-virtual {p0}, Lcom/deepe/stable/s3/l;->getTimeoutMs()I
 
     move-result v1
 
@@ -120,19 +130,23 @@
 
     invoke-static {v1, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
 
-    invoke-static {}, Lcom/uzmap/pkg/uzkit/request/Request;->makeTimeoutError()Lcom/deepe/c/j/r;
+    .line 3
+    invoke-static {}, Lcom/deepe/stable/x3/d;->makeTimeoutError()Lcom/deepe/stable/s3/r;
 
     move-result-object v0
 
-    invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzkit/request/Request;->deliverError(Lcom/deepe/c/j/r;)V
+    invoke-virtual {p0, v0}, Lcom/deepe/stable/s3/l;->deliverError(Lcom/deepe/stable/s3/r;)V
 
-    invoke-virtual {p0}, Lcom/uzmap/pkg/uzkit/request/Request;->cancel()V
+    .line 4
+    invoke-virtual {p0}, Lcom/deepe/stable/x3/f;->cancel()V
 
     const-string v0, "abort"
 
-    invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzkit/request/Request;->finish(Ljava/lang/String;)V
+    .line 5
+    invoke-virtual {p0, v0}, Lcom/deepe/stable/s3/l;->finish(Ljava/lang/String;)V
 
-    sget-object v0, Lcom/uzmap/pkg/uzkit/request/Request;->c:Lcom/uzmap/pkg/uzkit/request/RequestCallback;
+    .line 6
+    sget-object v0, Lcom/uzmap/pkg/uzkit/request/Request;->P:Lcom/uzmap/pkg/uzkit/request/RequestCallback;
 
     invoke-virtual {p0, v0}, Lcom/uzmap/pkg/uzkit/request/Request;->setCallback(Lcom/uzmap/pkg/uzkit/request/RequestCallback;)V
 
@@ -145,7 +159,8 @@
     .annotation runtime Ljava/lang/Deprecated;
     .end annotation
 
-    invoke-super {p0, p1}, Lcom/deepe/c/j/e/f;->setCallback(Lcom/deepe/c/j/e/j;)V
+    .line 1
+    invoke-super {p0, p1}, Lcom/deepe/stable/x3/f;->setCallback(Lcom/deepe/stable/x3/j;)V
 
     return-void
 .end method
@@ -153,7 +168,8 @@
 .method public setCertificate(Ljava/lang/String;Ljava/lang/String;)V
     .locals 0
 
-    invoke-super {p0, p1, p2}, Lcom/deepe/c/j/e/f;->setCertificate(Ljava/lang/String;Ljava/lang/String;)V
+    .line 1
+    invoke-super {p0, p1, p2}, Lcom/deepe/stable/x3/d;->setCertificate(Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
 .end method
@@ -161,14 +177,16 @@
 .method public setCharset(Ljava/lang/String;)V
     .locals 0
 
-    invoke-super {p0, p1}, Lcom/deepe/c/j/e/f;->setCharset(Ljava/lang/String;)V
+    .line 1
+    invoke-super {p0, p1}, Lcom/deepe/stable/s3/l;->setCharset(Ljava/lang/String;)V
 
     return-void
 .end method
 
-.method public bridge synthetic setNeedEncode(Z)Lcom/deepe/c/j/l;
+.method public bridge synthetic setNeedEncode(Z)Lcom/deepe/stable/s3/l;
     .locals 0
 
+    .line 1
     invoke-virtual {p0, p1}, Lcom/uzmap/pkg/uzkit/request/Request;->setNeedEncode(Z)Lcom/uzmap/pkg/uzkit/request/Request;
 
     move-result-object p1
@@ -179,7 +197,8 @@
 .method public setNeedEncode(Z)Lcom/uzmap/pkg/uzkit/request/Request;
     .locals 0
 
-    invoke-super {p0, p1}, Lcom/deepe/c/j/e/f;->setNeedEncode(Z)Lcom/deepe/c/j/l;
+    .line 2
+    invoke-super {p0, p1}, Lcom/deepe/stable/s3/l;->setNeedEncode(Z)Lcom/deepe/stable/s3/l;
 
     return-object p0
 .end method
@@ -187,7 +206,8 @@
 .method public setNeedReport(Z)V
     .locals 0
 
-    invoke-super {p0, p1}, Lcom/deepe/c/j/e/f;->setNeedReport(Z)V
+    .line 1
+    invoke-super {p0, p1}, Lcom/deepe/stable/x3/f;->setNeedReport(Z)V
 
     return-void
 .end method
@@ -195,14 +215,16 @@
 .method public setSafeMode(I)V
     .locals 0
 
-    invoke-super {p0, p1}, Lcom/deepe/c/j/e/f;->setSafeMode(I)V
+    .line 1
+    invoke-super {p0, p1}, Lcom/deepe/stable/s3/l;->setSafeMode(I)V
 
     return-void
 .end method
 
-.method public bridge synthetic setShouldCache(Z)Lcom/deepe/c/j/l;
+.method public bridge synthetic setShouldCache(Z)Lcom/deepe/stable/s3/l;
     .locals 0
 
+    .line 1
     invoke-virtual {p0, p1}, Lcom/uzmap/pkg/uzkit/request/Request;->setShouldCache(Z)Lcom/uzmap/pkg/uzkit/request/Request;
 
     move-result-object p1
@@ -213,14 +235,16 @@
 .method public setShouldCache(Z)Lcom/uzmap/pkg/uzkit/request/Request;
     .locals 0
 
-    invoke-super {p0, p1}, Lcom/deepe/c/j/e/f;->setShouldCache(Z)Lcom/deepe/c/j/l;
+    .line 2
+    invoke-super {p0, p1}, Lcom/deepe/stable/s3/l;->setShouldCache(Z)Lcom/deepe/stable/s3/l;
 
     return-object p0
 .end method
 
-.method public bridge synthetic setTag(Ljava/lang/Object;)Lcom/deepe/c/j/l;
+.method public bridge synthetic setTag(Ljava/lang/Object;)Lcom/deepe/stable/s3/l;
     .locals 0
 
+    .line 1
     invoke-virtual {p0, p1}, Lcom/uzmap/pkg/uzkit/request/Request;->setTag(Ljava/lang/Object;)Lcom/uzmap/pkg/uzkit/request/Request;
 
     move-result-object p1
@@ -231,7 +255,8 @@
 .method public setTag(Ljava/lang/Object;)Lcom/uzmap/pkg/uzkit/request/Request;
     .locals 0
 
-    invoke-super {p0, p1}, Lcom/deepe/c/j/e/f;->setTag(Ljava/lang/Object;)Lcom/deepe/c/j/l;
+    .line 2
+    invoke-super {p0, p1}, Lcom/deepe/stable/s3/l;->setTag(Ljava/lang/Object;)Lcom/deepe/stable/s3/l;
 
     return-object p0
 .end method
@@ -239,7 +264,8 @@
 .method public setTimeout(I)V
     .locals 0
 
-    invoke-super {p0, p1}, Lcom/deepe/c/j/e/f;->setTimeout(I)V
+    .line 1
+    invoke-super {p0, p1}, Lcom/deepe/stable/x3/d;->setTimeout(I)V
 
     return-void
 .end method

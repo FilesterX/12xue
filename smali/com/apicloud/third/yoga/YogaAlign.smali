@@ -1,5 +1,6 @@
 .class public final enum Lcom/apicloud/third/yoga/YogaAlign;
 .super Ljava/lang/Enum;
+.source "SourceFile"
 
 
 # annotations
@@ -13,13 +14,13 @@
 
 
 # static fields
+.field private static final synthetic $VALUES:[Lcom/apicloud/third/yoga/YogaAlign;
+
 .field public static final enum AUTO:Lcom/apicloud/third/yoga/YogaAlign;
 
 .field public static final enum BASELINE:Lcom/apicloud/third/yoga/YogaAlign;
 
 .field public static final enum CENTER:Lcom/apicloud/third/yoga/YogaAlign;
-
-.field private static final synthetic ENUM$VALUES:[Lcom/apicloud/third/yoga/YogaAlign;
 
 .field public static final enum FLEX_END:Lcom/apicloud/third/yoga/YogaAlign;
 
@@ -29,6 +30,8 @@
 
 .field public static final enum SPACE_BETWEEN:Lcom/apicloud/third/yoga/YogaAlign;
 
+.field public static final enum SPACE_EVENLY:Lcom/apicloud/third/yoga/YogaAlign;
+
 .field public static final enum STRETCH:Lcom/apicloud/third/yoga/YogaAlign;
 
 
@@ -37,9 +40,75 @@
 
 
 # direct methods
-.method static constructor <clinit>()V
-    .locals 11
+.method private static synthetic $values()[Lcom/apicloud/third/yoga/YogaAlign;
+    .locals 3
 
+    const/16 v0, 0x9
+
+    new-array v0, v0, [Lcom/apicloud/third/yoga/YogaAlign;
+
+    .line 1
+    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->AUTO:Lcom/apicloud/third/yoga/YogaAlign;
+
+    const/4 v2, 0x0
+
+    aput-object v1, v0, v2
+
+    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->FLEX_START:Lcom/apicloud/third/yoga/YogaAlign;
+
+    const/4 v2, 0x1
+
+    aput-object v1, v0, v2
+
+    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->CENTER:Lcom/apicloud/third/yoga/YogaAlign;
+
+    const/4 v2, 0x2
+
+    aput-object v1, v0, v2
+
+    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->FLEX_END:Lcom/apicloud/third/yoga/YogaAlign;
+
+    const/4 v2, 0x3
+
+    aput-object v1, v0, v2
+
+    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->STRETCH:Lcom/apicloud/third/yoga/YogaAlign;
+
+    const/4 v2, 0x4
+
+    aput-object v1, v0, v2
+
+    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->BASELINE:Lcom/apicloud/third/yoga/YogaAlign;
+
+    const/4 v2, 0x5
+
+    aput-object v1, v0, v2
+
+    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->SPACE_BETWEEN:Lcom/apicloud/third/yoga/YogaAlign;
+
+    const/4 v2, 0x6
+
+    aput-object v1, v0, v2
+
+    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->SPACE_AROUND:Lcom/apicloud/third/yoga/YogaAlign;
+
+    const/4 v2, 0x7
+
+    aput-object v1, v0, v2
+
+    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->SPACE_EVENLY:Lcom/apicloud/third/yoga/YogaAlign;
+
+    const/16 v2, 0x8
+
+    aput-object v1, v0, v2
+
+    return-object v0
+.end method
+
+.method static constructor <clinit>()V
+    .locals 3
+
+    .line 1
     new-instance v0, Lcom/apicloud/third/yoga/YogaAlign;
 
     const/4 v1, 0x0
@@ -50,120 +119,116 @@
 
     sput-object v0, Lcom/apicloud/third/yoga/YogaAlign;->AUTO:Lcom/apicloud/third/yoga/YogaAlign;
 
+    .line 2
     new-instance v0, Lcom/apicloud/third/yoga/YogaAlign;
 
-    const/4 v2, 0x1
+    const/4 v1, 0x1
 
-    const-string v3, "FLEX_START"
+    const-string v2, "FLEX_START"
 
-    invoke-direct {v0, v3, v2, v2}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
+    invoke-direct {v0, v2, v1, v1}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
 
     sput-object v0, Lcom/apicloud/third/yoga/YogaAlign;->FLEX_START:Lcom/apicloud/third/yoga/YogaAlign;
 
+    .line 3
     new-instance v0, Lcom/apicloud/third/yoga/YogaAlign;
 
-    const/4 v3, 0x2
+    const/4 v1, 0x2
 
-    const-string v4, "CENTER"
+    const-string v2, "CENTER"
 
-    invoke-direct {v0, v4, v3, v3}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
+    invoke-direct {v0, v2, v1, v1}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
 
     sput-object v0, Lcom/apicloud/third/yoga/YogaAlign;->CENTER:Lcom/apicloud/third/yoga/YogaAlign;
 
+    .line 4
     new-instance v0, Lcom/apicloud/third/yoga/YogaAlign;
 
-    const/4 v4, 0x3
+    const/4 v1, 0x3
 
-    const-string v5, "FLEX_END"
+    const-string v2, "FLEX_END"
 
-    invoke-direct {v0, v5, v4, v4}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
+    invoke-direct {v0, v2, v1, v1}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
 
     sput-object v0, Lcom/apicloud/third/yoga/YogaAlign;->FLEX_END:Lcom/apicloud/third/yoga/YogaAlign;
 
+    .line 5
     new-instance v0, Lcom/apicloud/third/yoga/YogaAlign;
 
-    const/4 v5, 0x4
+    const/4 v1, 0x4
 
-    const-string v6, "STRETCH"
+    const-string v2, "STRETCH"
 
-    invoke-direct {v0, v6, v5, v5}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
+    invoke-direct {v0, v2, v1, v1}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
 
     sput-object v0, Lcom/apicloud/third/yoga/YogaAlign;->STRETCH:Lcom/apicloud/third/yoga/YogaAlign;
 
+    .line 6
     new-instance v0, Lcom/apicloud/third/yoga/YogaAlign;
 
-    const/4 v6, 0x5
+    const/4 v1, 0x5
 
-    const-string v7, "BASELINE"
+    const-string v2, "BASELINE"
 
-    invoke-direct {v0, v7, v6, v6}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
+    invoke-direct {v0, v2, v1, v1}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
 
     sput-object v0, Lcom/apicloud/third/yoga/YogaAlign;->BASELINE:Lcom/apicloud/third/yoga/YogaAlign;
 
+    .line 7
     new-instance v0, Lcom/apicloud/third/yoga/YogaAlign;
 
-    const/4 v7, 0x6
+    const/4 v1, 0x6
 
-    const-string v8, "SPACE_BETWEEN"
+    const-string v2, "SPACE_BETWEEN"
 
-    invoke-direct {v0, v8, v7, v7}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
+    invoke-direct {v0, v2, v1, v1}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
 
     sput-object v0, Lcom/apicloud/third/yoga/YogaAlign;->SPACE_BETWEEN:Lcom/apicloud/third/yoga/YogaAlign;
 
+    .line 8
     new-instance v0, Lcom/apicloud/third/yoga/YogaAlign;
 
-    const/4 v8, 0x7
+    const/4 v1, 0x7
 
-    const-string v9, "SPACE_AROUND"
+    const-string v2, "SPACE_AROUND"
 
-    invoke-direct {v0, v9, v8, v8}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
+    invoke-direct {v0, v2, v1, v1}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
 
     sput-object v0, Lcom/apicloud/third/yoga/YogaAlign;->SPACE_AROUND:Lcom/apicloud/third/yoga/YogaAlign;
 
-    const/16 v9, 0x8
+    .line 9
+    new-instance v0, Lcom/apicloud/third/yoga/YogaAlign;
 
-    new-array v9, v9, [Lcom/apicloud/third/yoga/YogaAlign;
+    const/16 v1, 0x8
 
-    sget-object v10, Lcom/apicloud/third/yoga/YogaAlign;->AUTO:Lcom/apicloud/third/yoga/YogaAlign;
+    const-string v2, "SPACE_EVENLY"
 
-    aput-object v10, v9, v1
+    invoke-direct {v0, v2, v1, v1}, Lcom/apicloud/third/yoga/YogaAlign;-><init>(Ljava/lang/String;II)V
 
-    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->FLEX_START:Lcom/apicloud/third/yoga/YogaAlign;
+    sput-object v0, Lcom/apicloud/third/yoga/YogaAlign;->SPACE_EVENLY:Lcom/apicloud/third/yoga/YogaAlign;
 
-    aput-object v1, v9, v2
+    .line 10
+    invoke-static {}, Lcom/apicloud/third/yoga/YogaAlign;->$values()[Lcom/apicloud/third/yoga/YogaAlign;
 
-    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->CENTER:Lcom/apicloud/third/yoga/YogaAlign;
+    move-result-object v0
 
-    aput-object v1, v9, v3
-
-    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->FLEX_END:Lcom/apicloud/third/yoga/YogaAlign;
-
-    aput-object v1, v9, v4
-
-    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->STRETCH:Lcom/apicloud/third/yoga/YogaAlign;
-
-    aput-object v1, v9, v5
-
-    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->BASELINE:Lcom/apicloud/third/yoga/YogaAlign;
-
-    aput-object v1, v9, v6
-
-    sget-object v1, Lcom/apicloud/third/yoga/YogaAlign;->SPACE_BETWEEN:Lcom/apicloud/third/yoga/YogaAlign;
-
-    aput-object v1, v9, v7
-
-    aput-object v0, v9, v8
-
-    sput-object v9, Lcom/apicloud/third/yoga/YogaAlign;->ENUM$VALUES:[Lcom/apicloud/third/yoga/YogaAlign;
+    sput-object v0, Lcom/apicloud/third/yoga/YogaAlign;->$VALUES:[Lcom/apicloud/third/yoga/YogaAlign;
 
     return-void
 .end method
 
 .method private constructor <init>(Ljava/lang/String;II)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(I)V"
+        }
+    .end annotation
 
+    .line 1
     invoke-direct {p0, p1, p2}, Ljava/lang/Enum;-><init>(Ljava/lang/String;I)V
 
+    .line 2
     iput p3, p0, Lcom/apicloud/third/yoga/YogaAlign;->mIntValue:I
 
     return-void
@@ -174,13 +239,16 @@
 
     packed-switch p0, :pswitch_data_0
 
+    .line 1
     new-instance v0, Ljava/lang/IllegalArgumentException;
 
     new-instance v1, Ljava/lang/StringBuilder;
 
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v2, "Unknown enum value: "
 
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
@@ -192,42 +260,56 @@
 
     throw v0
 
+    .line 2
     :pswitch_0
+    sget-object p0, Lcom/apicloud/third/yoga/YogaAlign;->SPACE_EVENLY:Lcom/apicloud/third/yoga/YogaAlign;
+
+    return-object p0
+
+    .line 3
+    :pswitch_1
     sget-object p0, Lcom/apicloud/third/yoga/YogaAlign;->SPACE_AROUND:Lcom/apicloud/third/yoga/YogaAlign;
 
     return-object p0
 
-    :pswitch_1
+    .line 4
+    :pswitch_2
     sget-object p0, Lcom/apicloud/third/yoga/YogaAlign;->SPACE_BETWEEN:Lcom/apicloud/third/yoga/YogaAlign;
 
     return-object p0
 
-    :pswitch_2
+    .line 5
+    :pswitch_3
     sget-object p0, Lcom/apicloud/third/yoga/YogaAlign;->BASELINE:Lcom/apicloud/third/yoga/YogaAlign;
 
     return-object p0
 
-    :pswitch_3
+    .line 6
+    :pswitch_4
     sget-object p0, Lcom/apicloud/third/yoga/YogaAlign;->STRETCH:Lcom/apicloud/third/yoga/YogaAlign;
 
     return-object p0
 
-    :pswitch_4
+    .line 7
+    :pswitch_5
     sget-object p0, Lcom/apicloud/third/yoga/YogaAlign;->FLEX_END:Lcom/apicloud/third/yoga/YogaAlign;
 
     return-object p0
 
-    :pswitch_5
+    .line 8
+    :pswitch_6
     sget-object p0, Lcom/apicloud/third/yoga/YogaAlign;->CENTER:Lcom/apicloud/third/yoga/YogaAlign;
 
     return-object p0
 
-    :pswitch_6
+    .line 9
+    :pswitch_7
     sget-object p0, Lcom/apicloud/third/yoga/YogaAlign;->FLEX_START:Lcom/apicloud/third/yoga/YogaAlign;
 
     return-object p0
 
-    :pswitch_7
+    .line 10
+    :pswitch_8
     sget-object p0, Lcom/apicloud/third/yoga/YogaAlign;->AUTO:Lcom/apicloud/third/yoga/YogaAlign;
 
     return-object p0
@@ -236,6 +318,7 @@
 
     :pswitch_data_0
     .packed-switch 0x0
+        :pswitch_8
         :pswitch_7
         :pswitch_6
         :pswitch_5
@@ -250,6 +333,7 @@
 .method public static valueOf(Ljava/lang/String;)Lcom/apicloud/third/yoga/YogaAlign;
     .locals 1
 
+    .line 1
     const-class v0, Lcom/apicloud/third/yoga/YogaAlign;
 
     invoke-static {v0, p0}, Ljava/lang/Enum;->valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
@@ -262,19 +346,18 @@
 .end method
 
 .method public static values()[Lcom/apicloud/third/yoga/YogaAlign;
-    .locals 4
+    .locals 1
 
-    sget-object v0, Lcom/apicloud/third/yoga/YogaAlign;->ENUM$VALUES:[Lcom/apicloud/third/yoga/YogaAlign;
+    .line 1
+    sget-object v0, Lcom/apicloud/third/yoga/YogaAlign;->$VALUES:[Lcom/apicloud/third/yoga/YogaAlign;
 
-    array-length v1, v0
+    invoke-virtual {v0}, [Lcom/apicloud/third/yoga/YogaAlign;->clone()Ljava/lang/Object;
 
-    new-array v2, v1, [Lcom/apicloud/third/yoga/YogaAlign;
+    move-result-object v0
 
-    const/4 v3, 0x0
+    check-cast v0, [Lcom/apicloud/third/yoga/YogaAlign;
 
-    invoke-static {v0, v3, v2, v3, v1}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
-
-    return-object v2
+    return-object v0
 .end method
 
 
@@ -282,6 +365,7 @@
 .method public intValue()I
     .locals 1
 
+    .line 1
     iget v0, p0, Lcom/apicloud/third/yoga/YogaAlign;->mIntValue:I
 
     return v0

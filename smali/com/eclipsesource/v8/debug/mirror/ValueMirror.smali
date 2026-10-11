@@ -1,5 +1,6 @@
 .class public Lcom/eclipsesource/v8/debug/mirror/ValueMirror;
 .super Lcom/eclipsesource/v8/debug/mirror/Mirror;
+.source "SourceFile"
 
 
 # static fields
@@ -10,6 +11,7 @@
 .method constructor <init>(Lcom/eclipsesource/v8/V8Object;)V
     .locals 0
 
+    .line 1
     invoke-direct {p0, p1}, Lcom/eclipsesource/v8/debug/mirror/Mirror;-><init>(Lcom/eclipsesource/v8/V8Object;)V
 
     return-void
@@ -20,7 +22,8 @@
 .method public getValue()Ljava/lang/Object;
     .locals 3
 
-    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/ValueMirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
+    .line 1
+    iget-object v0, p0, Lcom/eclipsesource/v8/debug/mirror/Mirror;->v8Object:Lcom/eclipsesource/v8/V8Object;
 
     const-string v1, "value"
 

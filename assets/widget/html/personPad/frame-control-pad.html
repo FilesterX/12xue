@@ -148,6 +148,31 @@
         .user-item .uid .copybtn:active { color: #FF6B6B; }
         .user-item .uid .cardbtn { color: #9b7bff; font-size: 1.5vw; padding: 0 1vw; }
         .user-item .uid .cardbtn:active { color: #FF6B6B; }
+        /* ===== 跨校搜索 & 个人资料 扩展样式 ===== */
+        .user-item { flex-wrap: wrap; }
+        .user-item .usub {
+            flex-basis: 100%; font-size: 1.1vw; color: #9aa7b8; margin-top: 0.4vh;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .user-item .usub .tag {
+            display: inline-block; padding: 0 0.9vw; margin-right: 0.9vw;
+            border-radius: 2vw; background: rgba(86,219,219,0.15); color: #0f9b9b; font-size: 1vw;
+        }
+        .user-item .uid .followbtn { color: #ff8538; font-size: 1.6vw; padding: 0 1vw; }
+        .user-item .uid .followbtn:active { color: #FF6B6B; }
+        .identity-seg { display: flex; gap: 1vw; flex-wrap: wrap; flex: 1; }
+        .identity-seg .seg {
+            padding: 0.8vh 2vw; border-radius: 4vw; font-size: 1.3vw;
+            background: rgba(0,0,0,0.04); color: #666; cursor: pointer;
+            -webkit-tap-highlight-color: transparent; transition: all 0.2s;
+        }
+        .identity-seg .seg.on { background: linear-gradient(135deg, #56DBDB, #3ec9c9); color: #fff; font-weight: 600; }
+        .media-row { display: flex; gap: 2vw; align-items: center; margin-bottom: 2vh; flex-wrap: wrap; }
+        .media-preview {
+            width: 16vw; height: 16vw; border-radius: 2vw; object-fit: cover;
+            background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.08); display: block;
+        }
+        .media-preview.wide { width: 32vw; height: 14vw; }
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-thumb { border-radius: 10px; background: #56DBDB; }
     </style>
@@ -317,6 +342,47 @@
     </div>
 </div>
 
+<!-- 跨校找同学（全国搜索） -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-globe"></i>
+        <span>跨校找同学（全国搜索）</span>
+    </div>
+    <div class="sec-bd">
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">按姓名搜索全平台用户：学校ID 留空即跨校全国搜索，填了就只看该校。</p>
+        <div class="row">
+            <label>姓名</label>
+            <input type="text" id="csName" placeholder="输入真实姓名（支持部分匹配）">
+        </div>
+        <div class="row">
+            <label>身份</label>
+            <div class="identity-seg" id="csIdentity">
+                <span class="seg on" data-code="" tapmode onclick="pickIdentity(this)">全部</span>
+                <span class="seg" data-code="3" tapmode onclick="pickIdentity(this)">学生</span>
+                <span class="seg" data-code="2" tapmode onclick="pickIdentity(this)">老师</span>
+                <span class="seg" data-code="4" tapmode onclick="pickIdentity(this)">家长</span>
+            </div>
+        </div>
+        <div class="row">
+            <label>学校ID</label>
+            <input type="text" id="csSchool" placeholder="留空 = 跨校全国搜索">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-teal btn-sm" tapmode onclick="searchCrossSchool(1)">
+                <i class="fa-solid fa-magnifying-glass"></i> 搜索
+            </span>
+            <span class="btn btn-purple btn-sm" tapmode onclick="searchCrossNextPage()">
+                <i class="fa-solid fa-chevron-down"></i> 下一页
+            </span>
+            <span class="btn btn-orange btn-sm" tapmode onclick="fillMySchoolid()">
+                <i class="fa-solid fa-school"></i> 用我校ID
+            </span>
+        </div>
+        <div class="user-list" id="crossList" style="display:none;max-height:40vh;"></div>
+        <div class="msg" id="crossMsg"></div>
+    </div>
+</div>
+
 <!-- 学分乐园 -->
 <div class="sec">
     <div class="sec-hd">
@@ -389,6 +455,50 @@
             </span>
         </div>
         <div class="msg" id="accountMsg"></div>
+    </div>
+</div>
+
+<!-- 个人资料（头像·背景·签名） -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-palette"></i>
+        <span>个人资料（头像 · 背景 · 签名）</span>
+    </div>
+    <div class="sec-bd">
+        <div class="media-row">
+            <img class="media-preview" id="myAvatarPreview" src="" alt="头像">
+            <div style="flex:1;min-width:34vw;">
+                <div class="btn-row" style="margin-top:0;">
+                    <span class="btn btn-teal btn-sm" tapmode onclick="changeAvatar()">
+                        <i class="fa-solid fa-camera"></i> 更换头像
+                    </span>
+                    <span class="btn btn-purple btn-sm" tapmode onclick="loadMyProfileExtras()">
+                        <i class="fa-solid fa-rotate"></i> 刷新预览
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="media-row">
+            <img class="media-preview wide" id="myBgPreview" src="" alt="背景图">
+            <div style="flex:1;min-width:30vw;">
+                <div class="btn-row" style="margin-top:0;">
+                    <span class="btn btn-orange btn-sm" tapmode onclick="changeBackground()">
+                        <i class="fa-solid fa-image"></i> 更换背景图
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="sep"></div>
+        <div class="row">
+            <label>个性签名</label>
+            <textarea id="mySignature" placeholder="写点什么介绍一下自己…（最多 60 字）" style="min-height:8vh;" maxlength="60"></textarea>
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-pink btn-sm" tapmode onclick="saveSignature()">
+                <i class="fa-solid fa-floppy-disk"></i> 保存签名
+            </span>
+        </div>
+        <div class="msg" id="profileMsg"></div>
     </div>
 </div>
 
@@ -532,6 +642,7 @@
         refreshCredits();
         refreshRank();
         loadCachedUsers();
+        loadMyProfileExtras();
     };
 
     function ensureApi() {
@@ -2109,6 +2220,267 @@
         }
         api.clearCache();
         showMsg('quickMsg', 'ok', '全部缓存已清除');
+    }
+
+    // ========== 跨校找同学（全国搜索） ==========
+    var crossPage = 1;
+    var crossKw = '';
+    var IDENTITY_CN = { '2': '老师', '3': '学生', '4': '家长' };
+
+    function pickIdentity(el) {
+        var segs = document.querySelectorAll('#csIdentity .seg');
+        for (var i = 0; i < segs.length; i++) segs[i].classList.remove('on');
+        el.classList.add('on');
+    }
+
+    function currentIdentityCode() {
+        var on = document.querySelector('#csIdentity .seg.on');
+        return on ? (on.getAttribute('data-code') || '') : '';
+    }
+
+    // 一键填入本校 schoolid（本地已有则用本地，否则提示）
+    function fillMySchoolid() {
+        var sid = $api.getStorage('schoolid') || '';
+        document.getElementById('csSchool').value = sid;
+        api.toast({
+            msg: sid ? ('已填入本校ID: ' + sid) : '本地无学校ID，请先在"人际网络"选择学校',
+            duration: 2000, location: 'bottom'
+        });
+    }
+
+    // 核心：调用官方 GetSearchUsers，realname=姓名、schoolid 可选（留空即跨校）
+    function searchCrossSchool(page) {
+        if (!ensureApi()) { showMsg('crossMsg', 'err', 'SDK 未初始化'); return; }
+        var name = ($api.trim(document.getElementById('csName').value) || '');
+        var schoolid = ($api.trim(document.getElementById('csSchool').value) || '');
+        var idtype = currentIdentityCode();
+        if (!name && !schoolid) { showMsg('crossMsg', 'err', '请至少输入姓名或学校ID'); return; }
+        crossKw = name;
+        crossPage = page || 1;
+        var values = { realname: name, p: crossPage, num: 20 };
+        if (idtype) values.identitytype = idtype;   // 空 = 全部身份
+        if (schoolid) values.schoolid = schoolid;   // 不传 = 跨校全校系统搜索
+        api.showProgress({ title: '搜索中...', modal: false });
+        apiObj.SetAuthToken($api.getStorage('token'));
+        apiObj.Get(UrlRouter.GetSearchUsers, { values: values }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                var list = (ret.data && ret.data.list) ? ret.data.list : (Array.isArray(ret.data) ? ret.data : []);
+                if (list.length > 0) {
+                    renderCrossList(list);
+                    document.getElementById('crossList').style.display = 'block';
+                    showMsg('crossMsg', 'ok', '第 ' + crossPage + ' 页，找到 ' + list.length + ' 人' + (schoolid ? '（限学校 ' + schoolid + '）' : '（跨校结果）'));
+                } else {
+                    document.getElementById('crossList').style.display = 'none';
+                    showMsg('crossMsg', 'err', '未找到匹配用户，换个关键词或确认学校ID');
+                }
+            } else {
+                showMsg('crossMsg', 'err', '搜索失败: ' + ((ret && ret.msg) || (err && err.msg) || '接口受限'));
+            }
+        });
+    }
+
+    function searchCrossNextPage() { searchCrossSchool(crossPage + 1); }
+
+    function renderCrossList(list) {
+        var container = document.getElementById('crossList');
+        var html = '<div style="font-size:1.3vw;color:#999;padding:1vh 2vw;">共 ' + list.length + ' 人（点 ＋ 关注，点卡片看主页）</div>';
+        for (var i = 0; i < list.length; i++) {
+            var u = list[i];
+            var uid = u.uid || '';
+            var nm = u.realname || u.nickname || u.username || '未知';
+            var tag = IDENTITY_CN[u.identitytype] || '';
+            var sub = '';
+            if (tag) sub += '<span class="tag">' + tag + '</span>';
+            if (u.xxmc) sub += escapeHtml(u.xxmc);
+            if (u.xdmc) sub += (u.xxmc ? ' · ' : '') + escapeHtml(u.xdmc);
+            html += '<div class="user-item">';
+            html += '<span class="uname">' + hl(nm, crossKw) + '</span>';
+            html += '<span class="uid">' + hl(uid, crossKw) +
+                    '<i class="fa-regular fa-copy copybtn" tapmode onclick="copyText(event,\'' + escAttr(uid) + '\')"></i>' +
+                    '<i class="fa-solid fa-user-plus followbtn" tapmode onclick="followByUid(event,\'' + escAttr(uid) + '\',\'' + escAttr(nm) + '\')"></i>' +
+                    '<i class="fa-regular fa-id-card cardbtn" tapmode onclick="viewUserProfile(event,\'' + escAttr(uid) + '\')"></i></span>';
+            if (sub) html += '<span class="usub">' + sub + '</span>';
+            html += '</div>';
+        }
+        container.innerHTML = html;
+    }
+
+    // 跨校列表中直接关注某 UID
+    function followByUid(e, uid, name) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        if (e && e.preventDefault) e.preventDefault();
+        if (!uid) return;
+        if (!ensureApi()) { api.toast({ msg: 'SDK 未初始化', duration: 1500, location: 'bottom' }); return; }
+        apiObj.SetAuthToken($api.getStorage('token'));
+        apiObj.Put(UrlRouter.FollowUser, { values: { type: 1, followuid: uid } }, function (ret, err) {
+            if (ret && ret.ret == 0) {
+                api.toast({ msg: '已关注 ' + (name || uid), duration: 1500, location: 'bottom' });
+                api.sendEvent({ name: 'reloadNum' });
+            } else {
+                api.toast({ msg: '关注失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'), duration: 2000, location: 'bottom' });
+            }
+        });
+    }
+
+    // ========== 个人资料（头像·背景·签名） ==========
+    var QINIU_URL = (typeof QINIU_DOMAIN !== 'undefined') ? QINIU_DOMAIN : 'http://vod-qiniu.12xue.com/';
+
+    function loadMyProfileExtras() {
+        var uid = $api.getStorage('uid');
+        if (!uid) { showMsg('profileMsg', 'err', '请先登录'); return; }
+        if (!ensureApi()) { showMsg('profileMsg', 'err', 'SDK 未初始化'); return; }
+        apiObj.SetAuthToken($api.getStorage('token'));
+        // 头像（大图）
+        apiObj.Get(UrlRouter.GetPortrait, { values: { uid: uid, size: 'b' } }, function (ret) {
+            if (ret && ret.ret == 0 && ret.face) {
+                document.getElementById('myAvatarPreview').src = ret.face;
+            }
+        });
+        // 背景图
+        apiObj.Get(UrlRouter.GetSpacebackgroung, { values: { uid: uid } }, function (ret) {
+            if (ret && ret.ret == 0 && ret.data) {
+                document.getElementById('myBgPreview').src = ret.data;
+            }
+        });
+        // 个性签名
+        apiObj.Get(UrlRouter.GetDynamicspaceinfo, { values: { otheruid: uid } }, function (ret) {
+            if (ret && ret.ret == 0 && typeof ret.gxqm === 'string') {
+                document.getElementById('mySignature').value = ret.gxqm;
+            }
+        });
+        showMsg('profileMsg', 'ok', '资料预览已刷新');
+    }
+
+    // 拍照 / 相册 选择图片，返回本地路径
+    function pickImage(cb) {
+        api.actionSheet({ buttons: ['拍照', '从相册中选择'] }, function (ret) {
+            if (!ret || (ret.buttonIndex != 1 && ret.buttonIndex != 2)) return;
+            api.getPicture({
+                sourceType: ret.buttonIndex == 1 ? 'camera' : 'album',
+                encodingType: 'jpg',
+                mediaValue: 'pic',
+                destinationType: 'url',
+                allowEdit: true,
+                quality: 80
+            }, function (r) {
+                if (r && r.data && String(r.data).length > 5) cb(r.data);
+                else showMsg('profileMsg', 'err', '未获取到图片');
+            });
+        });
+    }
+
+    // 更换头像：qiniuStorage 上传 → PUT /User/avatar
+    var _avatarPending = null;
+    var _qiniuBound = false;
+
+    function _bindQiniuOnce() {
+        if (_qiniuBound) return;
+        var qs = api.require('qiniuStorage');
+        qs.addEventListener(function (r) {
+            if (!_avatarPending) return;
+            var code = api.systemType == 'ios' ? (r.info && r.info.statusCode) : r.statusCode;
+            if (r.eventType == 'complete' && code == 200) {
+                var cb = _avatarPending; _avatarPending = null; cb(null, r.key);
+            } else if (r.eventType == 'error') {
+                var cb2 = _avatarPending; _avatarPending = null; cb2('上传失败(code=' + code + ')');
+            }
+        });
+        _qiniuBound = true;
+    }
+
+    function changeAvatar() {
+        var uid = $api.getStorage('uid');
+        if (!uid) { showMsg('profileMsg', 'err', '请先登录'); return; }
+        if (!ensureApi()) { showMsg('profileMsg', 'err', 'SDK 未初始化'); return; }
+        pickImage(function (path) { uploadAvatar(path, uid); });
+    }
+
+    function uploadAvatar(path, uid) {
+        api.showProgress({ title: '上传头像中...', modal: false });
+        apiObj.SetAuthToken($api.getStorage('token'));
+        var ts = new Date().getTime();
+        var key = 'avatar/' + uid + '/big/' + ts + '.jpg';
+        apiObj.Get(UrlRouter.GetQiNiuToken, {
+            values: { uid: uid, bucket: 'vodresource', key: key }
+        }, function (ret, err) {
+            if (!ret || ret.ret != 0 || !ret.data || !ret.data.token) {
+                api.hideProgress();
+                showMsg('profileMsg', 'err', '获取上传凭证失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+                return;
+            }
+            var qs = api.require('qiniuStorage');
+            qs.configUploader({
+                params: {}, checkCrc: false, mimeType: '', zone: $api.getStorage('qiniuZone')
+            });
+            _bindQiniuOnce();
+            _avatarPending = function (uErr, uKey) {
+                if (uErr) { api.hideProgress(); showMsg('profileMsg', 'err', uErr); return; }
+                apiObj.Put(UrlRouter.PutPortrait, {
+                    values: { uid: uid, avatar: uKey, encryption: ts }
+                }, function (p, pe) {
+                    api.hideProgress();
+                    if (p && p.ret == 0) {
+                        document.getElementById('myAvatarPreview').src = path;
+                        api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: path } });
+                        showMsg('profileMsg', 'ok', '头像已更新！');
+                    } else {
+                        showMsg('profileMsg', 'err', '头像保存失败: ' + ((p && p.msg) || (pe && pe.msg) || '未知错误'));
+                    }
+                });
+            };
+            qs.start({ token: ret.data.token, path: path, key: key });
+        });
+    }
+
+    // 更换背景图：qiniuUpfile 上传 → PUT /Space/background
+    function changeBackground() {
+        var uid = $api.getStorage('uid');
+        if (!uid) { showMsg('profileMsg', 'err', '请先登录'); return; }
+        if (!ensureApi()) { showMsg('profileMsg', 'err', 'SDK 未初始化'); return; }
+        pickImage(function (path) { uploadBackground(path); });
+    }
+
+    function uploadBackground(path) {
+        api.showProgress({ title: '上传背景图中...', modal: false });
+        apiObj.SetAuthToken($api.getStorage('token'));
+        var obj = api.require('qiniuUpfile');
+        obj.upfile({ file: path }, function (ret) {
+            if (!ret || !ret.status) { api.hideProgress(); showMsg('profileMsg', 'err', '上传失败'); return; }
+            if (ret.oper == 'complete') {
+                var url = QINIU_URL + ret.info.key;
+                apiObj.Put(UrlRouter.GetSpacebackgroung, { values: { url: url } }, function (p, pe) {
+                    api.hideProgress();
+                    if (p && p.ret == 0) {
+                        document.getElementById('myBgPreview').src = url;
+                        showMsg('profileMsg', 'ok', '背景图已更新！');
+                    } else {
+                        showMsg('profileMsg', 'err', '背景保存失败: ' + ((p && p.msg) || (pe && pe.msg) || '未知错误'));
+                    }
+                });
+            }
+        });
+    }
+
+    // 保存个性签名：尝试 PUT /User/data 写入 gxqm 字段（与 jtzz 同通道）
+    function saveSignature() {
+        var uid = $api.getStorage('uid');
+        if (!uid) { showMsg('profileMsg', 'err', '请先登录'); return; }
+        if (!ensureApi()) { showMsg('profileMsg', 'err', 'SDK 未初始化'); return; }
+        var text = ($api.trim(document.getElementById('mySignature').value) || '');
+        if (!text) { showMsg('profileMsg', 'err', '签名不能为空'); return; }
+        apiObj.SetAuthToken($api.getStorage('token'));
+        api.showProgress({ title: '保存签名...', modal: false });
+        apiObj.Put(UrlRouter.ChangeUserData, {
+            values: { uid: uid, gxqm: encodeURIComponent(text) }
+        }, function (ret, err) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                showMsg('profileMsg', 'ok', '签名已保存！刷新个人主页可见');
+            } else {
+                showMsg('profileMsg', 'err', '保存失败（服务器可能未开放个性签名字段）: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+            }
+        });
     }
 </script>
 </html>

@@ -2565,40 +2565,27 @@
         _qiniuUpload(path, key, function (uErr, uKey) {
             if (uErr) { api.hideProgress(); showMsg('profileMsg', 'err', uErr); return; }
             var pubUrl = QINIU_URL + uKey;
-            var enc = encodeURIComponent(pubUrl);
-            function S(u) { return String(u || '空').replace(/^https?:\/\/[^/]+/, ''); }
-            var log = [];
-            // 广泛探针：在 /User/info、/User/data 上试各种字段名，最后读 /User/me 看 face 是否变
-            var steps = [
-                ['put', UrlRouter.PutPortrait, { uid: uid, avatar: uKey, encryption: ts }, 'av.key'],
-                ['put', UrlRouter.ChangeUserInfo, { uid: uid, face: pubUrl }, 'info.face'],
-                ['put', UrlRouter.ChangeUserInfo, { uid: uid, avatar: uKey }, 'info.avKey'],
-                ['put', UrlRouter.ChangeUserInfo, { uid: uid, face: uKey }, 'info.faceKey'],
-                ['put', UrlRouter.ChangeUserData, { uid: uid, tx: enc }, 'data.tx'],
-                ['put', UrlRouter.ChangeUserData, { uid: uid, touxiang: enc }, 'data.touxiang'],
-                ['put', UrlRouter.ChangeUserData, { uid: uid, avatar: enc }, 'data.avatar'],
-                ['put', UrlRouter.ChangeUserData, { uid: uid, headurl: enc }, 'data.headurl']
-            ];
-            (function next(i) {
-                if (i >= steps.length) {
-                    api.hideProgress();
+            // 决定性测试：/User/avatar 传无效值是否仍返回 ok（判定是否空壳路由）
+            apiObj.Put(UrlRouter.PutPortrait, {
+                values: { uid: uid, avatar: 'NOSUCHFILE_' + ts, encryption: ts }
+            }, function (pg, peg) {
+                var garbage = (pg && pg.ret) + '/' + ((pg && pg.msg) || (peg && peg.msg) || '');
+                apiObj.Put(UrlRouter.PutPortrait, {
+                    values: { uid: uid, avatar: uKey, encryption: ts }
+                }, function (p, pe) {
+                    var real = (p && p.ret) + '/' + ((p && p.msg) || (pe && pe.msg) || '');
                     var av = document.getElementById('myAvatarPreview');
                     if (av) av.src = path;
                     $api.setStorage('head_url', pubUrl);
                     api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: path } });
                     apiObj.Get(UrlRouter.UserInfo, { values: {} }, function (m) {
-                        var face = S(m && (m.face || (m.data && m.data.face)));
-                        showMsg('profileMsg', String(face).indexOf('online_') < 0 ? 'ok' : 'err',
-                            'me=' + face + ' ‖ ' + log.join(' '));
+                        var muid = (m && (m.uid || (m.data && m.data.uid))) || '?';
+                        api.hideProgress();
+                        showMsg('profileMsg', 'ok',
+                            '无效值=' + garbage + ' 真值=' + real + ' | me.uid=' + muid + ' 本地uid=' + uid);
                     });
-                    return;
-                }
-                var s = steps[i], fn = s[0] === 'post' ? apiObj.Post : apiObj.Put;
-                fn.call(apiObj, s[1], { values: s[2] }, function (r, e) {
-                    log.push(s[3] + ':' + ((r && r.ret) + '/' + ((r && r.msg) || (e && e.msg) || '')));
-                    next(i + 1);
                 });
-            })(0);
+            });
         });
     }
 

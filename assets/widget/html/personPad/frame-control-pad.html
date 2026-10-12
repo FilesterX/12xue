@@ -833,6 +833,38 @@
     </div>
 </div>
 
+<!-- 英语提升（英语PK）入口 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-language"></i>
+        <span>英语提升（英语PK）入口</span>
+    </div>
+    <div class="sec-bd">
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">「英语提示/英语提升」页面的「英语PK 每日句数」由<b>远端 H5 与其后端</b>控制（<code>enweb-new.12xue.com/static/</code>），APK 内没有可改的落点。这里的入口覆盖用于把它指向<b>自建反向代理 / 镜像 / 本地调试服务</b>，在代理层改写限额字段即可实现“无限”。留空或点「恢复官方地址」即回退。</p>
+        <div class="row">
+            <label>生效入口</label>
+            <input type="text" id="enEntryNow" readonly>
+        </div>
+        <div class="row">
+            <label>自定义入口</label>
+            <input type="text" id="enEntryInput" placeholder="如 https://your-proxy/static/ （留空=官方）">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-teal btn-sm" tapmode onclick="enEntrySave()">
+                <i class="fa-solid fa-floppy-disk"></i> 保存并生效
+            </span>
+            <span class="btn btn-red btn-sm" tapmode onclick="enEntryReset()">
+                <i class="fa-solid fa-rotate-left"></i> 恢复官方地址
+            </span>
+            <span class="btn btn-purple btn-sm" tapmode onclick="enEntryOpen()">
+                <i class="fa-solid fa-up-right-from-square"></i> 打开英语提升测试
+            </span>
+        </div>
+        <pre class="code-out" id="enEntryLog" style="max-height:18vh;">等待操作…</pre>
+        <div class="msg" id="enEntryMsg"></div>
+    </div>
+</div>
+
 <!-- 快捷操作 -->
 <div class="sec">
     <div class="sec-hd">
@@ -982,6 +1014,7 @@
         refreshRank();
         loadCachedUsers();
         loadMyProfileExtras();
+        enEntryRefresh();
     };
 
     // ========== 顶部 hero：当前账号（与个人主页 frame-profile-page.html 一致） ==========
@@ -1865,6 +1898,71 @@
                     showMsg('pcMsg', 'err', '重置失败: ' + ((r && r.msg) || (e && e.msg) || '未知错误'));
                 }
             });
+        });
+    }
+
+    // ========== 英语提升（英语PK）入口覆盖 ==========
+    // 远端 H5 的「每日句数」限额在服务端，客户端只能改入口地址：
+    // 指向自建代理后，在代理层改写该 H5 的限额接口响应即可；官方地址不受影响，可随时恢复。
+    function enEntryLog(text) {
+        var el = document.getElementById('enEntryLog');
+        if (!el) return;
+        if (el.textContent === '等待操作…') el.textContent = '';
+        el.textContent += text + '\n';
+        el.scrollTop = el.scrollHeight;
+    }
+
+    function enEntryOfficial() {
+        return (typeof enWebEntry !== 'undefined') ? enWebEntry
+             : (apiUrlIndex == '3' ? 'https://en-test-front.12xue.com/static/' : 'https://enweb-new.12xue.com/static/');
+    }
+
+    function enEntryRefresh() {
+        var now = document.getElementById('enEntryNow');
+        var inp = document.getElementById('enEntryInput');
+        var ov = '';
+        try { ov = $api.getStorage('enWebEntryOverride') || ''; } catch (e) { }
+        if (now) now.value = ov || enEntryOfficial();
+        if (inp) inp.value = ov;
+        enEntryLog('· 当前生效：' + (ov ? '自定义 → ' + ov : '官方 → ' + enEntryOfficial()));
+    }
+
+    function enEntrySave() {
+        var url = ($api.trim(document.getElementById('enEntryInput').value) || '');
+        if (url && !/^https?:\/\//i.test(url)) { showMsg('enEntryMsg', 'err', '地址需以 http:// 或 https:// 开头'); return; }
+        if (url) {
+            $api.setStorage('enWebEntryOverride', url);
+            enEntryLog('✓ 已保存自定义入口：' + url);
+            showMsg('enEntryMsg', 'ok', '已生效：英语提升将打开 ' + url);
+        } else {
+            $api.removeStorage('enWebEntryOverride');
+            enEntryLog('✓ 已清空自定义入口，回到官方地址');
+            showMsg('enEntryMsg', 'ok', '已恢复官方地址');
+        }
+        enEntryRefresh();
+    }
+
+    function enEntryReset() {
+        $api.removeStorage('enWebEntryOverride');
+        enEntryLog('✓ 已恢复官方地址：' + enEntryOfficial());
+        showMsg('enEntryMsg', 'ok', '已恢复官方地址');
+        enEntryRefresh();
+    }
+
+    function enEntryOpen() {
+        var url = (typeof getEnWebEntry === 'function') ? getEnWebEntry() : enEntryOfficial();
+        enEntryLog('→ 打开英语提升：' + url);
+        api.openWin({
+            name: 'oralTraining-win-main',
+            url: url,
+            pageParam: {
+                uid: $api.getStorage('uid'),
+                token: $api.getStorage('token'),
+                padType: $api.getStorage('padType'),
+                apiUrlIndex: typeof apiUrlIndex !== 'undefined' ? apiUrlIndex : 0,
+                classid: $api.getStorage('classidForClass') || []
+            },
+            slidBackEnabled: false
         });
     }
 

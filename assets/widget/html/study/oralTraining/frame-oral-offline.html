@@ -199,10 +199,17 @@
 
             // 2. 构造目标地址 (严格检查变量是否存在)
             var ruurl = "";
-            if (typeof enWebEntry !== 'undefined' && enWebEntry) {
+            var _ovr = "";
+            try { _ovr = $api.getStorage('enWebEntryOverride') || ''; } catch (e) { }
+            if (_ovr) {
+                // 控制面板保存的自定义入口（自建代理/镜像/本地调试），优先级最高
+                ruurl = _ovr;
+            } else if (typeof getEnWebEntry === 'function') {
+                ruurl = getEnWebEntry();
+            } else if (typeof enWebEntry !== 'undefined' && enWebEntry) {
                 ruurl = enWebEntry;
             } else {
-                // 兜底逻辑：如果 common.js 没加载或没定义 enWebEntry
+                // 兜底逻辑：以上都没有时用官方地址
                 var apiUrlIndex = api.pageParam.apiUrlIndex || $api.getStorage('apiUrlIndex');
                 ruurl = (apiUrlIndex == '3') ? 'https://en-test-front.12xue.com/static/' : 'https://enweb-new.12xue.com/static/';
             }

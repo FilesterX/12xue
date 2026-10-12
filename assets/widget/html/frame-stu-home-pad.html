@@ -914,7 +914,8 @@
             </div>
             <!-- 右侧应用设置按钮 -->
             <div class="right-buttons">
-                <div class="fixed-btn" @click="openFrame({id: '5'})" v-if="padType == '1'">
+                <!-- 「应用」按钮：已解除 padType 特殊判断与隐藏，任何机型/包类型都显示且可用 -->
+                <div class="fixed-btn" @click="openFrame({id: '5'})">
                     <div class="btn-icon">
                         <img src="../image/yingyong.png" alt="应用">
                     </div>
@@ -1358,32 +1359,25 @@
                             path = '../html/study/ScoreZoo/win-myscorezoo.html';
                             break;
                         case '5':
-                            //我的应用
-                            if ($api.getStorage('padType') != '2' && $api.getStorage('padType') != '3') {
-                                if ($api.getStorage('deviceModel') == 1) {
-                                    api.sendEvent({
-                                        name: 'openAppStore'
-                                    });
-                                } else {
-                                    if (api.deviceModel == 'SM-P600' && api.deviceModel == 'Lenovo TB-X804F') {
-                                        return;
-                                    }
-                                    api.sendEvent({
-                                        name: 'myapps'
-                                    });
-                                }
+                            //我的应用（已解除 padType 特殊判断与隐藏：任何包类型都显示且可用）
+                            // 遗留钩子：本包内无监听者，仅保留给实现过该事件的外部宿主
+                            if ($api.getStorage('deviceModel') == 1) {
+                                api.sendEvent({
+                                    name: 'openAppStore'
+                                });
                             } else {
-                                if ($api.getStorage('padType') == '2') {
-                                    api.toast({
-                                        msg: '该功能正在完善中，请耐心等待！',
-                                        duration: 2000,
-                                        location: 'bottom'
-                                    });
-                                }
+                                api.sendEvent({
+                                    name: 'myapps'
+                                });
                             }
-                            name = 'win-appstore';
-                            path = '../html/appStore/win-appstore.html';
-                            break;
+                            // 真正的打开动作：直接用内置应用商店页（frame-appstore.html 是纯 web 实现，
+                            // 按 schoolid 拉 /appstore/apps），不再受 padType 分支与 checkClassid() 的吞掉逻辑影响
+                            api.openWin({
+                                name: 'win-appstore',
+                                url: '../html/appStore/win-appstore.html',
+                                slidBackEnabled: false
+                            });
+                            return;
                         case '6':
                             //课堂资源包
                             name = 'win-course-subject-list-pad';
@@ -1465,8 +1459,8 @@
                             // var ruurl = 'http://192.168.103.242:4001/static/';
                             // 英语提升本地开发入口
                             
-                            // 英语提升在线入口（本地开发时请替换为自己的前端服务地址）
-                            var ruurl = enWebEntry;
+                            // 英语提升在线入口（控制面板可覆盖为自建代理/镜像；留空则用官方地址）
+                            var ruurl = (typeof getEnWebEntry === 'function') ? getEnWebEntry() : enWebEntry;
                             // 英语提升在线入口
 
                             path = ruurl;

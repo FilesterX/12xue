@@ -20,6 +20,22 @@ var errorEmail = 'http://report.12xue.com/api/appclient/send';
 //口语项目入口,可以手动修改
 //新入口线上 https://enweb-new.12xue.com/
 var enWebEntry = apiUrlIndex == '3' ? 'https://en-test-front.12xue.com/static/' : 'https://enweb-new.12xue.com/static/';//测试？测试：线上
+/**
+ * 英语提升（口语 / 英语PK）入口地址解析。
+ * 优先级：控制面板里保存的自定义入口 > 上面的官方地址。
+ * 用途：把入口指向自建反向代理 / 镜像 / 本地调试服务，从而在代理层改写远程 H5 的接口响应
+ *      （例如「英语PK 每日句数」这类由服务端下发的限额）。留空或删除该存储项即回到官方地址。
+ * 存储键：enWebEntryOverride
+ */
+function getEnWebEntry() {
+    try {
+        if (typeof $api !== 'undefined' && $api && $api.getStorage) {
+            var o = $api.getStorage('enWebEntryOverride');
+            if (o && String(o).length > 4) return String(o);
+        }
+    } catch (e) { }
+    return enWebEntry;
+}
 //个测报告 H5 入口：apiUrlIndex 为 3 时使用测试线路，否则使用正式线路
 var personalReportH5Domain = apiUrlIndex == '3' ? 'http://115.190.96.180:3011' : 'https://data-report.12xue.com';
 // var teacherSwitch = 0;//学校动态开关 默认开-->0/practice/practiceinfo

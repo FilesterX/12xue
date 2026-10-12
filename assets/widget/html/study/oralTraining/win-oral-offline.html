@@ -406,7 +406,12 @@
 
             // 获取参数
             const apiUrlIndex = api.pageParam.apiUrlIndex || 0;
-            const ruurl = apiUrlIndex == '3' ? 'http://gitcode.12xue.com:4000' : 'https://en-web.12xue.com';
+            // 入口地址：控制面板保存的自定义入口（自建代理/镜像）优先，其次是官方地址；这里需要「不带 /static/ 后缀」的站点根
+            const _ovr = (function () { try { return $api.getStorage('enWebEntryOverride') || ''; } catch (e) { return ''; } })();
+            const _official = (typeof getEnWebEntry === 'function')
+                ? getEnWebEntry()
+                : (apiUrlIndex == '3' ? 'https://en-test-front.12xue.com/static/' : 'https://enweb-new.12xue.com/static/');
+            const ruurl = String(_ovr || _official).replace(/\/+$/, '');
             const board = $api.getStorage('oralTrainingBoard') == 'sentence' 
                 ? '/pages/html/sentences/win-sentence-main.html' 
                 : '/pages/html/word/win-main.html';

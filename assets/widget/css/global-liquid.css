@@ -1,0 +1,317 @@
+@import url("global-liquid-auto.css");
+
+/* ============================================================================
+ * global-liquid.css —— 全局「液态玻璃」主题层（12xue 学生版）
+ * 设计基准：dev/assets/widget/html/personPad/frame-profile-page.html（个人主页）
+ *          与改造后的控制面板 frame-control-pad.html
+ *
+ * 生效方式：本文件被 css/api.2.0.css、css/aui.2.0.css、css/publicCss.css
+ *           以 @import 方式引入 → 覆盖 510/577 个页面；其余页面单独加 <link>。
+ *
+ * 退出方式：
+ *   ① 单页退出：给 <body> 加 class="theme-off"（本文件末尾有对应规则）；
+ *   ② 全局退出：删掉那三个 css 文件首行的 @import 即可，本文件可保留不动。
+ *
+ * 维护约定：新增规则请放在对应分区内，并尽量使用 --gl-* 变量，别写死颜色。
+ * ========================================================================== */
+
+:root {
+    --gl-accent: #56dbdb;
+    --gl-accent-text: #7ee7e7;
+    --gl-brand: #4bc7c7;
+    --gl-glass: rgba(20, 30, 50, .55);
+    --gl-glass-strong: rgba(12, 20, 38, .82);
+    --gl-glass-soft: rgba(255, 255, 255, .06);
+    --gl-line: rgba(255, 255, 255, .14);
+    --gl-line-soft: rgba(255, 255, 255, .08);
+    --gl-txt: #e8eef7;
+    --gl-txt-dim: #9fb0c8;
+    --gl-txt-mute: #7b8ba3;
+    --gl-radius: 18px;
+    --gl-radius-sm: 14px;
+}
+
+/* ---------- 1. 背景：深色流动渐变（个人主页同款） ---------- */
+/* 用 html body 提高优先级，确保压过历史页面里 body{background:#fff} 之类的规则 */
+html, html body {
+    background-color: #0a0f1e !important;
+}
+html body {
+    background-image: linear-gradient(135deg, #0a0f1e 0%, #10182f 25%, #1a1040 50%, #0d1b2a 75%, #0a0f1e 100%) !important;
+    background-size: 400% 400% !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+    animation: glFlowBg 18s ease infinite;
+    color: var(--gl-txt) !important;
+}
+@keyframes glFlowBg {
+    0%   { background-position: 0% 50%; }
+    25%  { background-position: 50% 0%; }
+    50%  { background-position: 100% 50%; }
+    75%  { background-position: 50% 100%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* ---------- 2. 顶栏 / 导航条 / 工具条 ---------- */
+.aui-bar,
+.aui-bar-nav,
+.aui-bar-tab,
+.aui-bar-header,
+header,
+.winTitle {
+    background: var(--gl-glass-strong) !important;
+    background-image: none !important;
+    border-bottom: 1px solid rgba(86, 219, 219, .28) !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .35) !important;
+    color: var(--gl-txt) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+}
+.aui-bar .aui-toolbar-title,
+.aui-bar-nav .aui-toolbar-title,
+.aui-bar-title,
+.aui-bar a,
+.aui-bar span,
+.winTitle,
+header .winTitle {
+    color: #fff !important;
+}
+.aui-bar .aui-iconfont,
+.aui-icon-left,
+.aui-icon-right {
+    color: var(--gl-accent-text) !important;
+}
+
+/* ---------- 3. 内容区与卡片：毛玻璃 ---------- */
+.aui-content {
+    color: var(--gl-txt) !important;
+}
+.aui-card,
+.aui-card-list,
+.aui-card-list-content,
+.aui-panel,
+.panel,
+.box,
+.detail-frame,
+.detail-win {
+    background: var(--gl-glass) !important;
+    background-image: none !important;
+    border: 1px solid var(--gl-line) !important;
+    border-radius: var(--gl-radius) !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .28) !important;
+    color: var(--gl-txt) !important;
+}
+.aui-card-list-header,
+.aui-card-list-footer {
+    background: rgba(86, 219, 219, .10) !important;
+    border-color: var(--gl-line-soft) !important;
+    color: var(--gl-txt) !important;
+}
+
+/* ---------- 4. 列表：玻璃底 + 半透明分隔线 ---------- */
+.aui-list,
+.aui-list-view,
+.aui-list-item,
+.aui-list-view-cell,
+.aui-user-view,
+.aui-user-view-cell {
+    background: var(--gl-glass) !important;
+    background-image: none !important;
+    border-color: var(--gl-line-soft) !important;
+    color: var(--gl-txt) !important;
+}
+.aui-list-view-cell,
+.aui-list-item {
+    border-bottom: 1px solid var(--gl-line-soft) !important;
+}
+.aui-list-view-cell:active,
+.aui-list-item:active,
+.aui-list-view-cell.aui-active {
+    background: rgba(86, 219, 219, .14) !important;
+}
+.aui-list-view-cell:after,
+.aui-list-item:after,
+.aui-border-b:after {
+    background-color: var(--gl-line-soft) !important;
+    border-color: var(--gl-line-soft) !important;
+}
+.aui-list-view-cell .aui-list-item-inner,
+.aui-list-item-inner {
+    color: var(--gl-txt) !important;
+}
+
+/* ---------- 5. 文字颜色 ---------- */
+body,
+.aui-content,
+.aui-list-view-cell,
+.aui-list-item,
+.content,
+.item,
+.cell {
+    color: var(--gl-txt) !important;
+}
+.aui-text-default,
+.aui-text-primary,
+.aui-ellipsis-1,
+.aui-ellipsis-2,
+.aui-card-list-user-name,
+.aui-card-list-user-info,
+.aui-card-list-content-padded,
+p, span, label, li, td, th, div {
+    border-color: var(--gl-line-soft);
+}
+/* 深色文字一律提亮（覆盖历史内联浅色设计） */
+.aui-text-default,
+.aui-card-list-user-name {
+    color: var(--gl-txt) !important;
+}
+.aui-card-list-user-info,
+.aui-text-gray,
+.muted {
+    color: var(--gl-txt-mute) !important;
+}
+/* 内联深色文字归一化（历史页面大量存在 color:#333 / #666 / #999 / #000） */
+[style*="color:#333"], [style*="color: #333"], [style*="color:#333333"], [style*="color: #333333"],
+[style*="color:#000"], [style*="color: #000"], [style*="color:black"], [style*="color: black"] {
+    color: var(--gl-txt) !important;
+}
+[style*="color:#666"], [style*="color: #666"], [style*="color:#666666"], [style*="color: #666666"] {
+    color: var(--gl-txt-dim) !important;
+}
+[style*="color:#999"], [style*="color: #999"], [style*="color:#999999"], [style*="color: #999999"],
+[style*="color:#aaa"], [style*="color:#cccccc"] {
+    color: var(--gl-txt-mute) !important;
+}
+/* 品牌色在深色底上保持醒目，无需改动；仅把纯白色文字背景场景兜底 */
+[style*="background:#fff"], [style*="background: #fff"], [style*="background:#ffffff"],
+[style*="background: white"], [style*="background-color:#fff"], [style*="background-color: #fff"] {
+    background: var(--gl-glass) !important;
+    background-image: none !important;
+}
+[style*="background:#f2f2f2"], [style*="background: #f2f2f2"], [style*="background:#f4f4f4"],
+[style*="background:#eee"], [style*="background:#eeeeee"], [style*="background:#f5f5f5"] {
+    background: var(--gl-glass-soft) !important;
+    background-image: none !important;
+}
+
+/* ---------- 6. 按钮 ---------- */
+.aui-btn,
+.btn,
+button {
+    border-radius: 999px !important;
+    border: none;
+    transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+}
+.aui-btn:active,
+.btn:active,
+button:active {
+    transform: scale(.96);
+    opacity: .9;
+}
+.aui-btn-primary {
+    background: linear-gradient(135deg, #56dbdb, #3ec9c9) !important;
+    color: #04222a !important;
+    box-shadow: 0 6px 20px rgba(86, 219, 219, .30) !important;
+}
+.aui-btn:not(.aui-btn-primary):not(.aui-btn-danger):not(.aui-btn-success):not(.aui-btn-warning) {
+    background: rgba(255, 255, 255, .10) !important;
+    color: var(--gl-txt) !important;
+    border: 1px solid var(--gl-line) !important;
+}
+/* 常见的浅色圆角按钮（历史页面自定义） */
+.btn:not([class*="btn-teal"]):not([class*="btn-orange"]):not([class*="btn-pink"]):not([class*="btn-purple"]):not([class*="btn-red"]) {
+    border: 1px solid var(--gl-line) !important;
+}
+
+/* ---------- 7. 表单控件 ---------- */
+input, textarea, select {
+    background: rgba(10, 18, 34, .50) !important;
+    border: 1px solid rgba(255, 255, 255, .16) !important;
+    border-radius: 12px !important;
+    color: var(--gl-txt) !important;
+    -webkit-appearance: none;
+    appearance: none;
+}
+input::placeholder, textarea::placeholder {
+    color: #6d7d95 !important;
+}
+input:focus, textarea:focus, select:focus {
+    border-color: rgba(86, 219, 219, .70) !important;
+    box-shadow: 0 0 0 3px rgba(86, 219, 219, .16) !important;
+    outline: none;
+}
+.aui-input-row,
+.aui-form-row,
+.aui-input-group {
+    background: transparent !important;
+    border-color: var(--gl-line-soft) !important;
+    color: var(--gl-txt) !important;
+}
+option { background: #0f1729; color: var(--gl-txt); }
+
+/* ---------- 8. 标签 / 徽标 / 分段 ---------- */
+.aui-label,
+.aui-badge {
+    border-radius: 999px !important;
+    border: 1px solid var(--gl-line) !important;
+    background: rgba(255, 255, 255, .08) !important;
+    color: var(--gl-txt) !important;
+}
+.aui-label-info { background: rgba(86, 219, 219, .18) !important; color: var(--gl-accent-text) !important; }
+.aui-label-success { background: rgba(51, 198, 151, .18) !important; color: #5ce0b4 !important; }
+.aui-label-danger { background: rgba(255, 107, 107, .18) !important; color: #ff9b9b !important; }
+.aui-label-warning { background: rgba(255, 205, 6, .18) !important; color: #ffd95e !important; }
+
+/* ---------- 9. 弹层 / 气泡 / 提示 ---------- */
+.aui-popup,
+.aui-mask,
+.aui-dialog,
+.aui-toast,
+.aui-actionsheet,
+.aui-alert {
+    background: var(--gl-glass-strong) !important;
+    border: 1px solid var(--gl-line) !important;
+    border-radius: var(--gl-radius) !important;
+    color: var(--gl-txt) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+}
+.aui-dialog-title, .aui-alert-title { color: #fff !important; }
+.aui-dialog-content, .aui-alert-content { color: var(--gl-txt-dim) !important; }
+
+/* ---------- 10. 表格 ---------- */
+table, .aui-table {
+    background: transparent !important;
+    color: var(--gl-txt) !important;
+    border-color: var(--gl-line-soft) !important;
+}
+th, td {
+    border-color: var(--gl-line-soft) !important;
+    color: var(--gl-txt) !important;
+}
+
+/* ---------- 11. 滚动条 / 选中态 / 链接 ---------- */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-thumb { border-radius: 10px; background: rgba(86, 219, 219, .55); }
+::-webkit-scrollbar-track { background: transparent; }
+a { color: var(--gl-accent-text); }
+::selection { background: rgba(86, 219, 219, .35); color: #fff; }
+
+/* ---------- 12. 兜底：白底容器统一玻璃化 ---------- */
+[class*="background"][style*="#fff"],
+[style*="background-color:white"],
+[style*="background-color: white"] {
+    background: var(--gl-glass) !important;
+    background-image: none !important;
+}
+
+/* ---------- 13. 单页退出开关 ---------- */
+body.theme-off,
+body.theme-off * {
+    animation: none !important;
+}
+body.theme-off {
+    background: #fff !important;
+    background-image: none !important;
+    color: #333 !important;
+}

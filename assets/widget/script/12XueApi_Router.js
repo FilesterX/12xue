@@ -311,6 +311,12 @@ var UrlRouter = {
     GetStudentAllparents: '/student/allParents', //查看家长列表--包括待验证的家长
     GetStudentVerifyParent: '/student/verifyParent', // 验证家长绑定申请通过或者不通过
     PostSyudentunbindparent: '/student/unbindParent',  //学生解除与家长的绑定关系
+    //家长版接口（控制面板「家长功能」借用；源码取自 parent_dev/…/12XueApi_Router.js）
+    PostChildrenBind: '/Children/bind',              // 家长按用户名绑定孩子 values:{puid, username}
+    GetChildrenLists: '/Children/lists',             // 孩子列表
+    GetParentAllChildrens: '/parent/allChildrens',   // 家长的全部孩子 values:{pid}
+    PostParentsChildPassword: '/parents/childPassword', // 家长重置孩子密码 values:{cuid}(原版固定重置为 666666)
+    PutUserUpdatepwd: '/user/updatepwd',             // 不用原密码修改密码 values:{password}（改的是当前 token 用户）
     GetSpaceResourceinfo: '/space/resourceinfo',//动态内获取课程、作业、习题、素材详情
     GetResourceCodeMaterialInfo: '/resource/codeMaterialInfo',// 学生扫码查看素材
 

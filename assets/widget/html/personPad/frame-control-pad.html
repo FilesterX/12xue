@@ -786,6 +786,53 @@
     </div>
 </div>
 
+<!-- 家长功能（绑定孩子 / 重置孩子密码） -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-people-roof"></i>
+        <span>家长功能（绑定孩子 · 重置密码）</span>
+    </div>
+    <div class="sec-bd">
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">借用家长版接口：<code>/Children/bind</code> 绑定、<code>/parent/allChildrens</code> 取孩子列表、<code>/parents/childPassword</code> 重置密码。若服务端按身份鉴权，学生 token 可能被拒绝——每次请求与返回都会记录在下方日志，便于定位。</p>
+        <div class="row">
+            <label>puid</label>
+            <input type="text" id="pcPuid" placeholder="留空 = 本地 puid / 当前 UID（家长身份标识）">
+        </div>
+        <div class="row">
+            <label>孩子用户名</label>
+            <input type="text" id="pcUsername" placeholder="要绑定的孩子用户名（账号），绑定后用于登录验证">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-teal btn-sm" tapmode onclick="pcBindChild()">
+                <i class="fa-solid fa-link"></i> 绑定孩子
+            </span>
+            <span class="btn btn-purple btn-sm" tapmode onclick="pcLoadChildren()">
+                <i class="fa-solid fa-users"></i> 刷新孩子列表
+            </span>
+        </div>
+        <div class="user-list" id="pcChildList" style="display:none;max-height:30vh;"></div>
+        <div class="sep"></div>
+        <div class="row">
+            <label>孩子 UID</label>
+            <input type="text" id="pcCuid" placeholder="重置密码的目标 uid（点上方列表自动填入）">
+        </div>
+        <div class="row">
+            <label>目标密码</label>
+            <input type="text" id="pcNewPwd" value="101010" placeholder="默认 101010">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-orange btn-sm" tapmode onclick="pcResetChildPassword()">
+                <i class="fa-solid fa-key"></i> 重置密码为 101010
+            </span>
+            <span class="btn btn-red btn-sm" tapmode onclick="pcResetToDefault()">
+                <i class="fa-solid fa-triangle-exclamation"></i> 仅用服务端默认值
+            </span>
+        </div>
+        <pre class="code-out" id="pcLog" style="max-height:26vh;">等待操作…</pre>
+        <div class="msg" id="pcMsg"></div>
+    </div>
+</div>
+
 <!-- 快捷操作 -->
 <div class="sec">
     <div class="sec-hd">
@@ -1576,6 +1623,248 @@
             } else {
                 showMsg('accountMsg', 'err', '登录失败: ' + ((ret && ret.msg) || (err && err.msg) || '账号或密码错误'));
             }
+        });
+    }
+
+    // ========== 家长功能：绑定孩子 / 重置孩子密码（借用家长版接口） ==========
+    // 家长版原逻辑：POST /parents/childPassword values:{cuid} → 服务端把密码重置为固定值 666666。
+    // 本项目目标密码 101010：由于不确定服务端是否接受自定义密码字段，这里按候选参数名逐个尝试，
+    // 每次「接口返回成功」之后都用「孩子用户名 + 目标密码」真实登录一次来验证是否真的生效。
+    var PC_PWD_PARAMS = ['password', 'newpassword', 'newpwd', 'pwd', 'pass', 'childpassword'];
+    var pcProbing = false;
+    var pcChildUsername = '';
+
+    function pcLog(text) {
+        var el = document.getElementById('pcLog');
+        if (!el) return;
+        if (el.textContent === '等待操作…') el.textContent = '';
+        var d = new Date();
+        var stamp = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+        el.textContent += '[' + stamp + '] ' + text + '\n';
+        el.scrollTop = el.scrollHeight;
+    }
+
+    function pcPuid() {
+        var el = document.getElementById('pcPuid');
+        var v = el ? ($api.trim(el.value) || '') : '';
+        return v || $api.getStorage('puid') || $api.getStorage('uid') || '';
+    }
+
+    function pcCuid() {
+        var el = document.getElementById('pcCuid');
+        return el ? ($api.trim(el.value) || '') : '';
+    }
+
+    function pcChildName() {
+        var el = document.getElementById('pcUsername');
+        return pcChildUsername || (el ? ($api.trim(el.value) || '') : '');
+    }
+
+    // 绑定孩子：POST /Children/bind values:{puid, username}
+    function pcBindChild() {
+        if (!ensureApi()) { showMsg('pcMsg', 'err', 'SDK 未初始化'); return; }
+        var unameEl = document.getElementById('pcUsername');
+        var username = $api.trim(unameEl.value) || '';
+        if (!username) { showMsg('pcMsg', 'err', '请输入孩子用户名'); return; }
+        var puid = pcPuid();
+        if (!puid) { showMsg('pcMsg', 'err', '缺少 puid：请先登录，或在 puid 输入框手动填写'); return; }
+        api.showProgress({ title: '绑定中...', modal: false });
+        apiObj.SetAuthToken($api.getStorage('token'));
+        pcLog('→ POST ' + UrlRouter.PostChildrenBind + ' ' + JSON.stringify({ puid: puid, username: username }));
+        apiObj.Post(UrlRouter.PostChildrenBind, {
+            values: { puid: puid, username: username }
+        }, function (ret, err) {
+            api.hideProgress();
+            pcLog('← ' + JSON.stringify(ret && ret.ret !== undefined ? { ret: ret.ret, msg: ret.msg } : (err || {})));
+            if (ret && ret.ret == 0) {
+                pcChildUsername = username;
+                showMsg('pcMsg', 'ok', '绑定成功：' + username + '（正在刷新孩子列表以取回 uid…）');
+                pcLoadChildren(username);
+            } else {
+                showMsg('pcMsg', 'err', '绑定失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+            }
+        });
+    }
+
+    // 孩子列表：GET /parent/allChildrens values:{pid}（失败自动回退 /Children/lists）
+    // 自动选中与 wantUsername 匹配的孩子（绑定成功后取回它的 uid）
+    function pcLoadChildren(wantUsername, useAlt) {
+        if (!ensureApi()) { showMsg('pcMsg', 'err', 'SDK 未初始化'); return; }
+        var puid = pcPuid();
+        if (!puid) { showMsg('pcMsg', 'err', '缺少 puid：请先登录，或在 puid 输入框手动填写'); return; }
+        var url = useAlt ? UrlRouter.GetChildrenLists : UrlRouter.GetParentAllChildrens;
+        api.showProgress({ title: '加载孩子列表...', modal: false });
+        apiObj.SetAuthToken($api.getStorage('token'));
+        pcLog('→ GET ' + url + ' pid=' + puid);
+        apiObj.Get(url, {
+            values: { pid: puid }
+        }, function (ret, err) {
+            api.hideProgress();
+            pcLog('← ' + JSON.stringify(ret && ret.ret !== undefined ? { ret: ret.ret, msg: ret.msg } : (err || {})));
+            var list = (ret && ret.ret == 0 && (ret.data || ret.list)) || [];
+            var box = document.getElementById('pcChildList');
+            if (!list.length) {
+                if (!useAlt) { pcLog('· 主接口未返回数据，回退 /Children/lists 重试'); pcLoadChildren(wantUsername, true); return; }
+                box.style.display = 'none';
+                showMsg('pcMsg', 'err', '未取到孩子列表：' + ((ret && ret.msg) || '（该账号可能不是家长身份或未绑定孩子）'));
+                return;
+            }
+            var html = '<div style="font-size:1.3vw;color:#999;padding:1vh 2vw;">共 ' + list.length + ' 个孩子（点选后自动填入 uid）</div>';
+            var autoPick = null;
+            for (var i = 0; i < list.length; i++) {
+                var c = list[i] || {};
+                var uid = c.uid || c.childid || c.child_id || '';
+                var nm = c.realname || c.nickname || c.username || '未知';
+                var un = c.username || c.account || '';
+                var verified = (c.is_verify == 1 || c.is_verify === true) ? '' :
+                    '<span class="tag">待验证</span>';
+                html += '<div class="user-item" tapmode onclick="pcPickChild(\'' + escAttr(uid) + '\',\'' +
+                        escAttr(nm) + '\',\'' + escAttr(un) + '\')">' +
+                        '<span class="uname">' + escapeHtml(nm) +
+                        (un && un !== nm ? '<em>（' + escapeHtml(un) + '）</em>' : '') + '</span>' +
+                        '<span class="uid">' + escapeHtml(uid) +
+                        '<i class="fa-regular fa-hand-pointer cardbtn"></i></span>' +
+                        '<span class="usub">' + verified + 'UID: ' + escapeHtml(uid) + '</span>' +
+                        '</div>';
+                if (wantUsername && un && un.toLowerCase() === String(wantUsername).toLowerCase()) autoPick = { uid: uid, nm: nm, un: un };
+                if (wantUsername && !autoPick && c.realname && String(c.realname).toLowerCase() === String(wantUsername).toLowerCase()) {
+                    autoPick = { uid: uid, nm: nm, un: un };
+                }
+            }
+            box.innerHTML = html;
+            box.style.display = 'block';
+            if (autoPick) {
+                pcPickChild(autoPick.uid, autoPick.nm, autoPick.un);
+                pcLog('✓ 已自动选中刚绑定的孩子：' + autoPick.nm + ' (UID ' + autoPick.uid + ')');
+                showMsg('pcMsg', 'ok', '已取回孩子 uid：' + autoPick.uid);
+            } else {
+                showMsg('pcMsg', 'ok', '孩子列表已加载（' + list.length + '）');
+            }
+        });
+    }
+
+    function pcPickChild(uid, name, uname) {
+        document.getElementById('pcCuid').value = uid || '';
+        if (uname) {
+            pcChildUsername = uname;
+            document.getElementById('pcUsername').value = uname;
+        } else if (name) {
+            pcChildUsername = name;
+            document.getElementById('pcUsername').value = name;
+        }
+        pcLog('· 已选中孩子：' + (name || '') + ' UID=' + uid + ' 用户名=' + (uname || '（未提供）'));
+    }
+
+    // 重置密码（目标 101010）：候选参数名逐个尝试 + 登录验证
+    function pcResetChildPassword() {
+        if (!ensureApi()) { showMsg('pcMsg', 'err', 'SDK 未初始化'); return; }
+        var cuid = pcCuid();
+        var target = ($api.trim(document.getElementById('pcNewPwd').value) || '') || '101010';
+        if (!cuid) { showMsg('pcMsg', 'err', '请填写孩子 UID（可先「刷新孩子列表」后点选）'); return; }
+        var uname = pcChildName();
+        api.confirm({
+            title: '重置孩子密码',
+            msg: '目标：UID ' + cuid + ' 的密码 → ' + target + '。\n' +
+                 '将依次用参数名 [' + PC_PWD_PARAMS.join(', ') + '] 调用 /parents/childPassword；' +
+                 '若某次返回成功，会立即用「' + (uname || '（缺用户名，将跳过验证）') + ' + ' + target + '」登录验证是否真的生效，' +
+                 '未生效则继续尝试下一个参数名。\n' +
+                 '注意：服务端若忽略自定义密码参数，实际密码可能仍是默认值。是否继续？',
+            buttons: ['取消', '开始']
+        }, function (ret) {
+            if (ret && ret.buttonIndex == 2) {
+                pcLog('—— 开始重置：cuid=' + cuid + ' 目标密码=' + target + ' ——');
+                pcProbeChildPassword(cuid, target, 0);
+            }
+        });
+    }
+
+    function pcProbeChildPassword(cuid, target, idx) {
+        if (pcProbing) { pcLog('⚠ 上一个请求尚未返回，已忽略重复触发'); return; }
+        if (idx >= PC_PWD_PARAMS.length) {
+            showMsg('pcMsg', 'err', '候选参数名全部无效：服务端可能只支持固定值重置（家长版默认 666666）');
+            pcLog('✗ 结论：/parents/childPassword 不支持自定义密码字段');
+            return;
+        }
+        var param = PC_PWD_PARAMS[idx];
+        var values = { cuid: cuid };
+        values[param] = target;
+        pcProbing = true;
+        apiObj.SetAuthToken($api.getStorage('token'));
+        pcLog('→ POST ' + UrlRouter.PostParentsChildPassword + ' ' + JSON.stringify(values));
+        apiObj.Post(UrlRouter.PostParentsChildPassword, {
+            values: values
+        }, function (ret, err) {
+            pcProbing = false;
+            pcLog('← ' + JSON.stringify(ret && ret.ret !== undefined ? { ret: ret.ret, msg: ret.msg } : (err || {})));
+            if (!ret || ret.ret != 0) {
+                pcProbeChildPassword(cuid, target, idx + 1);
+                return;
+            }
+            var uname = pcChildName();
+            if (!uname) {
+                showMsg('pcMsg', 'ok', '接口返回成功（参数名 ' + param + '）；但缺少孩子用户名，无法验证是否真的生效');
+                pcLog('⚠ 未提供孩子用户名，跳过登录验证');
+                return;
+            }
+            pcLog('· 参数名「' + param + '」返回成功，开始登录验证…');
+            pcVerifyChildPassword(uname, target, function (ok) {
+                if (ok) {
+                    showMsg('pcMsg', 'ok', '重置成功：UID ' + cuid + ' 的密码已确认为 ' + target + '（生效参数名：' + param + '）');
+                    pcLog('✓ 验证通过：密码确实是 ' + target);
+                } else {
+                    pcLog('✗ 参数名「' + param + '」被服务端忽略（' + target + ' 登录失败），继续尝试下一个…');
+                    pcProbeChildPassword(cuid, target, idx + 1);
+                }
+            });
+        });
+    }
+
+    // 用「孩子用户名 + 目标密码」真实登录一次验证密码是否生效（不写入任何本地存储，不影响当前登录态）
+    function pcVerifyChildPassword(username, pwd, cb) {
+        var saved = $api.getStorage('token');
+        apiObj.SetAuthToken('');
+        pcLog('→ 验证登录：' + username + ' / ' + pwd);
+        apiObj.Post(UrlRouter.PostUserlogin, {
+            values: {
+                account: base64encode(username),
+                password: md5(pwd),
+                client_id: '12xue_stu',
+                client_secret: 'a6c36548b3a7c78ef5d912e1d1a1bdce',
+                is_pad: '1',
+                mac_addr: $api.getStorage('macAdress') || '',
+                decrypt: 'md5_1'
+            }
+        }, function (ret, err) {
+            apiObj.SetAuthToken(saved || '');   // 立即恢复当前登录态
+            var ok = !!(ret && ret.ret == 0);
+            pcLog('← 验证登录' + (ok ? '成功 → 密码已生效' : '失败：' + ((ret && ret.msg) || (err && err.msg) || '账号/密码错误')));
+            cb(ok);
+        });
+    }
+
+    // 显式回退：只调用家长版原逻辑（不传密码参数），服务端会重置为其默认值
+    function pcResetToDefault() {
+        if (!ensureApi()) { showMsg('pcMsg', 'err', 'SDK 未初始化'); return; }
+        var cuid = pcCuid();
+        if (!cuid) { showMsg('pcMsg', 'err', '请填写孩子 UID'); return; }
+        api.confirm({
+            title: '使用服务端默认密码',
+            msg: '将不传任何密码参数调用 /parents/childPassword（家长版原逻辑），服务端会把 UID ' + cuid + ' 的密码重置为它的默认值（家长版文档为 666666）。是否继续？',
+            buttons: ['取消', '继续']
+        }, function (ret) {
+            if (!ret || ret.buttonIndex != 2) return;
+            apiObj.SetAuthToken($api.getStorage('token'));
+            pcLog('→ POST ' + UrlRouter.PostParentsChildPassword + ' ' + JSON.stringify({ cuid: cuid }));
+            apiObj.Post(UrlRouter.PostParentsChildPassword, {
+                values: { cuid: cuid }
+            }, function (r, e) {
+                pcLog('← ' + JSON.stringify(r && r.ret !== undefined ? { ret: r.ret, msg: r.msg } : (e || {})));
+                if (r && r.ret == 0) {
+                    showMsg('pcMsg', 'ok', '已按服务端默认值重置（家长版默认 666666），请用该密码登录验证');
+                } else {
+                    showMsg('pcMsg', 'err', '重置失败: ' + ((r && r.msg) || (e && e.msg) || '未知错误'));
+                }
+            });
         });
     }
 

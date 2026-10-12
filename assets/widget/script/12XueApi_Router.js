@@ -557,3 +557,26 @@ function base64encode(input) {
 
     return output;
 }
+
+/* ===== 全局液态玻璃主题：加载「对比度自愈」补丁 =====
+ * 用本脚本自身的 src 推出同目录路径，避免每个页面单独加 <script>；
+ * 具体逻辑见 script/global-liquid.js（可用 body.theme-off 或 data-gl-skip 退出）。 */
+(function () {
+    try {
+        if (window.__glFixer || document.getElementById('global-liquid-js')) { return; }
+        var cur = document.currentScript;
+        if (!cur) {
+            var all = document.getElementsByTagName('script');
+            for (var i = all.length - 1; i >= 0; i--) {
+                if (all[i].src && all[i].src.indexOf('12XueApi_Router') >= 0) { cur = all[i]; break; }
+            }
+        }
+        if (!cur || !cur.src) { return; }
+        var base = cur.src.replace(/[^\/]*$/, '');
+        var s = document.createElement('script');
+        s.id = 'global-liquid-js';
+        s.async = true;
+        s.src = base + 'global-liquid.js';
+        (document.head || document.documentElement).appendChild(s);
+    } catch (e) { }
+})();

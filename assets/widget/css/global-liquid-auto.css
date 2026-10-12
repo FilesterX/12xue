@@ -1185,3 +1185,50 @@
     --swiper-preloader-color: var(--gl-txt) !important;
     --text-main: var(--gl-txt) !important;
 }
+
+/* ---- 内联「浅色底」→ 毛玻璃（按页面上真实出现过的写法逐条生成；属性选择器区分大小写，故保留原样） ---- */
+    [style*="background-color:white"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:white"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#F3F9FE"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#C9C9C9"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#DEFFFF"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background-color:#EEEEEE"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#f6b900"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#F4F4F4"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background-color:#F4F4F4"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background-color:#f9f9f9"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#f9f9f9"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background-color:#dddddd"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background-color:#eeeeee"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background-color:#f5f5f5"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background-color:#fff"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#FFFFFF"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background-color:#ffcd06"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background-color:#ffffff"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background-color:#f2f2f2"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background-color:#70f0f0"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#e3e3e3"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background-color:#FFFFFF"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#fff"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:rgba(86,219,219,0.08)"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#eee"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#c6ffff"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#ffcc00"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#f8fdfd"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#f2f5f9"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background-color:#FFCC00"] { background: var(--gl-glass) !important; background-image: none !important; }
+    [style*="background:#FFCD06"] { background: var(--gl-glass) !important; background-image: none !important; }
+
+/* ---- 内联「深色文字」→ 亮色 ---- */
+    [style*="color:#333"] { color: var(--gl-txt-dim) !important; }
+    [style*="color:#F82A1A"] { color: var(--gl-txt-dim) !important; }
+    [style*="color:#333333"] { color: var(--gl-txt-dim) !important; }
+    [style*="color:#666666"] { color: var(--gl-txt-dim) !important; }
+    [style*="color:#2F2F2F"] { color: var(--gl-txt-dim) !important; }
+    [style*="color:#000"] { color: var(--gl-txt-dim) !important; }
+    [style*="color:#ff0000"] { color: var(--gl-txt-dim) !important; }
+    [style*="color:#666"] { color: var(--gl-txt-dim) !important; }
+    [style*="color:#ec407a"] { color: var(--gl-txt-dim) !important; }
+    [style*="color:black"] { color: var(--gl-txt-dim) !important; }
+    [style*="color:#61738e"] { color: var(--gl-txt-dim) !important; }
+    [style*="color:#696969"] { color: var(--gl-txt-dim) !important; }

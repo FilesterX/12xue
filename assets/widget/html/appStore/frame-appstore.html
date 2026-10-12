@@ -85,7 +85,7 @@
                     </div>
 
                     <div class="aui-content-padded">
-                        <div class="aui-progress" :url="app.downloadurl" :id="app.id" :appName="app.app_name"  tapmode onclick="itemClick(this)">
+                        <div class="aui-progress" :url="app.downloadurl" :id="app.id" :appName="app.app_name" :fileName="app.file_name"  tapmode onclick="itemClick(this)">
                             <div class="aui-progress-bar" style="width: 0;">
                                 <span class="jx2">下载</span>
                             </div>
@@ -258,38 +258,92 @@
 
     var appId = '';
     var newContext;
+    // 2026-10-12 修复"一直下载不了"：
+    //  1) 原代码只处理 ret.state == 1（下载完成），**失败时既不提示也不复位 downLoadState**，
+    //     于是状态永远卡在 1 → 之后每次点击只弹"正在下载安装，请稍后"。现在处理全部状态并可重试。
+    //  2) 下载前检查存储权限（其它页面都做了，商店页偏偏没有）。
+    //  3) 保存文件名原来用 app_name（没有 .apk 后缀），改用后端给的 file_name。
+    //  4) 失败时把真实原因显示出来；服务端列表里 12xue 那条是 404 死链（服务端数据问题），会明确提示。
+    function safeFileName(context) {
+        var fn = $api.attr(context, 'fileName') || '';
+        var name = $api.attr(context, 'appName') || 'app';
+        if (!fn) { fn = name + '.apk'; }
+        if (!/\.apk$/i.test(fn)) { fn = fn + '.apk'; }
+        return fn.replace(/[\\/:*?"<>|]/g, '_');
+    }
+    function toast(msg, dur) {
+        api.toast({ msg: msg, duration: dur || 3000, location: 'bottom' });
+    }
+    function isDeadLink(msg) {
+        var s = String(msg || '').toLowerCase();
+        return s.indexOf('404') >= 0 || s.indexOf('not found') >= 0 || s.indexOf('找不到') >= 0;
+    }
+
     function itemClick(context) {
         if (downLoadState == 1) {
-            api.toast({
-                msg: '正在下载安装，请稍后',
-                duration: 2000,
-                location: 'bottom'
-            });
+            toast('正在下载安装，请稍后');
             return;
         }
+        // 下载前先确保存储权限（未授权时 checkPermission 会弹出去设置的确认框）
+        if (typeof checkPermission === 'function' && !checkPermission(['storage'])) {
+            return;
+        }
+        var url = $api.attr(context, 'url');
+        if (!url) { toast('该应用没有下载地址（服务端数据问题）'); return; }
+        startDownload(context, url, 'file:///storage/emulated/0/UZMap/A6919706055886/download/' + safeFileName(context));
+    }
+
+    function startDownload(context, url, savePath, isRetry) {
+        downLoadState = 1;
+        setText(context, '下载中');
         api.download({
-            url: $api.attr(context, 'url'),
-            savePath: 'file:///storage/emulated/0/UZMap/A6919706055886/download/'+$api.attr(context, 'appName'),
+            url: url,
+            savePath: savePath,
             report: true,
             cache: true,
             allowResume: true
-        }, function(ret, err) {
-            if (ret) {
-                setText(context, '下载中');
-                downLoadState = 1;
-                if (ret.state == 1) {
-                    downLoadState = 0;
-                    api.installApp({
-                        appUri: ret.savePath
-                    });
+        }, function (ret, err) {
+            if (!ret) {
+                // 连请求都没发出去（网络/路径问题）
+                var m = (err && err.msg) || '未知错误';
+                downLoadState = 0;
+                setText(context, '下载');
+                if (!isRetry) {
+                    // 兜底：换到应用的私有下载目录再试一次
+                    startDownload(context, url, 'fs://download/' + safeFileName(context), true);
+                    return;
                 }
-            } else {
-                api.toast({
-                    msg: err.msg,
-                    duration: 2000,
-                    location: 'bottom'
-                });
+                toast('下载失败：' + m);
+                return;
             }
+            if (ret.state == 1) {
+                // 下载完成 → 安装
+                downLoadState = 0;
+                $api.attr($api.first(context), 'style', 'width: 100%');
+                setText(context, '安装中');
+                api.installApp({ appUri: ret.savePath });
+                setTimeout(function () { setText(context, '点击安装'); }, 4000);
+                return;
+            }
+            if (ret.state == 2) {
+                // 下载失败：必须复位状态，否则会永远卡在"正在下载"
+                downLoadState = 0;
+                setText(context, '重试');
+                $api.attr($api.first(context), 'style', 'width: 0');
+                var em = (err && err.msg) || '下载失败';
+                if (isDeadLink(em)) {
+                    toast('该应用的下载地址已失效（服务器 404）—— 属于商店列表数据问题，请换其它应用');
+                } else if (!isRetry) {
+                    startDownload(context, url, 'fs://download/' + safeFileName(context), true);
+                } else {
+                    toast('下载失败：' + em);
+                }
+                return;
+            }
+            // state == 0：下载中，显示百分比
+            var p = (ret.percent != null ? ret.percent : 0) + '%';
+            $api.attr($api.first(context), 'style', 'width: ' + p);
+            setText(context, p);
         });
     }
 

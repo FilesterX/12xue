@@ -627,6 +627,7 @@
         }
     </style>
     <script type="text/javascript" src="../script/api.js"></script>
+    <script type="text/javascript" src="../script/gl-icons.js"></script>
     <script type="text/javascript" src="../script/12XueApi_Router.js"></script>
     <script type="text/javascript" src="../script/12XueApi_SDK.js"></script>
     <script type="text/javascript" src="../script/jquery-3.7.1.min.js"></script>
@@ -673,7 +674,7 @@
                                 </div>
                                 <div class="card-right">
                                     <!-- 英语提升图标 -->
-                                    <img src="../image/kouyu.png" alt="英语提升图标" class="card-icon-new"
+                                    <img data-gl-icon="language" alt="英语提升图标" class="card-icon-new"
                                         style="width: 7vw;">
                                 </div>
                             </div>
@@ -694,7 +695,7 @@
                                 </div>
                                 <div class="card-right">
                                     <!--AI伴学图标 -->
-                                    <img src="../image/ai.png" alt="AI伴学图标" class="card-icon-new" style="width: 7vw;">
+                                    <img data-gl-icon="ai" alt="AI伴学图标" class="card-icon-new" style="width: 7vw;">
                                 </div>
                             </div>
                         </div>
@@ -715,7 +716,7 @@
                                     </div>
                                     <div class="card-right" style="position:absolute;right: 0;bottom: 0;">
                                         <!-- 知识图谱图标 -->
-                                        <img src="../image/zstp.png" alt="知识图谱图标" style="width:7vw; margin-top: 5vh;">
+                                        <img data-gl-icon="graph" alt="知识图谱图标" style="width:7vw; margin-top: 5vh;">
                                     </div>
                                 </div>
                             </div>
@@ -735,7 +736,7 @@
                                     </div>
                                     <div class="card-right" style="position:absolute;right: 0;bottom: 0;">
                                         <!-- AI作文批阅图标 -->
-                                        <img src="../image/aipy.png" alt="AI作文批阅图标" style="width: 6.8vw; ">
+                                        <img data-gl-icon="essay" alt="AI作文批阅图标" style="width: 6.8vw; ">
                                     </div>
                                 </div>
                             </div>
@@ -795,7 +796,7 @@
                                     </div>
                                     <div class="card-right">
                                         <!--作业图标 -->
-                                        <img src="../image/zy1.png" alt="作业图标" class="card-icon-new"
+                                        <img data-gl-icon="homework" alt="作业图标" class="card-icon-new"
                                             style="width: 8vw;">
                                     </div>
                                 </div>
@@ -812,7 +813,7 @@
                                     </div>
                                     <div class="card-right" style="position:absolute;right: 1vw;bottom: 0;top: 0;">
                                         <!--打分图标 -->
-                                        <img src="../image/df.png" alt="打分图标" style="width: 6vw;">
+                                        <img data-gl-icon="score" alt="打分图标" style="width: 6vw;">
                                     </div>
                                 </div>
                             </div>
@@ -832,7 +833,7 @@
                                     </div>
                                     <div class="card-right">
                                         <!-- 课堂讲义图标 -->
-                                        <img src="../image/ktjy.png" alt="课堂讲义图标" class="card-icon-new"
+                                        <img data-gl-icon="lecture" alt="课堂讲义图标" class="card-icon-new"
                                             style="width: 6vw;">
                                     </div>
                                 </div>
@@ -852,7 +853,7 @@
                                     </div>
                                     <div class="card-right">
                                         <!-- 互动课堂图标 -->
-                                        <img src="../image/hdkt.png" alt="互动课堂图标" class="card-icon-new"
+                                        <img data-gl-icon="classroom" alt="互动课堂图标" class="card-icon-new"
                                             style="width: 6vw;">
                                     </div>
                                 </div>
@@ -868,7 +869,7 @@
                                     </div>
                                     <div class="card-right" style="position:absolute;right: 2vw;bottom: 0;top: 0;">
                                         <!-- 选课图标 -->
-                                        <img src="../image/xk.png" alt="选课图标" style="width: 4vw;">
+                                        <img data-gl-icon="course" alt="选课图标" style="width: 4vw;">
                                     </div>
                                 </div>
                             </div>
@@ -889,26 +890,26 @@
                     <!-- 错题本卡片 -->
                     <div class="bottom-card" @click="openFrame({id: '2'})">
                         <!-- 错题本图标 -->
-                        <img src="../image/ctb.png" alt="错题本图标" class="bottom-card-icon">
+                        <img data-gl-icon="errorBook" alt="错题本图标" class="bottom-card-icon">
                         <div class="bottom-card-text">错题本</div>
                     </div>
 
                     <!-- 学科课程卡片 -->
                     <div class="bottom-card" @click.stop="openFrame({id: '13'})">
                         <!-- 学科课程图标 -->
-                        <img src="../image/xkkc.png" alt="学科课程图标" class="bottom-card-icon">
+                        <img data-gl-icon="subjects" alt="学科课程图标" class="bottom-card-icon">
                         <div class="bottom-card-text">学科课程</div>
                     </div>
 
                     <!-- 考试测评卡片 -->
                     <div class="bottom-card" @click="openFrame({id: '3'})">
                         <!-- 考试测评图标 -->
-                        <img src="../image/kscp.png" alt="考试测评图标" class="bottom-card-icon">
+                        <img data-gl-icon="exam" alt="考试测评图标" class="bottom-card-icon">
                         <div class="bottom-card-text">考试测评</div>
                     </div>
 
                     <div class="bottom-card" @click.stop="openStudentProgressReport">
-                        <img src="../image/student_progress_report.png" alt="诊断提升" class="bottom-card-icon" />
+                        <img data-gl-icon="progress" alt="诊断提升" class="bottom-card-icon" />
                         <div class="bottom-card-text">诊断提升</div>
                     </div>
                 </div>
@@ -918,7 +919,7 @@
                 <!-- 「应用」按钮：已解除 padType 特殊判断与隐藏，任何机型/包类型都显示且可用 -->
                 <div class="fixed-btn" @click="openFrame({id: '5'})">
                     <div class="btn-icon">
-                        <img src="../image/yingyong.png" alt="应用">
+                        <img data-gl-icon="apps" alt="应用">
                     </div>
                     <div class="btn-text">应用</div>
                 </div>
@@ -926,13 +927,13 @@
                 <!-- 添加领创测试环境回登录页可切换 -->
                 <!-- <div class="fixed-btn" @click="openFrame({id: '14'})">
                     <div class="btn-icon">
-                        <img src="../image/yingyong.png" alt="应用">
+                        <img data-gl-icon="apps" alt="应用">
                     </div>
                     <div class="btn-text">登录页</div>
                 </div> -->
                 <div class="fixed-btn" @click="setUp">
                     <div class="btn-icon">
-                        <img src="../image/shezhi.png" alt="设置">
+                        <img data-gl-icon="gear" alt="设置">
                     </div>
                     <div class="btn-text">设置</div>
                 </div>

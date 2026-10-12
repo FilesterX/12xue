@@ -182,6 +182,23 @@ p, span, label, li, td, th, div {
 [style*="color:#aaa"], [style*="color:#cccccc"] {
     color: var(--gl-txt-mute) !important;
 }
+/* 补充：全站内联统计出的其它深色（灰阶） */
+[style*="color:#303030"], [style*="color:#1f2937"], [style*="color:#1f2d3d"],
+[style*="color:#5f646e"], [style*="color:#64748b"], [style*="color:#000000"],
+[style*="color:#222"], [style*="color:#444"], [style*="color:#555"], [style*="color:#777"],
+[style*="color:#888"], [style*="color:#bbb"], [style*="color:#ccc"] {
+    color: var(--gl-txt-dim) !important;
+}
+/* 深色底上过暗的语义色 → 同色系提亮（红/蓝/粉），保证可读 */
+[style*="color:#f82a1a"], [style*="color:#dd191b"], [style*="color:#e34949"], [style*="color:#d00"], [style*="color:#f00"] {
+    color: #ff8a8a !important;
+}
+[style*="color:#1759ea"], [style*="color:#2563eb"], [style*="color:#4969e4"], [style*="color:#0d6efd"] {
+    color: #8ab4ff !important;
+}
+[style*="color:#e91e63"], [style*="color:#ff4663"] {
+    color: #ff8ab0 !important;
+}
 /* 品牌色在深色底上保持醒目，无需改动；仅把纯白色文字背景场景兜底 */
 [style*="background:#fff"], [style*="background: #fff"], [style*="background:#ffffff"],
 [style*="background: white"], [style*="background-color:#fff"], [style*="background-color: #fff"] {

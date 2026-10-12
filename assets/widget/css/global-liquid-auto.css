@@ -1063,98 +1063,125 @@
     .confirm-btn-cancel { color: var(--gl-txt) !important; }
     .loading-text { color: var(--gl-txt) !important; }
 
-/* ---- 品牌青色底上的白字 → 深字（对比度 2.0 → 8.0，与个人主页按钮一致） ---- */
-    .nav-spanBtn:active { color: #04222a !important; }
-    .content ul li { color: #04222a !important; }
-    .type { color: #04222a !important; }
-    .item { color: #04222a !important; }
-    .content ul li .add-subject:active { color: #04222a !important; }
-    .checkDiv { color: #04222a !important; }
-    .queding { color: #04222a !important; }
-    .Serial li { color: #04222a !important; }
-    .aui-btn-primary { color: #04222a !important; }
-    .aui-progress-bar { color: #04222a !important; }
-    .ex_content dl dt { color: #04222a !important; }
-    .btn-ok { color: #04222a !important; }
-    .qr:active { color: #04222a !important; }
-    .shuaxin { color: #04222a !important; }
-    .main ul li { color: #04222a !important; }
-    .reading_main ul li { color: #04222a !important; }
-    .changebutton li { color: #04222a !important; }
-    .right-div ul li:active { color: #04222a !important; }
-    .text-wrapper_3 { color: #04222a !important; }
-    .content ul li .item h2 span { color: #04222a !important; }
-    .reupload { color: #04222a !important; }
-    .button-norma2 { color: #04222a !important; }
-    .markingMember:active { color: #04222a !important; }
-    .datika:active { color: #04222a !important; }
-    .aui-tab-item.aui-active { color: #04222a !important; }
-    .pay-button { color: #04222a !important; }
-    .aui-label-primary { color: #04222a !important; }
-    .aui-bar-btn-item.aui-active { color: #04222a !important; }
-    .aui-bar-nav.aui-bar-light .aui-bar-btn-item.aui-active { color: #04222a !important; }
-    .aui-btn-primary.active { color: #04222a !important; }
-    .aui-btn-primary:active { color: #04222a !important; }
-    .aui-btn-success { color: #04222a !important; }
-    .aui-btn-info { color: #04222a !important; }
-    .aui-btn-info.active { color: #04222a !important; }
-    .aui-btn-info:active { color: #04222a !important; }
-    .xxactive { color: #04222a !important; }
-    .itemcssactive { color: #04222a !important; }
-    .tijiao:active { color: #04222a !important; }
-    .qiongkong:active { color: #04222a !important; }
-    .baocun:active { color: #04222a !important; }
-    .tijiao { color: #04222a !important; }
-    .cxjz_button { color: #04222a !important; }
-    .upBtn { color: #04222a !important; }
-    .btn-add { color: #04222a !important; }
-    .bj_sure button { color: #04222a !important; }
-    .allSubmit:active { color: #04222a !important; }
-    .removectb:active { color: #04222a !important; }
-    .tiwen:active { color: #04222a !important; }
-    .pingjia:active { color: #04222a !important; }
-    .uploadfj:active { color: #04222a !important; }
-    .answerStatistics:active { color: #04222a !important; }
-    .examTime:active { color: #04222a !important; }
-    .examType:active { color: #04222a !important; }
-    .AIbtnclick:active { color: #04222a !important; }
-    .modal-button { color: #04222a !important; }
-    .modal-button1 { color: #04222a !important; }
-    .know { color: #04222a !important; }
-    .ok { color: #04222a !important; }
-    .button { color: #04222a !important; }
-    .page-number-active { color: #04222a !important; }
-    .question-index { color: #04222a !important; }
-    .yz { color: #04222a !important; }
-    ul li:nth-of-type(2) span { color: #04222a !important; }
-    .pass { color: #04222a !important; }
-    .chat-header { color: #04222a !important; }
-    .chat-msg.user { color: #04222a !important; }
-    .btn-send { color: #04222a !important; }
-    .cancel-btn { color: #04222a !important; }
-    .done-btn { color: #04222a !important; }
-    .savedata { color: #04222a !important; }
-    .nav-spanBtn:nth-of-type(1):active { color: #04222a !important; }
-    .nav-spanBtn:nth-of-type(2):active { color: #04222a !important; }
-    .sure { color: #04222a !important; }
-    .aniu li { color: #04222a !important; }
-    .dialog-button-primary { color: #04222a !important; }
-    .jxdt { color: #04222a !important; }
-    .renwu { color: #04222a !important; }
-    .button-btn:active { color: #04222a !important; }
-    .zz-title span { color: #04222a !important; }
-    .buttonDiv span { color: #04222a !important; }
-    .nextxiti { color: #04222a !important; }
-    .btn { color: #04222a !important; }
-    .remarks span { color: #04222a !important; }
-    .question-tip-btn { color: #04222a !important; }
-    .show-btn { color: #04222a !important; }
-    .modal-btn { color: #04222a !important; }
-    .nav-item.active { color: #04222a !important; }
-    .bhz3 { color: #04222a !important; }
-    .zuyuanzuowan { color: #04222a !important; }
-    .xianshianniu { color: #04222a !important; }
-    .right-div dl dd:active { color: #04222a !important; }
-    .leftBtn { color: #04222a !important; }
-    .rightBtn { color: #04222a !important; }
+/* ---- 亮底色 + 白字 → 保留原底色、改用深字（对比度 2.0 → 约 8.0，与个人主页按钮一致） ---- */
+    .nav-spanBtn:active { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .content ul li { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .type { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .qr:active { background: #00c8c8 !important; background-image: none !important; color: #04222a !important; }
+    .item { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .content ul li .add-subject:active { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-primary { background: #1abc9c !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-primary:active { background: #16a085 !important; background-image: none !important; color: #04222a !important; }
+    .checkDiv { background: #4BC7C7 !important; background-image: none !important; color: #04222a !important; }
+    .queding { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .Serial li { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-primary.active { background: #16a085 !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-success { background: #2ecc71 !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-info { background: #3498db !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-warning.active { background: #faa732 !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-warning:active { background: #faa732 !important; background-image: none !important; color: #04222a !important; }
+    .aui-bar { background: #3498db !important; background-image: none !important; color: #04222a !important; }
+    .aui-tab-nav.aui-tab-border li.active { background: #1abc9c !important; background-image: none !important; color: #04222a !important; }
+    .aui-progress-bar { background: #4BC7C7 !important; background-image: none !important; color: #04222a !important; }
+    .ex_content dl dt { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .btn-ok { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .button { background: #4CC7C7 !important; background-image: none !important; color: #04222a !important; }
+    .shuaxin { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .main ul li { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .reading_main ul li { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .changebutton li { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .right-div ul li:active { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .text-wrapper_3 { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .content ul li .item h2 span { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .accuracy { background: #ff778c !important; background-image: none !important; color: #04222a !important; }
+    .reupload { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .button-norma2 { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .aui-tab-item.aui-active { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .pay-button { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-success.active { background: #27ae60 !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-success:active { background: #27ae60 !important; background-image: none !important; color: #04222a !important; }
+    .aui-label-primary { background: #4BC7C7 !important; background-image: none !important; color: #04222a !important; }
+    .aui-label-info { background: #03a9f4 !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-primary.aui-active { background: #00acc1 !important; background-image: none !important; color: #04222a !important; }
+    .aui-bar-btn-item.aui-active { background: #4BC7C7 !important; background-image: none !important; color: #04222a !important; }
+    .aui-bar-nav.aui-bar-light .aui-bar-btn-item.aui-active { background: #4BC7C7 !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-info.active { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-info:active { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-primary.aui-btn-outlined:active { background: #16a085 !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-success.aui-btn-outlined:active { background: #27ae60 !important; background-image: none !important; color: #04222a !important; }
+    .aui-btn-warning.aui-btn-outlined:active { background: #faa732 !important; background-image: none !important; color: #04222a !important; }
+    .aui-badge-primary { background: #1abc9c !important; background-image: none !important; color: #04222a !important; }
+    .aui-badge-success { background: #2ecc71 !important; background-image: none !important; color: #04222a !important; }
+    .aui-badge-info { background: #3498db !important; background-image: none !important; color: #04222a !important; }
+    .aui-chat-sender .aui-chat-sender-cont { background: #15b5e9 !important; background-image: none !important; color: #04222a !important; }
+    .aui-tab-success .aui-tab-border li.active { background: #2ecc71 !important; background-image: none !important; color: #04222a !important; }
+    .aui-tab-info .aui-tab-border li.active { background: #3498db !important; background-image: none !important; color: #04222a !important; }
+    .aui-tips-info .aui-tips-content { background: rgba(52, 152, 219, .9) !important; background-image: none !important; color: #04222a !important; }
+    .aui-tips-success .aui-tips-content { background: rgba(46, 204, 113, .9) !important; background-image: none !important; color: #04222a !important; }
+    .aui-tips-primary .aui-tips-content { background: rgba(26, 188, 156, .9) !important; background-image: none !important; color: #04222a !important; }
+    #header { background: #81a9c3 !important; background-image: none !important; color: #04222a !important; }
+    .xxactive { background: #4BC7C7 !important; background-image: none !important; color: #04222a !important; }
+    .itemcssactive { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .tijiao { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .cxjz_button { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .upBtn { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .btn-add { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .btn-add:active { background: #00acc1 !important; background-image: none !important; color: #04222a !important; }
+    .btn-decrease { background: #f57f17 !important; background-image: none !important; color: #04222a !important; }
+    .bj_sure button { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .modal-button { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .modal-button1 { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .top { background: #5cc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .know { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .content-replay { background: #00bbd4 !important; background-image: none !important; color: #04222a !important; }
+    .ok { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .fanhui { background: #00c8c8 !important; background-image: none !important; color: #04222a !important; }
+    .page-number-active { background: #4BC7C7 !important; background-image: none !important; color: #04222a !important; }
+    .question-index { background: #4BC7C7 !important; background-image: none !important; color: #04222a !important; }
+    .yz { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    ul li:nth-of-type(2) span { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .pass { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .cancel-btn { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .done-btn { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .savedata { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .nav-spanBtn:nth-of-type(1):active { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .sure { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .aniu li { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .dialog-button-primary { background: #4BC7C7 !important; background-image: none !important; color: #04222a !important; }
+    .jxdt { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .renwu { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .button-btn:active { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .zz-title span { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .buttonDiv span { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .nextxiti { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .remarks span { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .question-tip-btn { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .show-btn { background: #4BC7C7 !important; background-image: none !important; color: #04222a !important; }
+    .modal-btn { background: #4BC7C7 !important; background-image: none !important; color: #04222a !important; }
+    .nav-item.active { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .bhz3 { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .zuyuanzuowan { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .xianshianniu { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .status { background: #ff6b6b !important; background-image: none !important; color: #04222a !important; }
+    .status-badge { background: #ff6b6b !important; background-image: none !important; color: #04222a !important; }
+    .right-div dl dd:active { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .leftBtn { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .rightBtn { background: #4bc7c7 !important; background-image: none !important; color: #04222a !important; }
+    .subject-tabs button.subject-math { background: #ff7a45 !important; background-image: none !important; color: #04222a !important; }
+    .subject-tabs button.subject-physics { background: #13c2c2 !important; background-image: none !important; color: #04222a !important; }
+    .subject-tabs button.subject-chemistry { background: #52c41a !important; background-image: none !important; color: #04222a !important; }
+    .subject-tabs button.subject-history { background: #faad14 !important; background-image: none !important; color: #04222a !important; }
+    .subject-tabs button.subject-geography { background: #fa8c16 !important; background-image: none !important; color: #04222a !important; }
+    .subject-tabs button.subject-default { background: #909399 !important; background-image: none !important; color: #04222a !important; }
+    .subject-badge { background: #909399 !important; background-image: none !important; color: #04222a !important; }
+    .header { background: #20bdbd !important; background-image: none !important; color: #04222a !important; }
+    .retry { background: #20bdbd !important; background-image: none !important; color: #04222a !important; }
+    .zdl { background: #4292ff !important; background-image: none !important; color: #04222a !important; }
+}
+
+/* ---- 页面自定义的深色文字变量 → 亮色（例如 AI 助手页的 --text-main） ---- */
+:root {
+    --swiper-theme-color: var(--gl-txt) !important;
+    --swiper-preloader-color: var(--gl-txt) !important;
+    --text-main: var(--gl-txt) !important;
 }

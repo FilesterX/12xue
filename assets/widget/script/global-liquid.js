@@ -35,20 +35,16 @@
         var l1 = lum(a), l2 = lum(b);
         return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
     }
-    // 沿祖先链找"实际显示的底色"；半透明则与页面底色做一次近似混合
+    // 沿祖先链找"实际显示的底色"：与审计脚本 keep 一致的规则 ——
+    // 只看第一个「不透明度 > 0.5」的祖先底色；半透明层一律忽略
+    // （曾写成"半透明也先记下来"，结果白色半透明遮罩把玻璃底误判成亮底，文字被改成深色 → 反而不可能读）
     function effBg(el) {
-        var node = el, acc = null, steps = 0;
-        while (node && node.nodeType === 1 && steps < 24) {
-            var cs = window.getComputedStyle(node);
-            var c = parseColor(cs.backgroundColor);
-            if (c && c.a > 0.5) {
-                if (!acc) { acc = c.rgb; }
-                break;
-            }
-            if (c && c.a > 0 && !acc) { acc = c.rgb; }
+        var node = el, steps = 0;
+        while (node && node.nodeType === 1 && steps < 30) {
+            var c = parseColor(window.getComputedStyle(node).backgroundColor);
+            if (c && c.a > 0.5) { return c.rgb; }
             node = node.parentElement; steps++;
         }
-        if (acc) { return acc; }
         var body = parseColor(window.getComputedStyle(document.body).backgroundColor);
         return body ? body.rgb : [10, 15, 30];
     }

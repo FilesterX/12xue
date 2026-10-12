@@ -550,6 +550,11 @@
             <label>学校ID</label>
             <input type="text" id="csSchool" placeholder="留空 = 跨校全国搜索（仅姓名搜索用）">
         </div>
+        <div class="row">
+            <label>抓取页数</label>
+            <input type="number" id="csPages" value="5" min="1" max="60" style="max-width:6em;">
+            <span style="font-size:1.1vw;color:#999;">服务端不按姓名过滤（实测），所以多抓几页后本地筛选：5 页≈100 条</span>
+        </div>
         <div class="btn-row">
             <span class="btn btn-teal btn-sm" tapmode onclick="searchCrossSchool(1)">
                 <i class="fa-solid fa-magnifying-glass"></i> 搜索
@@ -563,6 +568,126 @@
         </div>
         <div class="user-list" id="crossList" style="display:none;max-height:40vh;"></div>
         <div class="msg" id="crossMsg"></div>
+    </div>
+</div>
+
+<!-- 批量重置密码 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-keys"></i>
+        <span>批量重置密码</span>
+    </div>
+    <div class="sec-bd">
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">点下面按钮把「当前搜索结果」或「用户库」的 UID 全部填进来（也可手动粘贴/删改），逐个执行：默认家长账号登录 → 未绑定先用用户名绑定 → <code>/parents/childPassword</code> → 用 password 字段校验。默认重置为 <b>101010</b>。</p>
+        <div class="row">
+            <label>目标 UID</label>
+            <input type="text" id="btUids" placeholder="可粘贴多个：逗号/空格/换行分隔">
+        </div>
+        <div class="row">
+            <label>重置为</label>
+            <input type="text" id="btPwd" value="101010" style="max-width:8em;">
+            <span class="btn btn-teal btn-sm" tapmode onclick="btUseCrossList()"><i class="fa-solid fa-list-check"></i> 取搜索结果</span>
+            <span class="btn btn-purple btn-sm" tapmode onclick="btUseUserList()"><i class="fa-solid fa-users"></i> 取用户库</span>
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-orange btn-sm" tapmode onclick="btStart()"><i class="fa-solid fa-play"></i> 开始批量重置</span>
+            <span class="btn btn-red btn-sm" tapmode onclick="btStop()"><i class="fa-solid fa-hand"></i> 停止</span>
+            <span class="btn btn-teal btn-sm" tapmode onclick="btClear()"><i class="fa-solid fa-eraser"></i> 清空勾选</span>
+        </div>
+        <pre class="code-out" id="btLog" style="max-height:22vh;">等待操作…</pre>
+        <div class="msg" id="btMsg"></div>
+    </div>
+</div>
+
+<!-- 用户属性修改（face / rank / realname ...） -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-user-pen"></i>
+        <span>用户属性修改（face · rank · realname）</span>
+    </div>
+    <div class="sec-bd">
+        <div class="row">
+            <label>目标 UID</label>
+            <input type="text" id="atUid" placeholder="要修改的用户 uid">
+        </div>
+        <div class="row">
+            <label>字段</label>
+            <select id="atField" onchange="atFieldChanged()">
+                <option value="face">face（头像）</option>
+                <option value="realname">realname（真实姓名）</option>
+                <option value="rank">rank（等级，如 V1/V2）</option>
+                <option value="sex">sex（1=男 2=女）</option>
+                <option value="gxqm">gxqm（个性签名）</option>
+                <option value="jtzz">jtzz（扩展：家庭住址）</option>
+                <option value="custom">自定义（手填路由/参数名）</option>
+            </select>
+        </div>
+        <div class="row" id="atFaceRow">
+            <label>头像</label>
+            <input type="text" id="atFace" placeholder="本地图片路径（走 /User/face 直传）或 http 地址">
+            <span class="btn btn-teal btn-sm" tapmode onclick="atPickFace()"><i class="fa-solid fa-image"></i> 选本地图</span>
+        </div>
+        <div class="row">
+            <label>新值</label>
+            <input type="text" id="atValue" placeholder="字段对应的新值">
+        </div>
+        <div class="row" id="atCustomRow" style="display:none;">
+            <label>自定义路由</label>
+            <input type="text" id="atRoute" placeholder="/User/info">
+            <label>参数名</label>
+            <input type="text" id="atParam" placeholder="服务端字段名">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-purple btn-sm" tapmode onclick="atPreview()"><i class="fa-solid fa-eye"></i> 预览请求</span>
+            <span class="btn btn-orange btn-sm" tapmode onclick="atSend()"><i class="fa-solid fa-paper-plane"></i> 发送修改</span>
+        </div>
+        <p style="font-size:1.1vw;color:#999;margin:1vh 0 0;">映射（按已验证接口）：face → <code>POST /User/face</code>（files.uhead）· realname/sex/gxqm → <code>PUT /User/info</code> · jtzz → <code>PUT /User/data</code> · rank 是否可写未知，以返回为准。</p>
+        <pre class="code-out" id="atLog" style="max-height:20vh;">等待操作…</pre>
+        <div class="msg" id="atMsg"></div>
+    </div>
+</div>
+
+<!-- 自定义请求 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-terminal"></i>
+        <span>自定义请求（Router / SDK / 原生模板）</span>
+    </div>
+    <div class="sec-bd">
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">向任意 Router/SDK 接口自定义发数据；可切「原生 api.ajax 模板」以带 files 上传、指定 dataType。路由可从下拉选（全部 UrlRouter 键），也可手写路径。</p>
+        <div class="row">
+            <label>方法</label>
+            <select id="crMethod"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select>
+            <label>通道</label>
+            <select id="crChannel">
+                <option value="sdk">SDK（自动带 Token/Source/Version）</option>
+                <option value="native">原生 api.ajax（可带 files）</option>
+            </select>
+        </div>
+        <div class="row">
+            <label>路由</label>
+            <input type="text" id="crRoute" list="crRouteList" placeholder="/User/info 或 UrlRouter 键名（如 ChangeUserInfo）">
+            <datalist id="crRouteList"></datalist>
+        </div>
+        <div class="row">
+            <label>参数 JSON</label>
+            <textarea id="crValues" placeholder='{"uid":"144461956477446","signature":"hello"}' style="min-height:9vh;"></textarea>
+        </div>
+        <div class="row">
+            <label>files</label>
+            <input type="text" id="crFiles" placeholder='仅原生通道：{"uhead":"本地图片路径"}'>
+        </div>
+        <div class="row">
+            <label>额外头</label>
+            <input type="text" id="crHeaders" placeholder='{"Content-Type":"application/json"}'>
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-teal btn-sm" tapmode onclick="crFillSample()"><i class="fa-solid fa-wand-magic-sparkles"></i> 填入模板</span>
+            <span class="btn btn-purple btn-sm" tapmode onclick="crPreview()"><i class="fa-solid fa-eye"></i> 预览</span>
+            <span class="btn btn-orange btn-sm" tapmode onclick="crSend()"><i class="fa-solid fa-paper-plane"></i> 发送</span>
+        </div>
+        <pre class="code-out" id="crLog" style="max-height:26vh;">等待操作…</pre>
+        <div class="msg" id="crMsg"></div>
     </div>
 </div>
 
@@ -1043,6 +1168,8 @@
         loadCachedUsers();
         loadMyProfileExtras();
         enEntryRefresh();
+        crInitRoutes();
+        atFieldChanged();
     };
 
     // ========== 顶部 hero：当前账号（与个人主页 frame-profile-page.html 一致） ==========
@@ -2273,6 +2400,321 @@
         el.textContent = text;
     }
 
+    // ========== 批量重置密码 ==========
+    var btRunning = false, btStopFlag = false, btList = [];
+    function btLog(text) {
+        var el = document.getElementById('btLog');
+        if (!el) return;
+        if (el.textContent === '等待操作…') el.textContent = '';
+        el.textContent += text + '\n';
+        el.scrollTop = el.scrollHeight;
+    }
+    function btMsgShow(type, text) {
+        var el = document.getElementById('btMsg');
+        if (!el) return;
+        el.className = 'msg ' + type;
+        el.textContent = text;
+    }
+    function btParseUids() {
+        var raw = ($api.trim(document.getElementById('btUids').value) || '');
+        return raw.split(/[\s,，;；]+/).filter(function (s) { return /^\d{3,}$/.test(s); });
+    }
+    function btUseCrossList() {
+        var arr = [];
+        for (var i = 0; i < crossAccum.length; i++) { arr.push(String(crossAccum[i].uid)); }
+        document.getElementById('btUids').value = arr.join(',');
+        btMsgShow('ok', '已填入当前搜索结果 ' + arr.length + ' 个 UID');
+    }
+    function btUseUserList() {
+        var arr = [];
+        for (var i = 0; i < allUsers.length; i++) { arr.push(String(allUsers[i].uid)); }
+        document.getElementById('btUids').value = arr.join(',');
+        btMsgShow('ok', '已填入用户库 ' + arr.length + ' 个 UID');
+    }
+    function btClear() {
+        document.getElementById('btUids').value = '';
+        btMsgShow('ok', '已清空');
+    }
+    function btStop() { btStopFlag = true; btLog('· 已请求停止（当前这一条结束后停下）'); }
+    function btFindMeta(uid) {
+        var pools = [crossAccum, allUsers];
+        for (var p = 0; p < pools.length; p++) {
+            var arr = pools[p] || [];
+            for (var i = 0; i < arr.length; i++) {
+                if (String(arr[i].uid) === String(uid)) { return { username: _pickUsername(arr[i]), name: arr[i].realname || '' }; }
+            }
+        }
+        return { username: '', name: '' };
+    }
+    function btStart() {
+        if (btRunning) { btMsgShow('err', '已有批量任务在跑'); return; }
+        var uids = btParseUids();
+        if (!uids.length) { btMsgShow('err', '请先填写或导入目标 UID'); return; }
+        var pwd = ($api.trim(document.getElementById('btPwd').value) || '') || '101010';
+        api.confirm({
+            title: '批量重置密码',
+            msg: '共 ' + uids.length + ' 个目标，将用默认重置账号「' + pcDefUser() + '」逐个重置为 ' + pwd + '（未绑定的会先用用户名绑定）。是否开始？',
+            buttons: ['取消', '开始']
+        }, function (r) {
+            if (!r || r.buttonIndex != 2) return;
+            btRunning = true; btStopFlag = false;
+            btLog('=== 批量重置开始：' + uids.length + ' 个目标，密码=' + pwd + ' ===');
+            pcParentSession(function (ok, ps) {
+                if (!ok) { btRunning = false; btMsgShow('err', '默认重置账号不可用，已中止'); return; }
+                var idx = 0, okN = 0, failN = 0;
+                next();
+                function next() {
+                    if (btStopFlag) { done('已手动停止'); return; }
+                    if (idx >= uids.length) { done('全部处理完成'); return; }
+                    var uid = uids[idx++];
+                    var meta = btFindMeta(uid);
+                    pcResetOne(ps, uid, meta.username, meta.name, pwd, function (success) {
+                        if (success) { okN++; } else { failN++; }
+                        btLog('  进度 ' + idx + '/' + uids.length + '  成功 ' + okN + '  失败 ' + failN);
+                        btMsgShow('ok', '进度 ' + idx + '/' + uids.length + '（成功 ' + okN + ' / 失败 ' + failN + '）');
+                        setTimeout(next, 350);
+                    });
+                }
+                function done(reason) {
+                    btRunning = false;
+                    btLog('=== 结束：' + reason + '  成功 ' + okN + ' / 失败 ' + failN + ' ===');
+                    btMsgShow(failN ? 'err' : 'ok', reason + '：成功 ' + okN + '，失败 ' + failN);
+                }
+            });
+        });
+    }
+    // 单个重置（供批量调用，cb(success)）；逻辑与一键重置一致
+    function pcResetOne(ps, uid, username, name, pwd, cb) {
+        var target = pwd || PC_RESET_PWD;
+        pcParentChildren(ps.token, ps.uid, function (list) {
+            var hit = null;
+            for (var i = 0; i < list.length; i++) { if (String(list[i].uid) === String(uid)) { hit = list[i]; break; } }
+            if (hit) { doReset(); return; }
+            if (!username) { btLog('  ✗ ' + uid + ' 未绑定且无用户名，跳过'); cb(false); return; }
+            apiObj.SetAuthToken(ps.token);
+            apiObj.Post(UrlRouter.PostChildrenBind, { values: { puid: ps.uid, username: username } }, function (b) {
+                apiObj.SetAuthToken($api.getStorage('token'));
+                if (b && b.ret == 0) { btLog('  · ' + uid + ' 已绑定(' + username + ')'); doReset(); }
+                else { btLog('  ✗ ' + uid + ' 绑定失败：' + ((b && b.msg) || '未知')); cb(false); }
+            });
+        });
+        function doReset() {
+            apiObj.SetAuthToken(ps.token);
+            apiObj.Post(UrlRouter.PostParentsChildPassword, { values: { cuid: uid, password: target } }, function (r) {
+                apiObj.SetAuthToken($api.getStorage('token'));
+                if (r && r.ret == 0) { verifyAfter(); return; }
+                apiObj.SetAuthToken(ps.token);
+                apiObj.Post(UrlRouter.PostParentsChildPassword, { values: { cuid: uid } }, function () {
+                    apiObj.SetAuthToken($api.getStorage('token'));
+                    verifyAfter();
+                });
+            });
+        }
+        function verifyAfter() {
+            pcParentChildren(ps.token, ps.uid, function (list) {
+                var hit = null;
+                for (var i = 0; i < list.length; i++) { if (String(list[i].uid) === String(uid)) { hit = list[i]; break; } }
+                var want = md5(target);
+                if (hit && String(hit.password || '').toLowerCase() === want) {
+                    btLog('  ✓ ' + (hit.realname || name || uid) + ' 已重置为 ' + target); cb(true);
+                } else if (hit) {
+                    btLog('  ⚠ ' + (hit.realname || uid) + ' 接口成功但校验未通过（可能是服务端默认值）'); cb(false);
+                } else {
+                    btLog('  ⚠ ' + uid + ' 调用成功但不在家长孩子列表中，无法校验'); cb(false);
+                }
+            });
+        }
+    }
+
+    // ========== 用户属性修改（face / rank / realname ...） ==========
+    var AT_MAP = {
+        face:     { route: 'UpdatePortrait',   method: 'POST', param: 'uhead',  file: true },
+        realname: { route: 'ChangeUserInfo',   method: 'PUT',  param: 'realname' },
+        sex:      { route: 'ChangeUserInfo',   method: 'PUT',  param: 'sex' },
+        gxqm:     { route: 'ChangeUserInfo',   method: 'PUT',  param: 'signature' },
+        jtzz:     { route: 'ChangeUserData',   method: 'PUT',  param: 'jtzz' },
+        rank:     { route: 'ChangeUserInfo',   method: 'PUT',  param: 'rank' }
+    };
+    function atLog(t) {
+        var el = document.getElementById('atLog');
+        if (!el) return;
+        if (el.textContent === '等待操作…') el.textContent = '';
+        el.textContent += t + '\n';
+        el.scrollTop = el.scrollHeight;
+    }
+    function atFieldChanged() {
+        var f = document.getElementById('atField').value;
+        document.getElementById('atFaceRow').style.display = (f === 'face') ? 'flex' : 'none';
+        document.getElementById('atCustomRow').style.display = (f === 'custom') ? 'flex' : 'none';
+    }
+    function atPickFace() {
+        pickImage(function (path) { document.getElementById('atFace').value = path; atLog('· 已选本地图片：' + path); });
+    }
+    function atBuild() {
+        var uid = ($api.trim(document.getElementById('atUid').value) || '');
+        var field = document.getElementById('atField').value;
+        var val = ($api.trim(document.getElementById('atValue').value) || '');
+        if (field === 'face') { val = ($api.trim(document.getElementById('atFace').value) || ''); }
+        if (!uid) { return { err: '请填写目标 UID' }; }
+        var conf;
+        if (field === 'custom') {
+            var route = ($api.trim(document.getElementById('atRoute').value) || '');
+            var param = ($api.trim(document.getElementById('atParam').value) || '');
+            if (!route || !param) { return { err: '自定义模式需填写路由与参数名' }; }
+            conf = { route: route, method: 'PUT', param: param };
+        } else {
+            conf = AT_MAP[field];
+            if (!conf) { return { err: '未知字段' }; }
+        }
+        if (!val) { return { err: '请填写新值' + (field === 'face' ? '（或选本地图片）' : '') }; }
+        var url = UrlRouter[conf.route] || conf.route;
+        return { uid: uid, field: field, val: val, conf: conf, url: url };
+    }
+    function atPreview() {
+        var b = atBuild();
+        if (b.err) { atLog('✗ ' + b.err); return; }
+        atLog('→ ' + b.conf.method + ' ' + b.url + (b.conf.file ? '（files.' + b.conf.param + '=' + b.val + '）' : '  values:{"uid":"' + b.uid + '","' + b.conf.param + '":"' + b.val + '"}'));
+    }
+    function atSend() {
+        if (!ensureApi()) { atLog('✗ SDK 未初始化'); return; }
+        var b = atBuild();
+        if (b.err) { atLog('✗ ' + b.err); return; }
+        apiObj.SetAuthToken($api.getStorage('token'));
+        if (b.conf.file) {
+            // 头像：走原生 api.ajax 直传（与已验证的 POST /User/face + files.uhead 一致）
+            api.showProgress({ title: '上传头像...', modal: false });
+            api.ajax({
+                url: UrlDomain + b.url,
+                method: 'post',
+                data: { values: { uid: b.uid }, files: (function () { var f = {}; f[b.conf.param] = b.val; return f; })() },
+                headers: apiObj.AuthHeader()
+            }, function (ret, err) {
+                api.hideProgress();
+                atLog('← ' + JSON.stringify(ret || err));
+                var ok = ret && (ret.ret === 0 || ret.ret === '0');
+                document.getElementById('atMsg').className = 'msg ' + (ok ? 'ok' : 'err');
+                document.getElementById('atMsg').textContent = ok ? '头像已提交（重新进个人主页可见）' : ('失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知'));
+                if (ok) { apiObj.Get(UrlRouter.GetPortrait, { values: { uid: b.uid, size: 'b' } }, function (g) {
+                    atLog('· 复核 GetPortrait → ' + ((g && g.face) || '空'));
+                }); }
+            });
+            return;
+        }
+        var values = { uid: b.uid };
+        values[b.conf.param] = b.val;
+        atLog('→ ' + b.conf.method + ' ' + b.url + ' ' + JSON.stringify(values));
+        var cb = function (ret, err) {
+            atLog('← ' + JSON.stringify(ret || err));
+            var ok = ret && (ret.ret === 0 || ret.ret === '0');
+            var el = document.getElementById('atMsg');
+            el.className = 'msg ' + (ok ? 'ok' : 'err');
+            el.textContent = ok ? ('已提交「' + b.field + '」修改') : ('失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知'));
+        };
+        if (b.conf.method === 'PUT') { apiObj.Put(b.url, { values: values }, cb); }
+        else { apiObj.Post(b.url, { values: values }, cb); }
+    }
+
+    // ========== 自定义请求 ==========
+    var CR_SAMPLES = {
+        userinfo:  { method: 'PUT',  route: 'ChangeUserInfo', values: '{"uid":"144461956477446","signature":"hello"}' },
+        search:    { method: 'GET',  route: 'GetSearchUsers', values: '{"realname":"","identitytype":"3","province":"","city":"","district":"","schoolid":"","sex":"","p":1,"num":20}' },
+        children:  { method: 'GET',  route: 'GetParentAllChildrens', values: '{"pid":"1154145308280941006"}' },
+        bind:      { method: 'POST', route: 'PostChildrenBind', values: '{"puid":"1154145308280941006","username":"孩子用户名"}' },
+        childpwd:  { method: 'POST', route: 'PostParentsChildPassword', values: '{"cuid":"孩子uid","password":"101010"}' },
+        aistudy:   { method: 'GET',  route: 'GetPayfeeCountByType', values: '{"uid":"144461956477446","type":"ai_study","schoolid":"1033144282848513500"}' },
+        updatepwd: { method: 'POST', route: 'PostUserUpdatepwd', values: '{"password":"101010"}' }
+    };
+    function crLog(t) {
+        var el = document.getElementById('crLog');
+        if (!el) return;
+        if (el.textContent === '等待操作…') el.textContent = '';
+        el.textContent += t + '\n';
+        el.scrollTop = el.scrollHeight;
+    }
+    function crInitRoutes() {
+        var dl = document.getElementById('crRouteList');
+        if (!dl || !window.UrlRouter) return;
+        var html = '';
+        for (var k in UrlRouter) {
+            if (typeof UrlRouter[k] === 'string') { html += '<option value="' + k + '">' + UrlRouter[k] + '</option>'; }
+        }
+        dl.innerHTML = html;
+    }
+    function crFillSample() {
+        var keys = Object.keys(CR_SAMPLES);
+        var names = keys.join(' / ');
+        api.prompt({ title: '填入模板', msg: '可用模板：' + names, text: 'userinfo', buttons: ['取消', '填入'] }, function (ret) {
+            if (!ret || ret.buttonIndex != 2) return;
+            var s = CR_SAMPLES[ret.text];
+            if (!s) { crLog('✗ 没有模板：' + ret.text); return; }
+            document.getElementById('crMethod').value = s.method;
+            document.getElementById('crRoute').value = s.route;
+            document.getElementById('crValues').value = s.values;
+            crLog('· 已填入模板 ' + ret.text);
+        });
+    }
+    function crParse() {
+        var routeRaw = ($api.trim(document.getElementById('crRoute').value) || '');
+        if (!routeRaw) { return { err: '请填写路由（UrlRouter 键名或 /path）' }; }
+        var path = (window.UrlRouter && UrlRouter[routeRaw]) ? UrlRouter[routeRaw] : routeRaw;
+        var valuesText = ($api.trim(document.getElementById('crValues').value) || '') || '{}';
+        var values;
+        try { values = JSON.parse(valuesText); } catch (e) { return { err: '参数 JSON 解析失败：' + e.message }; }
+        var files = null;
+        var ft = ($api.trim(document.getElementById('crFiles').value) || '');
+        if (ft) { try { files = JSON.parse(ft); } catch (e) { return { err: 'files JSON 解析失败：' + e.message }; } }
+        var headers = null;
+        var ht = ($api.trim(document.getElementById('crHeaders').value) || '');
+        if (ht) { try { headers = JSON.parse(ht); } catch (e) { return { err: '额外头 JSON 解析失败：' + e.message }; } }
+        return {
+            method: document.getElementById('crMethod').value,
+            channel: document.getElementById('crChannel').value,
+            routeRaw: routeRaw, path: path, values: values, files: files, headers: headers
+        };
+    }
+    function crPreview() {
+        var c = crParse();
+        if (c.err) { crLog('✗ ' + c.err); return; }
+        crLog('→ [' + c.channel + '] ' + c.method + ' ' + UrlDomain + c.path);
+        crLog('   values=' + JSON.stringify(c.values) + (c.files ? ('  files=' + JSON.stringify(c.files)) : ''));
+        if (c.headers) crLog('   extra headers=' + JSON.stringify(c.headers));
+    }
+    function crSend() {
+        if (!ensureApi()) { crLog('✗ SDK 未初始化'); return; }
+        var c = crParse();
+        if (c.err) { crLog('✗ ' + c.err); return; }
+        var t0 = Date.now();
+        crLog('→ ' + c.method + ' ' + c.path);
+        var done = function (ret, err) {
+            crLog('← (' + (Date.now() - t0) + 'ms) ' + JSON.stringify(ret || err));
+            var el = document.getElementById('crMsg');
+            var ok = ret && (ret.ret === 0 || ret.ret === '0' || ret.code === 200);
+            el.className = 'msg ' + (ok ? 'ok' : 'err');
+            el.textContent = ok ? '请求成功（详见下方响应）' : ('响应异常：' + ((ret && ret.msg) || (err && err.msg) || '见日志'));
+        };
+        if (c.channel === 'native') {
+            // 原生 api.ajax 模板：支持 files 上传与自定义头
+            var data = { values: c.values };
+            if (c.files) { data.files = c.files; }
+            var headers = apiObj.AuthHeader();
+            if (c.headers) { for (var h in c.headers) { headers[h] = c.headers[h]; } }
+            api.ajax({
+                url: UrlDomain + c.path,
+                method: c.method.toLowerCase(),
+                data: data,
+                headers: headers,
+                dataType: 'json'
+            }, done);
+            return;
+        }
+        apiObj.SetAuthToken($api.getStorage('token'));
+        var payload = { values: c.values };
+        if (c.method === 'GET') { apiObj.Get(c.path, payload, done); }
+        else if (c.method === 'PUT') { apiObj.Put(c.path, payload, done); }
+        else if (c.method === 'DELETE') { apiObj.Delete(c.path, payload, done); }
+        else { apiObj.Post(c.path, payload, done); }
+    }
+
     // ========== 动态广场 ==========
     var dynPage = 1;
     var dynMode = '';
@@ -3285,47 +3727,84 @@
         });
     }
 
+    // ========== 搜索（服务端忽略姓名参数 → 本地筛选） ==========
+    // 实测（2026-10-12，只读）：/Search/users 与 /Dynamic/searchuser 对 realname/name/keyword/wd
+    // 四种参数名**完全忽略**，返回的是"只按 identitytype/schoolid 限定"的固定分页；
+    // 因此这里改成：多抓几页 → 本地按 姓名/用户名/UID 过滤 → 渲染。
+    var csPages = 5;          // 姓名搜索默认抓取页数（界面可改）
+    var csRawAccum = [];      // 本地筛选前的原始数据
+    function csPagesWanted() {
+        var el = document.getElementById('csPages');
+        var n = el ? parseInt(el.value, 10) : 5;
+        if (isNaN(n) || n < 1) { n = 5; }
+        if (n > 60) { n = 60; }
+        return n;
+    }
+    function csKeyword() { return ($api.trim(document.getElementById('csName').value) || ''); }
+    function csSchoolId() { return ($api.trim(document.getElementById('csSchool').value) || ''); }
+    function localPick(list, kw) {
+        if (!kw) { return list; }
+        var k = kw.toLowerCase();
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+            var u = list[i];
+            var nm = String(u.realname || u.nickname || '').toLowerCase();
+            var un = String(u.username || u.account || '').toLowerCase();
+            var uid = String(u.uid || '');
+            if (nm.indexOf(k) >= 0 || un.indexOf(k) >= 0 || uid.indexOf(k) >= 0) { out.push(u); }
+        }
+        return out;
+    }
+    // 姓名搜索：抓 csPages 页后本地筛选
+    function doNameSearch(page) {
+        if (!ensureApi()) { showMsg('crossMsg', 'err', 'SDK 未初始化'); return; }
+        var name = csKeyword(), schoolid = csSchoolId(), idtype = currentIdentityCode();
+        if (!name && !schoolid) { showMsg('crossMsg', 'err', '请至少输入姓名或学校ID'); return; }
+        csPages = csPagesWanted();
+        crossKw = name;
+        crossPage = 1;
+        csRawAccum = [];
+        api.showProgress({ title: '搜索中（0/' + csPages + '）...', modal: false });
+        apiObj.SetAuthToken($api.getStorage('token'));
+        fetchOne(1);
+
+        function fetchOne(p) {
+            var values = searchUsersValues({ realname: name, identitytype: idtype, schoolid: schoolid, p: p, num: 20 });
+            apiObj.Get(UrlRouter.GetSearchUsers, { values: values }, function (ret, err) {
+                if (ret && ret.ret == 0) {
+                    var list = (ret.data && ret.data.list) ? ret.data.list : (Array.isArray(ret.data) ? ret.data : []);
+                    csRawAccum = csRawAccum.concat(list);
+                    if (list.length >= 20 && p < csPages) {
+                        api.showProgress({ title: '搜索中（' + p + '/' + csPages + '）...', modal: false });
+                        fetchOne(p + 1);
+                        return;
+                    }
+                }
+                api.hideProgress();
+                var hits = localPick(csRawAccum, name);
+                crossAccum = hits;
+                if (hits.length > 0) {
+                    renderCrossList(hits);
+                    document.getElementById('crossList').style.display = 'block';
+                    showMsg('crossMsg', 'ok', '抓到 ' + csRawAccum.length + ' 条（服务端不按姓名过滤）→ 本地筛出 ' + hits.length + ' 人');
+                } else {
+                    document.getElementById('crossList').style.display = 'none';
+                    showMsg('crossMsg', 'err', '抓到 ' + csRawAccum.length + ' 条，本地未匹配到「' + name + '」。可加大抓取页数或指定学校ID缩小范围' + ((ret && ret.ret != 0) ? ('（接口: ' + (ret.msg || '') + '）') : ''));
+                }
+            });
+        }
+    }
+
     // 核心入口：按数据源分发
     function searchCrossSchool(page) {
         if (currentSource() === 'scan') { scanCrossSchool(page); return; }
         doNameSearch(page);
     }
 
-    // 数据源一：官方 GetSearchUsers，realname=姓名、schoolid 可选（留空即跨校）
-    function doNameSearch(page) {
-        if (!ensureApi()) { showMsg('crossMsg', 'err', 'SDK 未初始化'); return; }
-        var name = ($api.trim(document.getElementById('csName').value) || '');
-        var schoolid = ($api.trim(document.getElementById('csSchool').value) || '');
-        var idtype = currentIdentityCode();
-        if (!name && !schoolid) { showMsg('crossMsg', 'err', '请至少输入姓名或学校ID（或改用"跨校扫描"）'); return; }
-        crossKw = name;
-        crossPage = page || 1;
-        // 必须传全部筛选字段（即使为空），否则服务端会忽略 realname，返回固定全量列表
-        var values = searchUsersValues({ realname: name, identitytype: idtype, schoolid: schoolid, p: crossPage, num: 20 });
-        api.showProgress({ title: '搜索中...', modal: false });
-        apiObj.SetAuthToken($api.getStorage('token'));
-        apiObj.Get(UrlRouter.GetSearchUsers, { values: values }, function (ret, err) {
-            api.hideProgress();
-            if (ret && ret.ret == 0) {
-                var list = (ret.data && ret.data.list) ? ret.data.list : (Array.isArray(ret.data) ? ret.data : []);
-                if (list.length > 0) {
-                    renderCrossList(list);
-                    document.getElementById('crossList').style.display = 'block';
-                    showMsg('crossMsg', 'ok', '第 ' + crossPage + ' 页，找到 ' + list.length + ' 人' + (schoolid ? '（限学校 ' + schoolid + '）' : '（跨校结果）'));
-                } else {
-                    document.getElementById('crossList').style.display = 'none';
-                    showMsg('crossMsg', 'err', '未找到（该接口常只返回老师）。改用"跨校扫描"可拉到学生/外校用户');
-                }
-            } else {
-                showMsg('crossMsg', 'err', '搜索失败: ' + ((ret && ret.msg) || (err && err.msg) || '接口受限'));
-            }
-        });
-    }
-
-    // 数据源二：GetDynamicSearcher(searchtype=school) —— 可返回外校用户（含学生）
+    // 数据源二：GetDynamicSearcher(searchtype=school) —— 同样本地筛选
     function scanCrossSchool(page) {
         if (!ensureApi()) { showMsg('crossMsg', 'err', 'SDK 未初始化'); return; }
-        var key = ($api.trim(document.getElementById('csName').value) || '');
+        var key = csKeyword();
         crossKw = key;
         crossPage = page || 1;
         if (crossPage <= 1) crossAccum = [];
@@ -3338,11 +3817,12 @@
             var list = (ret && (ret.list || (Array.isArray(ret.data) ? ret.data : null))) || [];
             if (ret && ret.ret == 0 && list.length > 0) {
                 crossAccum = crossAccum.concat(list);
-                renderCrossList(crossAccum);
+                var hits = localPick(crossAccum, key);
+                renderCrossList(hits);
                 document.getElementById('crossList').style.display = 'block';
-                showMsg('crossMsg', 'ok', '第 ' + crossPage + ' 页 +' + list.length + '，累计 ' + crossAccum.length + ' 人');
+                showMsg('crossMsg', 'ok', '第 ' + crossPage + ' 页 +' + list.length + '，累计 ' + crossAccum.length + ' 条，本地筛出 ' + hits.length + ' 人');
             } else if (crossAccum.length > 0) {
-                showMsg('crossMsg', 'ok', '已到末页，共 ' + crossAccum.length + ' 人');
+                showMsg('crossMsg', 'ok', '已到末页，累计 ' + crossAccum.length + ' 条，本地筛出 ' + localPick(crossAccum, key).length + ' 人');
             } else {
                 document.getElementById('crossList').style.display = 'none';
                 showMsg('crossMsg', 'err', '未扫描到用户: ' + ((ret && ret.msg) || (err && err.msg) || '接口受限'));

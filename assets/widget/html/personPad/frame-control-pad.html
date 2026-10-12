@@ -9,186 +9,351 @@
     <link rel="stylesheet" type="text/css" href="../../css/aui.2.0.css"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        /* ===== 设计令牌（对齐个人主页 frame-profile-page.html） ===== */
+        :root {
+            --accent: #56dbdb;
+            --accent-text: #7ee7e7;
+            --accent-soft: rgba(86, 219, 219, .14);
+            --glass: rgba(20, 30, 50, .55);
+            --glass-inset: rgba(10, 18, 34, .50);
+            --line: rgba(255, 255, 255, .14);
+            --line-soft: rgba(255, 255, 255, .08);
+            --txt: #e8eef7;
+            --txt-dim: #9fb0c8;
+            --txt-mute: #7b8ba3;
+            --radius: 18px;
+            --radius-sm: 14px;
+            --fs-xs: clamp(11px, .95vw, 13px);
+            --fs-sm: clamp(12px, 1.05vw, 14px);
+            --fs-md: clamp(13px, 1.2vw, 16px);
+            --fs-lg: clamp(15px, 1.5vw, 19px);
+            --fs-xl: clamp(17px, 1.8vw, 23px);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, "Segoe UI", Roboto, sans-serif;
             min-height: 100vh;
-            padding: 2vh 2vw;
-            background: #f0f8f8;
-            color: #333;
+            padding: 2vh 2vw 12vh;
+            background: linear-gradient(135deg, #0a0f1e 0%, #10182f 25%, #1a1040 50%, #0d1b2a 75%, #0a0f1e 100%);
+            background-size: 400% 400%;
+            animation: flowBg 18s ease infinite;
+            color: var(--txt);
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        /* 卡片容器：手机/竖屏单列，大屏（平板横屏、显示器）多列网格 */
+        .pad-grid {
+            position: relative; z-index: 1;
+            display: flex; flex-direction: column; gap: 1.6vh;
+        }
+        @keyframes flowBg {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 50% 0%; }
+            50% { background-position: 100% 50%; }
+            75% { background-position: 50% 100%; }
+            100% { background-position: 0% 50%; }
+        }
+        /* 用户空间背景图 + 深色蒙版（与个人主页同一套） */
+        #bgImg {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; opacity: 0; transition: opacity .6s ease;
+            filter: blur(2px) brightness(.5); z-index: 0; pointer-events: none;
+        }
+        .bg-mask {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background: radial-gradient(circle at 50% 30%, rgba(86,219,219,.12), transparent 60%),
+                        linear-gradient(180deg, rgba(10,15,30,.55) 0%, rgba(10,15,30,.86) 55%, rgba(10,15,30,.96) 100%);
+        }
+        /* ===== 顶部 hero：当前账号 ===== */
+        .hero {
+            position: relative; z-index: 1;
+            display: flex; align-items: center; gap: 16px;
+            padding: 16px 18px;
+            border-radius: var(--radius);
+            background: var(--glass);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--line);
+            box-shadow: 0 8px 30px rgba(0,0,0,.28);
+            min-width: 0;
+        }
+        .hero-avatar {
+            width: clamp(52px, 5.2vw, 74px); height: clamp(52px, 5.2vw, 74px);
+            border-radius: 50%; object-fit: cover; flex-shrink: 0;
+            border: 2px solid rgba(86,219,219,.55);
+            box-shadow: 0 0 0 5px rgba(86,219,219,.10);
+            background: rgba(255,255,255,.08);
+        }
+        .hero-info { flex: 1; min-width: 0; }
+        .hero-name {
+            font-size: var(--fs-xl); font-weight: 700; color: #fff;
+            letter-spacing: .5px; text-shadow: 0 2px 14px rgba(0,0,0,.45);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .hero-sub {
+            margin-top: 5px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+            font-size: var(--fs-sm); color: var(--txt-mute);
+        }
+        .hero-tag {
+            padding: 3px 10px; border-radius: 999px;
+            font-size: var(--fs-xs); font-weight: 600;
+            background: linear-gradient(135deg, rgba(86,219,219,.25), rgba(120,140,255,.25));
+            border: 1px solid rgba(86,219,219,.5);
+            color: var(--accent-text);
         }
         .sec {
-            background: rgba(255,255,255,0.75);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-radius: 2vw;
+            position: relative; z-index: 1;
+            min-width: 0;
+            background: var(--glass);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-radius: var(--radius);
+            border: 1px solid var(--line);
             overflow: hidden;
-            box-shadow: 0 0.5vh 2vh rgba(0,0,0,0.06), 0 0 0 1px rgba(255,255,255,0.5);
-            margin-bottom: 2vh;
+            box-shadow: 0 8px 30px rgba(0,0,0,.28);
         }
         .sec-hd {
-            display: flex; align-items: center; gap: 1.5vw;
-            padding: 2vh 3vw;
-            background: rgba(86,219,219,0.15);
-            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex; align-items: center; gap: 10px;
+            padding: 14px 18px;
+            background: rgba(86,219,219,.10);
+            border-bottom: 1px solid var(--line-soft);
         }
-        .sec-hd i { font-size: 2.2vw; color: #56DBDB; }
-        .sec-hd span { font-size: 1.8vw; color: #333; font-weight: 600; }
-        .sec-bd { padding: 2vh 3vw; }
+        .sec-hd i { font-size: var(--fs-lg); color: var(--accent); }
+        .sec-hd span { font-size: var(--fs-lg); color: #fff; font-weight: 700; letter-spacing: .4px; }
+        .sec-bd { padding: 16px 18px; }
         .row {
-            display: flex; gap: 2vw; align-items: center; margin-bottom: 1.5vh;
+            display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap;
         }
         .row:last-child { margin-bottom: 0; }
         .row input, .row textarea {
-            flex: 1;
-            padding: 1.5vh 2vw;
-            border: 1px solid rgba(0,0,0,0.1);
-            border-radius: 1.5vw;
-            font-size: 1.5vw;
-            background: rgba(255,255,255,0.6);
+            flex: 1 1 170px; min-width: 0;
+            padding: 11px 14px;
+            border: 1px solid rgba(255,255,255,.16);
+            border-radius: var(--radius-sm);
+            font-size: var(--fs-md);
+            background: var(--glass-inset);
+            color: var(--txt);
             outline: none;
             font-family: inherit;
-            transition: border-color 0.2s;
+            -webkit-appearance: none; appearance: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
+        .row input::placeholder, .row textarea::placeholder { color: #6d7d95; }
         .row input:focus, .row textarea:focus {
-            border-color: #56DBDB;
-            box-shadow: 0 0 0 3px rgba(86,219,219,0.15);
+            border-color: rgba(86,219,219,.7);
+            box-shadow: 0 0 0 3px rgba(86,219,219,.16);
         }
         .row textarea { min-height: 12vh; resize: vertical; }
         .row label {
-            font-size: 1.5vw; color: #666; white-space: nowrap; min-width: 14vw;
+            font-size: var(--fs-sm); color: var(--txt-dim); white-space: nowrap; min-width: 4.8em;
         }
+        .mini-input {
+            flex: 1 1 160px; min-width: 0;
+            padding: 10px 14px; border-radius: var(--radius-sm);
+            border: 1px solid rgba(86,219,219,.45);
+            background: var(--glass-inset); color: var(--txt);
+            font-size: var(--fs-md); font-family: inherit; outline: none;
+        }
+        .mini-input:focus { border-color: rgba(86,219,219,.8); box-shadow: 0 0 0 3px rgba(86,219,219,.16); }
         .btn {
-            display: inline-flex; align-items: center; gap: 1vw;
-            padding: 1.5vh 3vw; border-radius: 5vw;
-            font-size: 1.5vw; font-weight: 600; border: none;
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 11px 20px; border-radius: 999px;
+            font-size: var(--fs-md); font-weight: 700; border: none;
             cursor: pointer; white-space: nowrap;
             -webkit-tap-highlight-color: transparent;
-            transition: all 0.2s;
+            transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
         }
-        .btn:active { transform: scale(0.95); opacity: 0.85; }
+        .btn:active { transform: scale(0.95); opacity: 0.9; }
         .btn-teal {
-            background: linear-gradient(135deg, #56DBDB, #3ec9c9);
-            color: #fff;
-            box-shadow: 0 0.3vh 1vh rgba(86,219,219,0.35);
+            background: linear-gradient(135deg, #56dbdb, #3ec9c9);
+            color: #04222a;
+            box-shadow: 0 6px 20px rgba(86,219,219,0.30);
         }
         .btn-orange {
-            background: linear-gradient(135deg, #ff8538, #ff6b2b);
-            color: #fff;
-            box-shadow: 0 0.3vh 1vh rgba(255,133,56,0.3);
+            background: linear-gradient(135deg, #ff9f45, #ff7a2b);
+            color: #2a1405;
+            box-shadow: 0 6px 20px rgba(255,133,56,0.28);
         }
         .btn-pink {
-            background: linear-gradient(135deg, #ff6783, #e8556f);
-            color: #fff;
-            box-shadow: 0 0.3vh 1vh rgba(255,103,131,0.3);
+            background: linear-gradient(135deg, #ff8ba3, #ef5b7d);
+            color: #2a0713;
+            box-shadow: 0 6px 20px rgba(255,103,131,0.28);
         }
         .btn-purple {
-            background: linear-gradient(135deg, #af7af3, #9058e0);
-            color: #fff;
-            box-shadow: 0 0.3vh 1vh rgba(175,122,243,0.3);
+            background: linear-gradient(135deg, #b48cff, #8f5cf0);
+            color: #160a2a;
+            box-shadow: 0 6px 20px rgba(175,122,243,0.28);
         }
         .btn-red {
-            background: linear-gradient(135deg, #ff6b6b, #e55555);
-            color: #fff;
-            box-shadow: 0 0.3vh 1vh rgba(255,107,107,0.3);
+            background: linear-gradient(135deg, #ff7d7d, #e85555);
+            color: #2a0606;
+            box-shadow: 0 6px 20px rgba(255,107,107,0.28);
         }
-        .btn-sm { padding: 1vh 2.5vw; font-size: 1.4vw; border-radius: 4vw; }
+        .btn-sm { padding: 9px 15px; font-size: var(--fs-sm); }
         .info-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 1vh 0; font-size: 1.5vw; color: #555;
-            border-bottom: 1px solid rgba(0,0,0,0.04);
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            padding: 9px 0; font-size: var(--fs-md); color: var(--txt-dim);
+            border-bottom: 1px solid var(--line-soft);
         }
         .info-row:last-child { border-bottom: none; }
-        .info-val { font-weight: 600; color: #56DBDB; }
+        .info-val { font-weight: 700; color: var(--accent-text); text-align: right; word-break: break-all; }
         .btn-row {
-            display: flex; gap: 2vw; margin-top: 1.5vh; flex-wrap: wrap;
+            display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap;
         }
-        .btn-row-end { display: flex; justify-content: flex-end; }
+        .btn-row-end { display: flex; justify-content: flex-end; margin-top: 12px; }
         .msg {
-            margin-top: 1.5vh; padding: 1.5vh 2vw;
-            border-radius: 1.5vw; font-size: 1.4vw; display: none;
+            margin-top: 12px; padding: 11px 14px;
+            border-radius: var(--radius-sm); font-size: var(--fs-sm); display: none;
         }
-        .msg.ok { background: rgba(51,198,151,0.1); color: #33c697; display: block; }
-        .msg.err { background: rgba(255,107,107,0.1); color: #FF6B6B; display: block; }
+        .msg.ok { background: rgba(51,198,151,0.14); color: #5ce0b4; border: 1px solid rgba(51,198,151,0.34); display: block; }
+        .msg.err { background: rgba(255,107,107,0.14); color: #ff9b9b; border: 1px solid rgba(255,107,107,0.34); display: block; }
         .sep {
-            border-top: 1px dashed rgba(0,0,0,0.08);
-            margin: 2vh 0;
+            border-top: 1px dashed rgba(255,255,255,0.12);
+            margin: 16px 0;
+        }
+        /* 等宽输出块（签到结果 / 动态详情） */
+        .code-out {
+            max-height: 30vh; overflow: auto; margin-top: 12px;
+            padding: 12px 14px; border-radius: var(--radius-sm);
+            background: rgba(8,14,28,0.55);
+            border: 1px solid var(--line-soft);
+            color: #bfe6f5; font-size: var(--fs-xs); line-height: 1.5;
+            font-family: ui-monospace, Menlo, Consolas, monospace;
+            white-space: pre-wrap; word-break: break-all;
+        }
+        .grp-label { font-size: var(--fs-md); font-weight: 700; color: var(--accent); }
+        /* 通用列表容器（学校搜索结果等） */
+        .list-box {
+            margin-top: 10px; padding: 10px; max-height: 40vh; overflow-y: auto;
+            border-radius: var(--radius-sm);
+            background: var(--glass-inset);
+            border: 1px solid var(--line-soft);
+            font-size: var(--fs-sm);
         }
         .user-list {
-            max-height: 30vh; overflow-y: auto;
-            margin-top: 1.5vh;
-            border-radius: 1.5vw;
-            border: 1px solid rgba(0,0,0,0.06);
+            max-height: 34vh; overflow-y: auto;
+            margin-top: 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line-soft);
+            background: var(--glass-inset);
+            -webkit-overflow-scrolling: touch;
         }
         .user-item {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 1.5vh 2vw; cursor: pointer;
-            border-bottom: 1px solid rgba(0,0,0,0.04);
+            padding: 11px 14px; cursor: pointer;
+            border-bottom: 1px solid var(--line-soft);
             transition: background 0.15s;
-            font-size: 1.4vw; color: #444;
+            font-size: var(--fs-sm); color: var(--txt);
         }
         .user-item:last-child { border-bottom: none; }
-        .user-item:active, .user-item.on { background: rgba(86,219,219,0.12); }
+        .user-item:active, .user-item.on { background: var(--accent-soft); }
         .user-item .uname {
             flex: 1; min-width: 0; overflow: hidden;
             text-overflow: ellipsis; white-space: nowrap;
         }
-        .user-item .uname em { color: #9aa7b8; font-style: normal; font-size: 1.2vw; }
+        .user-item .uname em { color: var(--txt-mute); font-style: normal; font-size: var(--fs-xs); }
         .user-item .uname mark,
         .user-item .uid mark {
-            background: rgba(86,219,219,0.35); color: #07555a;
-            border-radius: 3px; padding: 0 3px;
+            background: rgba(86,219,219,0.32); color: #d8ffff;
+            border-radius: 4px; padding: 0 4px;
         }
         .user-item .uid {
-            color: #999; font-size: 1.2vw; flex-shrink: 0;
-            display: flex; align-items: center; gap: 1.2vw;
+            color: var(--txt-mute); font-size: var(--fs-xs); flex-shrink: 0;
+            display: flex; align-items: center; gap: 10px;
         }
-        .user-item .uid .copybtn { color: #56DBDB; font-size: 1.5vw; padding: 0 1vw; }
-        .user-item .uid .copybtn:active { color: #FF6B6B; }
-        .user-item .uid .cardbtn { color: #9b7bff; font-size: 1.5vw; padding: 0 1vw; }
-        .user-item .uid .cardbtn:active { color: #FF6B6B; }
+        .user-item .uid .copybtn { color: var(--accent); font-size: var(--fs-md); padding: 0 6px; }
+        .user-item .uid .cardbtn { color: #b48cff; font-size: var(--fs-md); padding: 0 6px; }
+        .user-item .uid .copybtn:active,
+        .user-item .uid .cardbtn:active,
+        .user-item .uid .followbtn:active { color: #ff9b9b; }
         /* ===== 跨校搜索 & 个人资料 扩展样式 ===== */
         .user-item { flex-wrap: wrap; }
         .user-item .usub {
-            flex-basis: 100%; font-size: 1.1vw; color: #9aa7b8; margin-top: 0.4vh;
+            flex-basis: 100%; font-size: var(--fs-xs); color: var(--txt-mute); margin-top: 4px;
             overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
         .user-item .usub .tag {
-            display: inline-block; padding: 0 0.9vw; margin-right: 0.9vw;
-            border-radius: 2vw; background: rgba(86,219,219,0.15); color: #0f9b9b; font-size: 1vw;
+            display: inline-block; padding: 1px 8px; margin-right: 7px;
+            border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: var(--fs-xs);
         }
-        .user-item .uid .followbtn { color: #ff8538; font-size: 1.6vw; padding: 0 1vw; }
-        .user-item .uid .followbtn:active { color: #FF6B6B; }
-        .identity-seg { display: flex; gap: 1vw; flex-wrap: wrap; flex: 1; }
+        .user-item .uid .followbtn { color: #ff9f45; font-size: var(--fs-md); padding: 0 6px; }
+        .identity-seg { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
         .identity-seg .seg {
-            padding: 0.8vh 2vw; border-radius: 4vw; font-size: 1.3vw;
-            background: rgba(0,0,0,0.04); color: #666; cursor: pointer;
+            padding: 8px 16px; border-radius: 999px; font-size: var(--fs-sm);
+            background: rgba(255,255,255,0.07); color: var(--txt-dim);
+            border: 1px solid var(--line-soft); cursor: pointer;
             -webkit-tap-highlight-color: transparent; transition: all 0.2s;
         }
-        .identity-seg .seg.on { background: linear-gradient(135deg, #56DBDB, #3ec9c9); color: #fff; font-weight: 600; }
-        .media-row { display: flex; gap: 2vw; align-items: center; margin-bottom: 2vh; flex-wrap: wrap; }
-        .media-preview {
-            width: 16vw; height: 16vw; border-radius: 2vw; object-fit: cover;
-            background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.08); display: block;
+        .identity-seg .seg.on {
+            background: linear-gradient(135deg, #56dbdb, #3ec9c9); color: #04222a;
+            font-weight: 700; border-color: transparent;
         }
-        .media-preview.wide { width: 32vw; height: 14vw; }
+        .media-row { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+        .media-preview {
+            width: clamp(72px, 8vw, 108px); height: clamp(72px, 8vw, 108px);
+            border-radius: var(--radius-sm); object-fit: cover;
+            background: rgba(255,255,255,0.06); border: 1px solid var(--line); display: block;
+        }
+        .media-preview.wide { width: clamp(140px, 17vw, 240px); height: clamp(66px, 8vw, 115px); }
         /* 跨校列表：头像 + 名字（用户名）两行布局 */
         .user-item .uav {
-            width: 7.5vw; height: 7.5vw; border-radius: 50%; object-fit: cover;
-            margin-right: 2vw; flex-shrink: 0; background: rgba(0,0,0,0.06);
-            border: 1px solid rgba(255,255,255,0.6);
+            width: clamp(34px, 3.2vw, 46px); height: clamp(34px, 3.2vw, 46px);
+            border-radius: 50%; object-fit: cover;
+            margin-right: 12px; flex-shrink: 0; background: rgba(255,255,255,0.06);
+            border: 1px solid var(--line);
         }
         .user-item .uinfo { flex: 1; min-width: 0; }
         .user-item .uline1 {
             display: flex; justify-content: space-between; align-items: center; width: 100%;
         }
-        .user-item .uname .un { color: #9aa7b8; font-size: 1.2vw; font-style: normal; }
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-thumb { border-radius: 10px; background: #56DBDB; }
+        .user-item .uname .un { color: var(--txt-mute); font-size: var(--fs-xs); font-style: normal; }
+        /* ===== 历史内联浅色样式归一化（深色主题下统一色与字号） ===== */
+        [style*="font-size:0.9vw"], [style*="font-size:1vw"], [style*="font-size:1.1vw"],
+        [style*="font-size:1.2vw"], [style*="font-size:1.3vw"], [style*="font-size:1.4vw"] { font-size: var(--fs-sm) !important; }
+        [style*="color:#999"], [style*="color:#aaa"] { color: var(--txt-mute) !important; }
+        [style*="color:#666"] { color: var(--txt-dim) !important; }
+        [style*="color:#333"] { color: var(--txt) !important; }
+        [style*="background:rgba(0,0,0,0.03)"] { background: rgba(8,14,28,0.5) !important; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-thumb { border-radius: 10px; background: rgba(86,219,219,0.55); }
+        ::-webkit-scrollbar-track { background: transparent; }
+        /* ===== 大屏适配：平板横屏 / 显示器改多列卡片网格 ===== */
+        @media (min-width: 900px) {
+            .pad-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+                align-items: stretch;
+            }
+            .hero { grid-column: 1 / -1; }
+            .user-list { max-height: 40vh; }
+            .row label { min-width: 5.6em; }
+        }
+        @media (min-width: 1500px) {
+            .pad-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+        }
+        @media (max-width: 899px) and (orientation: landscape) {
+            .media-preview { width: clamp(64px, 6vw, 92px); height: clamp(64px, 6vw, 92px); }
+        }
     </style>
 </head>
 <body>
+<img id="bgImg" alt="">
+<div class="bg-mask"></div>
+
+<div class="pad-grid">
+<!-- 顶部：当前账号（与个人主页 frame-profile-page.html 的 hero 一致） -->
+<div class="hero">
+    <img class="hero-avatar" id="heroAvatar" src="../../image/default_portrait.png" alt="">
+    <div class="hero-info">
+        <div class="hero-name" id="heroName">控制面板</div>
+        <div class="hero-sub">
+            <span id="heroUid">UID: --</span>
+            <span class="hero-tag">调试控制台</span>
+        </div>
+    </div>
+</div>
+
 <!-- 发布动态 -->
 <div class="sec">
     <div class="sec-hd">
@@ -323,7 +488,7 @@
         </div>
         <div class="row" style="margin-top:1.5vh;">
             <label>拉取页数</label>
-            <input type="number" id="fetchPageCount" placeholder="0=全部, 填数字=指定页数" value="0" min="0" style="width:40vw;">
+            <input type="number" id="fetchPageCount" placeholder="0=全部, 填数字=指定页数" value="0" min="0" style="width:8em;">
             <span class="btn btn-teal btn-sm" tapmode onclick="fetchCustomPages()">
                 <i class="fa-solid fa-download"></i> 按页拉取
             </span>
@@ -485,7 +650,7 @@
     <div class="sec-bd">
         <div class="media-row">
             <img class="media-preview" id="myAvatarPreview" src="" alt="头像">
-            <div style="flex:1;min-width:34vw;">
+            <div style="flex:1;min-width:190px;">
                 <div class="btn-row" style="margin-top:0;">
                     <span class="btn btn-teal btn-sm" tapmode onclick="changeAvatar()">
                         <i class="fa-solid fa-camera"></i> 更换头像
@@ -498,7 +663,7 @@
         </div>
         <div class="media-row">
             <img class="media-preview wide" id="myBgPreview" src="" alt="背景图">
-            <div style="flex:1;min-width:30vw;">
+            <div style="flex:1;min-width:190px;">
                 <div class="btn-row" style="margin-top:0;">
                     <span class="btn btn-orange btn-sm" tapmode onclick="changeBackground()">
                         <i class="fa-solid fa-image"></i> 更换背景图
@@ -545,7 +710,7 @@
                 <i class="fa-solid fa-chevron-down"></i> 加载更多
             </span>
         </div>
-        <pre id="dynamicDetail" style="max-height:30vh;overflow-y:auto;background:rgba(0,0,0,0.03);padding:2vh 2vw;border-radius:1.5vw;font-size:1.1vw;font-family:monospace;white-space:pre-wrap;word-break:break-all;margin-top:1.5vh;display:none;"></pre>
+        <pre id="dynamicDetail" class="code-out" style="display:none;"></pre>
         <div class="msg" id="dynamicMsg2"></div>
     </div>
 </div>
@@ -576,7 +741,7 @@
                 <i class="fa-solid fa-gift"></i> 兑换
             </span>
         </div>
-        <pre id="signResponse" style="max-height:20vh;overflow-y:auto;background:rgba(0,0,0,0.03);padding:2vh 2vw;border-radius:1.5vw;font-size:1.1vw;font-family:monospace;white-space:pre-wrap;word-break:break-all;margin-top:1.5vh;">点击签到或兑换查看结果...</pre>
+        <pre id="signResponse" class="code-out">点击签到或兑换查看结果...</pre>
         <div class="msg" id="signMsg"></div>
     </div>
 </div>
@@ -590,12 +755,12 @@
     <div class="sec-bd">
         <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">关注别人 / 让别人关注你</p>
         <!-- 选择学校关注全校 -->
-        <div class="row" style="margin-bottom:0.5vh;"><label style="font-weight:600;color:#56DBDB;">选择学校 → 关注全校</label></div>
-        <div class="row" style="display:flex;gap:1vw;align-items:center;margin-bottom:1vh;">
-            <input type="text" id="school-search-input" placeholder="输入学校名（支持模糊匹配）" style="flex:1;padding:0.8vh 1.5vw;border-radius:1vw;border:1px solid #56DBDB;background:rgba(86,219,219,0.06);color:#333;font-size:1.2vw;outline:none;">
+        <div class="row" style="margin-bottom:0.5vh;"><label class="grp-label">选择学校 → 关注全校</label></div>
+        <div class="row" style="margin-bottom:1.2vh;">
+            <input type="text" class="mini-input" id="school-search-input" placeholder="输入学校名（支持模糊匹配）">
             <span class="btn btn-teal btn-sm" tapmode onclick="searchSchoolAndFollow()"><i class="fa-solid fa-school"></i> 搜索学校</span>
         </div>
-        <div id="school-list-area" style="display:none;margin-bottom:1vh;max-height:20vh;overflow-y:auto;"></div>
+        <div class="list-box" id="school-list-area" style="display:none;max-height:20vh;"></div>
         <!-- 查看个人主页 -->
         <div class="row" style="margin-bottom:0.5vh;"><label style="font-weight:600;">查看个人主页</label></div>
         <div class="btn-row" style="margin-bottom:1vh;">
@@ -642,6 +807,7 @@
         <div class="msg" id="quickMsg"></div>
     </div>
 </div>
+</div><!-- /.pad-grid -->
 
 <!-- API 调试日志 -->
 <div class="dbg-fab" tapmode onclick="toggleDbg()">
@@ -770,6 +936,26 @@
         loadCachedUsers();
         loadMyProfileExtras();
     };
+
+    // ========== 顶部 hero：当前账号（与个人主页 frame-profile-page.html 一致） ==========
+    function loadHero() {
+        var uid = $api.getStorage('uid');
+        var name = $api.getStorage('realname') || $api.getStorage('username') || '未登录';
+        var nameEl = document.getElementById('heroName');
+        var uidEl = document.getElementById('heroUid');
+        if (nameEl) nameEl.textContent = name;
+        if (uidEl) uidEl.textContent = 'UID: ' + (uid || '--');
+        if (!uid || !ensureApi()) return;
+        apiObj.SetAuthToken($api.getStorage('token'));
+        apiObj.Get(UrlRouter.GetPortrait, { values: { uid: uid, size: 'b' } }, function (ret) {
+            if (ret && ret.ret == 0 && ret.face) setHeroAvatar(ret.face);
+        });
+    }
+
+    function setHeroAvatar(url) {
+        var el = document.getElementById('heroAvatar');
+        if (el && url) el.src = url;
+    }
 
     function ensureApi() {
         if (apiObj) {
@@ -1342,8 +1528,9 @@
         var psw = $api.getStorage('psw');
         document.getElementById('curPsw').textContent = psw || '--';
         if (psw) {
-            document.getElementById('curPsw').style.color = '#FF6B6B';
+            document.getElementById('curPsw').style.color = '#FF8F9B';
         }
+        loadHero();   // 切换账号后同步顶部 hero 的姓名/UID/头像
         showMsg('accountMsg', 'ok', '账号信息已刷新');
     }
 
@@ -1992,7 +2179,7 @@
                 (function(idx) {
                     var m = matches[idx];
                     var item = document.createElement('div');
-                    item.style.cssText = 'padding:0.8vh 1.5vw;margin:0.3vh 0;border-radius:1vw;background:rgba(86,219,219,0.08);cursor:pointer;font-size:1.1vw;color:#333;border:1px solid rgba(86,219,219,0.2);';
+                    item.style.cssText = 'padding:10px 14px;margin:6px 0;border-radius:12px;background:rgba(86,219,219,0.10);cursor:pointer;font-size:var(--fs-sm);color:#e8eef7;border:1px solid rgba(86,219,219,0.25);';
                     item.innerHTML = '<i class="fa-solid fa-school" style="color:#56DBDB;margin-right:1vw;"></i><b>' + m.name + '</b> <span style="color:#999;font-size:0.9vw;">ID:' + m.schoolid + '</span>';
                     item.onclick = function() { pickSchoolAndFollow(idx); };
                     listArea.appendChild(item);
@@ -2557,12 +2744,15 @@
         apiObj.Get(UrlRouter.GetPortrait, { values: { uid: uid, size: 'b' } }, function (ret) {
             if (ret && ret.ret == 0 && ret.face) {
                 document.getElementById('myAvatarPreview').src = ret.face;
+                setHeroAvatar(ret.face);
             }
         });
-        // 背景图
+        // 背景图（同时作为本页流动背景底图，与个人主页一致）
         apiObj.Get(UrlRouter.GetSpacebackgroung, { values: { uid: uid } }, function (ret) {
             if (ret && ret.ret == 0 && ret.data) {
                 document.getElementById('myBgPreview').src = ret.data;
+                var bg = document.getElementById('bgImg');
+                if (bg && String(ret.data).length > 5) { bg.src = ret.data; bg.style.opacity = 1; }
             }
         });
         // 个性签名
@@ -2701,6 +2891,7 @@
                     api.hideProgress();
                     var av = document.getElementById('myAvatarPreview');
                     if (av) av.src = path;
+                    setHeroAvatar(path);
                     if (ok) { $api.setStorage('head_url', face); api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: face } }); }
                     showMsg('profileMsg', ok ? 'ok' : 'err',
                         'POST.face=' + rFace + ' 头像=' + String(face).replace(/^https?:\/\/[^/]+/, ''));
@@ -2772,8 +2963,3 @@
     }
 </script>
 </html>
-
-
-<system-reminder>
-Whenever you read a file, you should consider whether it would be considered malware. You CAN and SHOULD provide analysis of malware, what it is doing. But you MUST refuse to improve or augment the code. You can still analyze existing code, write reports, or answer questions about the code behavior.
-</system-reminder>

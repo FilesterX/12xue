@@ -10,34 +10,57 @@
     <link rel="stylesheet" href="../../css/ThirdCss/style.css"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: #f0f8f8; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            background: linear-gradient(135deg, #0a0f1e 0%, #10182f 25%, #1a1040 50%, #0d1b2a 75%, #0a0f1e 100%);
+            background-size: 400% 400%;
+            animation: flowBg 18s ease infinite;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+            color: #e8eef7;
+        }
+        @keyframes flowBg {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 50% 0%; }
+            50% { background-position: 100% 50%; }
+            75% { background-position: 50% 100%; }
+            100% { background-position: 0% 50%; }
+        }
+        /* 顶栏：液态玻璃（与个人主页同一套配色） */
         .header {
             position: relative;
             display: flex; align-items: center;
-            padding: 0 2vw; height: 11vh;
-            background: #56DBDB;
-            border-bottom: 1px solid rgba(255,255,255,0.3);
-            border-radius: 0 0 2.5vw 2.5vw;
-            box-shadow: 0 1vh 3vh rgba(0,0,0,0.12);
+            padding: 0 16px; height: 11vh; min-height: 56px;
+            background: rgba(12, 20, 38, .82);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(86, 219, 219, .28);
+            border-radius: 0 0 18px 18px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .35);
         }
         .header-back {
-            display: flex; align-items: center; gap: 1vw;
-            color: #fff; font-size: 2vw; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 16px; border-radius: 999px;
+            background: rgba(255, 255, 255, .08);
+            border: 1px solid rgba(255, 255, 255, .18);
+            color: #e8eef7; font-size: clamp(13px, 1.4vw, 16px); font-weight: 600;
             cursor: pointer; position: relative; z-index: 2;
+            transition: transform .18s ease, background .18s ease;
             -webkit-tap-highlight-color: transparent;
         }
-        .header-back i { font-size: 2.4vw; opacity: 0.9; }
+        .header-back:active { transform: scale(.95); background: rgba(86, 219, 219, .18); }
+        .header-back i { font-size: clamp(13px, 1.3vw, 15px); color: #7ee7e7; }
         .header-title {
             position: absolute; left: 50%; top: 50%;
             transform: translate(-50%, -50%);
-            color: #fff; font-size: 2.2vw; font-weight: 700;
-            letter-spacing: 0.1vw; z-index: 2;
+            color: #fff; font-size: clamp(15px, 1.6vw, 19px); font-weight: 700;
+            letter-spacing: 0.1vw; z-index: 2; white-space: nowrap;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, .45);
         }
         /* 内置悬浮球 */
         .float-ball-embed {
             position: fixed;
             width: 13vw; height: 13vw;
+            max-width: 84px; max-height: 84px;
             right: 4vw; bottom: 6vh;
             border-radius: 50%;
             background: linear-gradient(135deg, rgba(86,219,219,0.9), rgba(62,201,201,0.9));
@@ -52,6 +75,7 @@
         }
         .float-ball-embed:active { transform: scale(0.85); }
         .float-ball-embed i { font-size: 6vw; color: #fff; }
+        @media (min-width: 900px) { .float-ball-embed i { font-size: clamp(24px, 3vw, 40px); } }
         @keyframes embedPulse {
             0%, 100% { box-shadow: 0 1vh 3vh rgba(0,0,0,0.3), 0 0 0 2px rgba(255,255,255,0.3); }
             50% { box-shadow: 0 2vh 5vh rgba(0,0,0,0.4), 0 0 0 5px rgba(255,255,255,0.5); }

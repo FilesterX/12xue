@@ -649,7 +649,6 @@
     .ranking { color: var(--gl-txt) !important; }
     .content ul li .item h2 { color: var(--gl-txt) !important; }
     a { color: var(--gl-txt) !important; }
-    .aui-btn:active { color: var(--gl-txt) !important; }
     .tigan { color: var(--gl-txt) !important; }
     .realname { color: var(--gl-txt) !important; }
     .aui-12xue-title { color: var(--gl-txt) !important; }
@@ -716,6 +715,7 @@
     .aui-indexed-list-bar a { color: var(--gl-txt) !important; }
     .aui-label { color: var(--gl-txt) !important; }
     .aui-label-outlined.aui-label-danger { color: var(--gl-txt) !important; }
+    .aui-btn:active { color: var(--gl-txt) !important; }
     input[type="text"] { color: var(--gl-txt) !important; }
     input[type="password"] { color: var(--gl-txt) !important; }
     input[type="search"] { color: var(--gl-txt) !important; }

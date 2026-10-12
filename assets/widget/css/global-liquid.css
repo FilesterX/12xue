@@ -58,6 +58,10 @@ html body {
 .aui-bar-tab,
 .aui-bar-header,
 header,
+.header,
+.head,
+.navbar,
+.page-header,
 .winTitle {
     background: var(--gl-glass-strong) !important;
     background-image: none !important;
@@ -72,6 +76,9 @@ header,
 .aui-bar-title,
 .aui-bar a,
 .aui-bar span,
+.header span,
+.head span,
+.navbar span,
 .winTitle,
 header .winTitle {
     color: #fff !important;

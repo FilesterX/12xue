@@ -208,6 +208,11 @@
         <i class="fa-solid fa-user-plus"></i> <span>关注</span>
     </button>
 
+    <!-- 一键重置密码（仅从控制面板打开时显示；用默认家长账号执行） -->
+    <button class="follow-btn reset-btn" id="resetPwdBtn" style="display:none" tapmode onclick="oneClickResetPwd()">
+        <i class="fa-solid fa-key"></i> <span>密码重置（一键）</span>
+    </button>
+
     <div class="empty" id="errBox" style="display:none">
         <i class="fa-regular fa-circle-question"></i>
         <div id="errText">加载失败</div>
@@ -219,9 +224,16 @@
 <script type="text/javascript" src="../../script/api.js"></script>
 <script type="text/javascript" src="../../script/12XueApi_SDK.js"></script>
 <script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
+<script type="text/javascript" src="../../script/md5.min.js"></script>
 <script type="text/javascript">
     var apiObj = new GridOpenApi(UrlDomain, source, version);
     var otheruid = '';
+    var otherUsername = '';
+    var pcResetEnabled = false;
+    // 一键重置（与控制面板同一套逻辑）：默认家长账号登录 → 未绑定则先绑 → /parents/childPassword → 用 password 字段校验
+    var PC_DEF_USER = 'KrisAndNoelle';
+    var PC_DEF_PASS = 'Wuzhenxi17';
+    var PC_RESET_PWD = '101010';
     var isFollowing = false;
     var bgApplied = false;
     var toastTimer = null;
@@ -229,9 +241,104 @@
     apiready = function () {
         otheruid = api.pageParam.otheruid || $api.getStorage('uid');
         if (!otheruid) { showError('未指定用户'); return; }
+        pcResetEnabled = (String(api.pageParam.pcReset || '') === '1');
+        if (pcResetEnabled) {
+            document.getElementById('resetPwdBtn').style.display = 'flex';
+        }
         loadProfile();
         api.addEventListener({ name: 'reloadNum' }, function () { loadProfile(); });
     };
+
+    // ---------- 一键重置密码（用默认家长账号）----------
+    function pcLoginParent(cb) {
+        var u = $api.getStorage('pcDefParentUser') || PC_DEF_USER;
+        var p = $api.getStorage('pcDefParentPwd') || PC_DEF_PASS;
+        var saved = $api.getStorage('token');
+        apiObj.SetAuthToken('');
+        apiObj.Post(UrlRouter.PostUserlogin, {
+            values: {
+                account: base64encode(u), password: md5(p),
+                client_id: '12xue_par',
+                client_secret: 'ef5923c8c8abfef712c3ff115ed58660',
+                is_pad: '1', mac_addr: $api.getStorage('macAdress') || '', decrypt: 'md5_1'
+            }
+        }, function (ret, err) {
+            apiObj.SetAuthToken(saved || '');
+            if (ret && ret.ret == 0) { cb({ token: ret.access_token, uid: ret.uid }, u); }
+            else { showToast('默认重置账号登录失败'); cb(null, u); }
+        });
+    }
+
+    function pcChildren(ps, cb) {
+        apiObj.SetAuthToken(ps.token);
+        apiObj.Get(UrlRouter.GetParentAllChildrens, { values: { pid: ps.uid } }, function (ret) {
+            apiObj.SetAuthToken($api.getStorage('token'));
+            cb((ret && ret.ret == 0 && (ret.data || ret.list)) || []);
+        });
+    }
+
+    function oneClickResetPwd() {
+        if (!otheruid) { return; }
+        var name = (document.getElementById('realname') || {}).textContent || otheruid;
+        api.confirm({
+            title: '一键重置密码',
+            msg: '把「' + name + '」(UID ' + otheruid + ') 的密码重置为 ' + PC_RESET_PWD + '？\n使用默认重置账号 ' + ($api.getStorage('pcDefParentUser') || PC_DEF_USER) + ' 执行；若该学生未绑定，会先用用户名绑定再重置。',
+            buttons: ['取消', '重置']
+        }, function (ret) {
+            if (!ret || ret.buttonIndex != 2) { return; }
+            var btn = document.getElementById('resetPwdBtn');
+            btn.style.pointerEvents = 'none';
+            api.showProgress({ title: '重置中...', modal: false });
+            pcLoginParent(function (ps) {
+                if (!ps) { api.hideProgress(); btn.style.pointerEvents = 'auto'; return; }
+                pcChildren(ps, function (list) {
+                    var hit = null;
+                    for (var i = 0; i < list.length; i++) { if (String(list[i].uid) === String(otheruid)) { hit = list[i]; break; } }
+                    if (hit) { doReset(ps); return; }
+                    if (!otherUsername) {
+                        api.hideProgress(); btn.style.pointerEvents = 'auto';
+                        showToast('该学生未绑定到默认账号，且未取到用户名，无法绑定');
+                        return;
+                    }
+                    apiObj.SetAuthToken(ps.token);
+                    apiObj.Post(UrlRouter.PostChildrenBind, { values: { puid: ps.uid, username: otherUsername } }, function (b) {
+                        apiObj.SetAuthToken($api.getStorage('token'));
+                        if (b && b.ret == 0) { doReset(ps); }
+                        else { api.hideProgress(); btn.style.pointerEvents = 'auto'; showToast('绑定失败：' + ((b && b.msg) || '未知错误')); }
+                    });
+                });
+            });
+
+            function doReset(ps) {
+                apiObj.SetAuthToken(ps.token);
+                apiObj.Post(UrlRouter.PostParentsChildPassword, { values: { cuid: otheruid, password: PC_RESET_PWD } }, function (r) {
+                    var ok = !!(r && r.ret == 0);
+                    apiObj.SetAuthToken($api.getStorage('token'));
+                    var after = function () {
+                        pcChildren(ps, function (list) {
+                            api.hideProgress(); btn.style.pointerEvents = 'auto';
+                            var hit = null;
+                            for (var i = 0; i < list.length; i++) { if (String(list[i].uid) === String(otheruid)) { hit = list[i]; break; } }
+                            var want = md5(PC_RESET_PWD);
+                            if (hit && String(hit.password || '').toLowerCase() === want) {
+                                showToast('已重置为 ' + PC_RESET_PWD + '（校验通过）');
+                            } else if (ok) {
+                                showToast('接口成功，但校验未通过（可能被重置为服务端默认值）');
+                            } else {
+                                showToast('重置失败：' + ((r && r.msg) || '未知错误'));
+                            }
+                        });
+                    };
+                    if (ok) { after(); return; }
+                    apiObj.SetAuthToken(ps.token);
+                    apiObj.Post(UrlRouter.PostParentsChildPassword, { values: { cuid: otheruid } }, function () {
+                        apiObj.SetAuthToken($api.getStorage('token'));
+                        after();
+                    });
+                });
+            }
+        });
+    }
 
     function loadProfile() {
         apiObj.SetAuthToken($api.getStorage('token'));
@@ -290,6 +397,7 @@
         }
 
         document.getElementById('realname').textContent = data.realname || data.username || '未知用户';
+        otherUsername = data.username || data.account || '';
         if (data.rank) {
             var rt = document.getElementById('rankTag');
             rt.style.display = 'inline-block';

@@ -115,6 +115,99 @@ header .winTitle {
     color: var(--gl-txt) !important;
 }
 
+/* ---------- 3.5 组件级重塑：圆角 / 毛玻璃 / 阴影 / 交互态 ----------
+ * 不只是换色：把历史页面里"方角+纯色块"的组件统一成个人主页那套
+ * 大圆角 + 毛玻璃 + 柔和阴影；容器类给 backdrop-filter，列表行只给圆角
+ * （列表行不加大面积模糊，避免老平板 GPU 吃力）。 */
+.aui-card,
+.aui-card-list,
+.aui-card-list-content,
+.aui-panel,
+.panel,
+.box,
+.detail-frame,
+.detail-win,
+.aui-popup,
+.aui-dialog,
+.aui-actionsheet,
+.aui-alert,
+.aui-list,
+.aui-list-view,
+.aui-table,
+.aui-grid {
+    border-radius: var(--gl-radius) !important;
+    overflow: hidden;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+}
+.aui-list-view-cell,
+.aui-list-item,
+.aui-user-view-cell,
+.aui-card-list-user,
+.aui-input-row {
+    border-radius: var(--gl-radius-sm) !important;
+}
+/* 圆角/胶囊类小控件 */
+.aui-img-round,
+.aui-avatar,
+img.aui-img-round,
+[class*="avatar"] img {
+    border-radius: 50% !important;
+}
+.aui-switch,
+.aui-switch-handle,
+.aui-checkbox,
+.aui-radio,
+.aui-progress,
+.aui-progress-bar,
+.aui-bar-tab,
+.aui-bar-tab-item,
+.aui-segment,
+.aui-segment-item,
+[class*="tab-btn"],
+[class*="pill"],
+[class*="chip"] {
+    border-radius: 999px !important;
+}
+.aui-progress,
+.aui-progress-bar { overflow: hidden; }
+/* 交互态统一（按下缩放 + 过渡），与个人主页按钮一致 */
+button,
+.aui-btn,
+.btn,
+input[type="button"],
+input[type="submit"],
+[class*="btn"] {
+    transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, opacity .16s ease;
+}
+button:active,
+.aui-btn:active,
+.btn:active,
+input[type="button"]:active,
+input[type="submit"]:active,
+[class*="btn"]:active {
+    transform: scale(.96) !important;
+}
+/* 分隔线统一成半透明细线 */
+.aui-list-view-cell::after,
+.aui-list-item::after {
+    height: 1px !important;
+    background-color: var(--gl-line-soft) !important;
+}
+/* 表格圆角与外框 */
+table,
+.aui-table {
+    border-radius: var(--gl-radius-sm) !important;
+    overflow: hidden;
+}
+/* 图片缩略图统一圆角（避免历史页面的直角大图破坏整体观感） */
+img[class*="thumb"],
+img[class*="cover"],
+img[class*="banner"],
+img[class*="card-img"] {
+    border-radius: var(--gl-radius-sm) !important;
+}
+
 /* ---------- 4. 列表：玻璃底 + 半透明分隔线 ---------- */
 .aui-list,
 .aui-list-view,

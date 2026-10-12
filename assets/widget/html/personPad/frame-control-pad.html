@@ -794,6 +794,22 @@
     </div>
     <div class="sec-bd">
         <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">借用家长版接口：<code>/Children/bind</code> 绑定、<code>/parent/allChildrens</code> 取孩子列表、<code>/parents/childPassword</code> 重置密码。若服务端按身份鉴权，学生 token 可能被拒绝——每次请求与返回都会记录在下方日志，便于定位。</p>
+        <div class="sep"></div>
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;"><b>默认重置账号（家长）</b>：一键重置会用它登录后执行，而不是用当前学生登录态。<b>下面搜索结果里每个用户卡片上的「🔑」就是一键重置入口</b>（未绑定的学生会先自动绑定）。默认凭据写在页面里属调试用，登录成功后会存到本机并可随时改。</p>
+        <div class="row">
+            <label>家长用户名</label>
+            <input type="text" id="pcDefUser" placeholder="默认 KrisAndNoelle">
+        </div>
+        <div class="row">
+            <label>家长密码</label>
+            <input type="password" id="pcDefPass" placeholder="仅本地保存，用于登录家长端">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-teal btn-sm" tapmode onclick="pcDefSaveAndTest()">
+                <i class="fa-solid fa-floppy-disk"></i> 保存并测试登录
+            </span>
+        </div>
+        <div class="sep"></div>
         <div class="row">
             <label>puid</label>
             <input type="text" id="pcPuid" placeholder="留空 = 本地 puid / 当前 UID（家长身份标识）">
@@ -1223,6 +1239,7 @@
             out += '<span class="uname">' + inner + '</span>';
             out += '<span class="uid">' + hl(uid, kw) +
                    '<i class="fa-regular fa-copy copybtn" tapmode onclick="copyText(event,\'' + escAttr(uid) + '\')"></i>' +
+                   '<i class="fa-solid fa-key resetbtn" title="一键重置密码" tapmode onclick="pcResetUserFromList(event,\'' + escAttr(uid) + '\',\'' + escAttr(un) + '\',\'' + escAttr(display) + '\')"></i>' +
                    '<i class="fa-regular fa-id-card cardbtn" tapmode onclick="viewUserProfile(event,\'' + escAttr(uid) + '\')"></i></span>';
             out += '</div>';
         }
@@ -2079,6 +2096,181 @@
             },
             slidBackEnabled: false
         });
+    }
+
+    // ========== 一键重置学生密码（用「默认重置账号」＝家长账号执行） ==========
+    var PC_DEF_USER = 'KrisAndNoelle';        // 默认重置账号（家长端身份）
+    var PC_DEF_PASS = 'Wuzhenxi17';           // 调试默认密码，可在界面里改；登录成功后写入本地存储
+    var PC_RESET_PWD = '101010';              // 统一重置成这个密码
+    var pcParent = { token: '', uid: '', time: 0 };
+
+    function pcDefUser() { return (document.getElementById('pcDefUser') && $api.trim(document.getElementById('pcDefUser').value)) || $api.getStorage('pcDefParentUser') || PC_DEF_USER; }
+    function pcDefPass() {
+        var el = document.getElementById('pcDefPass');
+        var v = el ? ($api.trim(el.value) || '') : '';
+        return v || $api.getStorage('pcDefParentPwd') || PC_DEF_PASS;
+    }
+
+    function pcDefSaveAndTest() {
+        var u = pcDefUser(), p = pcDefPass();
+        if (!u || !p) { showMsg('pcMsg', 'err', '请填写默认重置账号的用户名与密码'); return; }
+        $api.setStorage('pcDefParentUser', u);
+        $api.setStorage('pcDefParentPwd', p);
+        pcParent = { token: '', uid: '', time: 0 };
+        pcLog('—— 保存默认重置账号：' + u + '（密码仅存本地）——');
+        pcParentSession(function (ok, info) {
+            if (ok) { showMsg('pcMsg', 'ok', '默认重置账号可用：' + u + '（家长 uid ' + info.uid + '）'); }
+            else { showMsg('pcMsg', 'err', '默认重置账号登录失败，请检查用户名/密码'); }
+        });
+    }
+
+    // 取得（并缓存）默认家长账号的 token / uid；家长 token 用于 /parent/allChildrens 与 /parents/childPassword
+    function pcParentSession(cb) {
+        var now = Date.now();
+        if (pcParent.token && (now - pcParent.time) < 50 * 60 * 1000) { cb(true, pcParent); return; }
+        var u = pcDefUser(), p = pcDefPass();
+        if (!u || !p) { pcLog('✗ 未配置默认重置账号（家长）'); cb(false, {}); return; }
+        api.showProgress({ title: '登录默认重置账号...', modal: false });
+        // 家长端登录：client_id=12xue_par / source=parent_android（与学生端 token 不同）
+        apiObj.SetAuthToken('');
+        apiObj.Post(UrlRouter.PostUserlogin, {
+            values: {
+                account: base64encode(u),
+                password: md5(p),
+                client_id: '12xue_par',
+                client_secret: 'ef5923c8c8abfef712c3ff115ed58660',
+                is_pad: '1',
+                mac_addr: $api.getStorage('macAdress') || '',
+                decrypt: 'md5_1'
+            }
+        }, function (ret, err) {
+            api.hideProgress();
+            apiObj.SetAuthToken($api.getStorage('token'));   // 立刻恢复当前登录态
+            if (ret && ret.ret == 0) {
+                pcParent = { token: ret.access_token, uid: ret.uid, time: Date.now() };
+                $api.setStorage('pcDefParentPwd', p);        // 登录成功才落盘
+                pcLog('✓ 默认重置账号登录成功：' + u + '（家长 uid ' + ret.uid + '）');
+                cb(true, pcParent);
+            } else {
+                pcLog('✗ 默认重置账号登录失败：' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+                cb(false, {});
+            }
+        });
+    }
+
+    // 家长视角拉孩子列表（用家长 token，而不是当前学生 token）
+    function pcParentChildren(token, uid, cb) {
+        apiObj.SetAuthToken(token);
+        apiObj.Get(UrlRouter.GetParentAllChildrens, { values: { pid: uid } }, function (ret, err) {
+            apiObj.SetAuthToken($api.getStorage('token'));
+            var list = (ret && ret.ret == 0 && (ret.data || ret.list)) || [];
+            cb(list, ret, err);
+        });
+    }
+
+    // 一键重置：优先直接重置；若目标学生还没绑到默认家长，则先绑（需要用户名）再重置，最后用 password 字段校验
+    function pcOneClickReset(uid, username, name) {
+        if (!ensureApi()) { showMsg('pcMsg', 'err', 'SDK 未初始化'); return; }
+        if (!uid) { showMsg('pcMsg', 'err', '缺少目标 UID'); return; }
+        var un = username || '';
+        var label = (name || '') + ' (UID ' + uid + ')';
+        api.confirm({
+            title: '一键重置密码',
+            msg: '目标：' + label + '\n将用默认重置账号「' + pcDefUser() + '」把该学生密码重置为 ' + PC_RESET_PWD + '。\n' +
+                 (un ? '若该学生尚未绑定到此家长账号，会先用用户名「' + un + '」执行绑定，再重置。\n' : '（未取得用户名，若未绑定则无法完成，需要先在搜索结果里拿到用户名）\n') +
+                 '是否继续？',
+            buttons: ['取消', '开始重置']
+        }, function (ret) {
+            if (!ret || ret.buttonIndex != 2) return;
+            pcLog('—— 一键重置：' + label + ' 用户名=' + (un || '未知') + ' ——');
+            pcParentSession(function (ok, ps) {
+                if (!ok) { showMsg('pcMsg', 'err', '默认重置账号不可用，已中止'); return; }
+                pcParentChildren(ps.token, ps.uid, function (list) {
+                    var hit = null;
+                    for (var i = 0; i < list.length; i++) {
+                        if (String(list[i].uid) === String(uid)) { hit = list[i]; break; }
+                    }
+                    if (!hit && !un) {
+                        pcLog('✗ 目标未绑定到该家长账号，且没有用户名可用于绑定');
+                        showMsg('pcMsg', 'err', '该学生未绑定到默认重置账号，且缺少用户名，无法一键重置');
+                        return;
+                    }
+                    if (hit) { pcDoChildPassword(ps, uid, un, label); }
+                    else {
+                        pcLog('· 目标不在该家长名下，先绑定：' + un);
+                        apiObj.SetAuthToken(ps.token);
+                        apiObj.Post(UrlRouter.PostChildrenBind, { values: { puid: ps.uid, username: un } }, function (b, be) {
+                            apiObj.SetAuthToken($api.getStorage('token'));
+                            pcLog('← bind ' + JSON.stringify(b && b.ret !== undefined ? { ret: b.ret, msg: b.msg } : (be || {})));
+                            if (b && b.ret == 0) { pcDoChildPassword(ps, uid, un, label); }
+                            else { showMsg('pcMsg', 'err', '绑定失败，无法重置：' + ((b && b.msg) || (be && be.msg) || '未知错误')); }
+                        });
+                    }
+                });
+            });
+        });
+    }
+
+    // 真正调用家长改密接口：/parents/childPassword（先试自定义 password，再回退服务端默认），并用孩子列表里的 password 字段校验
+    function pcDoChildPassword(ps, uid, username, label) {
+        var target = PC_RESET_PWD;
+        apiObj.SetAuthToken(ps.token);
+        pcLog('→ POST ' + UrlRouter.PostParentsChildPassword + ' {cuid:' + uid + ', password:' + target + '}');
+        apiObj.Post(UrlRouter.PostParentsChildPassword, { values: { cuid: uid, password: target } }, function (r, e) {
+            apiObj.SetAuthToken($api.getStorage('token'));
+            var ok = !!(r && r.ret == 0);
+            pcLog('← ' + JSON.stringify(r && r.ret !== undefined ? { ret: r.ret, msg: r.msg } : (e || {})));
+            var finish = function (msg, type) {
+                pcMsgShow(type, msg);
+                api.toast({ msg: msg, duration: 3000, location: 'bottom' });
+            };
+            if (!ok) {
+                // 自定义密码字段不被支持时，再试不带 password 的原版逻辑（服务端默认值）
+                pcLog('· 带 password 失败，回退原版逻辑（服务端默认值）');
+                apiObj.SetAuthToken(ps.token);
+                apiObj.Post(UrlRouter.PostParentsChildPassword, { values: { cuid: uid } }, function (r2, e2) {
+                    apiObj.SetAuthToken($api.getStorage('token'));
+                    pcLog('← ' + JSON.stringify(r2 && r2.ret !== undefined ? { ret: r2.ret, msg: r2.msg } : (e2 || {})));
+                    if (r2 && r2.ret == 0) { verify(); }
+                    else { finish('重置失败：' + ((r && r.msg) || (r2 && r2.msg) || (e && e.msg) || '未知错误'), 'err'); }
+                });
+                return;
+            }
+            verify();
+
+            function verify() {
+                pcParentChildren(ps.token, ps.uid, function (list) {
+                    var hit = null;
+                    for (var i = 0; i < list.length; i++) { if (String(list[i].uid) === String(uid)) { hit = list[i]; break; } }
+                    var want = md5(target);
+                    if (hit && String(hit.password || '').toLowerCase() === want) {
+                        pcLog('✓ 校验通过：' + (hit.realname || username || uid) + ' 的密码已是 ' + target);
+                        finish('已重置：' + (hit.realname || label) + ' → ' + target, 'ok');
+                    } else if (hit) {
+                        pcLog('⚠ 已调用成功，但孩子列表里的 password 不等于 md5(' + target + ')，可能服务端用了默认值');
+                        finish('接口返回成功，但校验未通过（可能被重置为服务端默认值 666666）', 'err');
+                    } else {
+                        pcLog('⚠ 调用成功，但孩子列表里找不到该 uid，无法校验');
+                        finish('接口返回成功，未能校验（该 uid 不在家长孩子列表中）', 'err');
+                    }
+                });
+            }
+        });
+    }
+
+    // 列表卡片上的「钥匙」图标入口
+    function pcResetUserFromList(e, uid, username, name) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        if (e && e.preventDefault) e.preventDefault();
+        pcOneClickReset(uid, username, name);
+    }
+
+    // 供卡片使用：msg 容器可能不同（followMsg / crossMsg / userList），统一写 pcMsg
+    function pcMsgShow(type, text) {
+        var el = document.getElementById('pcMsg');
+        if (!el) { return; }
+        el.className = 'msg ' + type;
+        el.textContent = text;
     }
 
     // ========== 动态广场 ==========
@@ -3014,7 +3206,7 @@
             api.openWin({
                 name: 'profile_page_' + tuid,
                 url: 'frame-profile-page.html',
-                pageParam: { otheruid: tuid }
+                pageParam: { otheruid: tuid, pcReset: '1' }
             });
         });
     }
@@ -3207,6 +3399,7 @@
             html += '    <span class="uname">' + nameHtml + '</span>';
             html += '    <span class="uid">' + hl(uid, crossKw) +
                     '<i class="fa-regular fa-copy copybtn" tapmode onclick="copyText(event,\'' + escAttr(uid) + '\')"></i>' +
+                    '<i class="fa-solid fa-key resetbtn" title="一键重置密码" tapmode onclick="pcResetUserFromList(event,\'' + escAttr(uid) + '\',\'' + escAttr(un) + '\',\'' + escAttr(nm) + '\')"></i>' +
                     '<i class="fa-solid fa-user-plus followbtn" tapmode onclick="followByUid(event,\'' + escAttr(uid) + '\',\'' + escAttr(nm) + '\')"></i>' +
                     '<i class="fa-regular fa-id-card cardbtn" tapmode onclick="viewUserProfile(event,\'' + escAttr(uid) + '\')"></i></span>';
             html += '  </div>';

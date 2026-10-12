@@ -820,6 +820,7 @@
             <label>目标密码</label>
             <input type="text" id="pcNewPwd" value="101010" placeholder="默认 101010">
         </div>
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">两条路（实测结论）：<b>家长接口</b> <code>/parents/childPassword</code> 会先校验「家长↔孩子」绑定关系，未绑定会直接报「孩子和家长未绑定」，需先绑定；<b>备用通道</b>则用孩子自己的账号登录后调 <code>/user/updatepwd</code>（已实测可用），只要有孩子当前密码即可，不依赖绑定关系。</p>
         <div class="btn-row">
             <span class="btn btn-orange btn-sm" tapmode onclick="pcResetChildPassword()">
                 <i class="fa-solid fa-key"></i> 重置密码为 101010
@@ -829,7 +830,7 @@
             </span>
         </div>
         <div class="sep"></div>
-        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">备用通道：若上面走不通（学生 token 无家长权限），可用孩子自己的账号登录后调 <code>/user/updatepwd</code> 改密，结束后自动把当前账号登回来。</p>
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">备用通道：用孩子账号登录取得 token → 调 <code>/user/updatepwd</code> 改密 → 自动把当前账号登回来（已用真实账号验证该接口为明文提交且生效）。</p>
         <div class="row">
             <label>孩子当前密码</label>
             <input type="password" id="pcChildPwd" placeholder="仅本地用于登录，不上报、不保存">
@@ -1841,6 +1842,17 @@
             pcProbing = false;
             pcLog('← ' + JSON.stringify(ret && ret.ret !== undefined ? { ret: ret.ret, msg: ret.msg } : (err || {})));
             if (!ret || ret.ret != 0) {
+                // 实测结论（2026-10-12）：该接口会先校验家长-孩子绑定关系，
+                // 未绑定时返回「孩子和家长未绑定，或家长孩子信息不存在」——
+                // 这种错误换参数名重试没有任何意义，直接给出正确指引并终止。
+                var m = String((ret && ret.msg) || (err && err.msg) || '');
+                if (m.indexOf('未绑定') >= 0 || m.indexOf('不存在') >= 0) {
+                    showMsg('pcMsg', 'err', '该账号与孩子未建立绑定关系：请先「绑定孩子」，或改用下方的「以孩子身份改密」备用通道');
+                    pcLog('✗ 终止探测：服务端返回绑定关系错误（' + m + '），换参数名无用');
+                    pcLog('   ① 先用「绑定孩子」建立 puid↔孩子 的绑定，再回来重置；');
+                    pcLog('   ② 或直接用备用通道（孩子当前密码 + /user/updatepwd，已实测可用）。');
+                    return;
+                }
                 pcProbeChildPassword(cuid, target, idx + 1);
                 return;
             }

@@ -828,6 +828,17 @@
                 <i class="fa-solid fa-triangle-exclamation"></i> 仅用服务端默认值
             </span>
         </div>
+        <div class="sep"></div>
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">备用通道：若上面走不通（学生 token 无家长权限），可用孩子自己的账号登录后调 <code>/user/updatepwd</code> 改密，结束后自动把当前账号登回来。</p>
+        <div class="row">
+            <label>孩子当前密码</label>
+            <input type="password" id="pcChildPwd" placeholder="仅本地用于登录，不上报、不保存">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-pink btn-sm" tapmode onclick="pcResetViaChildLogin()">
+                <i class="fa-solid fa-right-to-bracket"></i> 以孩子身份改密为 101010
+            </span>
+        </div>
         <pre class="code-out" id="pcLog" style="max-height:26vh;">等待操作…</pre>
         <div class="msg" id="pcMsg"></div>
     </div>
@@ -1852,14 +1863,13 @@
         });
     }
 
-    // 用「孩子用户名 + 目标密码」真实登录一次验证密码是否生效（不写入任何本地存储，不影响当前登录态）
-    function pcVerifyChildPassword(username, pwd, cb) {
+    // 原始登录（不写入任何存储），回调 (ok, data)。供「验证密码是否生效」与「备用通道」复用
+    function pcLoginRaw(account, pwd, cb) {
         var saved = $api.getStorage('token');
         apiObj.SetAuthToken('');
-        pcLog('→ 验证登录：' + username + ' / ' + pwd);
         apiObj.Post(UrlRouter.PostUserlogin, {
             values: {
-                account: base64encode(username),
+                account: base64encode(account),
                 password: md5(pwd),
                 client_id: '12xue_stu',
                 client_secret: 'a6c36548b3a7c78ef5d912e1d1a1bdce',
@@ -1870,8 +1880,101 @@
         }, function (ret, err) {
             apiObj.SetAuthToken(saved || '');   // 立即恢复当前登录态
             var ok = !!(ret && ret.ret == 0);
-            pcLog('← 验证登录' + (ok ? '成功 → 密码已生效' : '失败：' + ((ret && ret.msg) || (err && err.msg) || '账号/密码错误')));
+            if (!ok) pcLog('← 登录失败：' + ((ret && ret.msg) || (err && err.msg) || '账号/密码错误'));
+            cb(ok, ret || {});
+        });
+    }
+
+    // 用「孩子用户名 + 目标密码」真实登录一次验证密码是否生效（不写入任何本地存储，不影响当前登录态）
+    function pcVerifyChildPassword(username, pwd, cb) {
+        pcLog('→ 验证登录：' + username + ' / ' + pwd);
+        pcLoginRaw(username, pwd, function (ok) {
+            pcLog('← 验证登录' + (ok ? '成功 → 密码已生效' : '（未通过）'));
             cb(ok);
+        });
+    }
+
+    // 备用通道：以孩子身份登录 → POST /user/updatepwd 改密 → 用本地保存的密码把当前账号登回来
+    function pcResetViaChildLogin() {
+        if (!ensureApi()) { showMsg('pcMsg', 'err', 'SDK 未初始化'); return; }
+        var uname = pcChildName();
+        var childPwd = ($api.trim(document.getElementById('pcChildPwd').value) || '');
+        var target = ($api.trim(document.getElementById('pcNewPwd').value) || '') || '101010';
+        if (!uname) { showMsg('pcMsg', 'err', '请先填写/选中孩子用户名'); return; }
+        if (!childPwd) { showMsg('pcMsg', 'err', '请填写孩子当前密码（备用通道需要先登录孩子账号）'); return; }
+        var me = $api.getStorage('account') || $api.getStorage('username') || '';
+        var myPsw = $api.getStorage('psw') || '';
+        api.confirm({
+            title: '备用通道改密',
+            msg: '步骤：① 以「' + uname + '」登录取得孩子 token；② 调 POST /user/updatepwd 把该账号密码改为 ' + target + '；③ 用本地保存的密码把当前账号「' + (me || '?') + '」重新登回来。\n' +
+                 (myPsw ? '' : '⚠️ 本地未保存当前账号密码，结束后需要你手动重新登录。\n') +
+                 '注意：过程中登录态会短暂切换。是否继续？',
+            buttons: ['取消', '继续']
+        }, function (ret) {
+            if (!ret || ret.buttonIndex != 2) return;
+            var backup = {
+                uid: $api.getStorage('uid'),
+                username: $api.getStorage('username'),
+                account: me,
+                psw: myPsw
+            };
+            pcLog('—— 备用通道开始（当前账号 ' + (me || '?') + '）——');
+            pcLog('→ 登录孩子账号：' + uname);
+            pcLoginRaw(uname, childPwd, function (ok, data) {
+                if (!ok) {
+                    showMsg('pcMsg', 'err', '孩子账号登录失败，备用通道中止（未做任何修改）');
+                    return;
+                }
+                pcLog('✓ 孩子登录成功 uid=' + data.uid + '，调用 ' + UrlRouter.PostUserUpdatepwd);
+                apiObj.SetAuthToken(data.access_token);
+                apiObj.Post(UrlRouter.PostUserUpdatepwd, {
+                    values: { password: target }
+                }, function (r, e) {
+                    var changed = !!(r && r.ret == 0);
+                    pcLog('← updatepwd ' + JSON.stringify(r && r.ret !== undefined ? { ret: r.ret, msg: r.msg } : (e || {})));
+                    var finish = function () {
+                        pcRestoreSession(backup, function (restored) {
+                            if (changed && restored) {
+                                showMsg('pcMsg', 'ok', '改密成功：' + uname + ' 的密码已设为 ' + target + '，当前账号已恢复');
+                            } else if (changed) {
+                                showMsg('pcMsg', 'err', '密码已改，但当前账号未自动登回，请手动重新登录');
+                            } else {
+                                showMsg('pcMsg', 'err', '改密失败：' + ((r && r.msg) || (e && e.msg) || '未知错误'));
+                            }
+                        });
+                    };
+                    if (changed) {
+                        pcVerifyChildPassword(uname, target, function () { finish(); });
+                    } else {
+                        finish();
+                    }
+                });
+            });
+        });
+    }
+
+    // 用备份信息把原账号登回来（本地存有密码时才能自动恢复）
+    function pcRestoreSession(backup, cb) {
+        if (!backup || !backup.account || !backup.psw) {
+            pcLog('⚠ 本地没有保存当前账号密码，无法自动登回，请手动重新登录');
+            cb(false);
+            return;
+        }
+        pcLog('→ 恢复当前账号：' + backup.account);
+        pcLoginRaw(backup.account, backup.psw, function (ok, data) {
+            if (!ok) { pcLog('✗ 恢复登录失败，请手动重新登录'); cb(false); return; }
+            $api.setStorage('isLogin', 'true');
+            $api.setStorage('token', data.access_token);
+            $api.setStorage('refresh_token', data.refresh_token);
+            $api.setStorage('uid', data.uid);
+            $api.setStorage('sex', data.sex);
+            $api.setStorage('realname', data.realname);
+            $api.setStorage('account', data.username);
+            $api.setStorage('username', data.username);
+            apiObj.SetAuthToken(data.access_token);
+            pcLog('✓ 已恢复登录态：' + data.username + ' (UID ' + data.uid + ')');
+            refreshAccount();
+            cb(true);
         });
     }
 

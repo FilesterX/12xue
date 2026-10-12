@@ -332,7 +332,7 @@ var UrlRouter = {
     GetChildrenLists: '/Children/lists',             // 孩子列表
     GetParentAllChildrens: '/parent/allChildrens',   // 家长的全部孩子 values:{pid}
     PostParentsChildPassword: '/parents/childPassword', // 家长重置孩子密码 values:{cuid}(原版固定重置为 666666)
-    PutUserUpdatepwd: '/user/updatepwd',             // 不用原密码修改密码 values:{password}（改的是当前 token 用户）
+    PostUserUpdatepwd: '/user/updatepwd',            // 不用原密码修改密码 values:{password}（改的是当前 token 用户）
     GetSpaceResourceinfo: '/space/resourceinfo',//动态内获取课程、作业、习题、素材详情
     GetResourceCodeMaterialInfo: '/resource/codeMaterialInfo',// 学生扫码查看素材
 

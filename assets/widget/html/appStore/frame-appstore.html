@@ -107,6 +107,7 @@
 <script type="text/javascript" src="../../script/api.js"></script>
 <script type="text/javascript" src="../../script/12XueApi_SDK.js"></script>
 <script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
+    <script type="text/javascript" src="../../script/gl-download.js"></script>
 <script type="text/javascript" src="../../script/jquery-1.11.3.min.js"></script>
 <script type="text/javascript" src="../../script/aui-pull-refresh.js"></script>
 <script type="text/javascript" src="../../script/vue.js"></script>
@@ -264,6 +265,7 @@
     //  2) 下载前检查存储权限（其它页面都做了，商店页偏偏没有）。
     //  3) 保存文件名原来用 app_name（没有 .apk 后缀），改用后端给的 file_name。
     //  4) 失败时把真实原因显示出来；服务端列表里 12xue 那条是 404 死链（服务端数据问题），会明确提示。
+    //  5) 下载交给 script/gl-download.js：api.download → downloadManager 模块 → 换目录重试，三级兜底。
     function safeFileName(context) {
         var fn = $api.attr(context, 'fileName') || '';
         var name = $api.attr(context, 'appName') || 'app';
@@ -284,13 +286,28 @@
             toast('正在下载安装，请稍后');
             return;
         }
-        // 下载前先确保存储权限（未授权时 checkPermission 会弹出去设置的确认框）
-        if (typeof checkPermission === 'function' && !checkPermission(['storage'])) {
-            return;
-        }
         var url = $api.attr(context, 'url');
         if (!url) { toast('该应用没有下载地址（服务端数据问题）'); return; }
-        startDownload(context, url, 'file:///storage/emulated/0/UZMap/A6919706055886/download/' + safeFileName(context));
+        $api.attr($api.first(context), 'style', 'width: 0');
+        setText(context, '下载中');
+        downLoadState = 1;
+        // 三级兜底 + 全程日志（见 script/gl-download.js）
+        glDownload.start({
+            url: url,
+            fileName: $api.attr(context, 'fileName') || $api.attr(context, 'appName'),
+            appName: $api.attr(context, 'appName'),
+            onLog: function (t) { console.log('[appstore] ' + t); toast(t, 2200); },
+            onProgress: function (p) {
+                $api.attr($api.first(context), 'style', 'width: ' + p + '%');
+                setText(context, p + '%');
+            },
+            onDone: function () { setText(context, '安装中'); },
+            onError: function () {
+                downLoadState = 0;
+                setText(context, '重试');
+                $api.attr($api.first(context), 'style', 'width: 0');
+            }
+        });
     }
 
     function startDownload(context, url, savePath, isRetry) {

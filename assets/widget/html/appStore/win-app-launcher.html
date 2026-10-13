@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="format-detection" content="telephone=no"/>
+    <meta name="viewport" content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"/>
+    <title>应用</title>
+    <link rel="stylesheet" type="text/css" href="../../css/api.2.0.css"/>
+    <link rel="stylesheet" type="text/css" href="../../css/aui.2.0.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { width: 100%; min-height: 100%; }
+        body {
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0f1e 0%, #10182f 25%, #1a1040 50%, #0d1b2a 75%, #0a0f1e 100%);
+            background-size: 400% 400%;
+            animation: flowBg 18s ease infinite;
+            color: #e8eef7;
+            padding: 2vh 2vw 4vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        @keyframes flowBg {
+            0% { background-position: 0% 50%; } 25% { background-position: 50% 0%; }
+            50% { background-position: 100% 50%; } 75% { background-position: 50% 100%; }
+            100% { background-position: 0% 50%; }
+        }
+        :root { --gl-accent: #56dbdb; --gl-glass: rgba(20,30,50,.55); --gl-line: rgba(255,255,255,.14); --gl-radius: 18px; }
+        .hd { display: flex; align-items: center; gap: 12px; margin-bottom: 2vh; }
+        .hd .ttl { font-size: clamp(16px, 1.7vw, 22px); font-weight: 700; color: #fff; }
+        .hd .sub { font-size: clamp(11px, 1vw, 13px); color: #7b8ba3; }
+        .hd .spacer { flex: 1; }
+        .pill {
+            display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+            background: rgba(255,255,255,.10); border: 1px solid var(--gl-line); color: #e8eef7;
+            font-size: clamp(12px, 1.05vw, 14px); font-weight: 600;
+        }
+        .pill:active { transform: scale(.96); }
+        .grid {
+            display: grid; gap: 14px;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        }
+        .tile {
+            position: relative; border-radius: var(--gl-radius);
+            background: var(--gl-glass); border: 1px solid var(--gl-line);
+            box-shadow: 0 8px 30px rgba(0,0,0,.28);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            backdrop-filter: blur(20px) saturate(180%);
+            padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+            min-height: 150px; justify-content: center;
+        }
+        .tile:active { transform: scale(.97); }
+        .tile .ico {
+            width: 62px; height: 62px; border-radius: 16px; object-fit: cover;
+            background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+        }
+        .tile .nm { font-size: clamp(12px, 1.05vw, 14px); font-weight: 600; text-align: center; }
+        .tile .ver { font-size: clamp(10px, .9vw, 12px); color: #7b8ba3; }
+        .tile .act {
+            margin-top: 2px; padding: 6px 14px; border-radius: 999px; font-size: clamp(11px, .95vw, 13px);
+            background: linear-gradient(135deg, #56dbdb, #3ec9c9); color: #04222a; font-weight: 700;
+        }
+        .tile.store { background: linear-gradient(135deg, rgba(86,219,219,.22), rgba(120,140,255,.18)); }
+        .tile.store .ico { display: flex; align-items: center; justify-content: center; font-size: 30px; color: #7ee7e7; }
+        .bar { position: absolute; left: 10px; right: 10px; bottom: 8px; height: 5px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; display: none; }
+        .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #56dbdb, #7ee7e7); }
+        .log {
+            margin-top: 2.2vh; border-radius: 14px; padding: 12px 14px; max-height: 26vh; overflow: auto;
+            background: rgba(8,14,28,.55); border: 1px solid rgba(255,255,255,.08);
+            font-family: ui-monospace, Menlo, Consolas, monospace; font-size: clamp(10px, .9vw, 12px);
+            color: #bfe6f5; white-space: pre-wrap; word-break: break-all; display: none;
+        }
+        .empty { text-align: center; color: #7b8ba3; padding: 8vh 0; font-size: clamp(13px, 1.2vw, 16px); }
+    </style>
+</head>
+<body>
+    <div class="hd">
+        <span class="pill" tapmode onclick="closeWin()"><i class="fa-solid fa-chevron-left"></i> 返回</span>
+        <div>
+            <div class="ttl">应用</div>
+            <div class="sub" id="schoolLine">按学校下发的应用列表</div>
+        </div>
+        <span class="spacer"></span>
+        <span class="pill" tapmode onclick="toggleLog()"><i class="fa-solid fa-bug"></i> 日志</span>
+    </div>
+
+    <div class="grid" id="grid">
+        <div class="tile store" tapmode onclick="openStore()">
+            <div class="ico"><i class="fa-solid fa-store"></i></div>
+            <div class="nm">应用商店</div>
+            <div class="ver">浏览并安装更多应用</div>
+        </div>
+    </div>
+    <div class="empty" id="emptyBox" style="display:none;">该学校暂无下发应用</div>
+
+    <pre class="log" id="logBox">等待操作…</pre>
+
+    <script type="text/javascript" src="../../script/api.js"></script>
+    <script type="text/javascript" src="../../script/12XueApi_SDK.js"></script>
+    <script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
+    <script type="text/javascript" src="../../script/gl-download.js"></script>
+    <script type="text/javascript">
+        var apiObj = new GridOpenApi(UrlDomain, source, version);
+        var apps = [];
+
+        apiready = function () {
+            api.setStatusBarStyle && api.setStatusBarStyle({ style: 'light' });
+            apiObj.SetAuthToken($api.getStorage('token'));
+            loadSchoolThenApps();
+            api.addEventListener({ name: 'keyback' }, function () { closeWin(); });
+        };
+
+        function glog(t) {
+            var el = document.getElementById('logBox');
+            if (el.textContent === '等待操作…') { el.textContent = ''; }
+            el.textContent += t + '\n';
+            el.scrollTop = el.scrollHeight;
+        }
+        function toggleLog() {
+            var el = document.getElementById('logBox');
+            el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+        }
+
+        // 学校不同 → 应用列表不同（服务端按 schoolid 下发）
+        function loadSchoolThenApps(useFallback) {
+            apiObj.Get(useFallback ? UrlRouter.GetUserSchoolinfo : UrlRouter.GetUserSchoolInfo, {
+                values: useFallback ? { uid: $api.getStorage('uid'), identitytype: '3' } : { uid: $api.getStorage('uid') }
+            }, function (ret, err) {
+                var sid = '';
+                if (ret && ret.ret == 0) {
+                    if (Array.isArray(ret.data) && ret.data.length) { sid = ret.data[0].id || ret.data[0].schoolid || ''; }
+                    else if (ret.data && typeof ret.data === 'object') { sid = ret.data.schoolid || ret.data.id || ''; }
+                    if (ret.xxmc) { document.getElementById('schoolLine').textContent = ret.xxmc + ' · 应用列表'; }
+                }
+                if (!sid) {
+                    sid = $api.getStorage('schoolid') || '';
+                    glog('· 未取到 schoolid，改用本地存储: ' + (sid || '空'));
+                } else {
+                    glog('· schoolid = ' + sid);
+                }
+                if (!sid && !useFallback) { loadSchoolThenApps(true); return; }
+                loadApps(sid);
+            });
+        }
+
+        function loadApps(schoolid) {
+            api.showProgress({ title: '加载应用列表...', modal: false });
+            apiObj.Get(UrlRouter.PadApps, { values: { schoolid: schoolid } }, function (ret, err) {
+                api.hideProgress();
+                if (ret && ret.ret == 0 && ret.data) {
+                    apps = Array.isArray(ret.data) ? ret.data : (ret.data.list || []);
+                    glog('· 应用数量 ' + apps.length);
+                    render();
+                } else {
+                    glog('✗ 取应用列表失败: ' + ((ret && ret.msg) || (err && err.msg) || ''));
+                    document.getElementById('emptyBox').style.display = 'block';
+                }
+            });
+        }
+
+        function render() {
+            var g = document.getElementById('grid');
+            var html = '';
+            for (var i = 0; i < apps.length; i++) {
+                var a = apps[i];
+                html += '<div class="tile" tapmode onclick="tapApp(' + i + ')">'
+                     +  '<img class="ico" src="' + (a.ico || '') + '" onerror="this.style.visibility=\'hidden\'">'
+                     +  '<div class="nm">' + (a.app_name || '未命名') + '</div>'
+                     +  '<div class="ver">' + (a.version || a.file_name || '') + '</div>'
+                     +  '<div class="act" id="act' + i + '">安装</div>'
+                     +  '<div class="bar" id="bar' + i + '"><i></i></div>'
+                     +  '</div>';
+            }
+            g.innerHTML = g.innerHTML.replace(/<div class="tile"[\s\S]*?<\/div>\s*(?=<div class="tile store")/, '');
+            g.innerHTML = html + g.innerHTML;
+            document.getElementById('emptyBox').style.display = apps.length ? 'none' : 'block';
+        }
+
+        function tapApp(i) {
+            var a = apps[i];
+            if (!a) { return; }
+            var actEl = document.getElementById('act' + i);
+            var barEl = document.getElementById('bar' + i);
+            if (actEl) { actEl.textContent = '下载中'; }
+            if (barEl) { barEl.style.display = 'block'; }
+            glog('=== 安装「' + (a.app_name || '') + '」 ===');
+            glDownload.start({
+                url: a.downloadurl,
+                fileName: a.file_name || a.app_name,
+                appName: a.app_name,
+                onLog: glog,
+                onProgress: function (p) {
+                    if (barEl) { barEl.firstElementChild.style.width = p + '%'; }
+                    if (actEl) { actEl.textContent = p + '%'; }
+                },
+                onDone: function (p) { if (actEl) { actEl.textContent = '安装中'; } },
+                onError: function () { if (actEl) { actEl.textContent = '重试'; } }
+            });
+        }
+
+        function openStore() {
+            api.openWin({
+                name: 'win-appstore',
+                url: 'win-appstore.html',
+                slidBackEnabled: false
+            });
+        }
+
+        function closeWin() { api.closeWin(); }
+    </script>
+</body>
+</html>

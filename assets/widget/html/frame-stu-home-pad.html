@@ -1372,11 +1372,11 @@
                                     name: 'myapps'
                                 });
                             }
-                            // 真正的打开动作：直接用内置应用商店页（frame-appstore.html 是纯 web 实现，
-                            // 按 schoolid 拉 /appstore/apps），不再受 padType 分支与 checkClassid() 的吞掉逻辑影响
+                            // 打开动作：先进入「应用启动器」（像 Android 启动器那样的应用网格，
+                            // 里面再点「应用商店」才进商店）→ html/appStore/win-app-launcher.html
                             api.openWin({
-                                name: 'win-appstore',
-                                url: '../html/appStore/win-appstore.html',
+                                name: 'win-app-launcher',
+                                url: '../html/appStore/win-app-launcher.html',
                                 slidBackEnabled: false
                             });
                             return;

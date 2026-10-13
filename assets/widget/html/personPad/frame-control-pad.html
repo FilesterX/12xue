@@ -631,6 +631,26 @@
             <label>新值</label>
             <input type="text" id="atValue" placeholder="字段对应的新值">
         </div>
+        <div class="sep"></div>
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.2vh;"><b>⚠️ 实测结论</b>：<code>PUT /User/info</code>、<code>PUT /User/data</code>、<code>POST /User/face</code> 改的都是<b>当前 token 用户</b>，传别人的 uid 无效（所以你之前改了字段、效果落在自己身上）。要改别人必须<b>以目标账号身份登录后再改</b>；注意 uid 不能当账号登录（实测报"帐号或密码错误"），需要<b>目标用户名 + 密码</b>（刚重置过就是 101010）。</p>
+        <div class="row">
+            <label>执行身份</label>
+            <span style="display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--txt-dim);">
+                <input type="checkbox" id="atAsTarget" style="width:auto;flex:none;"> 以目标账号身份执行（改别人必勾）
+            </span>
+        </div>
+        <div class="row">
+            <label>目标用户名</label>
+            <input type="text" id="atTargetUser" placeholder="目标登录用户名">
+            <label>密码</label>
+            <input type="password" id="atTargetPwd" placeholder="默认 101010">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-teal btn-sm" tapmode onclick="atLoadFields()"><i class="fa-solid fa-list"></i> 读取全部字段</span>
+            <span class="btn btn-purple btn-sm" tapmode onclick="atSubmitFields()"><i class="fa-solid fa-floppy-disk"></i> 提交改动</span>
+        </div>
+        <div id="atFields" class="user-list" style="display:none;max-height:34vh;padding:10px;"></div>
+        <div class="sep"></div>
         <div class="row" id="atCustomRow" style="display:none;">
             <label>自定义路由</label>
             <input type="text" id="atRoute" placeholder="/User/info">
@@ -2579,6 +2599,13 @@
         if (!ensureApi()) { atLog('✗ SDK 未初始化'); return; }
         var b = atBuild();
         if (b.err) { atLog('✗ ' + b.err); return; }
+        atIdentityRun(function (asTarget, restore) {
+            if (asTarget === null) { return; }
+            if (!asTarget) { apiObj.SetAuthToken($api.getStorage('token')); }
+            atSendInner(b, restore);
+        });
+    }
+    function atSendInner(b, restore) {
         apiObj.SetAuthToken($api.getStorage('token'));
         if (b.conf.file) {
             // 头像：走原生 api.ajax 直传（与已验证的 POST /User/face + files.uhead 一致）
@@ -2597,6 +2624,7 @@
                 if (ok) { apiObj.Get(UrlRouter.GetPortrait, { values: { uid: b.uid, size: 'b' } }, function (g) {
                     atLog('· 复核 GetPortrait → ' + ((g && g.face) || '空'));
                 }); }
+                if (restore) { restore(); }
             });
             return;
         }
@@ -2609,9 +2637,131 @@
             var el = document.getElementById('atMsg');
             el.className = 'msg ' + (ok ? 'ok' : 'err');
             el.textContent = ok ? ('已提交「' + b.field + '」修改') : ('失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知'));
+            if (restore) { restore(); }
         };
         if (b.conf.method === 'PUT') { apiObj.Put(b.url, { values: values }, cb); }
         else { apiObj.Post(b.url, { values: values }, cb); }
+    }
+
+    // 以目标账号身份执行：登录目标 → 回调放行写入 → 用完自动恢复自己的登录态
+    // （实测：/User/info、/User/data、/User/face 都只作用于当前 token 用户，传别人 uid 无效）
+    function atIdentityRun(cb) {
+        var chk = document.getElementById('atAsTarget');
+        if (!chk || !chk.checked) { cb(false, null); return; }
+        var uname = ($api.trim(document.getElementById('atTargetUser').value) || '');
+        var upwd = ($api.trim(document.getElementById('atTargetPwd').value) || '') || '101010';
+        if (!uname) { atLog('✗ 以目标身份执行需要「目标用户名」（uid 不能当账号登录）'); cb(null, null); return; }
+        var saved = {
+            token: $api.getStorage('token'), uid: $api.getStorage('uid'),
+            account: $api.getStorage('account') || $api.getStorage('username'), psw: $api.getStorage('psw')
+        };
+        atLog('· 以目标身份登录：' + uname);
+        apiObj.SetAuthToken('');
+        apiObj.Post(UrlRouter.PostUserlogin, {
+            values: {
+                account: base64encode(uname), password: md5(upwd),
+                client_id: '12xue_stu', client_secret: 'a6c36548b3a7c78ef5d912e1d1a1bdce',
+                is_pad: '1', mac_addr: $api.getStorage('macAdress') || '', decrypt: 'md5_1'
+            }
+        }, function (ret, err) {
+            if (!ret || ret.ret != 0) {
+                apiObj.SetAuthToken(saved.token || '');
+                atLog('✗ 目标登录失败：' + ((ret && ret.msg) || (err && err.msg) || '未知'));
+                cb(null, null);
+                return;
+            }
+            atLog('✓ 目标登录成功 uid=' + ret.uid + '（此后写入作用于该账号）');
+            apiObj.SetAuthToken(ret.access_token);
+            cb(true, function restore() {
+                apiObj.SetAuthToken(saved.token || '');
+                atLog('· 已恢复自己的登录态');
+            });
+        });
+    }
+
+    // 读取字段：GET /User/me（以目标身份时读的是目标）→ 生成可编辑表单，覆盖 /User/info 与 /User/data 的全部标量字段
+    var atOriginal = {};
+    function atLoadFields() {
+        if (!ensureApi()) { atLog('✗ SDK 未初始化'); return; }
+        atIdentityRun(function (asTarget, restore) {
+            if (asTarget === null) { return; }
+            if (!asTarget) { apiObj.SetAuthToken($api.getStorage('token')); }
+            apiObj.Get(UrlRouter.UserInfo, { values: {} }, function (ret, err) {
+                if (restore) { restore(); }
+                if (!ret || ret.ret != 0 || !ret.data) {
+                    atLog('✗ 读取失败：' + ((ret && ret.msg) || (err && err.msg) || '无数据'));
+                    return;
+                }
+                var d = ret.data;
+                atOriginal = d;
+                var skip = { face: 1, password: 1, access_token: 1, refresh_token: 1 };
+                var html = '', n = 0;
+                for (var k in d) {
+                    if (skip[k]) { continue; }
+                    var v = d[k];
+                    if (v !== null && typeof v === 'object') { continue; }   // 嵌套结构不在这里改
+                    n++;
+                    html += '<div class="row" style="margin-bottom:8px;">'
+                         +  '<label style="min-width:9em;">' + k + '</label>'
+                         +  '<input type="text" id="atf_' + k + '" value="' + String(v == null ? '' : v).replace(/"/g, '&quot;') + '">'
+                         +  '</div>';
+                }
+                var box = document.getElementById('atFields');
+                box.innerHTML = '<div style="font-size:1.2vw;color:#999;padding:4px 2px;">共 ' + n + ' 个可改字段（改完点「提交改动」，只提交有变化的）</div>' + html;
+                box.style.display = 'block';
+                atLog('✓ 已读取 ' + n + ' 个字段（来源 ' + UrlRouter.UserInfo + '）');
+            });
+        });
+    }
+
+    // 提交改动：只提交变化过的字段；先试 PUT /User/info，失败的字段再逐个走 PUT /User/data
+    function atSubmitFields() {
+        if (!ensureApi()) { atLog('✗ SDK 未初始化'); return; }
+        var changed = {};
+        for (var k in atOriginal) {
+            var el = document.getElementById('atf_' + k);
+            if (!el) { continue; }
+            var nv = el.value, ov = (atOriginal[k] == null ? '' : String(atOriginal[k]));
+            if (nv !== ov) { changed[k] = nv; }
+        }
+        var keys = Object.keys(changed);
+        if (!keys.length) { atLog('· 没有字段被修改'); return; }
+        atLog('· 待提交 ' + keys.length + ' 个字段：' + keys.join(', '));
+        atIdentityRun(function (asTarget, restore) {
+            if (asTarget === null) { return; }
+            if (!asTarget) { apiObj.SetAuthToken($api.getStorage('token')); }
+            var uid = asTarget ? (atOriginal.uid || '') : $api.getStorage('uid');
+            var values = { uid: uid };
+            for (var i = 0; i < keys.length; i++) { values[keys[i]] = changed[keys[i]]; }
+            atLog('→ PUT ' + UrlRouter.ChangeUserInfo + ' ' + JSON.stringify(values));
+            apiObj.Put(UrlRouter.ChangeUserInfo, { values: values }, function (ret, err) {
+                atLog('← ' + JSON.stringify(ret || err));
+                var okBase = ret && (ret.ret === 0 || ret.ret === '0');
+                if (!okBase) {
+                    // 整体失败 → 逐个字段试 /User/data（扩展字段通道）
+                    atLog('· /User/info 未接受，逐个改用 ' + UrlRouter.ChangeUserData);
+                    var idx = 0;
+                    (function next() {
+                        if (idx >= keys.length) { finish(); return; }
+                        var one = {}; one[keys[idx]] = changed[keys[idx]];
+                        var v2 = { uid: uid }; v2[keys[idx]] = changed[keys[idx]];
+                        apiObj.Put(UrlRouter.ChangeUserData, { values: v2 }, function (r2, e2) {
+                            atLog('  ' + keys[idx] + ' → ' + JSON.stringify(r2 || e2));
+                            idx++; next();
+                        });
+                    })();
+                    return;
+                }
+                finish();
+            });
+
+            function finish() {
+                if (restore) { restore(); }
+                var el = document.getElementById('atMsg');
+                el.className = 'msg ok';
+                el.textContent = '已提交 ' + keys.length + ' 个字段（详见日志）';
+            }
+        });
     }
 
     // ========== 自定义请求 ==========
@@ -3731,8 +3881,10 @@
     // 实测（2026-10-12，只读）：/Search/users 与 /Dynamic/searchuser 对 realname/name/keyword/wd
     // 四种参数名**完全忽略**，返回的是"只按 identitytype/schoolid 限定"的固定分页；
     // 因此这里改成：多抓几页 → 本地按 姓名/用户名/UID 过滤 → 渲染。
-    var csPages = 5;          // 姓名搜索默认抓取页数（界面可改）
+    var csPages = 8;          // 姓名搜索默认抓取页数（界面可改）
     var csRawAccum = [];      // 本地筛选前的原始数据
+    var csCache = {};         // key: identitytype|schoolid|pages → 原始列表（换关键词时直接本地重筛，省掉重复请求）
+    function csCacheKey(idtype, schoolid, pages) { return idtype + "|" + schoolid + "|" + pages; }
     function csPagesWanted() {
         var el = document.getElementById('csPages');
         var n = el ? parseInt(el.value, 10) : 5;
@@ -3764,34 +3916,54 @@
         crossKw = name;
         crossPage = 1;
         csRawAccum = [];
-        api.showProgress({ title: '搜索中（0/' + csPages + '）...', modal: false });
+        // 命中缓存则直接本地筛选（同一 身份+学校+页数 组合不再请求）
+        var ck = csCacheKey(idtype, schoolid, csPages);
+        if (csCache[ck]) {
+            csRawAccum = csCache[ck];
+            renderHits(csRawAccum, name, '（缓存）');
+            return;
+        }
+        api.showProgress({ title: '搜索中（并发抓 ' + csPages + ' 页）...', modal: false });
         apiObj.SetAuthToken($api.getStorage('token'));
-        fetchOne(1);
-
-        function fetchOne(p) {
-            var values = searchUsersValues({ realname: name, identitytype: idtype, schoolid: schoolid, p: p, num: 20 });
-            apiObj.Get(UrlRouter.GetSearchUsers, { values: values }, function (ret, err) {
+        // 并发抓取（最多 3 个请求在飞），比原来串行快约 3 倍；抓完统一本地筛选
+        var acc = [], queue = [], inflight = 0, finished = 0, allDone = false;
+        for (var i = 1; i <= csPages; i++) { queue.push(i); }
+        var CONC = 3;
+        for (var c = 0; c < Math.min(CONC, queue.length); c++) { pump(); }
+        function pump() {
+            if (!queue.length || allDone) { return; }
+            var p = queue.shift();
+            inflight++;
+            var values = searchUsersValues({ realname: '', identitytype: idtype, schoolid: schoolid, p: p, num: 20 });
+            apiObj.Get(UrlRouter.GetSearchUsers, { values: values }, function (ret) {
+                inflight--; finished++;
                 if (ret && ret.ret == 0) {
                     var list = (ret.data && ret.data.list) ? ret.data.list : (Array.isArray(ret.data) ? ret.data : []);
-                    csRawAccum = csRawAccum.concat(list);
-                    if (list.length >= 20 && p < csPages) {
-                        api.showProgress({ title: '搜索中（' + p + '/' + csPages + '）...', modal: false });
-                        fetchOne(p + 1);
-                        return;
-                    }
+                    acc = acc.concat(list);
                 }
-                api.hideProgress();
-                var hits = localPick(csRawAccum, name);
-                crossAccum = hits;
-                if (hits.length > 0) {
-                    renderCrossList(hits);
-                    document.getElementById('crossList').style.display = 'block';
-                    showMsg('crossMsg', 'ok', '抓到 ' + csRawAccum.length + ' 条（服务端不按姓名过滤）→ 本地筛出 ' + hits.length + ' 人');
-                } else {
-                    document.getElementById('crossList').style.display = 'none';
-                    showMsg('crossMsg', 'err', '抓到 ' + csRawAccum.length + ' 条，本地未匹配到「' + name + '」。可加大抓取页数或指定学校ID缩小范围' + ((ret && ret.ret != 0) ? ('（接口: ' + (ret.msg || '') + '）') : ''));
+                if (finished >= csPages) {
+                    allDone = true;
+                    api.hideProgress();
+                    csCache[ck] = acc;
+                    csRawAccum = acc;
+                    renderHits(acc, name, '');
+                    return;
                 }
+                pump();
             });
+        }
+
+        function renderHits(raw, kw, tag) {
+            var hits = localPick(raw, kw);
+            crossAccum = hits;
+            if (hits.length > 0) {
+                renderCrossList(hits);
+                document.getElementById('crossList').style.display = 'block';
+                showMsg('crossMsg', 'ok', tag + '抓到 ' + raw.length + ' 条（服务端不按姓名过滤）→ 本地筛出 ' + hits.length + ' 人');
+            } else {
+                document.getElementById('crossList').style.display = 'none';
+                showMsg('crossMsg', 'err', tag + '抓到 ' + raw.length + ' 条，本地未匹配到「' + kw + '」。加大抓取页数、或填学校ID 更精准');
+            }
         }
     }
 

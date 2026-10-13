@@ -4172,25 +4172,35 @@
     }
 
     // 头像/背景通用：qiniuStorage 上传（模块已在 module.json 注册）
+    // ⚠️ 关键：configUploader / start / addEventListener 必须作用在**同一个模块实例**上。
+    //    之前是在 api.require 出来的两个实例上分别绑定与 start（若模块每次 require 返回新实例，
+    //    事件就永远不会回调 —— 表现就是"七牛没有返回"）。这里改为单例 + 超时兜底。
     var _qiniuPending = null;
-    var _qiniuBound = false;
+    var _qiniuKey = '';
+    var _qiniuTimer = null;
+    var _qsMod = null;
 
-    function _bindQiniuOnce() {
-        if (_qiniuBound) return;
-        var qs = api.require('qiniuStorage');
-        qs.addEventListener(function (r) {
-            if (!_qiniuPending) return;
-            var code = api.systemType == 'ios' ? (r.info && r.info.statusCode) : r.statusCode;
-            if (r.eventType == 'complete') {
-                var cb = _qiniuPending; _qiniuPending = null;
-                if (code == 200) cb(null, r.key);
-                else cb('上传失败 statusCode=' + code);
-            } else if (r.eventType == 'error') {
-                var cb2 = _qiniuPending; _qiniuPending = null;
-                cb2('上传出错: ' + JSON.stringify(r));
-            }
-        });
-        _qiniuBound = true;
+    function _qiniuModule() {
+        if (_qsMod) { return _qsMod; }
+        try { _qsMod = api.require('qiniuStorage'); } catch (e) { _qsMod = null; }
+        if (_qsMod) {
+            _qsMod.addEventListener(function (r) {
+                var code = api.systemType == 'ios' ? (r.info && r.info.statusCode) : r.statusCode;
+                if (r.eventType == 'progress') { return; }
+                if (!_qiniuPending) { return; }
+                if (r.eventType == 'complete') {
+                    var cb = _qiniuPending; _qiniuPending = null;
+                    if (_qiniuTimer) { clearTimeout(_qiniuTimer); _qiniuTimer = null; }
+                    if (code == 200) { cb(null, r.key || _qiniuKey); }
+                    else { cb('上传失败 statusCode=' + code); }
+                } else if (r.eventType == 'error') {
+                    var cb2 = _qiniuPending; _qiniuPending = null;
+                    if (_qiniuTimer) { clearTimeout(_qiniuTimer); _qiniuTimer = null; }
+                    cb2('上传出错: ' + JSON.stringify(r));
+                }
+            });
+        }
+        return _qsMod;
     }
 
     // 通用上传：path → 七牛 key，成功后回调 cb(null, key)
@@ -4203,18 +4213,34 @@
                 cb('获取上传凭证失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
                 return;
             }
-            var qs;
-            try { qs = api.require('qiniuStorage'); }
-            catch (e) { cb('缺少 qiniuStorage 模块'); return; }
+            var qs = _qiniuModule();
+            if (!qs) { cb('缺少 qiniuStorage 模块'); return; }
             qs.configUploader({
                 params: {}, checkCrc: false, mimeType: '', zone: ($api.getStorage('qiniuZone') || 'z0')
             });
-            _bindQiniuOnce();
             _qiniuPending = cb;
+            _qiniuKey = key;
+            if (_qiniuTimer) { clearTimeout(_qiniuTimer); }
+            _qiniuTimer = setTimeout(function () {
+                if (_qiniuPending) {
+                    var c = _qiniuPending; _qiniuPending = null;
+                    c('七牛上传 40 秒无响应（模块未回调）：检查网络 / qiniuZone / 上传凭证');
+                }
+            }, 40000);
             qs.start({ token: ret.data.token, path: path, key: key });
         });
     }
 
+    // 通用上传：path → 七牛 key，成功后回调 cb(null, key)
+    function _qiniuUpload(path, key, cb) {
+        apiObj.SetAuthToken($api.getStorage('token'));
+        apiObj.Get(UrlRouter.GetQiNiuToken, {
+            values: { uid: $api.getStorage('uid'), bucket: 'vodresource', key: key }
+        }, function (ret, err) {
+            if (!ret || ret.ret != 0 || !ret.data || !ret.data.token) {
+                cb('获取上传凭证失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
+                return;
+            }
     function changeAvatar() {
         var uid = $api.getStorage('uid');
         if (!uid) { showMsg('profileMsg', 'err', '请先登录'); return; }

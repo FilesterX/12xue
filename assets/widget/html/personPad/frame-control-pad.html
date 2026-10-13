@@ -667,6 +667,36 @@
     </div>
 </div>
 
+<!-- Token 检修 / 续期（救号用） -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-key"></i>
+        <span>Token 检修 / 续期（救号用）</span>
+    </div>
+    <div class="sec-bd">
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">路由里有 <code>GetRefreshToken: '/oauth2/refresh_token'</code>：只要拿到某个账号残留的 <code>refresh_token</code>，就能换出新 access_token —— 于是**登不上的号也能救回**（这是平台自己的刷新机制，不是绕过）。<br>典型用法：在**任何一台还能进控制面板的设备**上，把那个号的 refresh_token 粘到下面 → 续期 → 修复身份字段。</p>
+        <div class="row">
+            <label>本机token</label>
+            <input type="text" id="tkNow" readonly placeholder="（本机存储的 access_token）">
+        </div>
+        <div class="row">
+            <label>本机refresh</label>
+            <input type="text" id="tkRefreshNow" readonly placeholder="（本机存储的 refresh_token）">
+        </div>
+        <div class="row">
+            <label>粘贴refresh</label>
+            <input type="text" id="tkRefresh" placeholder="把要救的账号的 refresh_token 粘这里（留空则用本机的）">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-teal btn-sm" tapmode onclick="tkLoad()"><i class="fa-solid fa-rotate"></i> 读取本机</span>
+            <span class="btn btn-purple btn-sm" tapmode onclick="tkRenew()"><i class="fa-solid fa-arrows-rotate"></i> 用它续期换 token</span>
+            <span class="btn btn-orange btn-sm" tapmode onclick="tkFixIdentity()"><i class="fa-solid fa-screwdriver-wrench"></i> 用新token修复身份为3</span>
+        </div>
+        <pre class="code-out" id="tkLog" style="max-height:22vh;">等待操作…</pre>
+        <div class="msg" id="tkMsg"></div>
+    </div>
+</div>
+
 <!-- 改用户名 / 显示名 -->
 <div class="sec">
     <div class="sec-hd">

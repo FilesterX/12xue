@@ -4231,16 +4231,6 @@
         });
     }
 
-    // 通用上传：path → 七牛 key，成功后回调 cb(null, key)
-    function _qiniuUpload(path, key, cb) {
-        apiObj.SetAuthToken($api.getStorage('token'));
-        apiObj.Get(UrlRouter.GetQiNiuToken, {
-            values: { uid: $api.getStorage('uid'), bucket: 'vodresource', key: key }
-        }, function (ret, err) {
-            if (!ret || ret.ret != 0 || !ret.data || !ret.data.token) {
-                cb('获取上传凭证失败: ' + ((ret && ret.msg) || (err && err.msg) || '未知错误'));
-                return;
-            }
     function changeAvatar() {
         var uid = $api.getStorage('uid');
         if (!uid) { showMsg('profileMsg', 'err', '请先登录'); return; }

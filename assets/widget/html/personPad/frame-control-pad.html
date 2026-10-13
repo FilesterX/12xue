@@ -2608,8 +2608,14 @@
     function atSendInner(b, restore) {
         apiObj.SetAuthToken($api.getStorage('token'));
         if (b.conf.file) {
-            // 头像：走原生 api.ajax 直传（与已验证的 POST /User/face + files.uhead 一致）
+            // 头像统一走「七牛上传 → PUT /User/avatar {uid,avatar,encryption}」主路径，
+            // 失败自动回退 POST /User/face（家长端遗留直传）；见 uploadAvatar() 的实现
             api.showProgress({ title: '上传头像...', modal: false });
+            uploadAvatar(b.val, b.uid);
+            if (restore) { restore(); }
+            return;
+        }
+        if (false) {
             api.ajax({
                 url: UrlDomain + b.url,
                 method: 'post',
@@ -4225,13 +4231,25 @@
         var key = 'avatar/' + uid + '/big/' + ts + '.jpg';
         _qiniuUpload(path, key, function (uErr, uKey) {
             if (uErr) { api.hideProgress(); showMsg('profileMsg', 'err', uErr); return; }
-            var pubUrl = QINIU_URL + uKey;
-            // 家长端遗留的直传法：POST /User/face + files.uhead（图片直传服务器，不经七牛）
-            apiObj.Post(UrlRouter.UpdatePortrait, {
-                values: { uid: uid },
-                files: { uhead: path }
-            }, function (r, e) {
-                var rFace = (r && r.ret) + '/' + ((r && r.msg) || (e && e.msg) || '');
+            // 【主路径】学生版自己的实现（script/mineJS/userinfo/userinfo.js）：
+            //   七牛上传成功后 → PUT /User/avatar { uid, avatar: <key>, encryption: <时间戳> }
+            // 之前的 POST /User/face（家长端遗留直传）在当前服务端会返回 {"ret":-1,"msg":"<?php"}，
+            // 因此降级为兜底。
+            apiObj.Put(UrlRouter.PutPortrait, {
+                values: { uid: uid, avatar: uKey, encryption: ts }
+            }, function (p, pe) {
+                var first = 'PUT.avatar=' + ((p && p.ret) + '/' + ((p && p.msg) || (pe && pe.msg) || ''));
+                if (p && p.ret == 0) { verify(first); return; }
+                // 【兜底】家长端遗留直传：POST /User/face + files.uhead
+                apiObj.Post(UrlRouter.UpdatePortrait, {
+                    values: { uid: uid },
+                    files: { uhead: path }
+                }, function (r, e) {
+                    var second = ' POST.face=' + ((r && r.ret) + '/' + ((r && r.msg) || (e && e.msg) || ''));
+                    verify(first + second);
+                });
+            });
+            function verify(diag) {
                 apiObj.Get(UrlRouter.GetPortrait, { values: { uid: uid, size: 'b' } }, function (g) {
                     var face = (g && (g.face || g.avatar)) || '空';
                     var ok = String(face).indexOf('online_') < 0;
@@ -4240,10 +4258,11 @@
                     if (av) av.src = path;
                     setHeroAvatar(path);
                     if (ok) { $api.setStorage('head_url', face); api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: face } }); }
-                    showMsg('profileMsg', ok ? 'ok' : 'err',
-                        'POST.face=' + rFace + ' 头像=' + String(face).replace(/^https?:\/\/[^/]+/, ''));
+                    var msg = (ok ? '头像已更新' : '上传未生效') + '（' + diag + '）头像=' + String(face).replace(/^https?:\/\/[^/]+/, '');
+                    showMsg('profileMsg', ok ? 'ok' : 'err', msg);
+                    pcLog && pcLog('[头像] ' + msg);
                 });
-            });
+            }
         });
     }
 

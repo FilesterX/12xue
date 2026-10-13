@@ -2732,6 +2732,21 @@
         }
         var keys = Object.keys(changed);
         if (!keys.length) { atLog('· 没有字段被修改'); return; }
+        var risky = [];
+        for (var ri = 0; ri < keys.length; ri++) { if (keys[ri] === 'identitytype' || keys[ri] === 'username' || keys[ri] === 'account') { risky.push(keys[ri]); } }
+        if (risky.length) {
+            api.confirm({
+                title: '高危字段确认',
+                msg: '本次改动包含高危字段：' + risky.join(', ') + '。\n实测：identitytype 改成 1 会让该账号再也登不上（三个客户端身份都拒绝），家长改密/绑定也会拒绝，客户端无回退手段。\n确定要继续吗？',
+                buttons: ['取消', '我确定']
+            }, function (r2) {
+                if (r2 && r2.buttonIndex == 2) { atLog('⚠ 高危字段已确认：' + risky.join(',')); doSubmit(); }
+                else { atLog('· 已取消提交'); }
+            });
+            return;
+        }
+        doSubmit();
+        function doSubmit() {
         atLog('· 待提交 ' + keys.length + ' 个字段：' + keys.join(', '));
         atIdentityRun(function (asTarget, restore) {
             if (asTarget === null) { return; }
@@ -2768,6 +2783,7 @@
                 el.textContent = '已提交 ' + keys.length + ' 个字段（详见日志）';
             }
         });
+        }
     }
 
     // ========== 自定义请求 ==========

@@ -667,6 +667,55 @@
     </div>
 </div>
 
+<!-- 注册新账号 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>注册新账号（自建测试号）</span>
+    </div>
+    <div class="sec-bd">
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;"><b>实测（2026-10-12）</b>：<code>POST /User/register</code> 参数 <code>{identitytype, username, password(明文), realname, sex, telephone}</code>。<br>· <b>学生身份（3）已被服务端关闭</b>：返回「学生线上注册已关闭!」<br>· <b>家长（4）/老师（2）可注册</b>，但<b>必须填一个未被任何账号用过的手机号</b>（用已注册的号会返回「电话已经存在!」；后续很可能还要短信验证）<br>· 密码规则：不含空格、不全同字符、不是 123456/654321</p>
+        <div class="row">
+            <label>用户名</label>
+            <input type="text" id="rgUser" placeholder="登录用户名（唯一）">
+        </div>
+        <div class="row">
+            <label>密码</label>
+            <input type="text" id="rgPwd" placeholder="明文提交给服务端；建议 8 位以上混合">
+        </div>
+        <div class="row">
+            <label>真实姓名</label>
+            <input type="text" id="rgName" placeholder="如：张小明">
+        </div>
+        <div class="row">
+            <label>手机号</label>
+            <input type="text" id="rgPhone" placeholder="必须是没被注册过的手机号（家长/老师身份必填）">
+        </div>
+        <div class="row">
+            <label>性别</label>
+            <div class="identity-seg" id="rgSex">
+                <span class="seg on" data-v="1" tapmode onclick="rgPickSex(this)">男</span>
+                <span class="seg" data-v="2" tapmode onclick="rgPickSex(this)">女</span>
+            </div>
+        </div>
+        <div class="row">
+            <label>身份</label>
+            <div class="identity-seg" id="rgType">
+                <span class="seg" data-v="3" tapmode onclick="rgPickType(this)">学生（已停用）</span>
+                <span class="seg" data-v="2" tapmode onclick="rgPickType(this)">老师</span>
+                <span class="seg on" data-v="4" tapmode onclick="rgPickType(this)">家长</span>
+            </div>
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-teal btn-sm" tapmode onclick="rgPreview()"><i class="fa-solid fa-eye"></i> 预览请求</span>
+            <span class="btn btn-orange btn-sm" tapmode onclick="rgSubmit(false)"><i class="fa-solid fa-user-plus"></i> 只注册</span>
+            <span class="btn btn-purple btn-sm" tapmode onclick="rgSubmit(true)"><i class="fa-solid fa-right-to-bracket"></i> 注册并登录</span>
+        </div>
+        <pre class="code-out" id="rgLog" style="max-height:20vh;">等待操作…</pre>
+        <div class="msg" id="rgMsg"></div>
+    </div>
+</div>
+
 <!-- 自定义请求 -->
 <div class="sec">
     <div class="sec-hd">
@@ -2784,6 +2833,114 @@
             }
         });
         }
+    }
+
+    // ========== 注册新账号（POST /User/register，无验证码，password 传明文） ==========
+    function rgLog(t) {
+        var el = document.getElementById('rgLog');
+        if (!el) return;
+        if (el.textContent === '等待操作…') el.textContent = '';
+        el.textContent += t + '\n';
+        el.scrollTop = el.scrollHeight;
+    }
+    function rgMsgShow(type, text) {
+        var el = document.getElementById('rgMsg');
+        if (!el) return;
+        el.className = 'msg ' + type;
+        el.textContent = text;
+    }
+    function rgPickSex(el) {
+        var segs = document.getElementById('rgSex').getElementsByClassName('seg');
+        for (var i = 0; i < segs.length; i++) { segs[i].className = 'seg'; }
+        el.className = 'seg on';
+    }
+    function rgPickType(el) {
+        var segs = document.getElementById('rgType').getElementsByClassName('seg');
+        for (var i = 0; i < segs.length; i++) { segs[i].className = 'seg'; }
+        el.className = 'seg on';
+    }
+    function rgPicked(id) {
+        var el = document.getElementById(id).getElementsByClassName('seg on')[0];
+        return el ? el.getAttribute('data-v') : '';
+    }
+    // 与服务端/前端一致的密码规则（本仓库 checkPassword 的等价实现）
+    function rgPwdTooSimple(p) {
+        if (!p) { return '密码不能为空'; }
+        if (p.indexOf(' ') >= 0) { return '密码不能含空格'; }
+        if (p.length < 6) { return '密码至少 6 位'; }
+        if (/^(.)\1+$/.test(p)) { return '密码不能是重复字符（如 aaaaaa）'; }
+        if (p === '123456' || p === '654321') { return '密码过于简单'; }
+        return '';
+    }
+    function rgBuild() {
+        var u = ($api.trim(document.getElementById('rgUser').value) || '');
+        var p = (document.getElementById('rgPwd').value || '');
+        var n = ($api.trim(document.getElementById('rgName').value) || '');
+        var sex = rgPicked('rgSex') || '1';
+        var type = rgPicked('rgType') || '3';
+        if (!u) { return { err: '请填写用户名' }; }
+        if (!n) { return { err: '请填写真实姓名' }; }
+        if (type !== '3' && !phone) { return { err: '家长/老师身份必须填手机号（学生身份已停用）' }; }
+        var pe = rgPwdTooSimple(p);
+        if (pe) { return { err: pe }; }
+        var vals = { identitytype: type, password: p, realname: n, sex: sex, username: u };
+        if (phone) { vals.telephone = phone; }
+        return { values: vals, user: u, pwd: p, type: type };
+    }
+    function rgPreview() {
+        var b = rgBuild();
+        if (b.err) { rgLog('✗ ' + b.err); return; }
+        rgLog('→ POST ' + UrlRouter.PostUserregister + ' ' + JSON.stringify(b.values));
+        rgLog('   （密码按原样明文提交，服务端自行加密；无验证码）');
+    }
+    function rgSubmit(andLogin) {
+        if (!ensureApi()) { rgLog('✗ SDK 未初始化'); return; }
+        var b = rgBuild();
+        if (b.err) { rgMsgShow('err', b.err); rgLog('✗ ' + b.err); return; }
+        api.showProgress({ title: '注册中...', modal: false });
+        apiObj.SetAuthToken($api.getStorage('token'));
+        rgLog('→ POST ' + UrlRouter.PostUserregister + ' ' + JSON.stringify(b.values));
+        apiObj.Post(UrlRouter.PostUserregister, { values: b.values }, function (ret, err) {
+            api.hideProgress();
+            rgLog('← ' + JSON.stringify(ret || err));
+            if (!ret || ret.ret != 0) {
+                var rm = (ret && ret.msg) || (err && err.msg) || '未知错误';
+                if (String(rm).indexOf('学生线上注册已关闭') >= 0) { rm += '（学生身份被平台关闭，请改用「家长」身份，或找平台方开通）'; }
+                rgMsgShow('err', '注册失败：' + rm);
+                return;
+            }
+            rgMsgShow('ok', '注册成功：' + b.user + '（身份 ' + b.type + '）');
+            if (!andLogin) { return; }
+            // 注册并登录：与学生端登录一致（client_id=12xue_stu），成功后把本机账号切成新号
+            rgLog('· 用新账号登录…');
+            apiObj.SetAuthToken('');
+            apiObj.Post(UrlRouter.PostUserlogin, {
+                values: {
+                    account: base64encode(b.user), password: md5(b.pwd),
+                    client_id: '12xue_stu', client_secret: 'a6c36548b3a7c78ef5d912e1d1a1bdce',
+                    is_pad: '1', mac_addr: $api.getStorage('macAdress') || '', decrypt: 'md5_1'
+                }
+            }, function (lr, le) {
+                rgLog('← ' + JSON.stringify(lr || le));
+                if (!lr || lr.ret != 0) {
+                    rgMsgShow('err', '注册成功但登录失败：' + ((lr && lr.msg) || (le && le.msg) || ''));
+                    return;
+                }
+                $api.setStorage('isLogin', 'true');
+                $api.setStorage('token', lr.access_token);
+                $api.setStorage('refresh_token', lr.refresh_token);
+                $api.setStorage('uid', lr.uid);
+                $api.setStorage('sex', lr.sex);
+                $api.setStorage('realname', lr.realname);
+                $api.setStorage('account', lr.username);
+                $api.setStorage('username', lr.username);
+                $api.setStorage('psw', b.pwd);
+                apiObj.SetAuthToken(lr.access_token);
+                rgMsgShow('ok', '注册并登录成功：' + lr.username + ' (UID ' + lr.uid + ')，本机账号已切换');
+                refreshAccount(); refreshCredits(); refreshRank();
+                if (typeof loadHero === 'function') { loadHero(); }
+            });
+        });
     }
 
     // ========== 自定义请求 ==========

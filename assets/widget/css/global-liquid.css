@@ -341,7 +341,11 @@ button:active {
 }
 
 /* ---------- 7. 表单控件 ---------- */
-input, textarea, select {
+/* ⚠️ 必须排除 checkbox/radio/range/file：给它们 appearance:none 会把原生外观抹掉，
+ *    表现为"复选框点不动、看不到勾"（2026-10-12 踩过，全站复选框都受影响） */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+textarea,
+select {
     background: rgba(10, 18, 34, .50) !important;
     border: 1px solid rgba(255, 255, 255, .16) !important;
     border-radius: 12px !important;
@@ -349,6 +353,25 @@ input, textarea, select {
     -webkit-appearance: none;
     appearance: none;
 }
+/* 复选框 / 单选框：恢复原生外观，用 accent-color 染成主题青色 */
+input[type="checkbox"],
+input[type="radio"] {
+    -webkit-appearance: auto !important;
+    appearance: auto !important;
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px;
+    flex: none;
+    margin: 0 6px 0 0;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    accent-color: var(--gl-accent);
+    cursor: pointer;
+}
+input[type="range"] { -webkit-appearance: auto !important; appearance: auto !important; accent-color: var(--gl-accent); }
+input[type="file"] { padding: 6px !important; }
 input::placeholder, textarea::placeholder {
     color: #6d7d95 !important;
 }

@@ -667,6 +667,48 @@
     </div>
 </div>
 
+<!-- 改用户名 / 显示名 -->
+<div class="sec">
+    <div class="sec-hd">
+        <i class="fa-solid fa-id-badge"></i>
+        <span>改用户名 / 显示名</span>
+    </div>
+    <div class="sec-bd">
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">只改两个字段，走 <code>PUT /User/info</code>。⚠️ <b>username 就是登录账号</b>：改完要用新用户名登录（旧名立即失效），记不住会登不上；realname 只是显示名，随便改。写接口只作用于当前 token 用户，改别人请勾「以目标账号身份执行」。</p>
+        <div class="row">
+            <label>目标uid</label>
+            <input type="text" id="unUid" placeholder="留空=当前登录账号">
+            <span class="btn btn-teal btn-sm" tapmode onclick="unLoad()"><i class="fa-solid fa-rotate"></i> 读取当前值</span>
+        </div>
+        <div class="row">
+            <label>用户名</label>
+            <input type="text" id="unUsername" placeholder="登录用户名（改这个会改变登录名！）">
+        </div>
+        <div class="row">
+            <label>显示名</label>
+            <input type="text" id="unRealname" placeholder="realname，页面显示用">
+        </div>
+        <div class="row">
+            <label>执行身份</label>
+            <span style="display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--txt-dim);">
+                <input type="checkbox" id="atAsTarget2" style="width:auto;flex:none;"> 以目标账号身份执行（改别人必勾）
+            </span>
+        </div>
+        <div class="row">
+            <label>目标用户名</label>
+            <input type="text" id="unTargetUser" placeholder="被改账号的登录用户名">
+            <label>密码</label>
+            <input type="password" id="unTargetPwd" placeholder="默认 101010">
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-purple btn-sm" tapmode onclick="unPreview()"><i class="fa-solid fa-eye"></i> 预览</span>
+            <span class="btn btn-orange btn-sm" tapmode onclick="unSubmit()"><i class="fa-solid fa-floppy-disk"></i> 提交修改</span>
+        </div>
+        <pre class="code-out" id="unLog" style="max-height:18vh;">等待操作…</pre>
+        <div class="msg" id="unMsg"></div>
+    </div>
+</div>
+
 <!-- 注册新账号 -->
 <div class="sec">
     <div class="sec-hd">
@@ -2833,6 +2875,94 @@
             }
         });
         }
+    }
+
+    // ========== 改用户名 / 显示名（PUT /User/info） ==========
+    function unLog(t) {
+        var el = document.getElementById('unLog');
+        if (!el) return;
+        if (el.textContent === '等待操作…') el.textContent = '';
+        el.textContent += t + '\n';
+        el.scrollTop = el.scrollHeight;
+    }
+    function unMsgShow(type, text) {
+        var el = document.getElementById('unMsg');
+        if (!el) return;
+        el.className = 'msg ' + type;
+        el.textContent = text;
+    }
+    // 以目标身份执行（复用属性卡片的机制，但读的是本卡片的开关/输入）
+    function unIdentityRun(cb) {
+        var chk = document.getElementById('atAsTarget2');
+        var chk1 = document.getElementById('atAsTarget');
+        if (chk && chk.checked && chk1) { chk1.checked = true; }
+        if (chk1 && !chk.checked) { chk1.checked = false; }
+        var u = ($api.trim(document.getElementById('unTargetUser').value) || '');
+        var p = ($api.trim(document.getElementById('unTargetPwd').value) || '') || '101010';
+        if (document.getElementById('atTargetUser')) { document.getElementById('atTargetUser').value = u; }
+        if (document.getElementById('atTargetPwd')) { document.getElementById('atTargetPwd').value = p; }
+        atIdentityRun(cb);
+    }
+    function unLoad() {
+        if (!ensureApi()) { unLog('✗ SDK 未初始化'); return; }
+        unIdentityRun(function (asTarget, restore) {
+            if (asTarget === null) { return; }
+            if (!asTarget) { apiObj.SetAuthToken($api.getStorage('token')); }
+            apiObj.Get(UrlRouter.UserInfo, { values: {} }, function (ret, err) {
+                if (restore) { restore(); }
+                if (!ret || ret.ret != 0 || !ret.data) { unLog('✗ 读取失败：' + ((ret && ret.msg) || (err && err.msg) || '')); return; }
+                document.getElementById('unUid').value = ret.data.uid || '';
+                document.getElementById('unUsername').value = ret.data.username || '';
+                document.getElementById('unRealname').value = ret.data.realname || '';
+                unLog('✓ 当前值：uid=' + ret.data.uid + ' username=' + ret.data.username + ' realname=' + ret.data.realname);
+            });
+        });
+    }
+    function unBuild() {
+        var un = ($api.trim(document.getElementById('unUsername').value) || '');
+        var rn = ($api.trim(document.getElementById('unRealname').value) || '');
+        if (!un && !rn) { return { err: '用户名和显示名至少填一个' }; }
+        if (un && /\s/.test(un)) { return { err: '用户名不能含空格' }; }
+        return { username: un, realname: rn };
+    }
+    function unPreview() {
+        var b = unBuild();
+        if (b.err) { unLog('✗ ' + b.err); return; }
+        var v = { uid: ($api.trim(document.getElementById('unUid').value) || '<当前uid>') };
+        if (b.username) { v.username = b.username; }
+        if (b.realname) { v.realname = b.realname; }
+        unLog('→ PUT ' + UrlRouter.ChangeUserInfo + ' ' + JSON.stringify(v));
+    }
+    function unSubmit() {
+        if (!ensureApi()) { unLog('✗ SDK 未初始化'); return; }
+        var b = unBuild();
+        if (b.err) { unMsgShow('err', b.err); return; }
+        var warn = b.username ? ('⚠ 用户名将变成「' + b.username + '」，旧用户名立即失效，登录要用新名！\n') : '';
+        api.confirm({
+            title: '确认修改',
+            msg: warn + (b.realname ? ('显示名将变成「' + b.realname + '」\n') : '') + '是否继续？',
+            buttons: ['取消', '确定修改']
+        }, function (r) {
+            if (!r || r.buttonIndex != 2) { unLog('· 已取消'); return; }
+            unIdentityRun(function (asTarget, restore) {
+                if (asTarget === null) { return; }
+                if (!asTarget) { apiObj.SetAuthToken($api.getStorage('token')); }
+                var uid = asTarget
+                    ? ((document.getElementById('unUid').value || '').trim())
+                    : $api.getStorage('uid');
+                var values = { uid: uid };
+                if (b.username) { values.username = b.username; }
+                if (b.realname) { values.realname = b.realname; }
+                unLog('→ PUT ' + UrlRouter.ChangeUserInfo + ' ' + JSON.stringify(values));
+                apiObj.Put(UrlRouter.ChangeUserInfo, { values: values }, function (ret, err) {
+                    if (restore) { restore(); }
+                    unLog('← ' + JSON.stringify(ret || err));
+                    var ok = ret && (ret.ret === 0 || ret.ret === '0');
+                    unMsgShow(ok ? 'ok' : 'err', ok ? '已提交（详情见日志）' : ('失败：' + ((ret && ret.msg) || (err && err.msg) || '未知')));
+                    if (ok && !asTarget) { refreshAccount(); if (typeof loadHero === 'function') { loadHero(); } }
+                });
+            });
+        });
     }
 
     // ========== 注册新账号（POST /User/register，无验证码，password 传明文） ==========

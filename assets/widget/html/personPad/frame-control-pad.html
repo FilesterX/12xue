@@ -381,6 +381,46 @@
 
 
 
+<!-- 账号登录（学生 / 老师 / 家长） -->
+<div class="sec" id="loginCard">
+    <div class="sec-hd">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+        <span>账号登录（学生 / 老师 / 家长）</span>
+    </div>
+    <div class="sec-bd">
+        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">直接在这里登录三种身份，不用切 App。<b>更快</b>：勾选「记住并自动登录」后，下次打开自动恢复登录态。<br>学生 <code>12xue_stu</code> · 老师 <code>12xue_tec</code> · 家长 <code>12xue_par</code>（均已实测被服务端接受）</p>
+        <div class="row">
+            <label>身份</label>
+            <div class="identity-seg" id="lgRole">
+                <span class="seg on" data-role="stu" tapmode onclick="lgPick(this)">学生</span>
+                <span class="seg" data-role="tec" tapmode onclick="lgPick(this)">老师</span>
+                <span class="seg" data-role="par" tapmode onclick="lgPick(this)">家长</span>
+            </div>
+        </div>
+        <div class="row">
+            <label>账号</label>
+            <input type="text" id="lgUser" placeholder="用户名（登录账号）" autocomplete="username">
+        </div>
+        <div class="row">
+            <label>密码</label>
+            <input type="password" id="lgPwd" placeholder="密码" autocomplete="current-password">
+        </div>
+        <div class="row">
+            <label>记住</label>
+            <span style="display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--txt-dim);">
+                <input type="checkbox" id="lgRemember" style="width:auto;flex:none;" checked> 记住并自动登录（密码存本机）
+            </span>
+        </div>
+        <div class="btn-row">
+            <span class="btn btn-teal" tapmode onclick="lgLogin()"><i class="fa-solid fa-right-to-bracket"></i> 登录</span>
+            <span class="btn btn-purple btn-sm" tapmode onclick="refreshAccount();refreshCredits();loadHero && loadHero();lgLog('· 已刷新当前账号信息')"><i class="fa-solid fa-rotate"></i> 刷新信息</span>
+            <span class="btn btn-red btn-sm" tapmode onclick="lgLogout()"><i class="fa-solid fa-right-from-bracket"></i> 退出登录</span>
+        </div>
+        <pre class="code-out" id="lgLog" style="max-height:16vh;">等待操作…</pre>
+        <div class="msg" id="lgMsg"></div>
+    </div>
+</div>
+
 <!-- 学分/积分/威望 -->
 <div class="sec">
     <div class="sec-hd">
@@ -1171,6 +1211,161 @@
         });
     }
 
+
+    // ========== 账号登录（学生 / 老师 / 家长）==========
+    // 三种 client 均已实测：12xue_stu / 12xue_tec / 12xue_par（假账号探测均返回"帐号或密码错误"而非 client 错误）
+    var LG_ROLES = {
+        stu: { cid: '12xue_stu', secret: 'a6c36548b3a7c78ef5d912e1d1a1bdce', src: 'student_androidhd', ver: '3.9.0', name: '学生' },
+        tec: { cid: '12xue_tec', secret: 'a6c36548b3a7c78ef5d912e1d1a1bdce', src: 'teacher_androidhd', ver: '3.9.0', name: '老师' },
+        par: { cid: '12xue_par', secret: 'ef5923c8c8abfef712c3ff115ed58660', src: 'parent_android', ver: '8.4.2', name: '家长' }
+    };
+    function lgLog(t) {
+        var el = document.getElementById('lgLog');
+        if (!el) { return; }
+        if (el.textContent === '等待操作…') { el.textContent = ''; }
+        el.textContent += t + '\n';
+        el.scrollTop = el.scrollHeight;
+    }
+    function lgMsgShow(type, text) {
+        var el = document.getElementById('lgMsg');
+        if (!el) { return; }
+        el.className = 'msg ' + type;
+        el.textContent = text;
+        setTimeout(function () { if (el.className === 'msg ' + type) { el.className = 'msg'; } }, 5000);
+    }
+    function lgPick(el) {
+        var segs = document.getElementById('lgRole').getElementsByClassName('seg');
+        for (var i = 0; i < segs.length; i++) { segs[i].className = 'seg'; }
+        el.className = 'seg on';
+        var r = el.getAttribute('data-role');
+        $api.setStorage('lgRole', r);
+        lgLog('· 身份切换为「' + LG_ROLES[r].name + '」（client_id=' + LG_ROLES[r].cid + '）');
+    }
+    function lgCurRole() {
+        var el = document.getElementById('lgRole').getElementsByClassName('seg on')[0];
+        return el ? el.getAttribute('data-role') : 'stu';
+    }
+    function lgFillForm() {
+        var r = $api.getStorage('lgRole') || 'stu';
+        var segs = document.getElementById('lgRole').getElementsByClassName('seg');
+        for (var i = 0; i < segs.length; i++) {
+            segs[i].className = segs[i].getAttribute('data-role') === r ? 'seg on' : 'seg';
+        }
+        var u = $api.getStorage('lgUser'), p = $api.getStorage('lgPwd');
+        if (u) { document.getElementById('lgUser').value = u; }
+        if (p) { document.getElementById('lgPwd').value = p; }
+        if ($api.getStorage('lgRemember') === '0') { document.getElementById('lgRemember').checked = false; }
+    }
+    // 登录核心：role + 账号密码 → 保存登录态
+    function lgDoLogin(role, user, pwd, cb) {
+        var cfg = LG_ROLES[role] || LG_ROLES.stu;
+        api.showProgress({ title: '登录中（' + cfg.name + '）...', modal: false });
+        apiObj.SetAuthToken('');
+        // ⚠️ 实测：/User/login 要求 Source/Version 与 client_id 对应
+        //    家长 client_id + 学生 Source → 直接返回「帐号或密码错误」；必须用 parent_android / 8.4.2
+        //    所以这里用原生 api.ajax 显式传身份头，不走 apiObj（它固定是学生身份）
+        api.ajax({
+            url: UrlDomain + UrlRouter.PostUserlogin,
+            method: 'post',
+            headers: { 'Source': cfg.src, 'Version': cfg.ver },
+            data: {
+                values: {
+                    account: base64encode(user), password: md5(pwd),
+                    client_id: cfg.cid, client_secret: cfg.secret,
+                    is_pad: '1', mac_addr: $api.getStorage('macAdress') || '', decrypt: 'md5_1'
+                }
+            }
+        }, function (ret, err) {
+            api.hideProgress();
+            if (!ret || ret.ret != 0) {
+                var m = (ret && ret.msg) || (err && err.msg) || '未知错误';
+                lgLog('✗ ' + cfg.name + '登录失败：' + m);
+                lgMsgShow('err', '登录失败：' + m);
+                cb && cb(false);
+                return;
+            }
+            $api.setStorage('isLogin', 'true');
+            $api.setStorage('token', ret.access_token);
+            $api.setStorage('refresh_token', ret.refresh_token || '');
+            $api.setStorage('uid', ret.uid);
+            $api.setStorage('username', ret.username);
+            $api.setStorage('account', ret.username);
+            $api.setStorage('realname', ret.realname || '');
+            $api.setStorage('sex', ret.sex || '');
+            $api.setStorage('identitytype', ret.identitytype || '');
+            $api.setStorage('role', role);
+            $api.setStorage('psw', pwd);
+            if (document.getElementById('lgRemember') && document.getElementById('lgRemember').checked) {
+                $api.setStorage('lgUser', user);
+                $api.setStorage('lgPwd', pwd);
+                $api.setStorage('lgRemember', '1');
+            } else {
+                $api.setStorage('lgUser', user);
+                $api.setStorage('lgPwd', '');
+                $api.setStorage('lgRemember', '0');
+            }
+            $api.setStorage('lgSrc', cfg.src);
+            $api.setStorage('lgVer', cfg.ver);
+            // 按当前身份重建全局 apiObj，后续接口请求的 Source/Version 才与身份一致
+            apiObj = new GridOpenApi(UrlDomain, cfg.src, cfg.ver);
+            apiObj.SetAuthToken(ret.access_token);
+            lgLog('✓ ' + cfg.name + '登录成功：' + ret.username + '（uid ' + ret.uid + '，identitytype ' + ret.identitytype + '）');
+            lgLog('· 已切换请求身份头：Source=' + cfg.src + ' Version=' + cfg.ver);
+            lgMsgShow('ok', cfg.name + '登录成功：' + (ret.realname || ret.username));
+            refreshAccount();
+            refreshCredits();
+            if (typeof loadHero === 'function') { loadHero(); }
+            if (typeof loadMyProfileExtras === 'function') { loadMyProfileExtras(); }
+            if (role === 'par') { showMsg('pcMsg', 'ok', '家长身份登录成功，可用 /parent/* 接口'); }
+            cb && cb(true);
+        });
+    }
+    function lgLogin() {
+        if (!ensureApi()) { lgMsgShow('err', 'SDK 未初始化'); return; }
+        var role = lgCurRole();
+        var user = ($api.trim(document.getElementById('lgUser').value) || '');
+        var pwd = (document.getElementById('lgPwd').value || '');
+        if (!user) { lgMsgShow('err', '请输入账号'); return; }
+        if (!pwd) { lgMsgShow('err', '请输入密码'); return; }
+        $api.setStorage('lgRole', role);
+        lgLog('→ POST ' + UrlRouter.PostUserlogin + ' client_id=' + LG_ROLES[role].cid + ' account=' + user);
+        lgDoLogin(role, user, pwd);
+    }
+    function lgLogout() {
+        api.confirm({ title: '退出登录', msg: '确定清除本机登录态吗？', buttons: ['取消', '退出'] }, function (r) {
+            if (!r || r.buttonIndex != 2) { return; }
+            ['isLogin','token','refresh_token','uid','username','account','realname','sex','identitytype','role'].forEach(function (k) {
+                $api.setStorage(k, '');
+            });
+            apiObj.SetAuthToken('');
+            lgLog('· 已退出登录');
+            lgMsgShow('ok', '已退出登录');
+            refreshAccount();
+        });
+    }
+    // 启动时：回填表单 + 自动登录（勾了「记住」且本机没 token）
+    function lgInit() {
+        try {
+            lgFillForm();
+            var hasToken = !!$api.getStorage('token');
+            var remember = $api.getStorage('lgRemember') !== '0';
+            var u = $api.getStorage('lgUser'), p = $api.getStorage('lgPwd'), role = $api.getStorage('lgRole') || 'stu';
+            if (!hasToken && remember && u && p) {
+                lgLog('· 检测到已保存账号，自动登录：' + u + '（' + LG_ROLES[role].name + '）');
+                lgDoLogin(role, u, p);
+            } else if (hasToken) {
+                var cfg2 = LG_ROLES[role] || LG_ROLES.stu;
+                apiObj = new GridOpenApi(UrlDomain, cfg2.src, cfg2.ver);
+                apiObj.SetAuthToken($api.getStorage('token'));
+                lgLog('· 本机已有登录态：' + ($api.getStorage('username') || $api.getStorage('uid') || '') +
+                      '（' + cfg2.name + '，Source=' + cfg2.src + '）');
+            } else {
+                lgLog('· 未登录：输入账号密码登录（可选学生/老师/家长）');
+            }
+        } catch (e) { console.log('[lgInit]', e); }
+    }
+
+    // ========== 学分 & 积分（原卡片逻辑） ==========
     // ========== 学分/积分 ==========
     function refreshCredits() {
         if (!ensureApi()) { showMsg('creditMsg', 'err', 'SDK 未初始化'); return; }

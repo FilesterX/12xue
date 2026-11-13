@@ -455,3 +455,26 @@ body.theme-off {
     background-image: none !important;
     color: #333 !important;
 }
+
+/* ================= § 全局交互细节强化（2026-11-13） ================= */
+::selection { background: rgba(86,219,219,.35); color: #fff; }
+input:focus, textarea:focus, select:focus {
+    outline: none !important;
+    border-color: rgba(86,219,219,.55) !important;
+    box-shadow: 0 0 0 3px rgba(86,219,219,.12) !important;
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: rgba(86,219,219,.45); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(86,219,219,.70); }
+::-webkit-scrollbar-track { background: transparent; }
+h1, h2, h3, h4 { letter-spacing: .3px; }
+.btn, .aui-btn, button, [onclick] { cursor: pointer; }
+/* ================= § 环境光层（让玻璃面板浮起来，2026-11-13） ================= */
+body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+        radial-gradient(58vw 58vh at 12% 8%, rgba(86,219,219,.10), transparent 62%),
+        radial-gradient(52vw 52vh at 88% 82%, rgba(126,108,255,.12), transparent 62%),
+        radial-gradient(40vw 40vh at 50% 50%, rgba(255,255,255,.03), transparent 70%);
+}

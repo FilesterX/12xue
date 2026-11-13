@@ -625,6 +625,24 @@
         button {
             outline: none;
         }
+            /* ===== 液态玻璃增强（2026-11-13）：面板高光 + 磁贴按下反馈 ===== */
+        .content, .classroom-sync {
+            border: 1px solid rgba(255,255,255,.10) !important;
+            box-shadow: 0 20px 56px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.06) !important;
+        }
+        .card, .bottom-card {
+            transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+            border: 1px solid rgba(255,255,255,.07);
+        }
+        @media (hover: hover) {
+            .card:hover, .bottom-card:hover {
+                transform: translateY(-3px);
+                border-color: rgba(86,219,219,.30);
+                box-shadow: 0 16px 40px rgba(0,0,0,.42);
+            }
+        }
+        .card:active, .bottom-card:active { transform: scale(.975); }
+        .card-icon-new { filter: drop-shadow(0 4px 14px rgba(86,219,219,.25)); }
     </style>
     <script type="text/javascript" src="../script/api.js"></script>
     <script type="text/javascript" src="../script/gl-icons.js"></script>

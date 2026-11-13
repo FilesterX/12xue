@@ -7,7 +7,7 @@
     <title></title>
     <link rel="stylesheet" type="text/css" href="../../css/api.2.0.css"/>
     <link rel="stylesheet" type="text/css" href="../../css/aui.2.0.css"/>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../../css/fontawesome/all.min.css">
     <style>
         /* ===== 设计令牌（对齐个人主页 frame-profile-page.html） ===== */
         :root {
@@ -113,14 +113,45 @@
             box-shadow: 0 8px 30px rgba(0,0,0,.28);
         }
         .sec-hd {
-            display: flex; align-items: center; gap: 10px;
-            padding: 14px 18px;
-            background: rgba(86,219,219,.10);
+            display: flex; align-items: center; gap: 12px;
+            padding: 15px 20px;
+            background: linear-gradient(180deg, rgba(86,219,219,.12), rgba(86,219,219,.05));
             border-bottom: 1px solid var(--line-soft);
         }
-        .sec-hd i { font-size: var(--fs-lg); color: var(--accent); }
-        .sec-hd span { font-size: var(--fs-lg); color: #fff; font-weight: 700; letter-spacing: .4px; }
-        .sec-bd { padding: 16px 18px; }
+        .sec-hd i {
+            width: 32px; height: 32px; flex: none;
+            display: inline-flex; align-items: center; justify-content: center;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(86,219,219,.22), rgba(120,140,255,.18));
+            border: 1px solid rgba(86,219,219,.24);
+            box-shadow: 0 2px 10px rgba(86,219,219,.12);
+            font-size: var(--fs-md) !important; color: var(--accent) !important;
+        }
+        .sec-hd span { font-size: var(--fs-lg); color: #fff; font-weight: 700; letter-spacing: .5px; }
+        .sec-hd > svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
+        .sec-bd { padding: 18px 20px 20px; }
+        /* 卡片质感：悬停轻微浮起 + 主题色描边 */
+        .sec { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+        @media (min-width: 900px) {
+            .sec:hover {
+                transform: translateY(-3px);
+                border-color: rgba(86,219,219,.30);
+                box-shadow: 0 18px 48px rgba(0,0,0,.44);
+            }
+        }
+        /* 表单控件：加大点按面积 */
+        .row input, .row textarea { min-height: 42px; padding: 10px 14px; }
+        .row select { min-height: 42px; }
+        .btn { min-height: 40px; letter-spacing: .3px; }
+        .btn-sm { min-height: 34px; padding: 8px 14px; }
+        .msg { min-height: 1.3em; }
+        .sep { height: 1px; margin: 14px 0; border: none; background: linear-gradient(90deg, transparent, rgba(255,255,255,.13), transparent); }
+        /* hero 加一层柔光 */
+        .hero { overflow: hidden; }
+        .hero::after {
+            content: ''; position: absolute; inset: 0; border-radius: var(--radius); pointer-events: none;
+            background: linear-gradient(120deg, rgba(86,219,219,.10), transparent 45%, rgba(120,140,255,.10));
+        }
         .row {
             display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap;
         }
@@ -156,40 +187,29 @@
         }
         .mini-input:focus { border-color: rgba(86,219,219,.8); box-shadow: 0 0 0 3px rgba(86,219,219,.16); }
         .btn {
-            display: inline-flex; align-items: center; gap: 8px;
-            padding: 11px 20px; border-radius: 999px;
-            font-size: var(--fs-md); font-weight: 700; border: none;
-            cursor: pointer; white-space: nowrap;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 10px 18px; border-radius: 12px;
+            font-size: var(--fs-md); font-weight: 700; border: 1px solid transparent;
+            cursor: pointer; white-space: nowrap; line-height: 1.2;
             -webkit-tap-highlight-color: transparent;
-            transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+            transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
         }
-        .btn:active { transform: scale(0.95); opacity: 0.9; }
+        .btn:active { transform: scale(0.96); }
+        .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(86,219,219,.28); }
+        /* 主操作：实心主题色（全局只有这一种实心） */
         .btn-teal {
-            background: linear-gradient(135deg, #56dbdb, #3ec9c9);
+            background: linear-gradient(135deg, #5fe3e3, #33c2c2);
             color: #04222a;
-            box-shadow: 0 6px 20px rgba(86,219,219,0.30);
+            box-shadow: 0 6px 18px rgba(86,219,219,0.28);
         }
-        .btn-orange {
-            background: linear-gradient(135deg, #ff9f45, #ff7a2b);
-            color: #2a1405;
-            box-shadow: 0 6px 20px rgba(255,133,56,0.28);
-        }
-        .btn-pink {
-            background: linear-gradient(135deg, #ff8ba3, #ef5b7d);
-            color: #2a0713;
-            box-shadow: 0 6px 20px rgba(255,103,131,0.28);
-        }
-        .btn-purple {
-            background: linear-gradient(135deg, #b48cff, #8f5cf0);
-            color: #160a2a;
-            box-shadow: 0 6px 20px rgba(175,122,243,0.28);
-        }
-        .btn-red {
-            background: linear-gradient(135deg, #ff7d7d, #e85555);
-            color: #2a0606;
-            box-shadow: 0 6px 20px rgba(255,107,107,0.28);
-        }
-        .btn-sm { padding: 9px 15px; font-size: var(--fs-sm); }
+        .btn-teal:hover { box-shadow: 0 8px 24px rgba(86,219,219,.42); }
+        /* 次级操作：半透明染色 + 同色描边（不再整块高饱和，视觉更收敛） */
+        .btn-orange { background: rgba(255,166,77,.14); border-color: rgba(255,166,77,.38); color: #ffcf9b; }
+        .btn-pink   { background: rgba(255,120,170,.14); border-color: rgba(255,120,170,.38); color: #ffc0d8; }
+        .btn-purple { background: rgba(160,130,255,.16); border-color: rgba(160,130,255,.40); color: #d6c8ff; }
+        .btn-red    { background: rgba(255,100,110,.14); border-color: rgba(255,100,110,.40); color: #ffb6bb; }
+        .btn-orange:hover, .btn-pink:hover, .btn-purple:hover, .btn-red:hover { filter: brightness(1.12); }
+        .btn-sm { padding: 8px 13px; font-size: var(--fs-sm); border-radius: 10px; }
         .info-row {
             display: flex; justify-content: space-between; align-items: center; gap: 12px;
             padding: 9px 0; font-size: var(--fs-md); color: var(--txt-dim);
@@ -318,19 +338,22 @@
         ::-webkit-scrollbar-thumb { border-radius: 10px; background: rgba(86,219,219,0.55); }
         ::-webkit-scrollbar-track { background: transparent; }
         /* ===== 大屏适配：平板横屏 / 显示器改多列卡片网格 ===== */
+        /* ===== 大屏适配：瀑布流多列（卡片高矮不一也不会在行尾留空洞） ===== */
         @media (min-width: 900px) {
-            .pad-grid {
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 16px;
-                align-items: stretch;
+            .pad-grid { display: block; column-count: 2; column-gap: 18px; }
+            .pad-grid > .hero { column-span: all; margin-bottom: 18px; }
+            .pad-grid > .sec {
+                break-inside: avoid; -webkit-column-break-inside: avoid; page-break-inside: avoid;
+                margin-bottom: 18px; display: flow-root;
             }
-            .hero { grid-column: 1 / -1; }
             .user-list { max-height: 40vh; }
             .row label { min-width: 5.6em; }
         }
         @media (min-width: 1500px) {
-            .pad-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+            .pad-grid { column-count: 3; column-gap: 20px; }
+        }
+        @media (max-width: 899px) {
+            .pad-grid > .hero, .pad-grid > .sec { margin-bottom: 1.4vh; }
         }
         @media (max-width: 899px) and (orientation: landscape) {
             .media-preview { width: clamp(64px, 6vw, 92px); height: clamp(64px, 6vw, 92px); }
@@ -354,49 +377,14 @@
     </div>
 </div>
 
-<!-- 发布动态 -->
-<div class="sec">
-    <div class="sec-hd">
-        <i class="fa-solid fa-pen-to-square"></i>
-        <span>发布动态</span>
-    </div>
-    <div class="sec-bd">
-        <div class="row">
-            <textarea id="dynamicContent" placeholder="说点什么吧...（支持输入文字内容）"></textarea>
-        </div>
-        <div class="btn-row-end">
-            <span class="btn btn-teal" tapmode onclick="publishDynamic()">
-                <i class="fa-solid fa-paper-plane"></i> 立即发布
-            </span>
-        </div>
-        <div class="msg" id="dynamicMsg"></div>
-    </div>
-</div>
 
-<!-- 加入班级 -->
-<div class="sec">
-    <div class="sec-hd">
-        <i class="fa-solid fa-users"></i>
-        <span>加入班级</span>
-    </div>
-    <div class="sec-bd">
-        <div class="row">
-            <label>班级邀请码</label>
-            <input type="text" id="classCode" placeholder="请输入班级邀请码">
-        </div>
-        <div class="btn-row-end">
-            <span class="btn btn-orange" tapmode onclick="joinClass()">
-                <i class="fa-solid fa-right-to-bracket"></i> 加入班级
-            </span>
-        </div>
-        <div class="msg" id="classMsg"></div>
-    </div>
-</div>
+
+
 
 <!-- 学分/积分/威望 -->
 <div class="sec">
     <div class="sec-hd">
-        <i class="fa-solid fa-coins"></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6.6" rx="7" ry="3"/><path d="M5 6.6v4.2c0 1.66 3.13 3 7 3s7-1.34 7-3V6.6"/><path d="M5 10.8V15c0 1.66 3.13 3 7 3s7-1.34 7-3v-4.2"/></svg>
         <span>学分 & 积分 & 成长值</span>
     </div>
     <div class="sec-bd">
@@ -427,101 +415,14 @@
     </div>
 </div>
 
-<!-- 等级信息 -->
-<div class="sec">
-    <div class="sec-hd">
-        <i class="fa-solid fa-ranking-star"></i>
-        <span>等级信息</span>
-    </div>
-    <div class="sec-bd">
-        <div class="info-row"><span>当前等级</span><span class="info-val" id="curRank">--</span></div>
-        <div class="info-row"><span>等级代码</span><span class="info-val" id="curRankCode">--</span></div>
-        <div class="info-row"><span>当前经验</span><span class="info-val" id="curExp">--</span></div>
-        <div class="info-row"><span>下级所需经验</span><span class="info-val" id="curNextExp">--</span></div>
-        <div class="sep"></div>
-        <div class="row">
-            <label>修改字段</label>
-            <input type="text" id="infoField" placeholder="仅支持 sex（1=男, 2=女）">
-        </div>
-        <div class="row">
-            <label>新的值</label>
-            <input type="text" id="infoValue" placeholder="字段对应的值">
-        </div>
-        <p style="font-size:1.2vw;color:#999;margin-top:1vh;">注：该接口仅支持修改性别（sex），其他字段（nickname/realname等）请使用上方"学分&积分"区域的扩展数据写入。</p>
-        <div class="btn-row">
-            <span class="btn btn-pink btn-sm" tapmode onclick="writeUserInfo()">
-                <i class="fa-solid fa-floppy-disk"></i> 修改用户基础信息
-            </span>
-            <span class="btn btn-teal btn-sm" tapmode onclick="refreshRank()">
-                <i class="fa-solid fa-rotate"></i> 刷新等级
-            </span>
-        </div>
-        <div class="msg" id="rankMsg"></div>
-    </div>
-</div>
 
-<!-- 关注用户 -->
-<div class="sec">
-    <div class="sec-hd">
-        <i class="fa-solid fa-user-plus"></i>
-        <span>关注用户</span>
-    </div>
-    <div class="sec-bd">
-        <div class="row">
-            <label>目标UID</label>
-            <input type="text" id="followUid" placeholder="选中下方用户或手动输入 UID">
-        </div>
-        <div class="row">
-            <label>本地筛选</label>
-            <input type="text" id="searchName" placeholder="输入 名字 / 用户名 / UID 即时过滤（需先拉取用户库）" oninput="localFilter()">
-        </div>
-        <div class="btn-row">
-            <span class="btn btn-teal btn-sm" tapmode onclick="fetchUserLibrary()">
-                <i class="fa-solid fa-cloud-download-alt"></i> 一键拉取全部
-            </span>
-            <span class="btn btn-purple btn-sm" tapmode onclick="getMyFollows()">
-                <i class="fa-solid fa-user-group"></i> 我的关注
-            </span>
-            <span class="btn btn-purple btn-sm" tapmode onclick="getMyFans()">
-                <i class="fa-solid fa-users"></i> 我的粉丝
-            </span>
-        </div>
-        <div class="row" style="margin-top:1.5vh;">
-            <label>拉取页数</label>
-            <input type="number" id="fetchPageCount" placeholder="0=全部, 填数字=指定页数" value="0" min="0" style="width:8em;">
-            <span class="btn btn-teal btn-sm" tapmode onclick="fetchCustomPages()">
-                <i class="fa-solid fa-download"></i> 按页拉取
-            </span>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1vh;">
-            <span style="font-size:1.2vw;color:#56DBDB;" id="cacheStatus">用户库：未加载</span>
-            <span style="display:flex;gap:1vw;">
-                <span class="btn btn-orange btn-sm" tapmode onclick="stopFetch()" style="font-size:1.1vw;">
-                    <i class="fa-solid fa-hand"></i> 停止拉取
-                </span>
-                <span class="btn btn-red btn-sm" tapmode onclick="clearCachedUsers()" style="font-size:1.1vw;">
-                    <i class="fa-solid fa-trash-can"></i> 清除
-                </span>
-            </span>
-        </div>
-        <div class="user-list" id="userList" style="display:none;"></div>
-        <div class="sep"></div>
-        <div class="btn-row">
-            <span class="btn btn-pink btn-sm" tapmode onclick="followUser()">
-                <i class="fa-solid fa-user-plus"></i> 关注 (type=1)
-            </span>
-            <span class="btn btn-orange btn-sm" tapmode onclick="unfollowUser()">
-                <i class="fa-solid fa-user-minus"></i> 取消关注 (type=0)
-            </span>
-        </div>
-        <div class="msg" id="followMsg"></div>
-    </div>
-</div>
+
+
 
 <!-- 跨校找同学（全国搜索） -->
 <div class="sec">
     <div class="sec-hd">
-        <i class="fa-solid fa-globe"></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M4.5 11h13"/><path d="M11 4.5c2 2.2 2.9 4.3 2.9 6.5S13 15.3 11 17.5c-2-2.2-2.9-4.3-2.9-6.5S9 6.7 11 4.5z"/><path d="M16 16l4 4"/></svg>
         <span>跨校找同学（全国搜索）</span>
     </div>
     <div class="sec-bd">
@@ -574,7 +475,7 @@
 <!-- 批量重置密码 -->
 <div class="sec">
     <div class="sec-hd">
-        <i class="fa-solid fa-keys"></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><path d="M10.4 10.4L20 20"/><path d="M17 17l2.2-2.2"/><path d="M14.2 14.2l1.6-1.6"/></svg>
         <span>批量重置密码</span>
     </div>
     <div class="sec-bd">
@@ -602,7 +503,7 @@
 <!-- 用户属性修改（face / rank / realname ...） -->
 <div class="sec">
     <div class="sec-hd">
-        <i class="fa-solid fa-user-pen"></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.2"/><path d="M3.8 20c.7-3.3 3-5 5.7-5 1 0 1.9.2 2.7.6"/><path d="M20.6 14.2l-4.4 4.4-2.3.6.6-2.3 4.4-4.4a1.2 1.2 0 011.7 1.7z"/></svg>
         <span>用户属性修改（face · rank · realname）</span>
     </div>
     <div class="sec-bd">
@@ -670,7 +571,7 @@
 <!-- Token 检修 / 续期（救号用） -->
 <div class="sec">
     <div class="sec-hd">
-        <i class="fa-solid fa-key"></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="3.4"/><path d="M9.9 9.9L20 20"/><path d="M16.4 16.4l2.3-2.3"/><path d="M13.4 13.4l2-2"/></svg>
         <span>Token 检修 / 续期（救号用）</span>
     </div>
     <div class="sec-bd">
@@ -697,52 +598,12 @@
     </div>
 </div>
 
-<!-- 改用户名 / 显示名 -->
-<div class="sec">
-    <div class="sec-hd">
-        <i class="fa-solid fa-id-badge"></i>
-        <span>改用户名 / 显示名</span>
-    </div>
-    <div class="sec-bd">
-        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">只改两个字段，走 <code>PUT /User/info</code>。⚠️ <b>username 就是登录账号</b>：改完要用新用户名登录（旧名立即失效），记不住会登不上；realname 只是显示名，随便改。写接口只作用于当前 token 用户，改别人请勾「以目标账号身份执行」。</p>
-        <div class="row">
-            <label>目标uid</label>
-            <input type="text" id="unUid" placeholder="留空=当前登录账号">
-            <span class="btn btn-teal btn-sm" tapmode onclick="unLoad()"><i class="fa-solid fa-rotate"></i> 读取当前值</span>
-        </div>
-        <div class="row">
-            <label>用户名</label>
-            <input type="text" id="unUsername" placeholder="登录用户名（改这个会改变登录名！）">
-        </div>
-        <div class="row">
-            <label>显示名</label>
-            <input type="text" id="unRealname" placeholder="realname，页面显示用">
-        </div>
-        <div class="row">
-            <label>执行身份</label>
-            <span style="display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--txt-dim);">
-                <input type="checkbox" id="atAsTarget2" style="width:auto;flex:none;"> 以目标账号身份执行（改别人必勾）
-            </span>
-        </div>
-        <div class="row">
-            <label>目标用户名</label>
-            <input type="text" id="unTargetUser" placeholder="被改账号的登录用户名">
-            <label>密码</label>
-            <input type="password" id="unTargetPwd" placeholder="默认 101010">
-        </div>
-        <div class="btn-row">
-            <span class="btn btn-purple btn-sm" tapmode onclick="unPreview()"><i class="fa-solid fa-eye"></i> 预览</span>
-            <span class="btn btn-orange btn-sm" tapmode onclick="unSubmit()"><i class="fa-solid fa-floppy-disk"></i> 提交修改</span>
-        </div>
-        <pre class="code-out" id="unLog" style="max-height:18vh;">等待操作…</pre>
-        <div class="msg" id="unMsg"></div>
-    </div>
-</div>
+
 
 <!-- 注册新账号 -->
 <div class="sec">
     <div class="sec-hd">
-        <i class="fa-solid fa-user-plus"></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.4"/><path d="M3.6 20c.8-3.4 3.1-5.2 5.9-5.2 1.3 0 2.5.4 3.4 1.1"/><path d="M18 13.5v6"/><path d="M15 16.5h6"/></svg>
         <span>注册新账号（自建测试号）</span>
     </div>
     <div class="sec-bd">
@@ -791,7 +652,7 @@
 <!-- 自定义请求 -->
 <div class="sec">
     <div class="sec-hd">
-        <i class="fa-solid fa-terminal"></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.6" width="18" height="14.8" rx="2.6"/><path d="M7.4 9.6l2.6 2.6-2.6 2.6"/><path d="M12.6 15h4.2"/></svg>
         <span>自定义请求（Router / SDK / 原生模板）</span>
     </div>
     <div class="sec-bd">
@@ -832,49 +693,12 @@
     </div>
 </div>
 
-<!-- 学分乐园 -->
-<div class="sec">
-    <div class="sec-hd">
-        <i class="fa-solid fa-paw"></i>
-        <span>学分乐园</span>
-    </div>
-    <div class="sec-bd">
-        <div id="zooInfo">点击刷新获取学分乐园数据</div>
-        <div class="sep"></div>
-        <div class="row">
-            <label>积分代码</label>
-            <input type="text" id="zooCode" placeholder="sign_earn_points (增加积分)">
-        </div>
-        <div class="btn-row">
-            <span class="btn btn-orange btn-sm" tapmode onclick="addZooByCode()">
-                <i class="fa-solid fa-plus"></i> 执行增加
-            </span>
-            <span class="btn btn-teal btn-sm" tapmode onclick="refreshZoo()">
-                <i class="fa-solid fa-rotate"></i> 刷新乐园
-            </span>
-        </div>
-        <div class="sep"></div>
-        <div class="row">
-            <label>数据字段</label>
-            <input type="text" id="zooDataKey" placeholder="自定义字段名">
-        </div>
-        <div class="row">
-            <label>字段值</label>
-            <input type="text" id="zooDataValue" placeholder="自定义字段值">
-        </div>
-        <div class="btn-row">
-            <span class="btn btn-purple btn-sm" tapmode onclick="writeZooData()">
-                <i class="fa-solid fa-floppy-disk"></i> 写入扩展数据
-            </span>
-        </div>
-        <div class="msg" id="zooMsg"></div>
-    </div>
-</div>
+
 
 <!-- 账号管理 -->
 <div class="sec">
     <div class="sec-hd">
-        <i class="fa-solid fa-id-card"></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="5.2" width="18.4" height="13.6" rx="2.6"/><circle cx="8.4" cy="11" r="2"/><path d="M5.4 15.6c.4-1.5 1.6-2.3 3-2.3s2.6.8 3 2.3"/><path d="M14 10h4.4"/><path d="M14 13.4h3"/></svg>
         <span>账号管理</span>
     </div>
     <div class="sec-bd">
@@ -910,7 +734,7 @@
 <!-- 个人资料（头像·背景·签名） -->
 <div class="sec">
     <div class="sec-hd">
-        <i class="fa-solid fa-palette"></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4a8.6 8.6 0 100 17.2c1.3 0 2-.8 2-1.9 0-.9-.5-1.4-.5-2.1 0-.9.7-1.5 1.7-1.5h1.5a4 4 0 004-4c0-4.3-3.9-7.7-8.7-7.7z"/><circle cx="7.8" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="11" cy="7.2" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="8.4" r=".9" fill="currentColor" stroke="none"/></svg>
         <span>个人资料（头像 · 背景 · 签名）</span>
     </div>
     <div class="sec-bd">
@@ -951,71 +775,14 @@
     </div>
 </div>
 
-<!-- 动态广场 -->
-<div class="sec">
-    <div class="sec-hd">
-        <i class="fa-solid fa-newspaper"></i>
-        <span>动态广场</span>
-    </div>
-    <div class="sec-bd">
-        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">查看班校动态、个人动态、评论互动。</p>
-        <div class="btn-row">
-            <span class="btn btn-teal btn-sm" tapmode onclick="fetchSchoolMoment()">
-                <i class="fa-solid fa-school"></i> 班校动态
-            </span>
-            <span class="btn btn-purple btn-sm" tapmode onclick="fetchMyDynamics()">
-                <i class="fa-solid fa-user"></i> 我的空间
-            </span>
-            <span class="btn btn-orange btn-sm" tapmode onclick="fetchAtMe()">
-                <i class="fa-solid fa-at"></i> @我的
-            </span>
-        </div>
-        <div class="user-list" id="dynamicList" style="display:none;max-height:50vh;"></div>
-        <div class="btn-row" id="dynamicMoreRow" style="display:none;">
-            <span class="btn btn-teal btn-sm" tapmode onclick="dynamicNextPage()">
-                <i class="fa-solid fa-chevron-down"></i> 加载更多
-            </span>
-        </div>
-        <pre id="dynamicDetail" class="code-out" style="display:none;"></pre>
-        <div class="msg" id="dynamicMsg2"></div>
-    </div>
-</div>
 
-<!-- 积分签到 -->
-<div class="sec">
-    <div class="sec-hd">
-        <i class="fa-solid fa-calendar-check"></i>
-        <span>积分签到 & 加分</span>
-    </div>
-    <div class="sec-bd">
-        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">每日签到可获积分+威望。输码兑换额外积分。</p>
-        <div class="btn-row">
-            <span class="btn btn-teal btn-sm" tapmode onclick="doSignIn()">
-                <i class="fa-solid fa-calendar-plus"></i> 每日签到
-            </span>
-            <span class="btn btn-orange btn-sm" tapmode onclick="refreshCredits()">
-                <i class="fa-solid fa-rotate"></i> 刷新积分
-            </span>
-        </div>
-        <div class="sep"></div>
-        <div class="row">
-            <label>兑换码</label>
-            <input type="text" id="signCode" placeholder="sign_earn_points (积分) / sign_earn_prestige (威望)">
-        </div>
-        <div class="btn-row">
-            <span class="btn btn-purple btn-sm" tapmode onclick="redeemCode()">
-                <i class="fa-solid fa-gift"></i> 兑换
-            </span>
-        </div>
-        <pre id="signResponse" class="code-out">点击签到或兑换查看结果...</pre>
-        <div class="msg" id="signMsg"></div>
-    </div>
-</div>
+
+
 
 <!-- 人际网络 -->
 <div class="sec">
     <div class="sec-hd">
-        <i class="fa-solid fa-user-group"></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.2" r="3.2"/><path d="M3.4 19.6c.6-3.1 2.9-4.8 5.6-4.8s5 1.7 5.6 4.8"/><circle cx="17.2" cy="9.4" r="2.4"/><path d="M14.6 19.6c.4-2.3 1.9-3.6 3.7-3.6 1.3 0 2.4.7 2.9 2"/></svg>
         <span>人际网络控制台</span>
     </div>
     <div class="sec-bd">
@@ -1052,11 +819,11 @@
     </div>
 </div>
 
-<!-- 家长功能（绑定孩子 / 重置孩子密码） -->
+<!-- 家长会话 · 绑定孩子（重置密码已合并到「批量重置密码」卡片） -->
 <div class="sec">
     <div class="sec-hd">
-        <i class="fa-solid fa-people-roof"></i>
-        <span>家长功能（绑定孩子 · 重置密码）</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.4L12 4l9 7.4"/><circle cx="9" cy="14.2" r="2.3"/><circle cx="15.4" cy="14.6" r="1.9"/><path d="M4.8 20c.4-2.4 2-3.7 4.2-3.7s3.8 1.3 4.2 3.7"/><path d="M13.8 20c.3-1.8 1.5-2.8 3.1-2.8 1.1 0 2 .5 2.6 1.5"/></svg>
+        <span>家长会话 · 绑定孩子</span>
     </div>
     <div class="sec-bd">
         <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">借用家长版接口：<code>/Children/bind</code> 绑定、<code>/parent/allChildrens</code> 取孩子列表、<code>/parents/childPassword</code> 重置密码。若服务端按身份鉴权，学生 token 可能被拒绝——每次请求与返回都会记录在下方日志，便于定位。</p>
@@ -1093,35 +860,6 @@
             </span>
         </div>
         <div class="user-list" id="pcChildList" style="display:none;max-height:30vh;"></div>
-        <div class="sep"></div>
-        <div class="row">
-            <label>孩子 UID</label>
-            <input type="text" id="pcCuid" placeholder="重置密码的目标 uid（点上方列表自动填入）">
-        </div>
-        <div class="row">
-            <label>目标密码</label>
-            <input type="text" id="pcNewPwd" value="101010" placeholder="默认 101010">
-        </div>
-        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">两条路（实测结论）：<b>家长接口</b> <code>/parents/childPassword</code> 会先校验「家长↔孩子」绑定关系，未绑定会直接报「孩子和家长未绑定」，需先绑定；<b>备用通道</b>则用孩子自己的账号登录后调 <code>/user/updatepwd</code>（已实测可用），只要有孩子当前密码即可，不依赖绑定关系。</p>
-        <div class="btn-row">
-            <span class="btn btn-orange btn-sm" tapmode onclick="pcResetChildPassword()">
-                <i class="fa-solid fa-key"></i> 重置密码为 101010
-            </span>
-            <span class="btn btn-red btn-sm" tapmode onclick="pcResetToDefault()">
-                <i class="fa-solid fa-triangle-exclamation"></i> 仅用服务端默认值
-            </span>
-        </div>
-        <div class="sep"></div>
-        <p style="font-size:1.2vw;color:#999;margin-bottom:1.5vh;">备用通道：用孩子账号登录取得 token → 调 <code>/user/updatepwd</code> 改密 → 自动把当前账号登回来（已用真实账号验证该接口为明文提交且生效）。</p>
-        <div class="row">
-            <label>孩子当前密码</label>
-            <input type="password" id="pcChildPwd" placeholder="仅本地用于登录，不上报、不保存">
-        </div>
-        <div class="btn-row">
-            <span class="btn btn-pink btn-sm" tapmode onclick="pcResetViaChildLogin()">
-                <i class="fa-solid fa-right-to-bracket"></i> 以孩子身份改密为 101010
-            </span>
-        </div>
         <pre class="code-out" id="pcLog" style="max-height:26vh;">等待操作…</pre>
         <div class="msg" id="pcMsg"></div>
     </div>
@@ -1130,7 +868,7 @@
 <!-- 英语提升（英语PK）入口 -->
 <div class="sec">
     <div class="sec-hd">
-        <i class="fa-solid fa-language"></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.4h9.4a2 2 0 012 2v5.2a2 2 0 01-2 2H8.6L5.4 18v-2.4H4a2 2 0 01-2-2V8.4a2 2 0 012-2z"/><path d="M14.6 10.4h5.4a2 2 0 012 2v3.4a2 2 0 01-2 2h-.6V21l-2.6-2.2h-2.2a2 2 0 01-2-2v-4.4a2 2 0 012-2z"/></svg>
         <span>英语提升（英语PK）入口</span>
     </div>
     <div class="sec-bd">
@@ -1162,7 +900,7 @@
 <!-- 快捷操作 -->
 <div class="sec">
     <div class="sec-hd">
-        <i class="fa-solid fa-right-from-bracket"></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.6H6.4a2 2 0 00-2 2v12.8a2 2 0 002 2H14"/><path d="M11 12h9.4"/><path d="M17.4 8.6L21 12l-3.6 3.4"/></svg>
         <span>快捷操作</span>
     </div>
     <div class="sec-bd">
@@ -1237,6 +975,44 @@
         font-family: ui-monospace, Menlo, Consolas, monospace;
     }
 </style>
+
+<!-- ===== 兼容占位（卡片已整合删除，保留旧函数所需的空元素，避免 getElementById 为 null 抛错） ===== -->
+<div id="__glCompatPlaceholders" aria-hidden="true" hidden style="display:none;">
+  <textarea id="dynamicContent" tabindex="-1" aria-hidden="true" hidden></textarea>
+  <input type="text" id="classCode" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="curRank" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="curRankCode" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="curExp" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="curNextExp" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="infoField" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="infoValue" tabindex="-1" aria-hidden="true" hidden>
+  <div id="userList" aria-hidden="true" hidden></div>
+  <input type="text" id="searchName" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="followUid" tabindex="-1" aria-hidden="true" hidden>
+  <div id="cacheStatus" aria-hidden="true" hidden></div>
+  <input type="text" id="fetchPageCount" tabindex="-1" aria-hidden="true" hidden>
+  <div id="loadMoreRow" aria-hidden="true" hidden></div>
+  <div id="zooInfo" aria-hidden="true" hidden></div>
+  <input type="text" id="zooCode" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="zooDataKey" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="zooDataValue" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="pcCuid" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="pcNewPwd" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="pcChildPwd" tabindex="-1" aria-hidden="true" hidden>
+  <pre id="unLog" aria-hidden="true" hidden></pre>
+  <div id="unMsg" aria-hidden="true" hidden></div>
+  <input type="checkbox" id="atAsTarget2" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="unTargetUser" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="unTargetPwd" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="unUid" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="unUsername" tabindex="-1" aria-hidden="true" hidden>
+  <input type="text" id="unRealname" tabindex="-1" aria-hidden="true" hidden>
+  <div id="dynamicMoreRow" aria-hidden="true" hidden></div>
+  <div id="dynamicDetail" aria-hidden="true" hidden></div>
+  <div id="dynamicList" aria-hidden="true" hidden></div>
+  <div id="signResponse" aria-hidden="true" hidden></div>
+  <input type="text" id="signCode" tabindex="-1" aria-hidden="true" hidden>
+</div>
 </body>
 <script type="text/javascript" src="../../script/api.js"></script>
 <script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
@@ -1350,6 +1126,7 @@
 
     function showMsg(id, type, text) {
         var el = document.getElementById(id);
+        if (!el) { return; }   // 卡片可能已被整合删除，静默降级
         el.className = 'msg ' + type;
         el.textContent = text;
         setTimeout(function () { el.className = 'msg'; }, 4000);

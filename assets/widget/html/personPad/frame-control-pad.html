@@ -4548,6 +4548,8 @@
 
     function uploadAvatar(path, uid) {
         api.showProgress({ title: '上传头像中...', modal: false });
+        // Windows 独立版没有 qiniuStorage 原生模块 → 直接走服务器直传（dataURL 由垫片转 Blob）
+        if (window.__GL_NO_QINIU) { avatarDirectUpload(path, uid); return; }
         var ts = new Date().getTime();
         var key = 'avatar/' + uid + '/big/' + ts + '.jpg';
         _qiniuUpload(path, key, function (uErr, uKey) {
@@ -4587,6 +4589,23 @@
         });
     }
 
+    // Windows 版头像直传：POST /User/face + files.uhead（Windows API 选图 → dataURL → Blob）
+    function avatarDirectUpload(path, uid) {
+        apiObj.SetAuthToken($api.getStorage('token'));
+        apiObj.Post(UrlRouter.UpdatePortrait, { values: { uid: uid }, files: { uhead: path } }, function (r, e) {
+            var diag = 'POST.face=' + ((r && r.ret) + '/' + ((r && r.msg) || (e && e.msg) || ''));
+            apiObj.Get(UrlRouter.GetPortrait, { values: { uid: uid, size: 'b' } }, function (g) {
+                var face = (g && (g.face || g.avatar)) || '空';
+                var ok = String(face).indexOf('online_') < 0;
+                api.hideProgress();
+                var av = document.getElementById('myAvatarPreview');
+                if (av) av.src = path;
+                setHeroAvatar(path);
+                if (ok) { $api.setStorage('head_url', face); api.sendEvent({ name: 'changeHeadUrl', extra: { iconUrl: face } }); }
+                showMsg('profileMsg', ok ? 'ok' : 'err', (ok ? '头像已更新' : '上传未生效') + '（Windows 直传 · ' + diag + '）');
+            });
+        });
+    }
     // 更换背景图：qiniuStorage 上传 → PUT /Space/background
     function changeBackground() {
         var uid = $api.getStorage('uid');

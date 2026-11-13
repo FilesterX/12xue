@@ -954,6 +954,12 @@
             <span class="btn btn-red" tapmode onclick="clearAllCache()">
                 <i class="fa-solid fa-broom"></i> 清除全部缓存
             </span>
+            <span class="btn btn-teal" id="btnSandbox" style="display:none;" tapmode onclick="openSandboxDir()">
+                <i class="fa-solid fa-folder-open"></i> 打开沙盒目录
+            </span>
+            <span class="btn btn-purple" id="btnSandboxInfo" style="display:none;" tapmode onclick="showSandboxInfo()">
+                <i class="fa-solid fa-circle-info"></i> 安卓沙盒映射
+            </span>
         </div>
         <div class="msg" id="quickMsg"></div>
     </div>
@@ -4116,6 +4122,29 @@
     }
 
     // ========== 快捷操作 ==========
+    // ===== 安卓沙盒（Windows 原生映射到 E:\android-sandbox）=====
+    function sandboxBtnInit() {
+        if (!window.GL_NATIVE) { return; }
+        var b1 = document.getElementById('btnSandbox'); if (b1) b1.style.display = '';
+        var b2 = document.getElementById('btnSandboxInfo'); if (b2) b2.style.display = '';
+    }
+    function openSandboxDir() {
+        if (!window.GL_NATIVE) { showMsg('quickMsg', 'err', '当前环境没有原生沙盒'); return; }
+        GL_NATIVE.openSandbox().then(function (r) {
+            if (r && r.ok) { showMsg('quickMsg', 'ok', '已打开沙盒目录：' + (r.data.root || '')); }
+            else { showMsg('quickMsg', 'err', '打开失败：' + ((r && r.error) || '')); }
+        });
+    }
+    function showSandboxInfo() {
+        if (!window.GL_NATIVE) { showMsg('quickMsg', 'err', '当前环境没有原生沙盒'); return; }
+        GL_NATIVE.sandboxInfo().then(function (r) {
+            if (r && r.ok && r.data) {
+                var d = r.data;
+                console.log('[sandbox]', d);
+                showMsg('quickMsg', 'ok', '沙盒 ' + d.root + '（' + d.totalGB + 'GB，剩余 ' + d.freeGB + 'GB）· 下载目录 ' + d.download);
+            } else { showMsg('quickMsg', 'err', '读取失败：' + ((r && r.error) || '')); }
+        });
+    }
     function launchFloatBall() {
         // 在当前窗口打开AI助手悬浮层，直接显示聊天面板
         api.openFrame({

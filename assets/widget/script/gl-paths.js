@@ -22,6 +22,9 @@
         download: ROOT + 'download/',  // 下载目录
         isAndroid: !!(w.api && w.api.systemType === 'android'),
         isWindows: !!w.__WIN_HOST__,   // WinUI/WinForms 宿主会注入
+        // Windows 宿主：由原生桥返回真实映射（E:\android-sandbox\...）
+        get winRoot() { return (w.__SANDBOX_INFO && w.__SANDBOX_INFO.root) || ''; },
+        get winDownload() { return (w.__SANDBOX_INFO && w.__SANDBOX_INFO.download) || ''; },
         // 拼一个沙盒内路径（安卓用；Windows 返回文件名本身，交给原生另存为）
         file: function (name) {
             if (w.__WIN_HOST__) { return String(name || 'file.bin'); }

@@ -12,7 +12,8 @@
  * 依赖：api（APICloud）。可选依赖 downloadManager 模块。
  * ========================================================================== */
 (function (w) {
-    var UZ_DIR = 'file:///storage/emulated/0/UZMap/A6919706055886/download/';
+    // 统一从 gl-paths.js 取沙盒目录（Windows 宿主下走原生另存为，不用此路径）
+    var UZ_DIR = (window.GL_SANDBOX && GL_SANDBOX.download) || 'file:///storage/emulated/0/UZMap/A6919706055886/download/';
 
     function log(o, msg) { if (o && typeof o.onLog === 'function') { o.onLog(msg); } }
     function safeName(name) {

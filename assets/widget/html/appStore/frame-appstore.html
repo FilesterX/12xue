@@ -107,6 +107,7 @@
 <script type="text/javascript" src="../../script/api.js"></script>
 <script type="text/javascript" src="../../script/12XueApi_SDK.js"></script>
 <script type="text/javascript" src="../../script/12XueApi_Router.js"></script>
+    <script type="text/javascript" src="../../script/gl-paths.js"></script>
     <script type="text/javascript" src="../../script/gl-download.js"></script>
 <script type="text/javascript" src="../../script/jquery-1.11.3.min.js"></script>
 <script type="text/javascript" src="../../script/aui-pull-refresh.js"></script>
@@ -372,7 +373,7 @@
             if (!ret.status) {
                 downloadManager.enqueue({
                     url: $api.attr(context, 'url'),
-                    savePath: 'file:///storage/emulated/0/UZMap/A6919706055886/download/'+$api.attr(context, 'appName'),
+                    savePath: (window.GL_SANDBOX ? GL_SANDBOX.file($api.attr(context, 'appName')) : 'file:///storage/emulated/0/UZMap/A6919706055886/download/' + $api.attr(context, 'appName')),
                     cache: true,
                     allowResume: true,
                     networkTypes: 'all'

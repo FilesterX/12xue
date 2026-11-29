@@ -584,6 +584,117 @@
             })
         }
     }
+      /**
+       * 全部用户搜索（跨校）：/Dynamic/searchuser?searchtype=all
+       * 复用原版卡片样式，仅在“校内无结果”时自动兜底，不新增任何 UI 元素
+       */
+      /**
+       * 全国用户搜索链（不限制学校）：
+       *   ① /Search/users  —— schoolid 置空 + 区域清空（服务端按全国匹配）
+       *   ② /Dynamic/searchuser —— 模糊搜索（原版 AI 浮球在用，天然跨校）
+       *   ③ /Search/users  —— schoolid='0' 兜底
+       * 三路依次尝试，谁先有数据就渲染谁；渲染一律复用原版 aui-card-list 卡片
+       */
+      function isUidLike(v) { return /^\d{6,}$/.test(String(v || '').trim()); }
+
+      function openUserProfile(el) {
+          var uid = el && el.getAttribute ? el.getAttribute('data-uid') : '';
+          if (!uid) return;
+          api.openWin({ name: 'frame-profile-page', url: '../personPad/frame-profile-page.html', pageParam: { otheruid: uid } });
+      }
+
+      /**
+       * 按 UID 全国精确查人：/Dynamic/spaceinfo?otheruid=<uid>
+       * 不依赖学校，任意学校的用户都能查到（原版个人主页同款接口）
+       */
+      function searchByUid() {
+          var kw = $api.trim(realname);
+          api.showProgress({ title: '按 UID 查找...', modal: false });
+          apiObj.SetAuthToken($api.getStorage('token'));
+          apiObj.Get(UrlRouter.GetDynamicspaceinfo, { values: { otheruid: kw } }, function (ret, err) {
+              api.hideProgress();
+              if (ret && ret.ret == 0 && (ret.uid || ret.realname || ret.username)) {
+                  var one = ret;
+                  if (!one.uid) { one.uid = kw; }
+                  if (!one.xxmc && one.school) {
+                      var sc = Array.isArray(one.school) ? one.school[0] : one.school;
+                      if (sc) { one.xxmc = sc.xxmc || ''; }
+                  }
+                  $api.html($api.dom('.aui-list'), '');
+                  api.toast({ msg: '已按 UID 全国匹配', duration: 1500, location: 'bottom' });
+                  renderAllUserList([one]);
+              } else {
+                  searchAllUsers(1);   // 不是 UID / 无权查看 → 退回名字搜索链
+              }
+          });
+      }
+
+      function renderAllUserList(list) {
+          for (var i = 0; i < list.length; i++) {
+              var u = list[i] || {};
+              var nm = u.realname || u.nickname || u.name || '未命名';
+              var it = u.identitytype == 2 ? '老师' : (u.identitytype == 3 ? '学生' : (u.identitytype == 4 ? '家长' : ''));
+              var itHtml = it ? '<span class="identitytype">（' + it + '）</span>' : '';
+              var face = u.face || u.avatar || '';
+              var school = u.xxmc || u.schoolname || u.school || '';
+              var followHtml = (u.uid && u.uid != $api.getStorage('uid')) ?
+                  (u.follow ? '<div class="aui-btn btn-follow aui-btn-warning aui-btn-outlined" tapmode onclick="btnFollow(this)">取消关注</div> </div> </li>' :
+                              '<div class="aui-btn btn-follow aui-btn-warning" tapmode onclick="btnFollow(this)"><span class="aui-iconfont aui-icon-add"></span>关注</div> </div> </li>') : '';
+              $api.append($api.dom('.aui-list'), '<li class="aui-card-list aui-border-b" uid="' + (u.uid || '') + '">' +
+                  '<div class="aui-card-list-header aui-card-list-user">' +
+                  '<div class="aui-card-list-user-avatar followAvatar"><img src="' + face + '" class="aui-img-round aui-margin-t-10 aui-margin-l-10"/></div>' +
+                  '<div class="aui-card-list-user-name aui-font-size-16">' +
+                  '<div class="aui-text-primary aui-text-primaryDiv"><span class="username aui-ellipsis-1" tapmode data-uid="' + (u.uid || '') + '" onclick="openUserProfile(this)">' + nm + '</span>' + itHtml + '</div></div>' +
+                  '<div class="aui-card-list-content aui-text-default">' + school + '</div>' +
+                  followHtml);
+          }
+          api.addEventListener({ name: 'scrolltobottom', extra: { threshold: 100 } }, function () {
+              p++; searchAllUsers(pIndex);
+          });
+      }
+
+      var pIndex = 1;
+      function searchAllUsers(idx) {
+          pIndex = idx || 1;
+          var kw = $api.trim(realname);
+          api.showProgress({ title: '搜索全部用户...', modal: false });
+
+          var ok1 = function (ret) {
+              var list = ret && (ret.data || ret.list);
+              if (ret && ret.ret == 0 && list && list.length > 0) {
+                  if (pIndex === 1) $api.html($api.dom('.aui-list'), '');
+                  api.hideProgress();
+                  if (pIndex === 1) api.toast({ msg: '已按全国搜索', duration: 1500, location: 'bottom' });
+                  renderAllUserList(list);
+                  return true;
+              }
+              return false;
+          };
+
+          // ① schoolid 置空（全国）
+          apiObj.Get(UrlRouter.GetSearchUsers, {
+              values: { realname: kw, identitytype: identitytype, province: '', city: '', district: '', schoolid: '', sex: sex, p: pIndex, num: '20' }
+          }, function (ret, err) {
+              if (ok1(ret)) return;
+              // ② 模糊搜索（跨校）
+              apiObj.Get(UrlRouter.GetDynamicSearcher, {
+                  values: { key: kw, p: pIndex, searchtype: 'all', num: '20' }
+              }, function (r2, e2) {
+                  var l2 = r2 && (r2.list || r2.data);
+                  if (ok1({ ret: (r2 && r2.ret), data: l2 })) return;
+                  // ③ schoolid='0'
+                  apiObj.Get(UrlRouter.GetSearchUsers, {
+                      values: { realname: kw, identitytype: identitytype, province: '', city: '', district: '', schoolid: '0', sex: sex, p: pIndex, num: '20' }
+                  }, function (r3, e3) {
+                      if (ok1(r3)) return;
+                      api.hideProgress();
+                      if (pIndex === 1) $api.html($api.dom('.aui-list'), '');
+                      api.toast({ msg: '没有找到用户', duration: 2000, location: 'bottom' });
+                  });
+              });
+          });
+      }
+
     /**
      * 条件筛选列表
      * @param type  area：区域范围   identitytype：身份  sex：性别
@@ -630,7 +741,8 @@
      * 搜索用户
      */
     function searchUser() {
-        apiObj.Get(UrlRouter.GetSearchUsers, {
+        if (isUidLike($api.trim(realname))) { searchByUid(); return; }
+          apiObj.Get(UrlRouter.GetSearchUsers, {
             values: {
                 realname: $api.trim(realname),
                 identitytype: identitytype,
@@ -684,13 +796,16 @@
                         isClean = false;
                         searchUser();
                     });
-                } else if (ret.ret == 0) {
-                    alert('无更多用户');
-                    //取消上拉加载监听
-                    api.removeEventListener({
-                        name: 'scrolltobottom'
-                    });
-                } else {
+                 } else if (ret.ret == 0) {
+                      api.removeEventListener({
+                          name: 'scrolltobottom'
+                      });
+                      if (p === 1 && $api.trim(realname) !== '') {
+                          searchAllUsers(1);     // 校内无结果 → 全国搜索链
+                      } else {
+                          alert('无更多用户');
+                      }
+                  } else {
                     api.toast({
                         msg: ret.msg,
                         duration: 2000,

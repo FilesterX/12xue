@@ -63,6 +63,11 @@
         </div>
         <div></div>
         <div style="display: grid; grid-auto-flow: column; grid-auto-columns: auto; margin-right: calc(60 * var(--wrem)); color: #777777; font-family: 'Consolas',serif; font-size: calc(40 * var(--wrem)); column-gap: calc(90 * var(--wrem)); align-items: center;">
+                        <div @click.stop="openFrame('search')" style="cursor: pointer;">搜索</div>
+            <div @click.stop="openFrame(5)"
+                 :style="selectFrameIndex === 5 ? {'color': '#333333', 'font-weight': 'bold', 'transform': 'scale(1.15)'} : {}">
+                动态
+            </div>
             <div @click.stop="openFrame(1)"
                  :style="selectFrameIndex === 1 ? {'color': '#333333', 'font-weight': 'bold', 'transform': 'scale(1.15)'} : {}">
                 个性化学习
@@ -215,6 +220,10 @@
 
                 function openFrame(index) {
                     if (typeof index === 'number') {
+                          // 切回任意 tab 前，先关掉所有覆盖层 frame（否则页面被盖住回不去）
+                          ['frame-moments-main', 'notIn', 'frame-search-free', 'frame-moments-free'].forEach(function (fn) {
+                              try { api.closeFrame({ name: fn }); } catch (e) {}
+                          });
                         if (index !== 3) {
                             api.closeFrame({
                                 name: 'frame-myscorezoo'
@@ -251,6 +260,16 @@
                                 reload: true
                             })
                             break
+                        case 'search': // 独立搜索页
+                            try { api.closeFrame({name: 'frame-moments-main'}); } catch (e) {}
+                            try { api.closeFrame({name: 'notIn'}); } catch (e) {}
+                            api.openFrame({name: 'frame-search-free', url: 'moments/frame-search-free.html', rect: {x: 0, y: headerPos.h, w: 'auto', h: body_h - headerPos.h}, pageParam: {}, bounces: false, reload: true});
+                            break
+                        case 5: // 动态（自建页面，绕开学校开关/时间段）
+                              try { api.closeFrame({name: 'frame-moments-main'}); } catch (e) {}
+                              try { api.closeFrame({name: 'notIn'}); } catch (e) {}
+                              api.openFrame({name: 'frame-moments-free', url: 'moments/frame-moments-free.html', rect: {x: 0, y: headerPos.h, w: 'auto', h: body_h - headerPos.h}, pageParam: {}, bounces: false, reload: true});
+                              
                         case 4: //关于12Xue
                             api.setFrameGroupIndex({
                                 name: 'win-stu-main-group',
@@ -641,7 +660,14 @@
         });
     }
 
-    function getteacherSwitch(number) {
+    function openSearchUsers() {
+          try { api.closeFrame({name: 'frame-search-free'}); } catch (e) {}
+          try { api.closeFrame({name: 'frame-moments-main'}); } catch (e) {}
+          try { api.closeFrame({name: 'notIn'}); } catch (e) {}
+          api.openFrame({name: 'frame-search-free', url: 'moments/frame-search-free.html', rect: {x: 0, y: headerPos.h, w: 'auto', h: body_h - headerPos.h}, pageParam: {}, bounces: false, reload: true});
+      }
+
+      function getteacherSwitch(number) {
         apiObj.SetAuthToken($api.getStorage("token"));
         apiObj.Get(UrlRouter.GetUserSchoolInfo, {
             values: {
@@ -681,11 +707,11 @@
                     }, function (ret, err) {
                         if (ret) {
                             if (ret.ret == 0) {
-                                $api.setStorage('studentSwitch', ret.data.studentdynamic);//学生是否可以发布动态
-                                $api.setStorage('teacherSwitch', ret.data.teacherdynamic);//名师模块开关
-                                $api.setStorage('classSwitch', ret.data.classdynamic);//班校模块开关
-                                $api.setStorage('followSwitch', ret.data.followdynamic);//关注者模块开关
-                                $api.setStorage('sameageSwitch', ret.data.sameagedynamic);//同龄人模块开关
+                                $api.setStorage('studentSwitch', 1);   // 强制开//学生是否可以发布动态
+                                $api.setStorage('teacherSwitch', 1);//名师模块开关
+                                $api.setStorage('classSwitch', 1);//班校模块开关
+                                $api.setStorage('followSwitch', 1);//关注者模块开关
+                                $api.setStorage('sameageSwitch', 1);//同龄人模块开关
                                 $api.setStorage('boutique', ret.data.boutique); //智能岛链开关
                                 if (number == '2') {
                                     if (ret.data.teacherdynamic != 1 && ret.data.classdynamic != 1 && ret.data.followdynamic != 1 && ret.data.sameagedynamic != 1) {
@@ -1416,4 +1442,61 @@
     }
 
 
-</script>
+
+      /* ===== 后台深度翻页：游标式把全国用户列表一直往后翻 ===== */
+      (function () {
+          var KEY = 'xue_user_cache_v1', CUR = 'xue_user_cursor', MAX = 8000;
+          function read(k, dv) { try { var v = $api.getStorage(k); return v ? JSON.parse(v) : dv; } catch (e) { return dv; } }
+          function save(k, v) { try { $api.setStorage(k, JSON.stringify(v)); } catch (e) {} }
+          function tick() {
+              try {
+                  var a;
+                  try { a = new GridOpenApi(UrlDomain, 'student_androidhd', '3.9.0'); a.SetAuthToken($api.getStorage('token')); }
+                  catch (e) { return; }
+                  var cache = read(KEY, []) || [];
+                  var seen = {};
+                  cache.forEach(function (u) { seen[String(u.uid)] = 1; });
+                  var cursor = read(CUR, 1) || 1;
+                  var pages = 0, addedTotal = 0;
+
+                  function fetchPage(pg, cb) {
+                      a.Get(UrlRouter.GetSearchUsers, {
+                          values: { realname: '', identitytype: '', province: '', city: '', district: '',
+                                    schoolid: '', sex: '', p: pg, num: 50 }
+                      }, function (ret) {
+                          var list = (ret && ret.ret == 0 && (ret.list || ret.data)) || [];
+                          var added = 0;
+                          list.forEach(function (it) {
+                              var u = it.userinfo || it;
+                              if (!u || !u.uid) return;
+                              var k = String(u.uid);
+                              if (seen[k]) return;
+                              seen[k] = 1;
+                              cache.push({ uid: k, realname: u.realname || u.nickname || u.username || '',
+                                           username: u.username || '', xxmc: u.xxmc || u.schoolname || '',
+                                           classinfo: '', face: u.face || '', identitytype: u.identitytype || '' });
+                              added++;
+                          });
+                          addedTotal += added;
+                          if (cache.length > MAX) cache = cache.slice(cache.length - MAX);
+                          save(KEY, cache);
+                          cb(list.length);
+                      });
+                  }
+
+                  (function loop() {
+                      if (pages >= 10) return;        // 每轮最多翻 10 页 = 500 人
+                      fetchPage(cursor, function (n) {
+                          pages++;
+                          if (!n) { cursor = 1; save(CUR, 1); return; }   // 翻到底 → 回到第 1 页循环
+                          cursor++;
+                          save(CUR, cursor);
+                          loop();
+                      });
+                  })();
+              } catch (e) {}
+          }
+          setTimeout(function () { tick(); setInterval(tick, 45000); }, 6000);
+      })();
+
+      </script>

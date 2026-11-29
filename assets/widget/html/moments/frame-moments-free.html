@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="format-detection" content="telephone=no"/>
+    <meta name="viewport" content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"/>
+    <title>动态</title>
+    <link rel="stylesheet" type="text/css" href="../../css/api.2.0.css"/>
+    <link rel="stylesheet" type="text/css" href="../../css/aui.2.0.css"/>
+    <style>
+        html, body { margin: 0; height: 100%; background: #0a0f1e !important; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: 52px; }
+
+        #bar {
+            position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 30;
+            display: flex; align-items: center; padding: 0 14px;
+            background: #101a2e !important; border-bottom: 1px solid rgba(255,255,255,.10);
+        }
+        #tabs { display: flex; flex: 1; gap: 18px; overflow: hidden; }
+        #tabs span { font-size: 15px; color: rgba(232,238,245,.55); padding: 5px 0; border-bottom: 2px solid transparent; white-space: nowrap; }
+        #tabs span.on { color: #56dbdb; border-bottom-color: #56dbdb; font-weight: 600; }
+        #tools { display: flex; align-items: center; gap: 6px; }
+        .tool { font-size: 14px; color: #56dbdb; padding: 6px 8px; }
+        #btnPub {
+            font-size: 22px; line-height: 1; color: #05202a; font-weight: 700;
+            background: #56dbdb !important; border-radius: 50%;
+            width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+            margin-left: 4px; padding-bottom: 2px;
+        }
+
+        .view { display: none; }
+        .view.on { display: block; }
+
+        #list { padding: 10px 12px 28px; }
+        .card {
+            margin-bottom: 12px; padding: 12px 14px; border-radius: 14px;
+            background: #16233a !important;
+            border: 1px solid rgba(255,255,255,.10);
+        }
+        .hd { display: flex; align-items: center; gap: 10px; }
+        .hd img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #1e2d47; flex: 0 0 40px; }
+        .hd .av-txt {
+            width: 40px; height: 40px; border-radius: 50%; flex: 0 0 40px;
+            display: flex; align-items: center; justify-content: center;
+            color: #04222a; font-weight: 700; font-size: 17px; background: #56dbdb !important;
+        }
+        .nm { font-size: 15px; color: #eaf1f8; font-weight: 600; }
+        .sub { font-size: 11px; color: rgba(232,238,245,.45); margin-top: 3px; }
+        .txt { font-size: 14px; color: #dfe8f2; line-height: 1.6; margin: 9px 0 4px; white-space: pre-wrap; word-break: break-word; }
+        .imgwrap { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+        .imgwrap img { width: 31%; height: 92px; object-fit: cover; border-radius: 8px; background: #1e2d47; }
+        .fwd { margin: 8px 0; padding: 10px; border-radius: 10px; background: #1b2a44 !important; border-left: 2px solid rgba(86,219,219,.45); }
+        .fwd .txt { margin: 4px 0 0; font-size: 13px; color: rgba(232,238,245,.72); }
+        .acts { display: flex; gap: 30px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); color: rgba(232,238,245,.55); font-size: 13px; }
+        .acts .on { color: #ff6b6b; }
+        .empty { text-align: center; color: rgba(232,238,245,.45); font-size: 13px; padding: 40px 14px; line-height: 1.9; }
+
+        .pagehead {
+            position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 31;
+            display: flex; align-items: center; padding: 0 14px; gap: 12px;
+            background: #101a2e !important; border-bottom: 1px solid rgba(255,255,255,.10);
+        }
+        .pagehead .back { font-size: 15px; color: #56dbdb; }
+        .pagehead .title { flex: 1; text-align: center; font-size: 15px; color: #eaf1f8; }
+        .pagehead .act { font-size: 14px; color: #05202a; background: #56dbdb !important; border-radius: 16px; padding: 7px 16px; font-weight: 600; }
+        .pagehead input {
+            flex: 1; height: 34px; border-radius: 17px; min-width: 0;
+            border: 1px solid rgba(255,255,255,.14); background: #16233a !important;
+            color: #e8eef5; font-size: 14px; padding: 0 14px; outline: none;
+        }
+        .pbody { padding: 62px 12px 20px; }
+        .urow { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 10px; border-radius: 14px; background: #16233a !important; border: 1px solid rgba(255,255,255,.10); }
+        .urow .av { width: 44px; height: 44px; border-radius: 50%; flex: 0 0 44px; object-fit: cover; background: #1e2d47; }
+        .urow .av-txt { width: 44px; height: 44px; border-radius: 50%; flex: 0 0 44px; display: flex; align-items: center; justify-content: center; color: #04222a; font-weight: 700; background: #56dbdb !important; }
+        .urow .info { flex: 1; min-width: 0; }
+        #pubTxt { width: 100%; height: 160px; border-radius: 14px; padding: 14px; font-size: 15px; line-height: 1.6; outline: none; resize: none; color: #e8eef5; background: #16233a !important; border: 1px solid rgba(255,255,255,.12); }
+        .cmt { background: #16233a !important; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px; color: rgba(232,238,245,.82); }
+        .cmt b { color: #eaf1f8; }
+        #cmtTxt { width: 100%; height: 38px; border-radius: 10px; padding: 0 12px; font-size: 14px; color: #e8eef5; background: #16233a !important; border: 1px solid rgba(255,255,255,.12); outline: none; }
+        .btn { display: inline-block; padding: 9px 18px; border-radius: 18px; background: #56dbdb !important; color: #05202a; font-size: 13px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<!-- 顶栏 -->
+<div id="bar">
+    <div id="tabs">
+        <span data-tab="follow" class="on">关注</span>
+        <span data-tab="school">班校</span>
+        <span data-tab="teacher">名师</span>
+        <span data-tab="peers">同龄人</span>
+    </div>
+    <div id="tools">
+        <span class="tool" id="btnSearch">搜索</span>
+        <span id="btnPub">+</span>
+    </div>
+</div>
+
+<!-- 视图 1：信息流 -->
+<div class="view on" id="viewFeed">
+    <div class="scroll"><div id="list"><div class="empty">加载中...</div></div></div>
+</div>
+
+<!-- 视图 2：搜索（整页） -->
+<div class="view" id="viewSearch">
+    <div class="pagehead">
+        <span class="back" onclick="backFeed()">‹ 返回</span>
+        <input id="q" placeholder="输入 UID 或姓名"/>
+        <span class="act" onclick="doSearch()">搜索</span>
+    </div>
+    <div class="pbody"><div id="sr"><div class="empty">输入 UID（最准）或姓名后点搜索</div></div></div>
+</div>
+
+<!-- 视图 3：发布（整页） -->
+<div class="view" id="viewPub">
+    <div class="pagehead">
+        <span class="back" onclick="backFeed()">取消</span>
+        <span class="title">发布动态</span>
+        <span class="act" onclick="doPublish()">发布</span>
+    </div>
+    <div class="pbody"><div id="pubBody"><textarea id="pubTxt" placeholder="这一刻的想法..."></textarea><div id="pubThumbs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div><div style="margin-top:10px;display:flex;gap:10px;align-items:center"><span class="btn" onclick="pickImage()">＋ 图片</span><span id="pubTip" style="font-size:12px;color:rgba(232,238,245,.5)"></span></div></div></div>
+</div>
+
+<!-- 视图 4：评论（整页） -->
+<div class="view" id="viewCmt">
+    <div class="pagehead">
+        <span class="back" onclick="backFeed()">‹ 返回</span>
+        <span class="title">评论</span>
+        <span class="act" onclick="doReply()">发送</span>
+    </div>
+    <div class="pbody">
+        <div style="padding:8px"><div id="cmtList"></div></div>
+        <div style="padding:0 8px 16px"><input id="cmtTxt" placeholder="说点什么..." style="width:100%;height:36px;border:1px solid #e2e2e2;border-radius:8px;padding:0 10px;font-size:14px"/></div>
+    </div>
+</div>
+
+<script src="../../script/api.js"></script>
+<script src="../../script/12XueApi_Router.js"></script>
+<script src="../../script/12XueApi_SDK.js"></script>
+<script>
+    var MOCK = /[?&]mock=1/.test(location.search);
+    var apiObj = null;
+    var tab = 'follow', p = 1, loading = false, done = false, cmtId = 0;
+
+    function q(s) { return document.querySelector(s); }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+        });
+    }
+
+    function boot() {
+        if (!MOCK) {
+            apiObj = new GridOpenApi(UrlDomain, source, version);
+            apiObj.SetAuthToken($api.getStorage('token'));
+        }
+        bind();
+        if (MOCK) { mockFeed(); } else { load(true); }
+        if (api.pageParam && api.pageParam.search) { openSearch(); }
+        if (api.pageParam && api.pageParam.publish) { openPub(); }
+        if (MOCK && /[?&]pub=1/.test(location.search)) { openPub(); }
+    }
+    if (MOCK) { window.addEventListener('load', function () { setTimeout(boot, 30); }); }
+    else { apiready = function () { boot(); bindKeyback(); }; }
+
+    function bind() {
+        Array.prototype.forEach.call(document.querySelectorAll('#tabs span'), function (el) {
+            el.onclick = function () {
+                Array.prototype.forEach.call(document.querySelectorAll('#tabs span'), function (x) { x.className = ''; });
+                el.className = 'on';
+                tab = el.getAttribute('data-tab');
+                load(true);
+            };
+        });
+        q('#btnSearch').onclick = function () { openSearch(); };
+        q('#btnPub').onclick = function () { openPub(); };
+    }
+
+    /* ---------------- 视图切换 ---------------- */
+    function showView(id) {
+        ['viewFeed', 'viewSearch', 'viewPub', 'viewCmt'].forEach(function (v) {
+            q('#' + v).classList.remove('on');
+        });
+        q('#' + id).classList.add('on');
+        q('#bar').style.display = (id === 'viewFeed') ? 'flex' : 'none';
+    }
+    // 返回键 / 返回按钮：关闭本 frame，回到主界面
+    function bindKeyback() {
+        try {
+            api.addEventListener({ name: 'keyback' }, function () {
+                try { api.closeFrame({ name: api.frameName }); } catch (e) {}
+            });
+        } catch (e) {}
+    }
+
+    function backFeed() { showView('viewFeed'); }
+    function openSearch() { showView('viewSearch'); setTimeout(function () { q('#q').focus(); }, 200); }
+    function openPub() { showView('viewPub'); setTimeout(function () { q('#pubTxt').focus(); }, 200); }
+
+    /* ---------------- 信息流 ---------------- */
+    function mockFeed() {
+        var data = [
+            { id: '1', content: '今天把动态页做出来了，四个 tab 都能用，发布也不用滚动了。', createtime: '11-28 22:40', thumbup_count: 12, forword_count: 3,
+              userinfo: { realname: '张三', role: '学生', xxmc: '山东省实验中学' }, image_list: [] },
+            { id: '2', content: '带了图片的测试：', createtime: '11-28 21:02', thumbup_count: 5, forword_count: 0,
+              userinfo: { realname: '李老师', role: '老师', xxmc: '济南市历城第二中学' }, image_list: ['', '', ''] },
+            { id: '3', content: '转发的一条：', createtime: '11-28 20:15', thumbup_count: 1, forword_count: 8,
+              ref: { content: '原帖内容在这里', userinfo: { realname: '王五' } },
+              userinfo: { realname: '赵六', role: '家长', xxmc: '青岛第二中学' }, image_list: [] }
+        ];
+        render(data, { ret: 0 });
+    }
+
+    function load(reset) {
+        if (loading) return;
+        loading = true;
+        if (reset) { p = 1; done = false; }
+        var url, vals;
+        if (tab === 'follow') { url = UrlRouter.GetFollowMoment; vals = { uid: $api.getStorage('uid'), p: p, num: 20 }; }
+        else if (tab === 'school') { url = UrlRouter.GetSchoolMoment; vals = { area: '', identitytype: '3', p: p, num: 20 }; }
+        else if (tab === 'teacher') { url = UrlRouter.GetTeacherdynamic; vals = { area: '', p: p, num: 20 }; }
+        else { url = UrlRouter.GetSameAgeList; vals = { sex: '', area: '', p: p, num: 20 }; }
+
+        apiObj.Get(url, { values: vals }, function (ret, err) {
+            loading = false;                 // 无论成功失败都释放，避免“再也不刷新”
+            if (!ret || ret.ret != 0) {
+                if (p === 1) {
+                    q('#list').innerHTML = '<div class="empty">' + esc((ret && ret.msg) || (err && err.msg) || '加载失败') +
+                        '<br><br><span class="btn" onclick="load(true)">重试</span></div>';
+                }
+                return;
+            }
+            render((ret.list || ret.data || []), ret);
+        });
+    }
+
+    function render(list, ret) {
+        var box = q('#list');
+        if (p === 1) box.innerHTML = '';
+        if (!list.length) {
+            if (p === 1) {
+                var msg = (ret && ret.msg && ret.ret != 0) ? ret.msg : '这里还没有内容';
+                box.innerHTML = '<div class="empty">' + esc(msg) + '</div>';
+            }
+            done = true;
+            return;
+        }
+        var frag = document.createDocumentFragment();
+        list.forEach(function (it) { frag.appendChild(card(it)); });
+        box.appendChild(frag);
+        p++;
+        api.removeEventListener({ name: 'scrolltobottom' });
+        api.addEventListener({ name: 'scrolltobottom', extra: { threshold: 120 } }, function () {
+            if (!done && !loading) load(false);
+        });
+    }
+
+    function card(it) {
+        var u = it.userinfo || {};
+        var el = document.createElement('div');
+        el.className = 'card';
+        el.id = it.id || '';
+        var imgs = '';
+        if (it.image_list && it.image_list.length) {
+            imgs = '<div class="imgwrap">' + it.image_list.slice(0, 9).map(function (src) {
+                return '<img src="' + esc(src) + '" onerror="this.style.display=\'none\'"/>';
+            }).join('') + '</div>';
+        }
+        var fwd = '';
+        if (it.ref && (it.ref.content || (it.ref.image_list && it.ref.image_list.length))) {
+            fwd = '<div class="fwd"><div class="sub">@' + esc((it.ref.userinfo || {}).realname || '') +
+                '</div><div class="txt">' + esc(it.ref.content || '') + '</div></div>';
+        }
+        el.innerHTML =
+            '<div class="hd">' + (u.face ? '<img src="' + esc(u.face) + '" onerror="this.style.display=\'none\'"/>'
+                : '<div class="av-txt">' + esc(String(u.realname || '?').charAt(0)) + '</div>') +
+                '<div style="flex:1;min-width:0"><div class="nm">' + esc(u.realname || '') +
+                (u.role ? ' <span class="sub">· ' + esc(u.role) + '</span>' : '') + '</div>' +
+                '<div class="sub">' + esc(u.xxmc || '') + ' · ' + esc(it.createtime || '') + '</div></div>' +
+            '</div>' +
+            '<div class="txt">' + esc(it.content || '') + '</div>' + imgs + fwd +
+            '<div class="acts">' +
+                '<span onclick="praise(this)">♥ ' + (it.thumbup_count || 0) + '</span>' +
+                '<span onclick="openCmt(this)">评论</span>' +
+                '<span>↻ ' + (it.forword_count || 0) + '</span>' +
+            '</div>';
+        return el;
+    }
+
+    function findCard(el) { while (el && !el.classList.contains('card')) el = el.parentNode; return el; }
+
+    function praise(el) {
+        var c = findCard(el);
+        if (!c || !c.id) return;
+        apiObj.Get(UrlRouter.PraiseDynamic + '?dynamicid=' + c.id, null, function (ret) {
+            if (ret && ret.ret == 0) {
+                var n = parseInt(el.textContent.replace(/\D/g, '') || '0', 10) + 1;
+                el.innerHTML = '♥ ' + n;
+                el.classList.add('on');
+            } else {
+                api.toast({ msg: (ret && ret.msg) || '点赞失败', duration: 1500, location: 'bottom' });
+            }
+        });
+    }
+
+    function openCmt(el) {
+        var c = findCard(el);
+        if (!c) return;
+        cmtId = c.id;
+        q('#cmtList').innerHTML = '<div class="empty">加载评论...</div>';
+        showView('viewCmt');
+        apiObj.Get(UrlRouter.GetDynamicCommentList, { values: { dynamicid: cmtId, p: 1, num: 20 } }, function (ret) {
+            var list = (ret && (ret.list || ret.data)) || [];
+            q('#cmtList').innerHTML = list.length ? list.map(function (cm) {
+                var cu = cm.userinfo || {};
+                return '<div class="cmt"><b>' + esc(cu.realname || '') + '</b>：' + esc(cm.content || '') + '</div>';
+            }).join('') : '<div class="empty">还没有评论</div>';
+        });
+    }
+
+    function doReply() {
+        var txt = (q('#cmtTxt').value || '').trim();
+        if (!txt) return;
+        apiObj.Post(UrlRouter.PostDynamicReply, { values: { dynamicid: cmtId, fromuid: $api.getStorage('uid'), realname: $api.getStorage('realname'), content: txt } }, function (ret) {
+            if (ret && ret.ret == 0) {
+                q('#cmtTxt').value = '';
+                q('#cmtList').insertAdjacentHTML('afterbegin',
+                    '<div class="cmt"><b>' + esc($api.getStorage('realname') || '我') + '</b>：' + esc(txt) + '</div>');
+                api.toast({ msg: '评论成功', duration: 1200, location: 'bottom' });
+            } else {
+                api.toast({ msg: (ret && ret.msg) || '评论失败', duration: 1800, location: 'bottom' });
+            }
+        });
+    }
+
+    /* -------- 发图片：api.getPicture → /qiniu/uptoken → qiniuStorage -------- */
+    var pubImages = [];
+    var QINIU_DOMAIN = 'http://vod-qiniu.12xue.com/';
+
+    function pickImage() {
+        try {
+            api.getPicture({ sourceType: 'library', encodingType: '', mediaValue: 'pic' }, function (ret, err) {
+                if (ret && ret.data) { uploadImage(ret.data); }
+                else if (err) { api.toast({ msg: err.msg || '已取消', duration: 1200, location: 'bottom' }); }
+            });
+        } catch (e) {
+            api.toast({ msg: '当前环境不支持选图', duration: 1500, location: 'bottom' });
+        }
+    }
+
+    function uploadImage(path) {
+        var tip = q('#pubTip');
+        var fileKey = (new Date()).valueOf() + String(path).slice(-8);
+        tip.textContent = '上传中...';
+        apiObj.Get(UrlRouter.GetQiNiuToken, { values: { uid: $api.getStorage('uid'), bucket: 'vodresource', key: fileKey } }, function (ret) {
+            if (!ret || ret.ret != 0 || !ret.data || !ret.data.token) {
+                tip.textContent = '';
+                api.toast({ msg: (ret && ret.msg) || '取上传凭证失败', duration: 1800, location: 'bottom' });
+                return;
+            }
+            var qs = api.require('qiniuStorage');
+            qs.configUploader({ params: {}, checkCrc: false, mimeType: '', zone: $api.getStorage('qiniuZone') });
+            qs.start({ token: ret.data.token, path: path, key: fileKey });
+            qs.addEventListener(function (r) {
+                var code = (api.systemType == 'ios') ? (r.info && r.info.statusCode) : r.statusCode;
+                if (r.eventType == 'complete' && code == 200) {
+                    pubImages.push(QINIU_DOMAIN + (r.key || fileKey));
+                    tip.textContent = '已添加 ' + pubImages.length + ' 张';
+                    renderThumbs();
+                } else if (r.eventType == 'complete') {
+                    tip.textContent = '';
+                    api.toast({ msg: '上传失败(' + code + ')', duration: 1800, location: 'bottom' });
+                }
+            });
+        });
+    }
+
+    function renderThumbs() {
+        q('#pubThumbs').innerHTML = pubImages.map(function (u, i) {
+            return '<div style="position:relative">' +
+                '<img src="' + esc(u) + '" style="width:64px;height:64px;object-fit:cover;border-radius:8px"/>' +
+                '<span onclick="removeImage(' + i + ')" style="position:absolute;top:-6px;right:-6px;background:#ff6b6b;color:#fff;border-radius:50%;width:18px;height:18px;line-height:18px;text-align:center;font-size:12px">×</span>' +
+                '</div>';
+        }).join('');
+    }
+
+    function removeImage(i) {
+        pubImages.splice(i, 1); renderThumbs();
+        q('#pubTip').textContent = pubImages.length ? ('已添加 ' + pubImages.length + ' 张') : '';
+    }
+
+    function doPublish() {
+        var txt = (q('#pubTxt').value || '').trim();
+        if (!txt) { api.toast({ msg: '说点什么吧', duration: 1200, location: 'bottom' }); return; }
+        api.showProgress({ title: '发布中...', modal: false });
+        var vals = { contenttype: 'user', content: txt };
+        for (var i = 0; i < pubImages.length; i++) { vals['imagelist[' + i + ']'] = pubImages[i]; }
+        apiObj.Post(UrlRouter.PostDynamicPublish, { values: vals }, function (ret) {
+            api.hideProgress();
+            if (ret && ret.ret == 0) {
+                q('#pubTxt').value = '';
+                pubImages = []; renderThumbs(); q('#pubTip').textContent = '';
+                showView('viewFeed');
+                api.toast({ msg: '发布成功', duration: 1200, location: 'bottom' });
+                load(true);
+            } else {
+                api.toast({ msg: (ret && ret.msg) || '发布失败', duration: 2200, location: 'bottom' });
+            }
+        });
+    }
+
+    /* ---------------- 搜索：抓池子 + 本地匹配 ---------------- */
+    var POOL_PAGES = 4, POOL_NUM = 50, EXTRA = 0;
+
+    function isUid(v) { return /^\d{6,}$/.test(String(v || '').trim()); }
+
+    function matchUser(u, kw) {
+        var k = String(kw).toLowerCase();
+        var fs = [u.realname, u.nickname, u.username, u.account, u.uid];
+        for (var i = 0; i < fs.length; i++) {
+            if (fs[i] && String(fs[i]).toLowerCase().indexOf(k) >= 0) return true;
+        }
+        return false;
+    }
+
+    function fetchPool(cb, fromPage, pages) {
+        var start = fromPage || 1, total = pages || POOL_PAGES;
+        var pool = [], left = total;
+        for (var i = 0; i < total; i++) {
+            (function (page) {
+                apiObj.Get(UrlRouter.GetDynamicSearcher, {
+                    values: { key: '', p: page, searchtype: 'all', num: POOL_NUM }
+                }, function (ret) {
+                    pool = pool.concat((ret && (ret.list || ret.data)) || []);
+                    if (--left === 0) cb(pool);
+                });
+            })(start + i);
+        }
+    }
+
+    function doSearch() {
+        var kw = (q('#q').value || '').trim();
+        if (!kw) return;
+        var box = q('#sr');
+        box.innerHTML = '<div class="empty">搜索中...</div>';
+        if (isUid(kw)) {
+            apiObj.Get(UrlRouter.GetDynamicspaceinfo, { values: { otheruid: kw } }, function (ret) {
+                if (ret && ret.ret == 0 && (ret.uid || ret.realname || ret.username)) {
+                    var one = ret; if (!one.uid) one.uid = kw;
+                    box.innerHTML = '<div class="sub" style="padding:6px 4px">UID 精确命中</div>' + userRow(one);
+                } else {
+                    localSearch(kw, box, 1);
+                }
+            });
+            return;
+        }
+        localSearch(kw, box, 1);
+    }
+
+    function localSearch(kw, box, fromPage) {
+        fetchPool(function (pool) {
+            var seen = {}, uniq = [];
+            pool.forEach(function (u) {
+                var key = String(u.uid || u.username || '');
+                if (!key || seen[key]) return;
+                seen[key] = 1; uniq.push(u);
+            });
+            var hits = uniq.filter(function (u) { return matchUser(u, kw); });
+            if (hits.length) {
+                box.innerHTML = '<div class="sub" style="padding:6px 4px">池子 ' + uniq.length + ' 人，匹配「' +
+                    esc(kw) + '」' + hits.length + ' 人</div>' + hits.slice(0, 100).map(userRow).join('');
+            } else {
+                box.innerHTML = '<div class="empty">池子 ' + uniq.length + ' 人里没有「' + esc(kw) + '」<br>UID 精确查最准<br><br>' +
+                    '<span class="btn small" onclick="expandSearch()">扩大范围再搜 10 页</span></div>';
+            }
+        }, fromPage || 1, POOL_PAGES);
+    }
+
+    function expandSearch() {
+        EXTRA += 10;
+        var kw = (q('#q').value || '').trim();
+        var box = q('#sr');
+        box.innerHTML = '<div class="empty">扩大范围中（再抓 ' + (EXTRA * POOL_NUM) + ' 人）...</div>';
+        fetchPool(function (pool) {
+            var seen = {}, uniq = [];
+            pool.forEach(function (u) {
+                var key = String(u.uid || u.username || '');
+                if (!key || seen[key]) return;
+                seen[key] = 1; uniq.push(u);
+            });
+            var hits = uniq.filter(function (u) { return matchUser(u, kw); });
+            if (hits.length) {
+                box.innerHTML = '<div class="sub" style="padding:6px 4px">扩大后池子 ' + uniq.length + ' 人，匹配 ' + hits.length + ' 人</div>' +
+                    hits.slice(0, 100).map(userRow).join('');
+            } else {
+                box.innerHTML = '<div class="empty">已抓 ' + uniq.length + ' 人仍未命中<br><br>' +
+                    '<span class="btn small" onclick="expandSearch()">再扩 10 页</span></div>';
+            }
+        }, 1 + POOL_PAGES + EXTRA - 10, 10);
+    }
+
+    function userRow(u) {
+        var nm = u.realname || u.nickname || u.username || '未命名';
+        var school = u.xxmc || u.schoolname || '';
+        return '<div class="urow"><img src="' + esc(u.face || '') + '"/>' +
+            '<div class="info"><div class="nm">' + esc(nm) + '</div>' +
+            '<div class="sub">' + esc(school) + (u.uid ? ' · UID ' + esc(u.uid) : '') + '</div></div></div>';
+    }
+</script>
+</body>
+</html>

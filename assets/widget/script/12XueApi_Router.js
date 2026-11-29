@@ -106,6 +106,7 @@ var UrlRouter = {
     Postupdatebycode: '/points/infobycode',//签到增加积分
     PostChkAnswer: '/Security/chkAnswer',//验证密保问题
     PutSecurityPassword: '/Security/password',//密保重置问题
+    SearchStudent: '/Student/search',//按姓名/账号全国搜学生
     GetSearchUsers: '/Search/users',//搜索系统用户
     GetService: '/System/service',//获取联系客服信息
     GetPadCheckBuyClass: '/pad/checkBuyClass',//检测孩子是否在平板学习班级

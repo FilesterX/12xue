@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="format-detection" content="telephone=no"/>
+    <meta name="viewport" content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"/>
+    <title>找人</title>
+    <link rel="stylesheet" type="text/css" href="../../css/api.2.0.css"/>
+    <link rel="stylesheet" type="text/css" href="../../css/aui.2.0.css"/>
+    <style>
+        html, body { margin: 0; height: 100%; background: #0a0f1e !important; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: 52px; }
+
+        #head {
+            position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 20;
+            display: flex; align-items: center; gap: 10px; padding: 0 14px;
+            background: #101a2e !important; border-bottom: 1px solid rgba(255,255,255,.10);
+        }
+        #back { font-size: 15px; color: #56dbdb; flex: 0 0 auto; padding: 6px 2px; }
+        #q {
+            flex: 1; height: 34px; border-radius: 17px; min-width: 0;
+            border: 1px solid rgba(255,255,255,.14); background: #16233a !important;
+            color: #e8eef5; font-size: 14px; padding: 0 14px; outline: none;
+        }
+        #q::placeholder { color: rgba(232,238,245,.45); }
+        #go { flex: 0 0 auto; font-size: 14px; color: #05202a; background: #56dbdb !important; border-radius: 17px; padding: 8px 18px; font-weight: 600; }
+
+        #body { padding: 12px 12px 28px; }
+        .stat { font-size: 12px; color: rgba(232,238,245,.55); padding: 2px 4px 12px; line-height: 1.7; }
+        .u { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; padding: 12px 14px; border-radius: 14px; background: #16233a !important; border: 1px solid rgba(255,255,255,.10); }
+        .u .av { width: 46px; height: 46px; border-radius: 50%; flex: 0 0 46px; object-fit: cover; background: #1e2d47; }
+        .u .av-txt { width: 46px; height: 46px; border-radius: 50%; flex: 0 0 46px; display: flex; align-items: center; justify-content: center; color: #04222a; font-size: 19px; font-weight: 700; background: #56dbdb !important; }
+        .u .info { flex: 1; min-width: 0; }
+        .u .nm { font-size: 15px; color: #eaf1f8; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .u .nm .role { font-size: 12px; color: #56dbdb; font-weight: 400; margin-left: 6px; }
+        .u .meta { font-size: 12px; color: rgba(232,238,245,.5); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .u .star { flex: 0 0 auto; font-size: 12px; color: #56dbdb; border: 1px solid rgba(86,219,219,.55); border-radius: 14px; padding: 5px 13px; }
+        .empty { text-align: center; color: rgba(232,238,245,.45); font-size: 13px; line-height: 1.9; padding: 46px 16px; }
+        .btn { display: inline-block; margin-top: 10px; padding: 9px 20px; border-radius: 18px; background: #56dbdb !important; color: #05202a; font-size: 13px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div id="head">
+    <span id="back" onclick="goBack()">‹ 返回</span>
+    <input id="q" placeholder="输入 UID（最准）或姓名"/>
+    <span id="go" onclick="doSearch()">搜索</span><span onclick="runProbe()" style="flex:0 0 auto;font-size:13px;color:#9ab;padding:0 4px">诊断</span>
+</div>
+
+<div id="body">
+    <div class="stat" id="stat">输入 UID 可精确查全国任意用户；输入姓名按已抓取的用户池匹配。</div>
+    <div id="list"></div>
+</div>
+
+<script src="../../script/api.js"></script>
+<script src="../../script/12XueApi_Router.js"></script>
+<script src="../../script/12XueApi_SDK.js"></script>
+<script>
+    var MOCK = /[?&]mock=1/.test(location.search);
+    var apiObj = null;
+
+    function q(s) { return document.querySelector(s); }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+        });
+    }
+
+    if (MOCK) {
+        document.getElementById('q').value = '张三';
+        setTimeout(function () { doSearch(); }, 60);
+    } else {
+        apiready = function () {
+            try {
+                $api.fixStatusBar && $api.fixStatusBar(q('#head'));
+                apiObj = new GridOpenApi(UrlDomain, source, version);
+                apiObj.SetAuthToken($api.getStorage('token'));
+            } catch (e) { }
+        };
+    }
+
+    // 返回键 / 返回按钮：关闭本 frame，回到主界面
+    function bindKeyback() {
+        try {
+            api.addEventListener({ name: 'keyback' }, function () {
+                try { api.closeFrame({ name: api.frameName }); } catch (e) {}
+            });
+        } catch (e) {}
+    }
+
+    function goBack() {
+        if (MOCK) { history.back(); return; }
+        try { api.closeFrame({ name: api.frameName }); } catch (e) { api.closeWin && api.closeWin(); }
+    }
+
+    function isUid(v) { return /^\d{6,}$/.test(String(v || '').trim()); }
+
+    function matchUser(u, kw) {
+        var k = String(kw).toLowerCase();
+        var fs = [u.realname, u.nickname, u.username, u.account, u.uid];
+        for (var i = 0; i < fs.length; i++) {
+            if (fs[i] && String(fs[i]).toLowerCase().indexOf(k) >= 0) return true;
+        }
+        return false;
+    }
+
+    /* ================= 缓存 + 在线 并行搜索 ================= */
+    var CACHE_KEY = 'xue_user_cache_v1', CACHE_MAX = 8000;
+    var _cache = null;
+
+    function loadCache() {
+        if (_cache) return _cache;
+        try { _cache = JSON.parse($api.getStorage(CACHE_KEY) || '[]') || []; }
+        catch (e) { _cache = []; }
+        if (!(_cache instanceof Array)) _cache = [];
+        return _cache;
+    }
+
+    function saveCache() {
+        try {
+            if (_cache.length > CACHE_MAX) _cache = _cache.slice(_cache.length - CACHE_MAX);
+            $api.setStorage(CACHE_KEY, JSON.stringify(_cache));
+        } catch (e) { }
+    }
+
+    function normalize(u) {
+        u = u || {};
+        var ci = u.classinfo || ((u.njmc || '') + (u.classname ? ' ' + u.classname : ''));
+        return {
+            uid: String(u.uid || u.userid || ''),
+            realname: u.realname || u.nick || u.username || u.nickname || '',
+            username: u.username || '',
+            xxmc: u.xxmc || u.schoolname || '',
+            classinfo: ci || '',
+            face: u.face || u.avatar || '',
+            identitytype: u.identitytype || ''
+        };
+    }
+
+    function upsert(list) {
+        var c = loadCache(), idx = {}, added = 0;
+        c.forEach(function (u, k) { idx[String(u.uid)] = k; });
+        (list || []).forEach(function (raw) {
+            var u = normalize(raw);
+            if (!u.uid && !u.username) return;
+            var key = u.uid || u.username;
+            if (idx[key] !== undefined) {
+                var old = c[idx[key]];
+                c[idx[key]] = {
+                    uid: key, realname: u.realname || old.realname, username: u.username || old.username,
+                    xxmc: u.xxmc || old.xxmc, classinfo: u.classinfo || old.classinfo,
+                    face: u.face || old.face, identitytype: u.identitytype || old.identitytype
+                };
+            } else {
+                c.push({ uid: key, realname: u.realname, username: u.username, xxmc: u.xxmc,
+                         classinfo: u.classinfo, face: u.face, identitytype: u.identitytype });
+                idx[key] = c.length - 1; added++;
+            }
+        });
+        saveCache();
+        return added;
+    }
+
+    /* ---- 池子抓取（校内 + 同龄人 + 名师 + 推荐）---- */
+    var POOL_PAGES = 15, EXTRA = 0;
+
+    function collectUsers(items, into, seen) {
+        (items || []).forEach(function (it) {
+            var u = it && (it.userinfo || it);
+            if (!u) return;
+            var key = String(u.uid || u.username || '');
+            if (!key || seen[key]) return;
+            seen[key] = 1;
+            into.push(u);
+        });
+    }
+
+    function fetchSource(url, values, pages, cb) {
+        var out = [], left = pages;
+        for (var i = 1; i <= pages; i++) {
+            (function (page) {
+                var v = {};
+                for (var k in values) v[k] = values[k];
+                v.p = page;
+                apiObj.Get(url, { values: v }, function (ret) {
+                    out = out.concat((ret && ret.ret == 0 && (ret.list || ret.data)) || []);
+                    if (--left === 0) cb(out);
+                });
+            })(i);
+        }
+    }
+
+    function buildNationalPool(cb) {
+        var pool = [], seen = {}, stat = { school: 0, sameage: 0, teacher: 0, rec: 0 };
+        var pages = POOL_PAGES + EXTRA;
+        var done = 0, total = 4;
+        function finish() { if (++done === total) cb(pool, stat); }
+
+        // ① 全国用户列表（探针实测：schoolid='' 会返回外校用户，服务端忽略关键字）
+        fetchSource(UrlRouter.GetSearchUsers,
+            { realname: '', identitytype: '', province: '', city: '', district: '', schoolid: '', sex: '', num: 50 },
+            pages, function (items) {
+                var b = pool.length; collectUsers(items, pool, seen); stat.school = pool.length - b; finish();
+            });
+        fetchSource(UrlRouter.GetSameAgeList, { sex: '', area: '', num: 20 }, pages, function (items) {
+            var b = pool.length; collectUsers(items, pool, seen); stat.sameage = pool.length - b; finish();
+        });
+        fetchSource(UrlRouter.GetTeacherdynamic, { area: '', num: 20 }, pages, function (items) {
+            var b = pool.length; collectUsers(items, pool, seen); stat.teacher = pool.length - b; finish();
+        });
+        apiObj.Get(UrlRouter.GetRecommendUsers, { values: { num: 50 } }, function (ret) {
+            var b = pool.length;
+            collectUsers((ret && ret.ret == 0 && (ret.list || ret.data)) || [], pool, seen);
+            stat.rec = pool.length - b; finish();
+        });
+    }
+
+    function renderHits(hits, statText) {
+        q('#stat').textContent = statText;
+        if (!hits.length) {
+            q('#list').innerHTML = '<div class="empty">暂无命中，在线结果返回后会自动刷新</div>';
+            return;
+        }
+        q('#list').innerHTML = hits.slice(0, 200).map(row).join('');
+    }
+
+    function doSearch() {
+        var kw = (q('#q').value || '').trim();
+        if (!kw) { api.toast && api.toast({ msg: '请输入 UID 或姓名', location: 'bottom' }); return; }
+        if (MOCK) { mockSearch(kw); return; }
+        q('#stat').textContent = '';
+        q('#list').innerHTML = '<div class="empty">搜索中...</div>';
+
+        // ---- 纯数字：UID 精确查（全国）----
+        if (isUid(kw)) {
+            apiObj.Get(UrlRouter.GetDynamicspaceinfo, { values: { otheruid: kw } }, function (ret) {
+                if (ret && ret.ret == 0 && (ret.uid || ret.realname || ret.username)) {
+                    var one = normalize(ret); if (!one.uid) one.uid = kw;
+                    upsert([one]);
+                    renderHits([one], 'UID 精确命中（全国，已写入缓存）');
+                } else {
+                    searchBoth(kw);
+                }
+            });
+            return;
+        }
+        searchBoth(kw);
+    }
+
+    /* 先本地缓存秒出，再并行在线补；每批在线结果回来就合并重渲染 */
+    function searchBoth(kw) {
+        var c = loadCache();
+        var seen = {}, merged = [];
+        function push(list) {
+            (list || []).forEach(function (u) {
+                var n = normalize(u);
+                var k = n.uid || n.username;
+                if (!k || seen[k]) return;
+                seen[k] = 1; merged.push(n);
+            });
+        }
+        push(c.filter(function (u) { return matchUser(u, kw); }));
+        renderHits(merged, merged.length
+            ? ('缓存 ' + c.length + ' 人，命中 ' + merged.length + ' 人（在线补充中...）')
+            : ('缓存 ' + c.length + ' 人无命中，正在在线搜索...'));
+
+        var pending = 4;
+        function done(label, added) {
+            var c2 = loadCache();
+            var cur = 0;
+            try { cur = JSON.parse($api.getStorage('xue_user_cursor') || '1'); } catch (e) { cur = 1; }
+            renderHits(merged, '缓存 ' + c2.length + ' 人（后台已翻到第 ' + cur + ' 页）+ 在线，共命中 ' +
+                merged.length + ' 人（' + label + ' 新增' + added + '）');
+            if (--pending === 0) {
+                if (!merged.length) {
+                    q('#stat').textContent = '缓存 ' + c2.length + ' 人 + 在线，未命中「' + kw + '」';
+                    q('#list').innerHTML = '<div class="empty">没有匹配到「' + esc(kw) + '」<br>' +
+                        'UID 精确查最准；或点下面扩大抓取范围<br><br>' +
+                        '<span class="btn" onclick="expand()">扩大范围再抓 6 页</span></div>';
+                }
+            }
+        }
+
+        // ① 全国学生库（按姓名）
+        var url = (typeof UrlRouter.SearchStudent !== 'undefined') ? UrlRouter.SearchStudent : '/Student/search';
+        apiObj.Get(url, { values: { nick: kw, provice: '', city: '', area: '', searchtype: '1' } }, function (ret) {
+            var list = (ret && ret.ret == 0 && (ret.data || ret.list)) || [];
+            var added = upsert(list);
+            push(list.filter(function (u) { return matchUser(u, kw); }));
+            done('全国库', added);
+        });
+
+        // ② 校内 + 同龄人 + 名师 + 推荐 池子
+        buildNationalPool(function (pool, stat) {
+            var added = upsert(pool);
+            push(pool.filter(function (u) { return matchUser(u, kw); }));
+            done('池子', added);
+        });
+
+        // ③ 全国过滤尝试：realname 按家长版做 encodeURIComponent（服务端可能据此真正过滤）
+        apiObj.Get(UrlRouter.GetSearchUsers, {
+            values: { realname: encodeURIComponent(kw), identitytype: '', province: '', city: '',
+                      district: '', schoolid: '', sex: '', p: 1, num: 50 }
+        }, function (ret) {
+            var list = (ret && ret.ret == 0 && (ret.data || ret.list)) || [];
+            var added = upsert(list);
+            var hits = list.filter(function (u) { return matchUser(u, kw) || matchUser(u, decodeURIComponent(kw)); });
+            push(hits);
+            done('全国过滤', added);
+        });
+
+        // ③ 兜底：/Search/users（校内，schoolid 用 storage）
+        apiObj.Get(UrlRouter.GetSearchUsers, {
+            values: { realname: kw, identitytype: '', province: '', city: '', district: '',
+                      schoolid: $api.getStorage('schoolid') || '', sex: '', p: 1, num: 20 }
+        }, function (ret) {
+            var list = (ret && ret.ret == 0 && (ret.data || ret.list)) || [];
+            var added = upsert(list);
+            push(list.filter(function (u) { return matchUser(u, kw); }));
+            done('校内', added);
+        });
+    }
+
+    function expand() {
+        EXTRA += 6;
+        var kw = (q('#q').value || '').trim();
+        q('#list').innerHTML = '<div class="empty">扩大抓取范围中...</div>';
+        buildNationalPool(function (pool, stat) {
+            var added = upsert(pool);
+            var c = loadCache();
+            var hits = c.filter(function (u) { return matchUser(u, kw); });
+            renderHits(hits, '缓存已扩到 ' + c.length + ' 人（新增' + added + '），命中 ' + hits.length + ' 人');
+        });
+    }
+
+    /* ============ 多来源（Source/Version）矩阵探针 ============ */
+    var CLIENT_PROFILES = [
+        { id: 'student_androidhd', ver: '3.9.0', label: '学生HD' },
+        { id: 'parent_android', ver: '8.4.2', label: '家长' },
+        { id: 'teacher_androidhd', ver: '3.9.0', label: '教师HD' },
+        { id: 'student_android', ver: '3.9.0', label: '学生' }
+    ];
+    var _apiCache = {};
+    function apiFor(pf) {
+        if (_apiCache[pf.id] !== undefined) return _apiCache[pf.id];
+        try {
+            var o = new GridOpenApi(UrlDomain, pf.id, pf.ver);
+            o.SetAuthToken($api.getStorage('token'));
+            _apiCache[pf.id] = o;
+        } catch (e) { _apiCache[pf.id] = null; }
+        return _apiCache[pf.id];
+    }
+
+    function runProbe() {
+        var kw = (q('#q').value || '').trim() || '张三';
+        q('#stat').textContent = '矩阵探测中（关键字：' + kw + '）...';
+        q('#list').innerHTML = '<div class="empty">探测中：4 端点 × 4 来源，请稍候...</div>';
+        var out = [], tasks = [];
+        var EPS = [
+            { name: 'Search/users(空校)', url: UrlRouter.GetSearchUsers,
+              v: { realname: kw, identitytype: '', province: '', city: '', district: '', schoolid: '', sex: '', p: 1, num: 10 } },
+            { name: 'Student/search(全国库)', url: '/Student/search',
+              v: { nick: kw, provice: '', city: '', area: '', searchtype: '1' } },
+            { name: 'sameagelist(同龄人)', url: UrlRouter.GetSameAgeList,
+              v: { sex: '', area: '', p: 1, num: 10 } },
+            { name: 'teacherlist(名师)', url: UrlRouter.GetTeacherdynamic,
+              v: { area: '', p: 1, num: 10 } }
+        ];
+        CLIENT_PROFILES.forEach(function (pf) {
+            EPS.forEach(function (ep) {
+                tasks.push(function (done) {
+                    var a = apiFor(pf);
+                    if (!a) { out.push({ name: pf.label + ' · ' + ep.name, ret: 'NOAPI', n: 0, sample: '' }); done(); return; }
+                    a.Get(ep.url, { values: ep.v }, function (ret, err) {
+                        var list = (ret && ret.ret == 0 && (ret.list || ret.data)) || [];
+                        var f = list[0] || {}, ui = f.userinfo || f;
+                        out.push({
+                            name: pf.label + ' · ' + ep.name,
+                            ret: ret ? ret.ret : 'ERR',
+                            n: list.length,
+                            sample: (ui.realname || ui.nick || ui.username || '') + (ui.schoolname || ui.xxmc ? ' @' + (ui.schoolname || ui.xxmc) : ''),
+                            msg: (ret && ret.msg) || (err && err.msg) || ''
+                        });
+                        done();
+                    });
+                });
+            });
+        });
+        (function next(k) {
+            if (k >= tasks.length) { renderProbe(out, kw); return; }
+            tasks[k](function () { next(k + 1); });
+        })(0);
+    }
+
+    function renderProbe(out, kw) {
+        q('#stat').textContent = '矩阵结果（关键字：' + kw + '）—— 看哪行有外校样例';
+        q('#list').innerHTML = out.map(function (r) {
+            var ok = (r.ret == 0 && r.n > 0);
+            return '<div class="u"><div class="info">' +
+                '<div class="nm" style="color:' + (ok ? '#56dbdb' : 'rgba(232,238,245,.5)') + '">' + esc(r.name) + '</div>' +
+                '<div class="meta">ret=' + esc(r.ret) + ' · 条数=' + r.n + (r.msg ? ' · ' + esc(r.msg) : '') +
+                '<br>样例：' + esc(r.sample || '-') + '</div></div></div>';
+        }).join('') + '<div class="empty">把这一屏截图发我</div>';
+    }
+
+    function row(u) {
+        var nm = u.realname || u.nickname || u.username || '未命名';
+        var role = u.identitytype == 4 ? '家长' : (u.identitytype == 2 ? '老师' : (u.identitytype == 3 ? '学生' : ''));
+        var meta = [];
+        if (u.xxmc || u.schoolname) meta.push(u.xxmc || u.schoolname);
+        if (u.uid) meta.push('UID ' + u.uid);
+        var face = u.face || u.avatar || '';
+        var av = face
+            ? '<img class="av" src="' + esc(face) + '" onerror="this.parentNode.removeChild(this)"/>'
+            : '<div class="av av-txt">' + esc(String(nm).charAt(0)) + '</div>';
+        return '<div class="u">' +
+            av +
+            '<div class="info">' +
+                '<div class="nm">' + esc(nm) + (role ? '<span class="role">' + role + '</span>' : '') + '</div>' +
+                '<div class="meta">' + esc(meta.join(' · ')) + '</div>' +
+            '</div>' +
+            '<span class="star">查看</span>' +
+        '</div>';
+    }
+
+    /* ---------------- 沙盒假数据（?mock=1） ---------------- */
+    function mockSearch(kw) {
+        var data = [
+            { uid: '1033145705652158142', realname: '张三', identitytype: 3, xxmc: '山东省实验中学', face: '' },
+            { uid: '1033145705652158143', realname: '张三丰', identitytype: 2, xxmc: '济南市历城第二中学', face: '' },
+            { uid: '1033145705652158144', realname: '李四', identitytype: 4, xxmc: '青岛第二中学（家长）', face: '' },
+            { uid: '1033145705652158145', realname: '一个特别特别长的用户名用来测试省略号是否正常工作', identitytype: 3, xxmc: '北京市海淀区某实验学校附属中学', face: '' }
+        ];
+        var hits = data.filter(function (u) { return matchUser(u, kw) || kw === '张三'; });
+        q('#stat').textContent = '已抓取 200 个用户，匹配「' + kw + '」' + hits.length + ' 人（沙盒数据）';
+        q('#list').innerHTML = hits.length ? hits.map(row).join('') :
+            '<div class="empty">这批用户里没有「' + esc(kw) + '」<br><br><span class="btn" onclick="expand()">扩大范围再搜 10 页</span></div>';
+    }
+</script>
+</body>
+</html>

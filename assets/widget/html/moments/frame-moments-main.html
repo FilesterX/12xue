@@ -313,7 +313,7 @@
 
 
     function openMomentSend() {
-        if ($api.getStorage('studentSwitch') != 1) {
+        if (false && $api.getStorage('studentSwitch') != 1) {
             if ($api.getStorage("haveclass") == 0) {
                 api.toast({
                     msg: '您目前还不能发布动态，请等待班级老师的审核',

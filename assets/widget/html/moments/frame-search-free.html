@@ -56,6 +56,8 @@
 <script src="../../script/api.js"></script>
 <script src="../../script/12XueApi_Router.js"></script>
 <script src="../../script/12XueApi_SDK.js"></script>
+<script src="../../script/md5.min.js"></script>
+<script src="../../script/xue-actions.js"></script>
 <script>
     var MOCK = /[?&]mock=1/.test(location.search);
     var apiObj = null;
@@ -91,7 +93,97 @@
 
     function goBack() {
         if (MOCK) { history.back(); return; }
-        try { api.closeFrame({ name: api.frameName }); } catch (e) { api.closeWin && api.closeWin(); }
+        try { api.closeWin(); return; } catch (e) {}
+        try { api.closeFrame({ name: api.frameName }); } catch (e) {}
+    }
+
+    /* ---- 家长凭据（用于一键绑定+重置） ---- */
+    function parentCred() {
+        try { return JSON.parse($api.getStorage('xue_parent_cred') || 'null'); } catch (e) { return null; }
+    }
+    function askParentCred(cb) {
+        var c = parentCred();
+        if (c && c.account && c.password) return cb(c);
+        api.prompt({ title: '家长账号', msg: '输入家长登录账号（只需一次）' }, function (r1) {
+            if (!r1 || !r1.text) return;
+            api.prompt({ title: '家长密码', msg: '输入家长登录密码', type: 'password' }, function (r2) {
+                if (!r2 || !r2.text) return;
+                var cred = { account: r1.text.trim(), password: r2.text.trim() };
+                try { $api.setStorage('xue_parent_cred', JSON.stringify(cred)); } catch (e) {}
+                cb(cred);
+            });
+        });
+    }
+
+    /* 家长登录拿 token（家长版 client） */
+    function loginParent(account, password, cb) {
+        var parApi = new GridOpenApi(UrlDomain, 'parent_android', '8.4.2');
+        var body = {
+            account: btoa(unescape(encodeURIComponent(account))),
+            password: md5(password),
+            client_id: '12xue_par',
+            client_secret: 'ef5923c8c8abfef712c3ff115ed58660',
+            is_pad: '1', mac_addr: '', decrypt: 'md5_1'
+        };
+        parApi.Post('/User/login', { values: body }, function (ret) {
+            if (ret && ret.ret == 0 && ret.token) return cb(null, ret.token);
+            cb((ret && ret.msg) || '家长登录失败');
+        });
+    }
+
+    /* 复制账号：多级尝试 + 无条件弹窗展示（保证拿得到文字） */
+    function findUser(uid) {
+        var c = loadCache();
+        for (var i = 0; i < c.length; i++) { if (String(c[i].uid) === String(uid)) return c[i]; }
+        return null;
+    }
+
+    function copyAccount(uid) {
+        var u = findUser(uid);
+        var name = (u && u.realname) || '';
+        var acc = (u && (u.username || u.account)) || '';
+        var text = acc || name || String(uid);
+
+        // 统一走可测模块（多级尝试 + 回读校验）
+        var r = { ok: false, how: '', back: '' };
+        try { if (window.XueActions && XueActions.copySmart) { r = XueActions.copySmart(api, text); } } catch (e) {}
+        var ok = r.ok, how = r.how, back = r.back || '';
+
+        var summary = '账号：' + (acc || '（该用户无账号信息）') +
+                      '\n姓名：' + (name || '-') +
+                      '\nUID：' + uid;
+
+        if (ok) {
+            api.toast({ msg: back ? '已复制：' + back : '已写入剪贴板', duration: 1600, location: 'bottom' });
+        } else {
+            api.toast({ msg: '自动复制不可用，请长按手动复制', duration: 2200, location: 'bottom' });
+        }
+        // 无论成功与否都弹窗，文字可长按选中
+        try {
+            api.alert({ title: '用户信息（可长按复制）', msg: summary }, function () {});
+        } catch (e) {
+            api.toast({ msg: acc || name || uid, duration: 3000, location: 'bottom' });
+        }
+    }
+
+    /* 一键绑定 + 重置 */
+    function resetUser(uid, name) {
+        askParentCred(function (cred) {
+            api.confirm({ title: '一键重置', msg: '把「' + (name || uid) + '」(UID ' + uid + ') 绑定到家长号并重置为 101010？' }, function (r, err) {
+                if (!r || !r.buttonIndex || r.buttonIndex != 1) return;
+                var c = loadCache(), acc = '';
+                for (var i = 0; i < c.length; i++) { if (String(c[i].uid) === String(uid)) { acc = c[i].username || ''; break; } }
+                api.showProgress({ title: '处理中...', modal: false });
+                XueActions.resetChildPassword({ apiObj: apiObj, api: api, loginParent: loginParent }, {
+                    childUid: uid, childName: name, childAccount: acc,
+                    parentAccount: cred.account, parentPassword: cred.password
+                }, function (err2, info) {
+                    api.hideProgress();
+                    try { apiObj.SetAuthToken($api.getStorage('token')); } catch (e) {}
+                    api.toast({ msg: err2 ? ('失败：' + err2 + ' ' + (info || '')) : info, duration: 2600, location: 'bottom' });
+                });
+            });
+        });
     }
 
     function isUid(v) { return /^\d{6,}$/.test(String(v || '').trim()); }
@@ -409,6 +501,7 @@
         var role = u.identitytype == 4 ? '家长' : (u.identitytype == 2 ? '老师' : (u.identitytype == 3 ? '学生' : ''));
         var meta = [];
         if (u.xxmc || u.schoolname) meta.push(u.xxmc || u.schoolname);
+        if (u.username) meta.push('账号 ' + u.username);
         if (u.uid) meta.push('UID ' + u.uid);
         var face = u.face || u.avatar || '';
         var av = face
@@ -420,7 +513,9 @@
                 '<div class="nm">' + esc(nm) + (role ? '<span class="role">' + role + '</span>' : '') + '</div>' +
                 '<div class="meta">' + esc(meta.join(' · ')) + '</div>' +
             '</div>' +
-            '<span class="star">查看</span>' +
+            '<span class="star" onclick="copyAccount(\'' + esc(u.uid) + '\')">复制</span>' +
+            (String(u.identitytype) === '3' || !u.identitytype ?
+                '<span class="star" style="margin-left:6px;border-color:#ff9f43;color:#ff9f43" onclick="resetUser(\'' + esc(u.uid) + '\',\'' + esc(nm) + '\')">重置</span>' : '') +
         '</div>';
     }
 

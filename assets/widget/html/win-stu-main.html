@@ -260,22 +260,12 @@
                                 reload: true
                             })
                             break
-                        case 'search': // 独立搜索页
-                            try { api.closeFrame({name: 'frame-moments-main'}); } catch (e) {}
-                            try { api.closeFrame({name: 'notIn'}); } catch (e) {}
-                            api.openFrame({name: 'frame-search-free', url: 'moments/frame-search-free.html', rect: {x: 0, y: headerPos.h, w: 'auto', h: body_h - headerPos.h}, pageParam: {}, bounces: false, reload: true});
-                            break
-                        case 5: // 动态（自建页面，绕开学校开关/时间段）
-                              try { api.closeFrame({name: 'frame-moments-main'}); } catch (e) {}
-                              try { api.closeFrame({name: 'notIn'}); } catch (e) {}
-                              api.openFrame({name: 'frame-moments-free', url: 'moments/frame-moments-free.html', rect: {x: 0, y: headerPos.h, w: 'auto', h: body_h - headerPos.h}, pageParam: {}, bounces: false, reload: true});
-                              
-                        case 4: //关于12Xue
-                            api.setFrameGroupIndex({
-                                name: 'win-stu-main-group',
-                                index: 3
-                            });
-                            break
+                        case 'search': // 独立搜索页（窗口，可 closeWin 彻底关闭）
+                              api.openWin({ name: 'win-xue-search.html', url: 'moments/frame-search-free.html' });
+                              break
+                        case 5: // 动态（自建页，窗口形式）
+                              api.openWin({ name: 'win-xue-moments.html', url: 'moments/frame-moments-free.html' });
+                              break
                         case '联系客服':
                             api.openFrame({
                                 name: 'xskf',

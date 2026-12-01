@@ -20,6 +20,8 @@
         #tabs { display: flex; flex: 1; gap: 18px; overflow: hidden; }
         #tabs span { font-size: 15px; color: rgba(232,238,245,.55); padding: 5px 0; border-bottom: 2px solid transparent; white-space: nowrap; }
         #tabs span.on { color: #56dbdb; border-bottom-color: #56dbdb; font-weight: 600; }
+        #btnClose { line-height: 52px; }
+        #btnClose:active { opacity: .6; }
         #tools { display: flex; align-items: center; gap: 6px; }
         .tool { font-size: 14px; color: #56dbdb; padding: 6px 8px; }
         #btnPub {
@@ -85,6 +87,7 @@
 
 <!-- 顶栏 -->
 <div id="bar">
+    <span id="btnClose" onclick="leavePage()" style="flex:0 0 auto;font-size:16px;color:#56dbdb;padding:0 10px 0 0">✕</span>
     <div id="tabs">
         <span data-tab="follow" class="on">关注</span>
         <span data-tab="school">班校</span>
@@ -105,7 +108,7 @@
 <!-- 视图 2：搜索（整页） -->
 <div class="view" id="viewSearch">
     <div class="pagehead">
-        <span class="back" onclick="backFeed()">‹ 返回</span>
+        <span class="back" onclick="leavePage()">‹ 返回</span>
         <input id="q" placeholder="输入 UID 或姓名"/>
         <span class="act" onclick="doSearch()">搜索</span>
     </div>
@@ -195,6 +198,10 @@
     }
 
     function backFeed() { showView('viewFeed'); }
+    function leavePage() {
+        try { api.closeWin(); return; } catch (e) {}
+        try { api.closeFrame({ name: api.frameName }); } catch (e) {}
+    }
     function openSearch() { showView('viewSearch'); setTimeout(function () { q('#q').focus(); }, 200); }
     function openPub() { showView('viewPub'); setTimeout(function () { q('#pubTxt').focus(); }, 200); }
 

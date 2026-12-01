@@ -1,2 +1,6 @@
 # apktool 构建缓存（每次 rebuild 自动生成，无需入库）
 build/
+
+_site/
+web-online/node_modules/
+

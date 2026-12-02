@@ -1,0 +1,29 @@
+name: deploy-cloudflare-pages
+
+# 部署到 Cloudflare Pages（含 Functions 同源代理 /proxy）
+# 需要 Secrets：CLOUDFLARE_API_TOKEN（Pages:Edit + Workers Scripts:Edit）、CLOUDFLARE_ACCOUNT_ID
+# 项目名固定 12xue → https://12xue.pages.dev
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build static site
+        run: node web-online/build.mjs /proxy
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _site --project-name=12xue --branch=master

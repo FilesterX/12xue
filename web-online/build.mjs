@@ -14,7 +14,7 @@ const WIDGET = path.join(ROOT, 'assets', 'widget');
 const OUT = path.join(ROOT, '_site');
 const POLY = path.join(HERE, 'api_polyfill.js');
 
-const PROXY = process.argv[2] || process.env.XUE_PROXY || '/api/proxy';
+const PROXY = process.argv[2] || process.env.XUE_PROXY || '/proxy';   // 同源 Pages Functions
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -57,6 +57,13 @@ function patch(file) {
 }
 
 walk(OUT);
+
+// 3.5) 直传用 _worker.js（含 /proxy 同源代理）
+const WORKER_SRC = path.join(HERE, '_worker.js');
+if (fs.existsSync(WORKER_SRC)) {
+  fs.copyFileSync(WORKER_SRC, path.join(OUT, '_worker.js'));
+  console.log('已拷贝 _worker.js（/proxy 同源代理）');
+}
 
 // 4) 首页跳转到登录页
 fs.writeFileSync(path.join(OUT, 'index.html'), `<!DOCTYPE html>

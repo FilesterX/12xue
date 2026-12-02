@@ -1,0 +1,5 @@
+name = "xue-proxy"
+main = "proxy-worker.js"
+compatibility_date = "2025-01-01"
+
+# 部署：GitHub Actions（.github/workflows/worker.yml）或本地 npx wrangler deploy

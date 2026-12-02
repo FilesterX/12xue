@@ -1,0 +1,29 @@
+name: deploy-worker
+
+# 自动部署 Cloudflare Worker（12xue API 代理）
+# 需要仓库 Secrets：
+#   CLOUDFLARE_API_TOKEN   —— 权限：Workers Scripts:Edit
+#   CLOUDFLARE_ACCOUNT_ID  —— Cloudflare 右侧栏 Account ID（f778d9a3dc7316f596aa13073376d575）
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'web-online/proxy-worker.js'
+      - 'web-online/wrangler.toml'
+      - '.github/workflows/worker.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: web-online
+          command: deploy

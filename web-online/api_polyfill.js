@@ -235,7 +235,19 @@
                 return encodeURIComponent(k) + '=' + encodeURIComponent(allParams[k]);
             }).join('&');
             var dest = url + (qs ? '?' + qs : '');
-            location.href = dest;
+
+            // APICloud 的 openWin 打开的是「整屏窗口」。网页里如果只在 iframe 内部跳转，
+            // 登录成功后主界面会被困在登录框那个小 iframe 里（外面还套着 login_win 的顶栏），
+            // 表现就是「登录了但进不去」。所以这里必须让顶层窗口跳转。
+            var abs = dest;
+            try { abs = new URL(dest, location.href).href; } catch (e) {}
+            try {
+                if (window.top && window.top !== window.self) {
+                    window.top.location.href = abs;
+                    return;
+                }
+            } catch (e) { /* 跨域时退化为自身跳转 */ }
+            location.href = abs;
         },
 
         openFrame: function(options) {
@@ -396,11 +408,10 @@
             if (moduleName === 'fs') {
                 return _createFsMock();
             }
-            // Generic no-op module for unrecognized modules
-            return {
-                _noop: true,
-                _name: moduleName
-            };
+            // 通用兜底：返回一个「什么方法都有」的桩对象。
+            // 以前返回 {}，于是页面里 `mam.checkSmartUpdate()` 直接抛
+            // "xxx is not a function"，把整条 apiready 初始化链打断 —— 表现就是进主界面白屏。
+            return _createGenericModuleMock(moduleName);
         },
 
         // ============ Permissions (web: always granted) ============
@@ -657,6 +668,25 @@
     }
 
     // ============ Mock: fs module ============
+    function _createGenericModuleMock(moduleName) {
+        // 任何方法都存在、都静默返回 undefined。
+        // 用途：原生模块（mam、FNScanner 之外的、推送、蓝牙…）在网页里没有实现，
+        // 页面里 `mam.checkSmartUpdate()` 这类调用如果拿不到函数就会抛 TypeError，
+        // 把 apiready 整条初始化链打断 —— 直接表现为进主界面一片空白。
+        var cache = Object.create(null);
+        var target = { _noop: true, _name: moduleName };
+        return new Proxy(target, {
+            get: function (t, prop) {
+                if (prop in t) return t[prop];
+                if (typeof prop === 'symbol') return undefined;
+                if (prop === 'then' || prop === 'catch' || prop === 'finally') return undefined;
+                if (!cache[prop]) cache[prop] = function () { /* 网页里没有这个原生能力 */ };
+                return cache[prop];
+            },
+            set: function (t, prop, v) { t[prop] = v; return true; },
+        });
+    }
+
     function _createFsMock() {
         return {
             createFile: function(options, callback) {

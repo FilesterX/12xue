@@ -22,15 +22,23 @@ fs.mkdirSync(OUT, { recursive: true });
 // 1) 拷贝 widget 资源
 fs.cpSync(WIDGET, path.join(OUT, 'assets', 'widget'), { recursive: true });
 
-// 2) 拷贝 polyfill
+// 2) 拷贝 polyfill + UI 切换器
 const polyDst = path.join(OUT, 'assets', 'widget', 'script', 'api_polyfill.js');
 fs.mkdirSync(path.dirname(polyDst), { recursive: true });
 if (fs.existsSync(POLY)) fs.copyFileSync(POLY, polyDst);
 else console.warn('!! 未找到 api_polyfill.js:', POLY);
 
+const UISW = path.join(HERE, 'ui-switch.js');
+const uiDst = path.join(OUT, 'assets', 'widget', 'script', 'ui-switch.js');
+if (fs.existsSync(UISW)) fs.copyFileSync(UISW, uiDst);
+else console.warn('!! 未找到 ui-switch.js:', UISW);
+
 // 3) 每个 html 注入：代理配置 + polyfill（放在 api.js 之后，最后兜底塞 </body> 前）
 const CFG = `<script>window.__XUE_PROXY__=${JSON.stringify(PROXY)};</script>`;
 const POLY_TAG = '<script src="/assets/widget/script/api_polyfill.js"></script>';
+const UISW_TAG = '<script src="/assets/widget/script/ui-switch.js"></script>';
+// APICloud 的 apiready 由原生层回调，网页里必须自己触发，否则 Vue 永远不挂载
+const BOOT_TAG = '<script id="APICLOUD_BOOT">(function(){function go(){try{if(typeof window.apiready==="function")window.apiready();}catch(e){console.error("[apiready]",e);}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(go,0);});else setTimeout(go,0);})();</script>';
 let n = 0;
 
 function walk(dir) {
@@ -46,11 +54,11 @@ function patch(file) {
   if (s.includes('api_polyfill.js')) return;
   const apiTag = /<script[^>]+src="[^"]*\/api\.js"[^>]*><\/script>/i;
   if (apiTag.test(s)) {
-    s = s.replace(apiTag, (m) => m + CFG + POLY_TAG);
+    s = s.replace(apiTag, (m) => m + CFG + POLY_TAG + UISW_TAG + BOOT_TAG);
   } else if (s.includes('</body>')) {
-    s = s.replace('</body>', CFG + POLY_TAG + '</body>');
+    s = s.replace('</body>', CFG + POLY_TAG + UISW_TAG + BOOT_TAG + '</body>');
   } else {
-    s = s + CFG + POLY_TAG;
+    s = s + CFG + POLY_TAG + UISW_TAG + BOOT_TAG;
   }
   fs.writeFileSync(file, s);
   n++;
@@ -65,16 +73,20 @@ if (fs.existsSync(WORKER_SRC)) {
   console.log('已拷贝 _worker.js（/proxy 同源代理）');
 }
 
-// 4) 首页跳转到登录页
+// 4) 首页自动跳转到登录页（不用点，打开就进）
+const ENTRY = 'assets/widget/html/login/login_win.html';
 fs.writeFileSync(path.join(OUT, 'index.html'), `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>12xue 在线版</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=${ENTRY}">
 <style>body{background:#0a0f1e;color:#e8eef5;font-family:system-ui;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}
-a{color:#56dbdb}</style></head>
+a{color:#56dbdb}</style>
+<script>location.replace(${JSON.stringify(ENTRY)});</script>
+</head>
 <body><div style="text-align:center">
 <div style="font-size:26px;margin-bottom:10px">12xue 在线版</div>
-<div style="opacity:.6;margin-bottom:18px">代理：${PROXY}</div>
-<a href="assets/widget/html/login/login_win.html">进入登录页 →</a>
+<div style="opacity:.6;margin-bottom:18px">正在进入登录页… 代理：${PROXY}</div>
+<a href="${ENTRY}">没有自动跳转？点这里 →</a>
 </div></body></html>`);
 
 console.log('构建完成 →', OUT);

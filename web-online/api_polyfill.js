@@ -23,6 +23,17 @@
 
     // ============ api namespace ============
     global.api = {
+        // ---- 原生壳专有 API：网页里给 no-op，避免页面第一行就抛错 ----
+        setFullScreen: function () { return { ok: true }; },
+        setScreenOrientation: function () { return { ok: true }; },
+        setFrameGroupIndex: function () { return { ok: true }; },
+        setFrameAttr: function () { return { ok: true }; },
+        setWinAttr: function () { return { ok: true }; },
+        setStatusBarStyle: function () { return { ok: true }; },
+        fixStatusBar: function () { return { ok: true }; },
+        setKeepScreenOn: function () { return { ok: true }; },
+        toast: function () { return { ok: true }; },
+        require: function () { return {}; },
         systemType: 'web',
         platform: 'web',
         version: '1.0',
@@ -247,15 +258,25 @@
             }).join('&');
             var fullUrl = url + (qs ? '?' + qs : '');
 
+            // APICloud 的 rect 允许 'auto' 和百分比；'auto' 在网页里没有等价物，
+            // 直接拼成 width:autopx 会让 iframe 退回默认 300px —— 登录框会只剩一条竖窄条。
+            var cssSize = function (v, fallback) {
+                if (v === undefined || v === null || v === '' || v === 'auto') return fallback;
+                if (typeof v === 'number') return v + 'px';
+                var s = String(v).trim();
+                if (/^-?\d+(\.\d+)?$/.test(s)) return s + 'px';
+                return s;
+            };
+
             var iframe = document.createElement('iframe');
             iframe.id = 'frame_' + name;
             iframe.name = name;
             iframe.src = fullUrl;
-            iframe.style.cssText = 'position:fixed;border:none;z-index:1000;' +
-                'left:' + (rect.x || rect.marginLeft || 0) + 'px;' +
-                'top:' + (rect.y || rect.marginTop || 0) + 'px;' +
-                'width:' + (rect.w || rect.width || window.innerWidth) + 'px;' +
-                'height:' + (rect.h || rect.height || window.innerHeight) + 'px;';
+            iframe.style.cssText = 'position:fixed;border:none;z-index:1000;margin:0;padding:0;' +
+                'left:' + cssSize(rect.x !== undefined ? rect.x : rect.marginLeft, '0px') + ';' +
+                'top:' + cssSize(rect.y !== undefined ? rect.y : rect.marginTop, '0px') + ';' +
+                'width:' + cssSize(rect.w !== undefined ? rect.w : rect.width, '100%') + ';' +
+                'height:' + cssSize(rect.h !== undefined ? rect.h : rect.height, '100%') + ';';
             iframe.setAttribute('frameborder', '0');
             iframe.setAttribute('allowtransparency', 'true');
             document.body.appendChild(iframe);
@@ -287,6 +308,21 @@
 
         closeFrame: function(options) {
             var name = (options && options.name) || '';
+            if (!name) {
+                // APICloud 里 closeFrame() 不带参数就是关掉「当前 frame」。
+                // 网页里当前 frame 就是包着自己的那个 iframe，必须真的把它摘掉，
+                // 否则隐私页点「同意」之后遮罩会一直盖着登录页 —— 就是「按了没反应」。
+                try {
+                    var self_frame = window.frameElement;
+                    if (self_frame && self_frame.parentNode) {
+                        self_frame.parentNode.removeChild(self_frame);
+                        return;
+                    }
+                } catch (e) { /* 跨域时读不到 frameElement */ }
+                // 顶层窗口兜底：把自己藏起来
+                try { document.documentElement.style.display = 'none'; } catch (e) {}
+                return;
+            }
             if (name && global._frames && global._frames[name]) {
                 var iframe = global._frames[name];
                 if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
@@ -398,6 +434,45 @@
             img.onload = function() { if (callback) callback({ status: true, url: options.url }); };
             img.onerror = function() { if (callback) callback({ status: false }); };
             img.src = options.url;
+        },
+
+        // ============ execScript — 跨 frame 执行脚本 ============
+        // 隐私引导页用 api.execScript({script:'openLoginFrame()'}) 让父窗口把登录框画出来，
+        // 网页里没这一步就卡在遮罩上。这里按 APICloud 语义实现：
+        //   给 frameName → 在对应 iframe 里执行；否则 → 在父窗口执行；没有父窗口 → 当前窗口。
+        execScript: function(options) {
+            var script = (options && options.script) || '';
+            if (!script) return;
+            var target = null;
+            try {
+                if (options && options.frameName) {
+                    var f = document.getElementById('frame_' + options.frameName);
+                    if (f && f.contentWindow) target = f.contentWindow;
+                } else {
+                    var fe = window.frameElement;
+                    if (fe && fe.ownerDocument && fe.ownerDocument.defaultView) {
+                        target = fe.ownerDocument.defaultView;   // 父窗口
+                    }
+                }
+            } catch (e) { target = null; }
+            target = target || window;
+            try {
+                target.eval(script);
+            } catch (e1) {
+                try { (new Function(script)).call(target); }
+                catch (e2) { console.error('[execScript]', e2); }
+            }
+        },
+
+        // ============ 隐私同意状态（原生层接口，网页里自己记） ============
+        agreePrivacy: function() {
+            try { localStorage.setItem('_privacy_agreed', '1'); } catch (e) {}
+        },
+        disagreePrivacy: function() {
+            try { localStorage.setItem('_privacy_agreed', '0'); } catch (e) {}
+        },
+        isAgreePrivacy: function() {
+            try { return localStorage.getItem('_privacy_agreed') === '1'; } catch (e) { return false; }
         },
 
         // ============ Misc ============
@@ -619,6 +694,19 @@
 
     console.log('[12xue Polyfill] Initialized — ' + Object.keys(api).length + ' API methods available');
 })(window);
+    // ---- 兜底：未实现的 api.xxx 一律当 no-op，避免整页崩 ----
+    try {
+        var _raw = global.api;
+        global.api = new Proxy(_raw, {
+            get: function (t, k) {
+                if (k in t) return t[k];
+                var noop = function () { return { ok: true }; };
+                t[k] = noop;
+                return noop;
+            }
+        });
+    } catch (e) {}
+
 
 // ============ $api polyfill (minimal additions beyond api.js) ============
 // api.js already provides most $api functions. Ensure key ones exist.

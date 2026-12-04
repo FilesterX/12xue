@@ -63,8 +63,8 @@
         </div>
         <div></div>
         <div style="display: grid; grid-auto-flow: column; grid-auto-columns: auto; margin-right: calc(60 * var(--wrem)); color: #777777; font-family: 'Consolas',serif; font-size: calc(40 * var(--wrem)); column-gap: calc(90 * var(--wrem)); align-items: center;">
-                        <div @click.stop="openFrame('search')" style="cursor: pointer;">搜索</div>
-            <div @click.stop="openFrame(5)"
+                        <div data-xue-enhance="1" @click.stop="openFrame('search')" style="cursor: pointer;">搜索</div>
+            <div data-xue-enhance="1" @click.stop="openFrame(5)"
                  :style="selectFrameIndex === 5 ? {'color': '#333333', 'font-weight': 'bold', 'transform': 'scale(1.15)'} : {}">
                 动态
             </div>

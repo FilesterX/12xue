@@ -176,7 +176,7 @@
             </ul>
         </div>
         <p style="width: calc(100% - 1.5rem); margin: 15px auto;">
-            <input type="button" style="color:rgba(255, 255, 255, 0.6)" value="登录" disabled="disabled"
+            <input type="button" style="color:rgba(255, 255, 255, 0.6)" value="登录"
                 class="aui-btn aui-btn-block" id="denglu" tapmode onclick='getMacAdress()'>
         </p>
         <div class="wjmm">
@@ -375,14 +375,44 @@
         } else {
             $('.clear').hide();
         }
+        // 注意：这里不再给按钮加 disabled。
+        // 浏览器的密码管理器自动填充经常不触发 input 事件，按钮就会一直是灰的、点不动，
+        // 表现就是「点登录完全没反应」。现在只切换颜色，内容校验放到点击时做。
         if ($('#user').val() != "" && $('#dlpassword').val() != "") {
             $('#denglu').css('color', '#fff').removeAttr("disabled");
         } else {
-            $('#denglu').css('color', '#c2e9e9').attr("disabled", "disabled");
+            $('#denglu').css('color', '#c2e9e9').removeAttr("disabled");
         }
     }
 
+    // 兜底同步：每 800ms 主动跑一次 login()，自动填充/输入法不触发 input 也能让按钮变色
+    setInterval(function () { try { login(); } catch (e) {} }, 800);
+
     function getMacAdress() {
+        // 先校验内容：按钮不再 disabled，所以空值/未勾协议都在这里拦下来并给明确提示，
+        // 而不是像以前那样「按钮灰着、点了毫无反应」。
+        var u = $.trim($('#user').val() || '');
+        var p = $.trim($('#dlpassword').val() || '');
+        if (!u || !p) {
+            api.toast({ msg: '请输入帐号和密码', duration: 2500, location: 'bottom' });
+            return;
+        }
+        if (!xieyi) {
+            // 原版只弹一个 2 秒的 toast，很容易以为点了没反应；这里改成明确确认框，点同意即继续
+            api.confirm({
+                title: '请先同意协议',
+                msg: '使用前需要同意《12xue学生HD用户服务协议》和《隐私政策》，是否同意并继续登录？',
+                buttons: ['同意并登录', '取消']
+            }, function (ret) {
+                if (ret && ret.buttonIndex === 1) {
+                    var cb = document.querySelector('input[type=checkbox]');
+                    if (cb) cb.checked = true;
+                    xieyi = true;
+                    getMacAdress();
+                }
+            });
+            return;
+        }
         var isLingchuang = $api.getStorage('deviceModel') == 1 || $api.getStorage('padType') == '1';
         if (isLingchuang && api.systemType == 'android') {
             api.addEventListener({

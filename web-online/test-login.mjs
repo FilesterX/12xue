@@ -180,25 +180,59 @@ const main = async () => {
   })()`);
   console.log('① 登录按钮初始：', JSON.stringify(before));
 
-  // 2) 填账号密码（模拟真人输入：改 value + 派发 input）
+  // 2) 模拟「密码管理器自动填充」：只写 value，不派发任何事件（这正是按钮灰死的场景）
+  const silent = await ev(`(function(){
+    var f = document.getElementById('frame_login_frame');
+    var d = f.contentDocument;
+    d.getElementById('user').value = ${JSON.stringify(ACC)};
+    d.getElementById('dlpassword').value = ${JSON.stringify(PWD)};
+    var b = d.getElementById('denglu');
+    return { disabled: b.disabled, hasAttr: b.hasAttribute('disabled'), color: getComputedStyle(b).color };
+  })()`);
+  console.log('② 静默填充后按钮：', JSON.stringify(silent));
+
+  // 等兜底 setInterval 同步一次
+  await sleep(1400);
+  const synced = await ev(`(function(){
+    var b = document.getElementById('frame_login_frame').contentDocument.getElementById('denglu');
+    return { disabled: b.disabled, color: getComputedStyle(b).color };
+  })()`);
+  console.log('②.1 兜底同步后：', JSON.stringify(synced));
+
+  // 再补一次正常输入事件（真人打字的情形）
   const filled = await ev(`(function(){
     var f = document.getElementById('frame_login_frame');
     var d = f.contentDocument, w = f.contentWindow;
     var u = d.getElementById('user'), p = d.getElementById('dlpassword');
-    function set(el, v){
-      el.value = v;
-      el.dispatchEvent(new Event('input', {bubbles:true}));
-      el.dispatchEvent(new Event('change', {bubbles:true}));
-    }
-    set(u, ${JSON.stringify(ACC)});
-    set(p, ${JSON.stringify(PWD)});
+    u.dispatchEvent(new Event('input', {bubbles:true}));
+    p.dispatchEvent(new Event('input', {bubbles:true}));
     var b = d.getElementById('denglu');
     var diag = { jQuery: typeof w.$, loginFn: typeof w['login'], api: typeof w.api, $api: typeof w.$api };
-    try { diag.jqVal = w.$('#user').val(); } catch(e) { diag.jqErr = String(e).slice(0, 120); }
-    try { w['login'](); diag.afterManualCall = b.disabled; } catch(e) { diag.loginErr = String(e && e.stack || e).slice(0, 200); }
-    return { disabled: b.disabled, attr: b.getAttribute('disabled'), color: getComputedStyle(b).color, u: u.value, p: p.value.length, diag: diag };
+    return { disabled: b.disabled, color: getComputedStyle(b).color, u: u.value, p: p.value.length, diag: diag };
   })()`);
-  console.log('② 填完后按钮：', JSON.stringify(filled));
+  console.log('②.2 触发 input 后：', JSON.stringify(filled));
+
+  // 3a) 没勾协议就点登录 → 应该弹出明确确认框（而不是一闪而过的 toast）
+  const noAgree = await ev(`(function(){
+    var f = document.getElementById('frame_login_frame'), d = f.contentDocument, w = f.contentWindow;
+    var c = d.querySelector('input[type=checkbox]'); if (c) c.checked = false;
+    try { w.xieyi = false; } catch(e) {}
+    d.getElementById('denglu').click();
+    var m = d.getElementById('_polyfill_modal');
+    return { modal: !!m, text: m ? m.innerText.replace(/\\s+/g, ' ').slice(0, 140) : '' };
+  })()`);
+  console.log('③a 未勾协议点登录：', JSON.stringify(noAgree));
+
+  const agreed = await ev(`(function(){
+    var d = document.getElementById('frame_login_frame').contentDocument;
+    var m = d.getElementById('_polyfill_modal');
+    if (!m) return { clicked: false };
+    var b = m.querySelector('button');
+    if (b) b.click();
+    return { clicked: !!b, text: b ? b.textContent : '' };
+  })()`);
+  console.log('③b 点「同意并登录」：', JSON.stringify(agreed));
+  await sleep(800);
 
   // 3) 勾协议
   const chk = await ev(`(function(){

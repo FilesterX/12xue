@@ -65,6 +65,30 @@ node web-online/test-web.mjs https://12xue.pages.dev
 
 本仓库的提交使用 GPG 签名（`2130194CB57D1C41`，ED25519），在 GitHub 上会显示 Verified。
 
+## 🔑 本机推送配置
+
+remote 走 SSH：
+
+```powershell
+git remote set-url origin git@github.com:FilesterX/12xue.git
+```
+
+本机 hosts 把 `github.com` 等域名指到了 `127.0.0.1`（本地加速器），SSH 的 22 端口没被接管，
+所以 `~/.ssh/config` 里让 github.com 走 443 端口：
+
+```
+Host github.com
+    HostName ssh.github.com
+    Port 443
+    User git
+    IdentityFile ~/.ssh/id_ed25519_github
+    IdentitiesOnly yes
+```
+
+> 另一个坑：`ssh-keygen -N '""'` 在 PowerShell 里会把**字面 `""`** 当成 passphrase，
+> 之后非交互签名会 "Server accepts key" 然后 Permission denied。
+> 修法：`node tools/fix-sshkey.mjs`（用 `-p -P '""' -N ""` 把口令清空）。
+
 ## ⚠️ 说明
 
 仅用于个人学习与自有帐号的数据管理。接口来自 12xue 官方客户端，随时可能变化。
